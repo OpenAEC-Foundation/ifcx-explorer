@@ -1,0 +1,46 @@
+{
+  "verifiedAt": "2026-10-27T15:48:10.814614+00:00",
+  "scope": "Local web integration; synthetic capacities and indicative CPT registration; no public deployment",
+  "ifcxCore": {
+    "repository": "https://github.com/OpenAEC-Foundation/ifcx-rs",
+    "revision": "35df7389708b8ef7671b38be208118291f8a81fd",
+    "source": "external Cargo git dependency"
+  },
+  "nativeReadback": {
+    "planner": {
+      "tasks": 22,
+      "dependencies": 5,
+      "physicalReferences": 2703,
+      "roundtrip": true,
+      "banner": "IFCX · 22 IFCX activiteiten geladen · Illustratieve planning; bronvensters handmatig vastgezet, einddatum exclusief."
+    },
+    "calc": {
+      "rows": 2703,
+      "total": 397443.1200000017,
+      "roundtrip": true,
+      "banner": "IFCX · 2703 posten · € 397.443,12 · Voorbeeldbegroting met fictieve tarieven; uitsluitend directe kosten."
+    },
+    "pile": {
+      "loads": 36,
+      "cpts": 6,
+      "capacities": 108,
+      "chosenValid": 36,
+      "maxUC": 0.8235294117647058,
+      "minUC": 0.35422928295405753,
+      "roundtrip": true,
+      "banner": "IFCX · 36 belastingen · 6 sonderingen · TEST draagkracht · TESTPROJECT: draagkracht fictief; sonderingsplaatsing indicatief. Geen funderingsadvies."
+    }
+  },
+  "viewerTests": 54,
+  "pythonCurationTests": 18,
+  "typeChecks": [
+    "viewer",
+    "planner",
+    "calc",
+    "pile"
+  ],
+  "viewerBuild": "passed",
+  "wasmRebuiltFromNewRepository": true,
+  "verificationCommand": "node integrations/verify-studios.mjs",
+  "rustWorkspaceTests": 31
+}

@@ -1,0 +1,16 @@
+[package]
+name = "ifcx-reference"
+description = "Reproducible IFCX reference project generator"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ifcx-project = { path = "../ifcx-project" }
+serde_json.workspace = true
+flate2 = "1.1.10"
+ifccad = { git = "https://github.com/OpenAEC-Foundation/ifccad", rev = "2c7a4569804bff090b6cb1d894281bbe3f0b143c" }
+ifccad-convert = { git = "https://github.com/OpenAEC-Foundation/ifccad", rev = "2c7a4569804bff090b6cb1d894281bbe3f0b143c" }
+opencadcodec = { package = "acadrust", git = "https://github.com/HakanSeven12/opencadcodec.git", rev = "bd10efc2c54dfe1e6288c5f10486dce9be0d7f32", features = ["serde"] }
+base64 = "0.22"
+sha2 = "0.10"

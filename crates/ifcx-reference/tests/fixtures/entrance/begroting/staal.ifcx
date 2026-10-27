@@ -1,0 +1,72 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "openaec::cost": {
+          "quantity": "/quantities/beam-mass",
+          "rateEurPerKg": 5.0,
+          "status": "example",
+          "totalEur": 1177.8
+        },
+        "openaec::derivation": {
+          "inputs": [
+            {
+              "fingerprint": "7ecf9e0fab09f70629995e8cef08cb293cf83416a9461a324f13dab38ebc380f",
+              "target": "/quantities/beam-mass"
+            }
+          ],
+          "method": "Illustratief all-in tarief 5 EUR/kg; geen projectbegroting"
+        },
+        "openaec::label": "Staalpost beam",
+        "openaec::links": [
+          {
+            "relation": "costs",
+            "target": "/model/beam"
+          }
+        ]
+      },
+      "path": "/cost/beam"
+    },
+    {
+      "attributes": {
+        "openaec::cost": {
+          "quantity": "/quantities/column-mass",
+          "rateEurPerKg": 5.0,
+          "status": "example",
+          "totalEur": 94.5
+        },
+        "openaec::derivation": {
+          "inputs": [
+            {
+              "fingerprint": "0e81395b882352bae86c3b2c7101f5e373fd26b50dc88c8ad034f7b983d2de36",
+              "target": "/quantities/column-mass"
+            }
+          ],
+          "method": "Illustratief all-in tarief 5 EUR/kg; geen projectbegroting"
+        },
+        "openaec::label": "Staalpost column",
+        "openaec::links": [
+          {
+            "relation": "costs",
+            "target": "/model/column"
+          }
+        ]
+      },
+      "path": "/cost/column"
+    }
+  ],
+  "header": {
+    "author": "OpenAEC Foundation",
+    "dataVersion": "0.1.0",
+    "id": "urn:openaec:reference:cost",
+    "ifcxVersion": "ifcx_alpha",
+    "openaecProfile": "openaec-reference:0.1",
+    "timestamp": "2026-10-26T00:00:00Z"
+  },
+  "imports": [
+    {
+      "uri": "urn:openaec:reference:schema"
+    }
+  ],
+  "schemas": {}
+}

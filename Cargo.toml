@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = ["crates/ifcx-project", "crates/ifcx-reference", "crates/ifcx-wasm"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR LGPL-3.0-or-later"
+repository = "https://github.com/OpenAEC-Foundation/ifcx-reference"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+thiserror = "2"
+wasm-bindgen = "0.2"
+uuid = { version = "1", features = ["v4"] }
+ifcx-core = { git = "https://github.com/OpenAEC-Foundation/ifcx-rs.git", rev = "35df7389708b8ef7671b38be208118291f8a81fd" }
+
+[patch."https://github.com/HakanSeven12/opencadcodec.git"]
+acadrust = { path = "vendor/opencadcodec" }

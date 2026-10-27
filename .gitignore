@@ -1,0 +1,45 @@
+/target
+**/*.rs.bk
+*.pdb
+*.dll
+*.so
+*.dylib
+
+# Python
+__pycache__/
+*.pyc
+*.pyd
+.venv/
+
+# WASM
+pkg/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Reference viewer and per-plan scratch
+.superpowers/
+**/node_modules/
+viewer/dist/
+viewer/generated/
+viewer/public/wasm/
+viewer/public/reference-entree.ifcx.zip
+compat/ifccad-check/target/
+compat/ifccad-check/Cargo.lock
+viewer/public/reference-school.ifcx.zip
+tools/building_import/__pycache__/
+tools/building_import/*private*.log
+viewer/public/ocs/
+
+compat/bp21-import/target/
+
+tools/drawing_import/__pycache__/
+
+.studio-dev/
+tools/studio_import/__pycache__/

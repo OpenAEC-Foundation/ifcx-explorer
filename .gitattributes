@@ -1,0 +1,9 @@
+# IFCX files and their manifest are checksummed bytes; never rewrite their newlines.
+*.ifcx -text whitespace=cr-at-eol
+*.zip -text
+viewer/public/blueprint/** -text whitespace=cr-at-eol
+*.gz -text
+examples/reference-school/manifest.json -text
+crates/ifcx-reference/tests/fixtures/entrance/manifest.json -text
+viewer/vendor/ocs/** -text
+vendor/opencadcodec/** -text

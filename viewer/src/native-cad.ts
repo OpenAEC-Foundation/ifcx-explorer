@@ -1,0 +1,120 @@
+import type { Project } from "./project";
+import { validateCadMappings, type CadDocument } from "./cad-state";
+export type NativeCadSource = {
+  name: string;
+  sha256: string;
+  data: string;
+  rich: boolean;
+};
+export type NativeCadDocument = CadDocument & {
+  format: "IFCX";
+  name: string;
+  diagnostics: { code: string; message: string; action: string }[];
+};
+export async function prepareNativeCad(
+  source: NativeCadSource,
+  project: Project,
+  sheet: string,
+  open: (name: string, bytes: Uint8Array) => Promise<any> = openInWorker,
+): Promise<NativeCadDocument> {
+  // The drawing root also fingerprints the legacy DXF cache. Only stale native
+  // drawing objects indicate outdated model-derived IFCX geometry/annotations.
+  if (
+    project.warnings.some(
+      (w) =>
+        w.code === "STALE_DERIVATION" &&
+        w.node &&
+        project.nodes[w.node]?.attributes["openaec::drawingRef"] === sheet,
+    )
+  )
+    throw Error(
+      "Verouderde IFCX-afleiding; het gebouwmodel is gewijzigd. Genereer de tekening opnieuw.",
+    );
+  if (
+    !source ||
+    typeof source.name !== "string" ||
+    !source.name.endsWith(".ifcx") ||
+    /[\\/\u0000-\u001f]/.test(source.name) ||
+    typeof source.data !== "string" ||
+    source.data.length > 90 * 1024 * 1024 ||
+    !/^[a-f0-9]{64}$/.test(source.sha256)
+  )
+    throw Error("Geen geldig zelfstandig IFCX-tekenbestand beschikbaar.");
+  const bytes = Uint8Array.from(atob(source.data), (c) => c.charCodeAt(0));
+  const hash = Array.from(
+    new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+    (n) => n.toString(16).padStart(2, "0"),
+  ).join("");
+  if (hash !== source.sha256)
+    throw Error("IFCX-bestand wijkt af van de gecontroleerde pakketbytes.");
+  const result = await open(source.name, bytes);
+  if (
+    result.failure ||
+    result.validation?.strictAvailable !== true ||
+    result.validation?.status !== "valid"
+  )
+    throw Error(
+      result.failure?.message ?? "Native IFCX-validatie niet geslaagd.",
+    );
+  const preview = result.preview,
+    map = preview?.viewerSelection;
+  if (
+    preview?.backend !== "opencaddocument" ||
+    map?.format !== "ifccad" ||
+    map.qualification !== "pinnedStudioIfcxImport" ||
+    !Array.isArray(map.entities)
+  )
+    throw Error(
+      preview?.failure?.message ??
+        "Native IFCX-importkoppelingen zijn niet beschikbaar.",
+    );
+  const mappings = map.entities.map((m: any) => ({
+    entity: m.path,
+    handle: m.handle,
+    layout: m.layout,
+  }));
+  validateCadMappings(mappings, project, sheet);
+  const diagnostics = preview.diagnostics ?? [];
+  if (
+    !Array.isArray(diagnostics) ||
+    diagnostics.some(
+      (d: any) =>
+        !d ||
+        typeof d.code !== "string" ||
+        typeof d.message !== "string" ||
+        typeof d.action !== "string",
+    )
+  )
+    throw Error("Ongeldige native importmeldingen.");
+  return {
+    format: "IFCX",
+    name: source.name,
+    sha256: source.sha256,
+    data: source.data,
+    mappings,
+    diagnostics,
+  };
+}
+function openInWorker(name: string, bytes: Uint8Array): Promise<any> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(
+      new URL("./native-cad.worker.ts", import.meta.url),
+      { type: "module" },
+    );
+    const finish = (error?: unknown, result?: any) => {
+      clearTimeout(timer);
+      worker.terminate();
+      error ? reject(error) : resolve(result);
+    };
+    const timer = setTimeout(
+      () => finish(Error("Native IFCX-opening duurde te lang.")),
+      180000,
+    );
+    worker.onmessage = (event) =>
+      event.data.error
+        ? finish(Error(event.data.error))
+        : finish(undefined, event.data);
+    worker.onerror = (event) => finish(Error(event.message));
+    worker.postMessage({ name, bytes }, [bytes.buffer as ArrayBuffer]);
+  });
+}

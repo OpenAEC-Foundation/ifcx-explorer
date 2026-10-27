@@ -1,0 +1,1 @@
+Dimension style derived from examples/ifccad/dimensions.ifcx in OpenAEC-Foundation/ifccad at 2c7a4569804bff090b6cb1d894281bbe3f0b143c, MPL-2.0. Primary precision changed to 0 mm and type overrides cleared.

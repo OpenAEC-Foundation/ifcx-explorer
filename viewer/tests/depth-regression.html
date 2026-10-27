@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>3D-diepteregressie</title>
+  </head>
+  <body>
+    <p>
+      Een wit voorvlak moet een zwart vlak 1 mm daarachter volledig bedekken.
+    </p>
+    <output id="result">Controleren…</output>
+    <div id="view" style="width: 800px; height: 800px"></div>
+    <script type="module">
+      import { Scene } from "../src/scene.ts";
+      const scene = new Scene(document.getElementById("view"), () => {});
+      scene.renderer.setAnimationLoop(null);
+      const quad = (path, z, color) => ({
+        path,
+        attributes: {
+          "openaec::member": {},
+          "openaec::appearance": { color, opacity: 1 },
+          "usd::usdgeom::mesh": {
+            points: [
+              [-50, -50, z],
+              [50, -50, z],
+              [50, 50, z],
+              [-50, 50, z],
+            ],
+            faceVertexIndices: [0, 1, 2, 0, 2, 3],
+            faceVertexCounts: [3, 3],
+          },
+        },
+      });
+      scene.load({
+        manifest: { projectId: "depth-regression" },
+        documents: [],
+        links: [],
+        warnings: [],
+        nodes: {
+          front: quad("/front", 0, [1, 1, 1]),
+          back: quad("/back", -0.001, [0, 0, 0]),
+        },
+      });
+      scene.select("");
+      scene.resize();
+      const failures = [];
+      for (const [x, y, z] of [
+        [70, -90, 90],
+        [5, -7, 7],
+        [200, -250, 250],
+      ]) {
+        scene.camera.position.set(x, y, z);
+        scene.camera.lookAt(0, 0, 0);
+        scene.camera.updateProjectionMatrix();
+        scene.renderer.render(scene.scene, scene.camera);
+        const gl = scene.renderer.getContext(),
+          size = 80,
+          pixels = new Uint8Array(size * size * 4);
+        gl.readPixels(
+          (gl.drawingBufferWidth - size) / 2,
+          (gl.drawingBufferHeight - size) / 2,
+          size,
+          size,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          pixels,
+        );
+        let wrong = 0;
+        for (let i = 0; i < pixels.length; i += 4)
+          if (pixels[i] < 200 || pixels[i + 1] < 200 || pixels[i + 2] < 200)
+            wrong++;
+        if (wrong > 64)
+          failures.push({
+            camera: [x, y, z],
+            wrongPixels: wrong,
+            totalPixels: size * size,
+          });
+      }
+      const output = document.getElementById("result");
+      output.dataset.status = failures.length ? "failed" : "passed";
+      output.textContent = failures.length
+        ? JSON.stringify(failures)
+        : "Geslaagd: geen doorschijnend achtervlak op drie kijkafstanden.";
+      if (failures.length) throw new Error(output.textContent);
+    </script>
+  </body>
+</html>

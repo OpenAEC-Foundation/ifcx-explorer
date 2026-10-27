@@ -1,0 +1,19 @@
+[package]
+name = "ifcx-wasm"
+description = "WASM bindings for ifcx-core — browser and Node.js"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ifcx-core = { workspace = true }
+ifcx-project = { path = "../ifcx-project" }
+uuid = { workspace = true, features = ["js"] }
+wasm-bindgen = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde-wasm-bindgen = "0.6"
+base64 = "0.22"

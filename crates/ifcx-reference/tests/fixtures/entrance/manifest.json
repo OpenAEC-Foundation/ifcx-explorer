@@ -1,0 +1,89 @@
+{
+  "format": "openaec-ifcx-project",
+  "version": "0.1",
+  "projectId": "urn:openaec:reference:entrance",
+  "entrypoint": "urn:openaec:reference:project",
+  "requiredProfiles": [
+    "openaec-reference:0.1"
+  ],
+  "files": [
+    {
+      "path": "analyse/raamwerk.ifcx",
+      "id": "urn:openaec:reference:analysis",
+      "profile": "openaec-reference:0.1",
+      "sha256": "e08674ecde600b18d75330c458104e77f675fefed3f92fc8eea4cb4e7f6cdf5e"
+    },
+    {
+      "path": "begroting/staal.ifcx",
+      "id": "urn:openaec:reference:cost",
+      "profile": "openaec-reference:0.1",
+      "sha256": "c2965089e7ada0ade2eb6309a61bd15ad94b3bab84735eda7a6be113e498f1c8"
+    },
+    {
+      "path": "berekeningen/controles.ifcx",
+      "id": "urn:openaec:reference:calculations",
+      "profile": "openaec-reference:0.1",
+      "sha256": "b06791e30208b999708e235f1f3b0d6392b6b2aed4aaea4bf2a235adc1b801a1"
+    },
+    {
+      "path": "berekeningen/hoeveelheden.ifcx",
+      "id": "urn:openaec:reference:quantities",
+      "profile": "openaec-reference:0.1",
+      "sha256": "fdb6ca0feca01af3f4f48c7fec6cba2c94324b9415432a86288ac5582a93653c"
+    },
+    {
+      "path": "bronnen/register.ifcx",
+      "id": "urn:openaec:reference:sources",
+      "profile": "openaec-reference:0.1",
+      "sha256": "1b12e922dd8185a4892de83702d6f18788078cacfbab946685ebdf4aa3d09ec2"
+    },
+    {
+      "path": "modellen/entree.ifcx",
+      "id": "urn:openaec:reference:model",
+      "profile": "openaec-reference:0.1",
+      "sha256": "afd5ec57f1b567a97705d7f5439dbc08fbb3fab70692c29404e64c237b664ee0"
+    },
+    {
+      "path": "planning/montage.ifcx",
+      "id": "urn:openaec:reference:planning",
+      "profile": "openaec-reference:0.1",
+      "sha256": "f5290d5ad2c9c91193276bc3081555f1eff4fa6a9fafb942fa8afe7521b44940"
+    },
+    {
+      "path": "project.ifcx",
+      "id": "urn:openaec:reference:project",
+      "profile": "openaec-reference:0.1",
+      "sha256": "c4cd56ba9c27f3f8497759b36c629110884262756a0f279a3b20a5185a5de81e"
+    },
+    {
+      "path": "schemas/ifc-core-v5a.ifcx",
+      "id": "ifc",
+      "profile": "ifcx-alpha",
+      "sha256": "7ada4aea92eefd97e1bc0e4f18bc280ec869cfe7a443250da8f0e4b429cf047a"
+    },
+    {
+      "path": "schemas/ifccad-profile-0.1.0.ifcx",
+      "id": "urn:example:ifccad:0.1.0",
+      "profile": "ifcx-alpha",
+      "sha256": "5955a34936c314da231a1655878e52781beb5404b6a0843078dbffc2931101d8"
+    },
+    {
+      "path": "schemas/openaec-reference.ifcx",
+      "id": "urn:openaec:reference:schema",
+      "profile": "openaec-reference:0.1",
+      "sha256": "290569d7430213e5de5ba4d4bb5743f2cd3ee0af097f1edf9f86af48d63dd2aa"
+    },
+    {
+      "path": "schemas/usd-v1.ifcx",
+      "id": "usd",
+      "profile": "ifcx-alpha",
+      "sha256": "ec9d50cd00e20c8b7fefd0eca1ca0246d2153c93739f6b4e62721f775e58b3cc"
+    },
+    {
+      "path": "tekeningen/entree.ifcx",
+      "id": "urn:openaec:reference:drawing",
+      "profile": "openaec-reference:0.1",
+      "sha256": "15689dafeaebc1a3215e96b3fd4e151fca1391f4831e1468194fba42bd61e2e0"
+    }
+  ]
+}

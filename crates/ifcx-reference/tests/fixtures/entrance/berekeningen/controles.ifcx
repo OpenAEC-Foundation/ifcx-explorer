@@ -1,0 +1,151 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "openaec::calculation": {
+          "combination": "1.2",
+          "method": "Buiging art. 6.2.5",
+          "status": "source-result",
+          "unityCheck": 0.28
+        },
+        "openaec::derivation": {
+          "inputs": [
+            {
+              "fingerprint": "a8444a1d5da5302b9d812f3c005b0ff79576078d37e651aa5b8803696e9d70bf",
+              "target": "/model/beam"
+            }
+          ],
+          "method": "Bronresultaat gebonden aan gecureerde modelversie"
+        },
+        "openaec::label": "Broncontrole beam",
+        "openaec::links": [
+          {
+            "relation": "checks",
+            "target": "/model/beam"
+          }
+        ],
+        "openaec::provenance": {
+          "note": "Pagina 96; geregistreerd bronresultaat, niet herberekend.",
+          "source": "/sources/structure",
+          "status": "source"
+        }
+      },
+      "path": "/calculations/beam"
+    },
+    {
+      "attributes": {
+        "openaec::calculation": {
+          "combination": "1.2",
+          "method": "Knik art. 6.3.3",
+          "status": "source-result",
+          "unityCheck": 0.26
+        },
+        "openaec::derivation": {
+          "inputs": [
+            {
+              "fingerprint": "384bd569f9a2334265587f4b619db3947b471ae12c3b0c6dcceff630ed4f047d",
+              "target": "/model/column"
+            }
+          ],
+          "method": "Bronresultaat gebonden aan gecureerde modelversie"
+        },
+        "openaec::label": "Broncontrole column",
+        "openaec::links": [
+          {
+            "relation": "checks",
+            "target": "/model/column"
+          }
+        ],
+        "openaec::provenance": {
+          "note": "Pagina 96; geregistreerd bronresultaat, niet herberekend.",
+          "source": "/sources/structure",
+          "status": "source"
+        }
+      },
+      "path": "/calculations/column"
+    },
+    {
+      "attributes": {
+        "openaec::label": "Steunreactie knoop 3",
+        "openaec::links": [
+          {
+            "relation": "reports",
+            "target": "/analysis/n3"
+          }
+        ],
+        "openaec::provenance": {
+          "note": "Pagina 94–95; geregistreerd resultaat, niet herberekend.",
+          "source": "/sources/structure",
+          "status": "source"
+        },
+        "openaec::result": {
+          "combination": "1.2",
+          "status": "source-result",
+          "unit": "kN",
+          "value": 33.816
+        }
+      },
+      "path": "/results/reaction"
+    },
+    {
+      "attributes": {
+        "openaec::label": "Moment staaf 2 bij knoop 3",
+        "openaec::links": [
+          {
+            "relation": "reports",
+            "target": "/analysis/m2"
+          }
+        ],
+        "openaec::provenance": {
+          "note": "Pagina 94–95; geregistreerd resultaat, niet herberekend.",
+          "source": "/sources/structure",
+          "status": "source"
+        },
+        "openaec::result": {
+          "combination": "1.2",
+          "status": "source-result",
+          "unit": "kNm",
+          "value": -19.499
+        }
+      },
+      "path": "/results/moment"
+    },
+    {
+      "attributes": {
+        "openaec::label": "Verplaatsing knoop 4",
+        "openaec::links": [
+          {
+            "relation": "reports",
+            "target": "/analysis/n4"
+          }
+        ],
+        "openaec::provenance": {
+          "note": "Pagina 94–95; geregistreerd resultaat, niet herberekend.",
+          "source": "/sources/structure",
+          "status": "source"
+        },
+        "openaec::result": {
+          "combination": "BGT 3",
+          "status": "source-result",
+          "unit": "mm",
+          "value": -3.0
+        }
+      },
+      "path": "/results/deflection"
+    }
+  ],
+  "header": {
+    "author": "OpenAEC Foundation",
+    "dataVersion": "0.1.0",
+    "id": "urn:openaec:reference:calculations",
+    "ifcxVersion": "ifcx_alpha",
+    "openaecProfile": "openaec-reference:0.1",
+    "timestamp": "2026-10-26T00:00:00Z"
+  },
+  "imports": [
+    {
+      "uri": "urn:openaec:reference:schema"
+    }
+  ],
+  "schemas": {}
+}

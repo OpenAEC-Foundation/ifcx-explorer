@@ -1,0 +1,546 @@
+import { validateCadPreview } from "./cad-state";
+export type Node = {
+  path: string;
+  attributes: Record<string, any>;
+  children?: Record<string, string | null>;
+};
+/** Package schemas are data too; the viewer independently checks every shape it consumes. */
+export function validateProjection(project: Project): void {
+  const fail = (where: string): never => {
+    throw new Error(`Ongeldige viewer-invoer: ${where}`);
+  };
+  const record = (v: any, where: string) => {
+    if (!v || typeof v !== "object" || Array.isArray(v)) fail(where);
+    return v;
+  };
+  const finite = (v: any, where: string) => {
+    if (typeof v !== "number" || !Number.isFinite(v)) fail(where);
+  };
+  const text = (v: any, where: string) => {
+    if (typeof v !== "string") fail(where);
+  };
+  const vector = (v: any, size: number, where: string) => {
+    if (!Array.isArray(v) || v.length !== size) fail(where);
+    v.forEach((x: any) => finite(x, where));
+  };
+  const target = (path: any, kind: string, where: string) => {
+    if (
+      typeof path !== "string" ||
+      !Object.hasOwn(project.nodes, path) ||
+      !project.nodes[path].attributes[kind]
+    )
+      fail(`${where}: verwacht ${kind}`);
+  };
+  const specs: Record<
+    string,
+    {
+      numbers?: string[];
+      strings?: string[];
+      optionalNumbers?: string[];
+      optionalStrings?: string[];
+    }
+  > = {
+    "openaec::member": {
+      numbers: ["lengthMm", "massKgPerM"],
+      strings: ["profile", "status"],
+    },
+    "openaec::analysisMember": {
+      numbers: ["lengthMm"],
+      strings: ["profile", "start", "end"],
+    },
+    "openaec::quantity": {
+      numbers: ["value"],
+      strings: ["unit", "formula", "status"],
+    },
+    "openaec::cost": {
+      numbers: ["rateEurPerKg", "totalEur"],
+      strings: ["quantity", "status"],
+    },
+    "openaec::activity": { strings: ["start", "endExclusive", "status"] },
+    "openaec::calculation": {
+      numbers: ["unityCheck"],
+      strings: ["method", "combination", "status"],
+    },
+    "openaec::result": {
+      numbers: ["value"],
+      strings: ["unit", "combination", "status"],
+    },
+    "openaec::provenance": { strings: ["status", "note"] },
+    "openaec::source": { strings: ["document"] },
+    "openaec::element": {
+      strings: [
+        "sourceClass",
+        "category",
+        "storey",
+        "role",
+        "phase",
+        "representation",
+      ],
+    },
+    "openaec::space": {
+      numbers: ["areaM2"],
+      strings: ["number", "use", "storey", "boundaryStatus"],
+    },
+    "openaec::spatial": { strings: ["kind"] },
+    "openaec::estimate": {
+      numbers: ["rate", "total"],
+      strings: ["quantity", "unit", "currency", "status", "assumption"],
+    },
+    "openaec::formula": {
+      numbers: ["value"],
+      strings: ["expression", "unit", "status", "assumption"],
+    },
+    "openaec::drawing": {
+      numbers: ["axis", "valueM"],
+      strings: ["name", "kind", "layout", "unit"],
+    },
+    "openaec::analysisContext": { strings: ["note", "status"] },
+    "openaec::assessment": { strings: ["note", "status"] },
+    "openaec::annotation": {
+      strings: ["kind"],
+      optionalStrings: ["status", "unit", "positionStatus"],
+    },
+    "openaec::measurement": {
+      numbers: ["value"],
+      optionalNumbers: ["precisionMm", "meshToleranceMm"],
+      strings: ["unit", "method"],
+    },
+  };
+  for (const node of Object.values(project.nodes)) {
+    const attrs = node.attributes,
+      where = node.path;
+    // Rich drawings never enter the host's limited SVG renderer. Their CAD
+    // geometry is validated by the pinned native reader before Studio opens.
+    // Keep host-consumed metadata and relations checked for every node.
+    const drawingRef = attrs["openaec::drawingRef"];
+    const nativeOnly =
+      drawingRef !== undefined
+        ? project.cadSources?.[drawingRef]?.rich === true
+        : Object.entries(project.cadSources ?? {}).some(
+            ([root, source]) =>
+              source.rich && (where === root || where.startsWith(root + "/")),
+          );
+
+    if (Object.hasOwn(attrs, "usd::xformop"))
+      throw new Error(
+        `${where}: plaatsing usd::xformop wordt nog niet ondersteund; geen geometrie op een verkeerde positie getoond.`,
+      );
+    if (!nativeOnly && Object.hasOwn(attrs, "ifccad::geom::placement")) {
+      const p = record(attrs["ifccad::geom::placement"], where);
+      for (const key of ["origin", "xAxis", "yAxis"]) vector(p[key], 3, where);
+      if (
+        (p.origin.some((x: number) => x !== 0) &&
+          !Object.hasOwn(attrs, "ifccad::text")) ||
+        p.origin[2] !== 0 ||
+        p.xAxis.some((x: number, i: number) => x !== [1, 0, 0][i]) ||
+        p.yAxis.some((x: number, i: number) => x !== [0, 1, 0][i])
+      )
+        throw new Error(
+          `${where}: IFCCAD-plaatsing buiten het ondersteunde XY-identiteitsvlak.`,
+        );
+    }
+    if (Object.hasOwn(attrs, "openaec::cadPreview"))
+      validateCadPreview(attrs["openaec::cadPreview"], project, where);
+    if (!nativeOnly && Object.hasOwn(attrs, "ifccad::text")) {
+      const t = record(attrs["ifccad::text"], where);
+      record(t.layout, where);
+      finite(t.layout.height, where);
+      if (t.layout.height <= 0 || !Array.isArray(t.content)) fail(where);
+      t.content.forEach((r: any) => text(record(r, where).text, where));
+    }
+    if (!nativeOnly && Object.hasOwn(attrs, "ifccad::dimension")) {
+      const d = record(
+        record(attrs["ifccad::dimension"], where).definition,
+        where,
+      );
+      if (!["linear", "aligned"].includes(d.kind)) fail(where);
+      vector(d.firstPoint, 3, where);
+      vector(d.secondPoint, 3, where);
+      vector(d.dimensionLinePoint, 2, where);
+      if (d.kind === "linear") finite(d.directionAngle, where);
+    }
+    if (!nativeOnly && Object.hasOwn(attrs, "ifccad::hatch")) {
+      const h = record(attrs["ifccad::hatch"], where);
+      if (!Array.isArray(h.loops) || !h.loops.length) fail(where);
+      h.loops.forEach((l: any) => {
+        const b = record(record(l, where).boundary, where);
+        if (
+          b.kind !== "polyline" ||
+          !Array.isArray(b.vertices) ||
+          b.vertices.length < 3
+        )
+          fail(where);
+        b.vertices.forEach((v: any) => vector(v, 2, where));
+      });
+    }
+    if (Object.hasOwn(attrs, "openaec::label"))
+      text(attrs["openaec::label"], `${where}: label`);
+    // Indexes include present attributes, including null; reject malformed
+    // consumed records before publishing the project to any domain panel.
+    for (const key of [
+      "openaec::system",
+      "openaec::pile",
+      "openaec::sounding",
+      "openaec::foundation",
+      "openaec::appearance",
+      "openaec::coverage",
+    ])
+      if (Object.hasOwn(attrs, key)) record(attrs[key], `${where}: ${key}`);
+    if (Object.hasOwn(attrs, "openaec::bounds")) {
+      const bounds = attrs["openaec::bounds"];
+      if (!Array.isArray(bounds) || bounds.length !== 2)
+        fail(`${where}: bounds`);
+      bounds.forEach((v: any) => vector(v, 3, `${where}: bounds`));
+      if (bounds[0].some((x: number, i: number) => x > bounds[1][i]))
+        fail(`${where}: bounds`);
+    }
+    for (const [key, spec] of Object.entries(specs))
+      if (Object.hasOwn(attrs, key)) {
+        const value = record(attrs[key], `${where}: ${key}`);
+        for (const field of spec.numbers ?? [])
+          finite(value[field], `${where}: ${key}.${field}`);
+        for (const field of spec.strings ?? [])
+          text(value[field], `${where}: ${key}.${field}`);
+        for (const field of spec.optionalNumbers ?? [])
+          if (value[field] !== undefined)
+            finite(value[field], `${where}: ${key}.${field}`);
+        for (const field of spec.optionalStrings ?? [])
+          if (value[field] !== undefined)
+            text(value[field], `${where}: ${key}.${field}`);
+      }
+    if (Object.hasOwn(attrs, "openaec::analysisNode")) {
+      const a = record(attrs["openaec::analysisNode"], where);
+      vector(a.position, 2, `${where}: position`);
+    }
+    if (attrs["openaec::analysisMember"])
+      for (const field of ["start", "end"])
+        target(
+          attrs["openaec::analysisMember"][field],
+          "openaec::analysisNode",
+          `${where}: ${field}`,
+        );
+    if (attrs["openaec::element"]) {
+      const e = attrs["openaec::element"];
+      target(e.storey, "openaec::spatial", where);
+      if (!Array.isArray(e.materials)) fail(where);
+      e.materials.forEach((r: any) => target(r, "openaec::material", where));
+      if (e.type !== undefined) target(e.type, "openaec::type", where);
+    }
+    if (attrs["openaec::space"])
+      target(attrs["openaec::space"].storey, "openaec::spatial", where);
+    if (attrs["openaec::system"]) {
+      const s = record(attrs["openaec::system"], where);
+      if (!Array.isArray(s.members)) fail(where);
+      s.members.forEach((r: any) => {
+        if (typeof r !== "string" || !isPhysical(project.nodes[r])) fail(where);
+      });
+    }
+    if (attrs["openaec::pile"]) {
+      const p = record(attrs["openaec::pile"], where);
+      text(p.status, where);
+      for (const key of ["tipNapM", "scheduledLengthM", "diameterMm"])
+        if (p[key] !== undefined) finite(p[key], where);
+    }
+    if (attrs["openaec::coverage"]) {
+      const c = record(attrs["openaec::coverage"], where);
+      if (!Array.isArray(c.issues)) fail(where);
+      c.issues.forEach((i: any) => {
+        record(i, where);
+        text(i.code, where);
+        text(i.note, where);
+      });
+    }
+    if (attrs["openaec::spatial"]?.elevationM !== undefined)
+      finite(attrs["openaec::spatial"].elevationM, where);
+    if (attrs["openaec::drawing"]) {
+      const d = attrs["openaec::drawing"];
+      if (![0, 1, 2].includes(d.axis)) fail(where);
+      target(d.layout, "ifccad::layout", where);
+    }
+    if (Object.hasOwn(attrs, "openaec::drawingRef"))
+      target(attrs["openaec::drawingRef"], "openaec::drawing", where);
+    if (attrs["openaec::provenance"]?.source !== undefined)
+      target(attrs["openaec::provenance"].source, "openaec::source", where);
+    if (attrs["openaec::appearance"]) {
+      const a = record(attrs["openaec::appearance"], where);
+      vector(a.color, 3, where);
+      finite(a.opacity, where);
+    }
+    if (attrs["openaec::sounding"]) {
+      const s = record(attrs["openaec::sounding"], where);
+      text(s.name, where);
+      if (s.groundElevationM !== null) finite(s.groundElevationM, where);
+      if (
+        !Array.isArray(s.samples) ||
+        !Array.isArray(s.units) ||
+        s.units.length !== 3
+      )
+        fail(where);
+      s.units.forEach((u: any) => text(u, where));
+      s.samples.forEach((p: any) => vector(p, 3, where));
+    }
+    if (attrs["openaec::foundation"]) {
+      for (const [key, kind] of [
+        ["piles", "openaec::pile"],
+        ["soundings", "openaec::sounding"],
+      ]) {
+        const refs = attrs["openaec::foundation"][key];
+        if (!Array.isArray(refs)) fail(where);
+        refs.forEach((r: any) => target(r, kind, where));
+      }
+    }
+    if (attrs["openaec::cost"] || attrs["openaec::estimate"]) {
+      target(
+        (attrs["openaec::cost"] ?? attrs["openaec::estimate"]).quantity,
+        "openaec::quantity",
+        `${where}: quantity`,
+      );
+      if (
+        !(projectIndex(project).outgoing.get(where) ?? []).some(
+          (l) =>
+            l.source === where &&
+            l.relation === "costs" &&
+            isPhysical(project.nodes[l.target]),
+        )
+      )
+        fail(`${where}: costs vereist een modelobject`);
+    }
+    if (attrs["openaec::activity"]?.predecessor !== undefined)
+      target(
+        attrs["openaec::activity"].predecessor,
+        "openaec::activity",
+        `${where}: predecessor`,
+      );
+    if (attrs["openaec::source"]) {
+      const pages = attrs["openaec::source"].pages;
+      if (
+        !Array.isArray(pages) ||
+        pages.some((n: any) => !Number.isInteger(n) || n < 1)
+      )
+        fail(`${where}: pages`);
+    }
+    if (!nativeOnly && Object.hasOwn(attrs, "ifccad::geom::lineSegment")) {
+      const line = record(attrs["ifccad::geom::lineSegment"], where);
+      vector(line.start, 3, `${where}: start`);
+      vector(line.end, 3, `${where}: end`);
+    }
+    if (!nativeOnly && Object.hasOwn(attrs, "ifccad::geom::planarPolyline")) {
+      const p = record(attrs["ifccad::geom::planarPolyline"], where);
+      if (!Array.isArray(p.vertices) || p.vertices.length < 2) fail(where);
+      p.vertices.forEach((v: any) => vector(v, 2, where));
+      if (p.closed !== undefined && typeof p.closed !== "boolean") fail(where);
+      if (p.bulges !== undefined || p.widths !== undefined)
+        fail(`${where}: gebogen/brede polylijnen worden nog niet ondersteund`);
+    }
+  }
+  // A relation used by a panel must actually point at that panel's supported record type.
+  const kinds: Record<string, string> = {
+    depicts: "ifccad::geom::lineSegment",
+    analyses: "openaec::analysisMember",
+    checks: "openaec::calculation",
+    quantifies: "openaec::quantity",
+    costs: "openaec::cost",
+    schedules: "openaec::activity",
+    documents: "openaec::source",
+    sourceCheck: "openaec::calculation",
+    calculates: "openaec::formula",
+  };
+  for (const link of project.links)
+    if (kinds[link.relation] && isPhysical(project.nodes[link.target]))
+      link.relation === "depicts" &&
+      ((project.cadSources?.[
+        project.nodes[link.source]?.attributes["openaec::drawingRef"]
+      ]?.rich === true &&
+        project.nodes[link.source]?.attributes["ifccad::entity"]) ||
+        [
+          "ifccad::geom::planarPolyline",
+          "ifccad::text",
+          "ifccad::hatch",
+          "ifccad::dimension",
+        ].some((k) => project.nodes[link.source]?.attributes[k]))
+        ? undefined
+        : link.relation === "costs" &&
+            project.nodes[link.source]?.attributes["openaec::estimate"]
+          ? target(link.source, "openaec::estimate", link.source)
+          : target(
+              link.source,
+              kinds[link.relation],
+              `${link.source}: ${link.relation}`,
+            );
+}
+export type Project = {
+  cadSources?: Record<string, import("./native-cad").NativeCadSource>;
+  manifest: { projectId: string };
+  documents: string[];
+  nodes: Record<string, Node>;
+  links: { source: string; target: string; relation: string }[];
+  warnings: { code: string; message: string; node: string | null }[];
+};
+export function physicalObjects(p: Project): Node[] {
+  return projectIndex(p).physical;
+}
+export function relatedObjects(
+  p: Project,
+  path: string,
+  relation: string,
+): Node[] {
+  return [
+    ...new Set(
+      (projectIndex(p).incoming.get(path) ?? [])
+        .filter((l) => l.relation === relation)
+        .map((l) => l.source),
+    ),
+  ].map((k) => p.nodes[k]);
+}
+export function costTotal(p: Project): number {
+  return (
+    Math.round(
+      Object.values(p.nodes).reduce(
+        (sum, n) =>
+          sum +
+          (n.attributes["openaec::cost"]?.totalEur ??
+            n.attributes["openaec::estimate"]?.total ??
+            0),
+        0,
+      ) * 100,
+    ) / 100
+  );
+}
+export function triangles(n: Node): { points: number[]; indices: number[] } {
+  const mesh = n.attributes["usd::usdgeom::mesh"];
+  if (!mesh) throw new Error(`${n.path}: mesh ontbreekt`);
+  if (
+    !Array.isArray(mesh.points) ||
+    !mesh.points.length ||
+    mesh.points.some(
+      (p: any) =>
+        !Array.isArray(p) ||
+        p.length !== 3 ||
+        p.some((v: any) => typeof v !== "number" || !Number.isFinite(v)),
+    )
+  )
+    throw new Error(`${n.path}: ongeldige mesh-punten`);
+  const indices = mesh.faceVertexIndices;
+  if (
+    !Array.isArray(indices) ||
+    !indices.length ||
+    indices.some(
+      (i: any) => !Number.isInteger(i) || i < 0 || i >= mesh.points.length,
+    )
+  )
+    throw new Error(`${n.path}: ongeldige mesh-index`);
+  if (
+    !Array.isArray(mesh.faceVertexCounts) ||
+    mesh.faceVertexCounts.some((c: any) => c !== 3) ||
+    mesh.faceVertexCounts.length * 3 !== indices.length
+  )
+    throw new Error(`${n.path}: alleen expliciete driehoeksmeshes ondersteund`);
+  return { points: mesh.points.flat(), indices };
+}
+export function label(n: Node): string {
+  return n.attributes["openaec::label"] ?? n.path;
+}
+export function physicalTarget(p: Project, path: string): string | undefined {
+  if (isPhysical(p.nodes[path])) return path;
+  return (projectIndex(p).outgoing.get(path) ?? []).find(
+    (l) => l.source === path && isPhysical(p.nodes[l.target]),
+  )?.target;
+}
+export function selectionFor(
+  p: Project,
+  path: string,
+  current: string,
+): string {
+  if (
+    !isPhysical(p.nodes[path]) &&
+    (projectIndex(p).outgoing.get(path) ?? []).some((l) => l.target === current)
+  )
+    return current;
+  return physicalTarget(p, path) ?? current;
+}
+export const isPhysical = (n: Node | undefined): boolean =>
+  !!(n?.attributes["openaec::member"] || n?.attributes["openaec::element"]);
+type Link = Project["links"][number];
+const indexes = new WeakMap<
+  Project,
+  {
+    physical: Node[];
+    byAttribute: Map<string, Node[]>;
+    incoming: Map<string, Link[]>;
+    outgoing: Map<string, Link[]>;
+  }
+>();
+export function projectIndex(p: Project) {
+  let index = indexes.get(p);
+  if (index) return index;
+  index = {
+    physical: [],
+    byAttribute: new Map(),
+    incoming: new Map(),
+    outgoing: new Map(),
+  };
+  for (const n of Object.values(p.nodes)) {
+    if (isPhysical(n)) index.physical.push(n);
+    for (const key of Object.keys(n.attributes)) {
+      const list = index.byAttribute.get(key) ?? [];
+      list.push(n);
+      index.byAttribute.set(key, list);
+    }
+  }
+  for (const l of p.links) {
+    for (const [map, key] of [
+      [index.incoming, l.target],
+      [index.outgoing, l.source],
+    ] as const) {
+      const list = map.get(key) ?? [];
+      list.push(l);
+      map.set(key, list);
+    }
+  }
+  indexes.set(p, index);
+  return index;
+}
+export function filteredObjects(
+  p: Project,
+  filter: {
+    storey?: string;
+    category?: string;
+    query?: string;
+    foundation?: boolean;
+  } = {},
+): Node[] {
+  const q = (filter.query ?? "").toLocaleLowerCase();
+  return physicalObjects(p).filter((n) => {
+    const e = n.attributes["openaec::element"];
+    return (
+      (!filter.storey || e?.storey === filter.storey) &&
+      (!filter.category || e?.category === filter.category) &&
+      (!q ||
+        `${label(n)} ${n.attributes["bsi::ifc::class"]?.code ?? ""}`
+          .toLocaleLowerCase()
+          .includes(q)) &&
+      (filter.foundation !== false || !n.attributes["openaec::pile"])
+    );
+  });
+}
+/** Assemblies use their descendant bounds; unknown bounds never invent a cut. */
+export function selectionAboveCut(
+  p: Project,
+  path: string,
+  height: number,
+): boolean {
+  const seen = new Set<string>();
+  let min = Infinity;
+  const visit = (id: string) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const n = p.nodes[id];
+    if (!n) return;
+    const bounds = n.attributes["openaec::bounds"];
+    if (bounds) min = Math.min(min, bounds[0][2]);
+    for (const child of Object.values(n.children ?? {}))
+      if (child) visit(child);
+  };
+  visit(path);
+  return min !== Infinity && min > height;
+}

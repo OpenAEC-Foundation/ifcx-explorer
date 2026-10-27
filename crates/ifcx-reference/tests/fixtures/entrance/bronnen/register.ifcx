@@ -1,0 +1,50 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "openaec::label": "Constructieve bron",
+        "openaec::links": [
+          {
+            "relation": "documents",
+            "target": "/model/beam"
+          },
+          {
+            "relation": "documents",
+            "target": "/model/column"
+          }
+        ],
+        "openaec::provenance": {
+          "note": "Gecureerde transcriptie; oorspronkelijke PDF blijft privé.",
+          "source": "/sources/structure",
+          "status": "source"
+        },
+        "openaec::source": {
+          "document": "2044-CB-21 Constructieberekening Bijlage A, paragraaf 5.4",
+          "embedded": false,
+          "pages": [
+            88,
+            90,
+            94,
+            95,
+            96
+          ]
+        }
+      },
+      "path": "/sources/structure"
+    }
+  ],
+  "header": {
+    "author": "OpenAEC Foundation",
+    "dataVersion": "0.1.0",
+    "id": "urn:openaec:reference:sources",
+    "ifcxVersion": "ifcx_alpha",
+    "openaecProfile": "openaec-reference:0.1",
+    "timestamp": "2026-10-26T00:00:00Z"
+  },
+  "imports": [
+    {
+      "uri": "urn:openaec:reference:schema"
+    }
+  ],
+  "schemas": {}
+}

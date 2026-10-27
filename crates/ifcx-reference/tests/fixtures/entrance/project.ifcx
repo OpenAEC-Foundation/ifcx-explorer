@@ -1,0 +1,54 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "openaec::label": "OpenAEC · Entree",
+        "openaec::project": {
+          "scope": "Gecureerd entree-raamwerk, geïnspireerd op Beatrixgebouw; geen volledig gebouwmodel.",
+          "sourceToDisplay": "Bron (X,Z) mm → viewer (X/1000, Y=0, (Z+2700)/1000) m; Z omhoog.",
+          "status": "experimental-reference"
+        }
+      },
+      "children": {
+        "beam": "/model/beam",
+        "column": "/model/column"
+      },
+      "path": "/project"
+    }
+  ],
+  "header": {
+    "author": "OpenAEC Foundation",
+    "dataVersion": "0.1.0",
+    "id": "urn:openaec:reference:project",
+    "ifcxVersion": "ifcx_alpha",
+    "openaecProfile": "openaec-reference:0.1",
+    "timestamp": "2026-10-26T00:00:00Z"
+  },
+  "imports": [
+    {
+      "uri": "urn:openaec:reference:sources"
+    },
+    {
+      "uri": "urn:openaec:reference:model"
+    },
+    {
+      "uri": "urn:openaec:reference:analysis"
+    },
+    {
+      "uri": "urn:openaec:reference:quantities"
+    },
+    {
+      "uri": "urn:openaec:reference:calculations"
+    },
+    {
+      "uri": "urn:openaec:reference:cost"
+    },
+    {
+      "uri": "urn:openaec:reference:planning"
+    },
+    {
+      "uri": "urn:openaec:reference:drawing"
+    }
+  ],
+  "schemas": {}
+}

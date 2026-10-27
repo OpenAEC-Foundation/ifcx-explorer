@@ -1,0 +1,10 @@
+[package]
+name = "bp21-native-import"
+version = "0.0.0"
+edition = "2021"
+publish = false
+[workspace]
+[dependencies]
+opencaddocument = { path = "../../vendor/opencaddocument", features = ["ifcx", "serde"] }
+ifccad = { git = "https://github.com/OpenAEC-Foundation/ifccad.git", rev = "14e6562" }
+serde_json = "1"

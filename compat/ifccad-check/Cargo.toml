@@ -1,0 +1,8 @@
+[package]
+name = "ifccad-reference-check"
+version = "0.0.0"
+edition = "2021"
+publish = false
+[workspace]
+[dependencies]
+ifccad = { git = "https://github.com/OpenAEC-Foundation/ifccad", rev = "2c7a4569804bff090b6cb1d894281bbe3f0b143c" }

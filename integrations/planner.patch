@@ -1,0 +1,23 @@
+diff --git a/src/main.tsx b/src/main.tsx
+index 98aece4..26269a1 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -51,3 +51,18 @@ initLocale()
+       </React.StrictMode>
+     );
+   });
++
++// Local IFCX integration receiver: native reader, revocation gate, normal load state.
++import { receiveProject } from './ifcx-receiver';
++import { useAppStore as ifcxStore } from './state/appStore';
++import { readIFCWithXerReconstruction } from './services/formatRegistry';
++receiveProject('planner', async (file,guard) => {
++ if (!file.name.endsWith('.ifc')) throw Error('IFC expected');
++ const parsed=await readIFCWithXerReconstruction(file.contents);
++ guard.assertActive();
++ ifcxStore.getState().newDocument();
++ ifcxStore.getState().applyLoadedProject(parsed,{filePath:null,fileHandle:null,siteFileId:null,recompute:true,fit:true});
++ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
++ guard.assertActive();
++ return `${ifcxStore.getState().tasks.length} IFCX activiteiten geladen`;
++});

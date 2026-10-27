@@ -1,0 +1,13 @@
+use ifcx_project::load_files;
+use ifcx_reference::building_files;
+#[test]
+fn studio_pile_inputs_are_linked_and_synthetic_values_are_explicit() {
+ let p=load_files(building_files().unwrap()).unwrap();
+ let input=&p.nodes["/ground/pile-plan-integration"].attributes["openaec::pilePlanInput"];
+ assert_eq!(input["loads"].as_array().unwrap().len(),36);
+ assert_eq!(input["excludedExistingPiles"],35);
+ for l in input["loads"].as_array().unwrap(){assert_eq!(p.nodes[l["element"].as_str().unwrap()].attributes["openaec::pile"]["status"],"planned");assert!(l["designLoadKn"].as_f64().unwrap()>0.);}
+ assert_eq!(input["cpts"].as_array().unwrap().len(),6);
+ assert_eq!(input["capacities"].as_array().unwrap().len(),108);
+ assert!(input["capacities"].as_array().unwrap().iter().all(|r|r["status"]=="synthetic-integration-test"));
+}

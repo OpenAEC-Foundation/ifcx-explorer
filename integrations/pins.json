@@ -1,0 +1,25 @@
+{
+  "planner": {
+    "url": "https://github.com/OpenAEC-Foundation/open-planner-studio.git",
+    "commit": "17759b9d87e8421b5ea09fe310942625c04c039e",
+    "path": ".studio-dev/planner",
+    "appPath": ".",
+    "port": 5177
+  },
+  "calc": {
+    "url": "https://github.com/OpenAEC-Foundation/open-calc-studio.git",
+    "commit": "056526c81abfe0113918c4a284cf68c13848a7b1",
+    "path": ".studio-dev/calc",
+    "appPath": ".",
+    "port": 5175
+  },
+  "pile": {
+    "url": "https://github.com/OpenAEC-Foundation/pile-plan-studio.git",
+    "commit": "9bed1714a95df56ae84f296943fbcb7da0fd7671",
+    "path": ".studio-dev/pile",
+    "appPath": "apps/pile-plan-studio",
+    "port": 5176,
+    "localSourceRequired": true,
+    "verifiedWasmSha256": "2d65bef9c442fe6d3a6e0a907c473606e83d27d2e550272dc2881ea7309fd028"
+  }
+}

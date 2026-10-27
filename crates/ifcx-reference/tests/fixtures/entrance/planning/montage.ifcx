@@ -1,0 +1,61 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "openaec::activity": {
+          "endExclusive": "2026-10-31",
+          "start": "2026-10-29",
+          "status": "example"
+        },
+        "openaec::label": "Werkvoorbereiding",
+        "openaec::links": [
+          {
+            "relation": "schedules",
+            "target": "/model/beam"
+          },
+          {
+            "relation": "schedules",
+            "target": "/model/column"
+          }
+        ]
+      },
+      "path": "/planning/prepare"
+    },
+    {
+      "attributes": {
+        "openaec::activity": {
+          "endExclusive": "2026-11-04",
+          "predecessor": "/planning/prepare",
+          "start": "2026-11-02",
+          "status": "example"
+        },
+        "openaec::label": "Montage entreeframe",
+        "openaec::links": [
+          {
+            "relation": "schedules",
+            "target": "/model/beam"
+          },
+          {
+            "relation": "schedules",
+            "target": "/model/column"
+          }
+        ]
+      },
+      "path": "/planning/steel"
+    }
+  ],
+  "header": {
+    "author": "OpenAEC Foundation",
+    "dataVersion": "0.1.0",
+    "id": "urn:openaec:reference:planning",
+    "ifcxVersion": "ifcx_alpha",
+    "openaecProfile": "openaec-reference:0.1",
+    "timestamp": "2026-10-26T00:00:00Z"
+  },
+  "imports": [
+    {
+      "uri": "urn:openaec:reference:schema"
+    }
+  ],
+  "schemas": {}
+}

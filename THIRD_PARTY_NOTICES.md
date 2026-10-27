@@ -1,0 +1,44 @@
+# Bronvermelding
+
+## Alpha-schema's
+
+De schema's worden ongewijzigd als vaste bytes meegeleverd in `crates/ifcx-reference/schemas/` en in het gegenereerde voorbeeld. Het manifest bevat hun SHA-256.
+
+- buildingSMART IFC core v5a: <https://ifcx.dev/@standards.buildingsmart.org/ifc/core/ifc@v5a.ifcx>, ID `ifc`.
+- OpenUSD v1 voor IFCX: <https://ifcx.dev/@openusd.org/usd@v1.ifcx>, ID `usd`.
+- IFCCAD-profiel 0.1.0: <https://github.com/OpenAEC-Foundation/ifccad/blob/2c7a4569804bff090b6cb1d894281bbe3f0b143c/schemas/ifccad/ifccad-profile-0.1.0.ifcx>, Mozilla Public License 2.0; tekst in `licenses/IFCCAD-MPL-2.0.txt`. Geen wijzigingen in het overgenomen schema.
+
+De IFC5-ontwikkeling is onderzocht op <https://github.com/buildingSMART/IFC5-development/tree/1a63082ada967c683cfacee2005f8f749c8e1b79>. De nieuwe viewer is eigen code met Three.js; er is geen code uit de officiële IFC5-viewer gekopieerd.
+
+## OpenAEC-Blueprint
+
+De viewer gebruikt het gedeelde webpakket uit **OpenAEC Foundation, OpenAEC-Blueprint**, commit `cff396557c54271815d1de208b2737805ccd98db`:
+<https://github.com/OpenAEC-Foundation/OpenAEC-Blueprint/tree/cff396557c54271815d1de208b2737805ccd98db/web>.
+
+`viewer/public/blueprint/` bevat de ongewijzigde tokens 0.4, component-CSS, font-CSS en fonts; `source.json` vermeldt elk oorspronkelijk pad en SHA-256. De ontwerpmaterialen/webbestanden vallen onder CC BY-SA 4.0; de meegeleverde licentietekst staat in die map. De Rust UI-bibliotheek uit dat project is niet overgenomen. Het eigen `viewer/src/blueprint.css` verbindt de viewerindeling met de gedeelde tokens.
+
+Het compacte OA-appmerk is gebaseerd op de inline SVG uit [`StartSidebar.tsx`](https://github.com/OpenAEC-Foundation/OpenAEC-Blueprint/blob/cff396557c54271815d1de208b2737805ccd98db/style-book/project-templates/Tauri%2BReact/src/components/welcome/StartSidebar.tsx). De afgeronde tegel en OA-letterzetting zijn overgenomen; CSS-variabelen zijn op het webpakket aangesloten. Het leesbare woordmerk is in dezelfde gebundelde Space Grotesk gezet. De oude volledige logo-afbeelding met slogan wordt niet gebruikt. Deze headeraanpassing is onderdeel van de eigen viewer-CSS en behoudt bovenstaande bronvermelding.
+
+Inter, Inter AEC, Space Grotesk, JetBrains Mono, Noto Sans en Noto Sans Symbols worden lokaal uit het Blueprint-fontpakket geladen. Hun OFL-licenties staan naast de fonts. Er zijn geen Google Fonts-aanvragen. B2-iconen of onderzoeksiconen uit Blueprint zijn niet overgenomen. Three.js, Vite en overige codeafhankelijkheden behouden hun eigen pakketlicenties; versies staan in de lockfiles.
+
+## CAD-paneel en conversie
+
+Open CAD Studio is lokaal meegeleverd als bestaande ontwikkelruntime (versie 2026.43), met bronverklaarde commit `aedf475c97463213bd654ae96da8454eb0d7aac9` onder GPL-3.0. De JavaScript-/WASM-bytes zijn ongewijzigd hergebruikt uit de nieuwe Explorer Document-route. De inbeddings-HTML laadt de lokale bridge en verwijdert analytics, ontwikkel-WebSocket, serviceworkerregistratie en PWA-manifest. `viewer/vendor/ocs/manifest.json` bewaart bronverklaringen en hashes van alle gecomprimeerde delen en uitgepakte bestanden. Licenties en herkomst staan naast de assets. Studio-bron: <https://github.com/HakanSeven12/OpenCADStudio/tree/aedf475c97463213bd654ae96da8454eb0d7aac9>.
+
+De aanvullende Explorer Document-WASM is een bestaande lokale IFCCAD-ontwikkelbuild gebaseerd op `f80d7bd84389b9dff5c01befa3e4bccc87f10ee8` (MPL-2.0), OpenCADDocument `8e2d60952880066365caba6597762f89999400dd`, codec `68530d95` en native core `14e6562`. De typed-API-patch, relevante routesource en architectuurinformatie staan onder `viewer/vendor/ocs/document-source`; de volledige bronverklaring staat in het assetmanifest. Deze herkomstregistratie is geen claim van een onafhankelijk herbouwde upstreamrelease. Het paneel gebruikt deze route voor native IFCX-import en selectiemapping, niet de oude DXF-cache.
+
+De drie ongewijzigde IFCCAD-bridgemodules en hun regressietests komen van `OpenAEC-Foundation/ifccad` op `2c7a4569804bff090b6cb1d894281bbe3f0b143c` (MPL-2.0). De native converter gebruikt dezelfde pin. Het standaard maatstijlbestand is daarvan afgeleid; aanpassingen staan in `crates/ifcx-reference/data/dimension-style.NOTICE.md`.
+
+`vendor/opencadcodec` bevat acadrust 0.6.6 op `bd10efc2c54dfe1e6288c5f10486dce9be0d7f32` (MPL-2.0), met uitsluitend de gepubliceerde IFCCAD-patch voor polylinebreedten. De patch, oorspronkelijke bron, tests en licenties zijn opgenomen. Deze compatibiliteitspatch is nodig voor de gepinde converter; lokale externe repositories zijn niet gewijzigd.
+
+## Projectgegevens
+
+Gecureerde feitelijke gegevens zijn gebaseerd op de privé aangeleverde constructieve bijlage. Het oorspronkelijke document, contactgegevens, handtekeningen, scans en andere oorspronkelijke projectbestanden zijn niet opgenomen. Planning en tarieven zijn eigen fictieve voorbeelden. Bron, afleiding en voorbeeldstatus staan in de IFCX-data en het dekkingsrapport.
+
+## BP-21 authoring import
+
+`vendor/opencaddocument` contains OpenCADDocument source at `8e2d60952880066365caba6597762f89999400dd` (MPL-2.0), with the recorded typed IFCCAD API patch already used by the Explorer runtime. Source, patch, license and provenance are included. The separate `compat/bp21-import` authoring utility pins its dependencies in its own lockfile. The BP-21 technical seed derives from private DWG facts; original files, title block and contact data are excluded. Font styles substitute Arial and retain original font names as metadata; no original font files were copied.
+
+## Externe IFCX-kern
+
+De referentie gebruikt `ifcx-core` als externe Cargo git-afhankelijkheid van `OpenAEC-Foundation/ifcx-rs`, commit `35df7389708b8ef7671b38be208118291f8a81fd` op de private compatibiliteitsbranch `ifcx-reference-compat` (MIT OR LGPL-3.0-or-later volgens de upstream crate). De parser-/documentkern is niet in deze repository gekopieerd. De lockfile legt de exacte bron vast.

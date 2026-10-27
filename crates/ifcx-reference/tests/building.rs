@@ -1,0 +1,134 @@
+use ifcx_project::{encode_zip, load_files, load_zip};
+use ifcx_reference::building_files;
+use std::collections::BTreeSet;
+#[test]
+fn full_building_keeps_the_complete_source_inventory_and_real_hierarchy() {
+    let p = load_files(building_files().unwrap()).unwrap();
+    let elements: Vec<_> = p
+        .nodes
+        .values()
+        .filter(|n| n.attributes.contains_key("openaec::element"))
+        .collect();
+    assert_eq!(elements.len(), 2848);
+    assert_eq!(
+        elements
+            .iter()
+            .filter(|n| n.attributes.contains_key("usd::usdgeom::mesh"))
+            .count(),
+        2746
+    );
+    assert_eq!(
+        elements
+            .iter()
+            .filter(|n| n.attributes["openaec::element"]["role"] == "assembly")
+            .count(),
+        102
+    );
+    for (id, height) in [
+        ("ground", 0.),
+        ("first", 3.32),
+        ("roof", 6.9),
+        ("upper-roof", 8.75),
+    ] {
+        assert_eq!(
+            p.nodes[&format!("/storeys/{id}")].attributes["openaec::spatial"]["elevationM"],
+            height
+        );
+    }
+    for (attr, count) in [
+        ("openaec::space", 37),
+        ("openaec::type", 762),
+        ("openaec::material", 69),
+        ("openaec::opening", 321),
+        ("openaec::system", 63),
+    ] {
+        assert_eq!(
+            p.nodes
+                .values()
+                .filter(|n| n.attributes.contains_key(attr))
+                .count(),
+            count,
+            "{attr}"
+        );
+    }
+    assert!(p.warnings.is_empty(), "{:?}", p.warnings);
+}
+#[test]
+fn foundation_keeps_source_piles_and_actual_cpt_profiles() {
+    let p = load_files(building_files().unwrap()).unwrap();
+    for (status, count) in [("planned", 36), ("existing", 35)] {
+        let piles: Vec<_> = p
+            .nodes
+            .values()
+            .filter(|n| {
+                n.attributes
+                    .get("openaec::pile")
+                    .is_some_and(|v| v["status"] == status)
+            })
+            .collect();
+        assert_eq!(piles.len(), count);
+        assert!(piles
+            .iter()
+            .all(|n| n.attributes["bsi::ifc::class"]["code"] == "IfcPile"));
+    }
+    assert_eq!(
+        p.nodes
+            .values()
+            .filter(|n| n.attributes.contains_key("openaec::sounding"))
+            .count(),
+        6
+    );
+    assert_eq!(
+        p.nodes["/ground/sounding-4"].attributes["openaec::sounding"]["groundElevationM"],
+        1.94
+    );
+    assert!(
+        p.nodes["/ground/sounding-1"].attributes["openaec::sounding"]["samples"]
+            .as_array()
+            .unwrap()
+            .len()
+            > 1000
+    );
+}
+#[test]
+fn domains_cover_physical_leaves_without_billing_assemblies_or_existing_piles() {
+    let p = load_files(building_files().unwrap()).unwrap();
+    let mut billed = BTreeSet::new();
+    for link in p.links.iter().filter(|l| l.relation == "costs") {
+        assert!(
+            billed.insert(&link.target),
+            "duplicate estimate for {}",
+            link.target
+        );
+        let element = &p.nodes[&link.target].attributes["openaec::element"];
+        assert_ne!(element["role"], "assembly");
+        assert_ne!(element["phase"], "existing");
+    }
+    assert!(billed.len() > 2000);
+    let drawings: Vec<_> = p
+        .nodes
+        .values()
+        .filter(|n| n.attributes.contains_key("openaec::drawing"))
+        .collect();
+    assert!(drawings.len() >= 4);
+    assert!(p
+        .nodes
+        .values()
+        .any(|n| n.attributes.contains_key("openaec::formula")));
+    assert!(p
+        .nodes
+        .values()
+        .any(|n| n.attributes.contains_key("openaec::analysisMember")));
+}
+#[test]
+fn full_project_is_reproducible_and_packaged_without_private_documents() {
+    let files = building_files().unwrap();
+    assert_eq!(files, building_files().unwrap());
+    assert!(files
+        .keys()
+        .all(|p| p == "manifest.json" || p.ends_with(".ifcx")));
+    let p = load_files(files.clone()).unwrap();
+    let zip = encode_zip(&files).unwrap();
+    assert_eq!(load_zip(&zip).unwrap().nodes.len(), p.nodes.len());
+    assert!(zip.len() < 64 * 1024 * 1024);
+}

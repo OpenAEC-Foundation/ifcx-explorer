@@ -1,0 +1,17 @@
+[package]
+name = "ifcx-project"
+description = "Experimental offline OpenAEC IFCX project packages"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ifcx-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+sha2 = "0.10.9"
+zip = { version = "2.4.2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,149 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "ifccad::drawing": {
+          "lengthUnit": "mm",
+          "nextBlockId": 1,
+          "nextEntityId": 3,
+          "nextLayerId": 1,
+          "nextLayoutId": 2,
+          "nextLinePatternId": 1,
+          "nextModelWindowId": 1,
+          "nextSymbolSourceId": 1,
+          "nextUcsId": 1,
+          "profileVersion": "0.1.0"
+        }
+      },
+      "children": {
+        "layer0": "/cad/d1/layer/0",
+        "linePattern0": "/cad/d1/linePattern/0",
+        "model": "/cad/d1/layout/1"
+      },
+      "path": "/cad/d1"
+    },
+    {
+      "attributes": {
+        "ifccad::layout": {
+          "kind": "Model",
+          "tabIndex": 0
+        }
+      },
+      "children": {
+        "0": "/cad/d1/e1",
+        "1": "/cad/d1/e2"
+      },
+      "path": "/cad/d1/layout/1"
+    },
+    {
+      "attributes": {
+        "ifccad::layer": {
+          "appearance": {
+            "color": {
+              "rgb": [
+                54,
+                54,
+                62
+              ]
+            },
+            "linePattern": "/cad/d1/linePattern/0",
+            "lineWeight": 0.25,
+            "opacity": 1
+          },
+          "name": "0"
+        }
+      },
+      "path": "/cad/d1/layer/0"
+    },
+    {
+      "attributes": {
+        "ifccad::linePattern": {
+          "name": "Continuous",
+          "pattern": []
+        }
+      },
+      "path": "/cad/d1/linePattern/0"
+    },
+    {
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::lineSegment": {
+          "end": [
+            5200,
+            0,
+            0
+          ],
+          "start": [
+            0,
+            0,
+            0
+          ]
+        },
+        "openaec::label": "Entree beam",
+        "openaec::links": [
+          {
+            "relation": "depicts",
+            "target": "/model/beam"
+          }
+        ],
+        "openaec::provenance": {
+          "note": "Schematische projectie uit bronknopen; geen originele tekening.",
+          "source": "/sources/structure",
+          "status": "derived"
+        }
+      },
+      "path": "/cad/d1/e1"
+    },
+    {
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::geom::lineSegment": {
+          "end": [
+            5200,
+            0,
+            0
+          ],
+          "start": [
+            5200,
+            -2700,
+            0
+          ]
+        },
+        "openaec::label": "Entree column",
+        "openaec::links": [
+          {
+            "relation": "depicts",
+            "target": "/model/column"
+          }
+        ],
+        "openaec::provenance": {
+          "note": "Schematische projectie uit bronknopen; geen originele tekening.",
+          "source": "/sources/structure",
+          "status": "derived"
+        }
+      },
+      "path": "/cad/d1/e2"
+    }
+  ],
+  "header": {
+    "author": "OpenAEC Foundation",
+    "dataVersion": "0.1.0",
+    "id": "urn:openaec:reference:drawing",
+    "ifcxVersion": "ifcx_alpha",
+    "openaecProfile": "openaec-reference:0.1",
+    "timestamp": "2026-10-26T00:00:00Z"
+  },
+  "imports": [
+    {
+      "uri": "urn:example:ifccad:0.1.0"
+    },
+    {
+      "uri": "urn:openaec:reference:schema"
+    }
+  ],
+  "schemas": {}
+}

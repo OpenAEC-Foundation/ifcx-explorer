@@ -1,0 +1,131 @@
+diff --git a/src/ifcx/mod.rs b/src/ifcx/mod.rs
+index 98fca70..bcbdbef 100644
+--- a/src/ifcx/mod.rs
++++ b/src/ifcx/mod.rs
+@@ -142,6 +142,20 @@ fn settle(value: f64) -> f64 {
+ 
+ pub struct Ifcx;
+ 
++/// A logical native import and its explicit native entity to CAD handle map.
++pub struct IfccadImportOutcome {
++    pub document: Document,
++    pub losses: Vec<Loss>,
++    pub entity_handles: BTreeMap<u64, Handle>,
++}
++
++/// A logical native export and its explicit CAD handle to native entity map.
++pub struct IfccadExportOutcome {
++    pub drawing: IfccadDocument,
++    pub losses: Vec<Loss>,
++    pub entity_ids: BTreeMap<Handle, u64>,
++}
++
+ impl Format for Ifcx {
+     fn name(&self) -> &str {
+         "IFCX"
+@@ -153,6 +167,22 @@ impl Format for Ifcx {
+ 
+     fn read(&self, bytes: &[u8]) -> Result<(Document, Vec<Loss>), Error> {
+         let drawing = load_ifccad_bytes(bytes, Default::default())?.into_document();
++        let outcome = self.import_ifccad(&drawing)?;
++        Ok((outcome.document, outcome.losses))
++    }
++
++    fn write(&self, document: &Document) -> Result<(Vec<u8>, Vec<Loss>), Error> {
++        let outcome = self.export_ifccad(document)?;
++        let encoded = encode_ifccad_document(&outcome.drawing)?;
++        Ok((encoded.bytes().to_vec(), outcome.losses))
++    }
++}
++
++impl Ifcx {
++    /// Convert a validated logical model without serializing IFCX first.
++    /// This uses exactly the same mapping as the file reader.
++    pub fn import_ifccad(&self, drawing: &IfccadDocument) -> Result<IfccadImportOutcome, Error> {
++        ifccad::validate_ifccad_document(drawing)?;
+         let mut losses = Losses::default();
+         let mut document = Document::new();
+         document.header.insertion_units = unit_code(&drawing.length_unit);
+@@ -264,10 +294,15 @@ impl Format for Ifcx {
+         }
+         layout::finish(&drawing, &mut document, &names, &papers, &handles)?;
+         dimension::associations_in(&drawing, &mut document, &handles);
+-        Ok((document, losses.into_vec()))
++        Ok(IfccadImportOutcome {
++            document,
++            losses: losses.into_vec(),
++            entity_handles: handles.into_iter().collect(),
++        })
+     }
+ 
+-    fn write(&self, document: &Document) -> Result<(Vec<u8>, Vec<Loss>), Error> {
++    /// Convert to a logical model using the same mapping as the file writer.
++    pub fn export_ifccad(&self, document: &Document) -> Result<IfccadExportOutcome, Error> {
+         let mut drawing =
+             load_ifccad_bytes(TEMPLATE.as_bytes(), Default::default())?.into_document();
+         let info = &document.summary_info;
+@@ -337,8 +372,12 @@ impl Format for Ifcx {
+             dimension::link_associations(entities, ids, &writer.dimension_sources);
+         }
+ 
+-        let encoded = encode_ifccad_document(&writer.drawing)?;
+-        Ok((encoded.bytes().to_vec(), writer.losses.into_vec()))
++        ifccad::validate_ifccad_document(&writer.drawing)?;
++        Ok(IfccadExportOutcome {
++            drawing: writer.drawing,
++            losses: writer.losses.into_vec(),
++            entity_ids: writer.entity_ids.into_iter().collect(),
++        })
+     }
+ }
+ 
+diff --git a/src/lib.rs b/src/lib.rs
+index c20ea51..8dc50f6 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -18,7 +18,7 @@ pub use acadrust;
+ pub use acadrust::*;
+ pub use format::{snap, Dwg, Dxf, Error, Format, Loss};
+ #[cfg(feature = "ifcx")]
+-pub use ifcx::Ifcx;
++pub use ifcx::{IfccadExportOutcome, IfccadImportOutcome, Ifcx};
+ pub use placement::Placement;
+ pub use read::{DwgReader, DxfReader};
+ 
+diff --git a/tests/typed_ifccad.rs b/tests/typed_ifccad.rs
+new file mode 100644
+--- /dev/null
++++ b/tests/typed_ifccad.rs
+@@ -0,0 +1,32 @@
++#![cfg(feature = "ifcx")]
++use opencaddocument::{entities::Line, types::Vector3, Document, Format, Ifcx};
++
++#[test]
++fn typed_mapping_matches_file_mapping_and_reports_real_entity_handles() {
++    let mut source = Document::new();
++    let handle = source
++        .add_entity(opencaddocument::EntityType::Line(Line::from_points(
++            Vector3::new(1.0, 2.0, 0.0),
++            Vector3::new(4.0, 5.0, 0.0),
++        )))
++        .unwrap();
++    let native = Ifcx.export_ifccad(&source).unwrap();
++    let id = native.entity_ids[&handle];
++    let imported = Ifcx.import_ifccad(&native.drawing).unwrap();
++    assert!(imported
++        .document
++        .get_entity(imported.entity_handles[&id])
++        .is_some());
++    let (bytes, _) = Ifcx.write(&source).unwrap();
++    let (file, _) = Ifcx.read(&bytes).unwrap();
++    assert_eq!(file, imported.document);
++    let encoded = ifccad::encode_ifccad_document(&native.drawing).unwrap();
++    ifccad::load_ifccad_bytes(encoded.bytes(), Default::default()).unwrap();
++}
++
++#[test]
++fn typed_import_rejects_invalid_native_model_before_mapping() {
++    let mut native = Ifcx.export_ifccad(&Document::new()).unwrap().drawing;
++    native.length_unit = "invalid".into();
++    assert!(Ifcx.import_ifccad(&native).is_err());
++}

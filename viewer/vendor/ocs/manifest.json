@@ -1,0 +1,455 @@
+{
+  "repository": "https://github.com/HakanSeven12/OpenCADStudio",
+  "commit": "aedf475c97463213bd654ae96da8454eb0d7aac9",
+  "bridgeRepository": "https://github.com/OpenAEC-Foundation/ifccad",
+  "bridgeCommit": "2c7a4569804bff090b6cb1d894281bbe3f0b143c",
+  "files": [
+    {
+      "path": "discussions.json",
+      "bytes": 1175,
+      "sha256": "9e50c7787e12481ca862fee03bb46ed34d152b6575938f3c6b6886c4e5778278",
+      "parts": [
+        {
+          "path": "discussions.json.part000.gz",
+          "sha256": "d889351e930b245b0e9bdd1183afa91966e652a9f8655d767f5cc3bf232b5555"
+        }
+      ]
+    },
+    {
+      "path": "fonts/arabic.ttf",
+      "bytes": 220084,
+      "sha256": "db48ee15affac605c3d59625549f2833f539cd8e8b03cc5dd68b72aa74f47bfb",
+      "parts": [
+        {
+          "path": "fonts/arabic.ttf.part000.gz",
+          "sha256": "5b3a47fca77ef3dc17e96a347058634652b263ac039eaf00f2f1d7a589199df8"
+        }
+      ]
+    },
+    {
+      "path": "fonts/armenian.ttf",
+      "bytes": 117328,
+      "sha256": "884611894c1b25bda08e14ad4b4ddbef6b6d97e2c144534cc90ffbcacd4059cf",
+      "parts": [
+        {
+          "path": "fonts/armenian.ttf.part000.gz",
+          "sha256": "ed8975e2f045331eaa60af273a314ceaba7f9eb72f69019365d3025557af0780"
+        }
+      ]
+    },
+    {
+      "path": "fonts/chinese.ttf",
+      "bytes": 10300244,
+      "sha256": "2a9b215b78b83f16b419a94cabddc8691a62426939a1892c0949fc143ebc188d",
+      "parts": [
+        {
+          "path": "fonts/chinese.ttf.part000.gz",
+          "sha256": "1d2c8b153030fbe1d47583e7f4207667f647644298e77394998a13d59784c702"
+        }
+      ]
+    },
+    {
+      "path": "fonts/cyrillic.ttf",
+      "bytes": 159008,
+      "sha256": "e3deb8c95efd555f894529375f4f465cb835690ca545eb1334e42a7e6339f2a6",
+      "parts": [
+        {
+          "path": "fonts/cyrillic.ttf.part000.gz",
+          "sha256": "359efbaa6188a8a788ed366a09edc73f549ebec9f83bc82e29aafe58bb5f2b55"
+        }
+      ]
+    },
+    {
+      "path": "fonts/devanagari.ttf",
+      "bytes": 274256,
+      "sha256": "32b354203022d79c02cc27598a959df93a0162ccad3f355c0478def96c64e790",
+      "parts": [
+        {
+          "path": "fonts/devanagari.ttf.part000.gz",
+          "sha256": "0ec82eb6a6f41b1994d16dc43c2692abbb1d174917ea01348bb6d7e283b3c051"
+        }
+      ]
+    },
+    {
+      "path": "fonts/generate.sh",
+      "bytes": 4641,
+      "sha256": "0333fdde72af578683a2c473653d4cfba85dd472c71483106f97daa230a1db71",
+      "parts": [
+        {
+          "path": "fonts/generate.sh.part000.gz",
+          "sha256": "446a7a74b2af47844e97325ae05810767ba5cc25716437fb7cda021176632113"
+        }
+      ]
+    },
+    {
+      "path": "fonts/georgian.ttf",
+      "bytes": 130588,
+      "sha256": "91b96d74a60df0753ed71b6ae7103ff3167ba675cf959a723586dcdfc82f6a70",
+      "parts": [
+        {
+          "path": "fonts/georgian.ttf.part000.gz",
+          "sha256": "c1ae1755434f80d4611dfd426569c72b6af0d81867170700111a8cf8ddce5e89"
+        }
+      ]
+    },
+    {
+      "path": "fonts/greek.ttf",
+      "bytes": 149956,
+      "sha256": "55f7a19d4accc1bc724c7d3e71e023a0ebe41fe98f1a4d8be526b57db0775d15",
+      "parts": [
+        {
+          "path": "fonts/greek.ttf.part000.gz",
+          "sha256": "091b1a3118d66bf2268d01196a323495c97f41165a20c4e8f83d9d0cdb815471"
+        }
+      ]
+    },
+    {
+      "path": "fonts/hebrew.ttf",
+      "bytes": 114824,
+      "sha256": "17b19add393ca3f82a5a0e31df2f9e2a781d208f5f713addb7c1904cd750d0dc",
+      "parts": [
+        {
+          "path": "fonts/hebrew.ttf.part000.gz",
+          "sha256": "ef524ca66e7f65e5c4a0610bff165e3f6ab5a04908651a8a0cd9a74b51d6bb61"
+        }
+      ]
+    },
+    {
+      "path": "fonts/japanese.ttf",
+      "bytes": 10536896,
+      "sha256": "ac51fec9b461855a09f9cda81873511950d881ae55a64421d27917322c4d8d04",
+      "parts": [
+        {
+          "path": "fonts/japanese.ttf.part000.gz",
+          "sha256": "2c6991efc0f0db35bddcaeceb96c55af4f1e1b30ae5fae806e94bd255290c598"
+        }
+      ]
+    },
+    {
+      "path": "fonts/korean.ttf",
+      "bytes": 1797468,
+      "sha256": "8ee3cee3f50b323f988481b91ce34492bad0e56d3b900b7f37bd73567c44e58b",
+      "parts": [
+        {
+          "path": "fonts/korean.ttf.part000.gz",
+          "sha256": "889a50f85f7f79fce2ab6649046d1e227d27f8b900ace80ee7c70a4075b2944e"
+        }
+      ]
+    },
+    {
+      "path": "fonts/lao.ttf",
+      "bytes": 120272,
+      "sha256": "f5babca90faa4001803d67a8ee6f13cac7a563c45fad7f2960467624360e0644",
+      "parts": [
+        {
+          "path": "fonts/lao.ttf.part000.gz",
+          "sha256": "7f2e3a9d6518980e5f4256e4957f1a6b60fa70e0c94e2dc21515e5847f051ee7"
+        }
+      ]
+    },
+    {
+      "path": "fonts/latin.ttf",
+      "bytes": 106376,
+      "sha256": "c87019810a9f4f4172fc974eb65bb8899f1fdd8ded9f44914a32a4d317c01f90",
+      "parts": [
+        {
+          "path": "fonts/latin.ttf.part000.gz",
+          "sha256": "78fd1c41ff808af84e1b31b8b853f2f376debc68715aaf223f2f909e18dfd757"
+        }
+      ]
+    },
+    {
+      "path": "fonts/OFL.txt",
+      "bytes": 5029,
+      "sha256": "9be65bbf38e7f3ed5674dfeaf95d8b6d8deaef0017305c0daf5e3cc4f2ab9e20",
+      "parts": [
+        {
+          "path": "fonts/OFL.txt.part000.gz",
+          "sha256": "abfa52bc7ecd8a1070c3c0f466b274d56707d04c459bbdd8f878423406bdd77e"
+        }
+      ]
+    },
+    {
+      "path": "fonts/thai.ttf",
+      "bytes": 118744,
+      "sha256": "f3c7fbb5f1680b7e01c3619a881db8ef725d03b8a57192eaab29de4c6779f259",
+      "parts": [
+        {
+          "path": "fonts/thai.ttf.part000.gz",
+          "sha256": "412545150d25d51e777232d9ea0112dae570a97984c5b58f99605b5d5b266612"
+        }
+      ]
+    },
+    {
+      "path": "fonts/traditional_chinese.ttf",
+      "bytes": 10304628,
+      "sha256": "e065bd066732eb2a1ad0c2fc72a111b1dc208ca6b074c32a57191fc5772b7b7e",
+      "parts": [
+        {
+          "path": "fonts/traditional_chinese.ttf.part000.gz",
+          "sha256": "67471e4b6338f696d224a0f7bbf8e8d388782da0465b65047209a9ab0f401ba5"
+        }
+      ]
+    },
+    {
+      "path": "index.html",
+      "bytes": 4914,
+      "sha256": "9636c220206e34dfab6355a4534d342578763381d72403c49c64e02ba3cb27d7",
+      "parts": [
+        {
+          "path": "index.html.part000.gz",
+          "sha256": "1fc0b1feb3193a01b321064bfb5df84b9df2b65f2fe8fdccf4a63b69d7148132"
+        }
+      ]
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "parts": [
+        {
+          "path": "LICENSE.part000.gz",
+          "sha256": "600ade280c68ea46fd5ab10ab8e7362689025f61b8bac90242ae792e80db769f"
+        }
+      ]
+    },
+    {
+      "path": "locale-labels.json",
+      "bytes": 2182,
+      "sha256": "7836f451ed61c76ea973a672571910184acbca9effabff8eaceb9be641d9300e",
+      "parts": [
+        {
+          "path": "locale-labels.json.part000.gz",
+          "sha256": "490a43d4654791262f199b9fe15282c4ca5c070ee959079d5e077f493c7d7026"
+        }
+      ]
+    },
+    {
+      "path": "logo-45c33c4b340416d6.svg",
+      "bytes": 3772,
+      "sha256": "a83164a0598ef58f9c7eda5470fcecd5df86bab1d9b9bed568a2dcabc9b87cc8",
+      "parts": [
+        {
+          "path": "logo-45c33c4b340416d6.svg.part000.gz",
+          "sha256": "09787857ba5be2b83ddc87f2bf57e1f8d1c11ea7fea606f4def4d61269e7a5ff"
+        }
+      ]
+    },
+    {
+      "path": "logo.svg",
+      "bytes": 3772,
+      "sha256": "a83164a0598ef58f9c7eda5470fcecd5df86bab1d9b9bed568a2dcabc9b87cc8",
+      "parts": [
+        {
+          "path": "logo.svg.part000.gz",
+          "sha256": "09787857ba5be2b83ddc87f2bf57e1f8d1c11ea7fea606f4def4d61269e7a5ff"
+        }
+      ]
+    },
+    {
+      "path": "ocs-control.js",
+      "bytes": 2899,
+      "sha256": "58d4b6bc3ad63f13275f70762b5184e47010fe6e1123c28fc0894854d6067cf5",
+      "parts": [
+        {
+          "path": "ocs-control.js.part000.gz",
+          "sha256": "6baa6128a29f00907b4803aa76bb41c2c70d6de56170f4196274c3b535efeb0d"
+        }
+      ]
+    },
+    {
+      "path": "ocs-parse-worker.js",
+      "bytes": 1744,
+      "sha256": "14ac8c2ef7bc00565644746f9045ead973c65b949e4f137a489528872ae6aee8",
+      "parts": [
+        {
+          "path": "ocs-parse-worker.js.part000.gz",
+          "sha256": "628e6db08042707be8b52e471691cd153224ac0cfea975362eaa9a3aecd81012"
+        }
+      ]
+    },
+    {
+      "path": "OpenCADStudio-1e5be84aa577cff0_bg.wasm",
+      "bytes": 248368705,
+      "sha256": "4b0dd65b38b6f5cbe5684431a27ed32c3bbc7cb533e75234a040b5f7ea3cd025",
+      "parts": [
+        {
+          "path": "OpenCADStudio-1e5be84aa577cff0_bg.wasm.part000.gz",
+          "sha256": "b10b1cef650269d241c0ae0e2d926fd92f7021f680c787b21fec3bb3235b3b09"
+        },
+        {
+          "path": "OpenCADStudio-1e5be84aa577cff0_bg.wasm.part001.gz",
+          "sha256": "649febaf01b770392e6ec6afe5349447631378300fe12a3f6476650f772ed3da"
+        },
+        {
+          "path": "OpenCADStudio-1e5be84aa577cff0_bg.wasm.part002.gz",
+          "sha256": "e58c65c577e5b9d6a830297add7d2827fbf34e90c7e4e9045782545a5df896ee"
+        }
+      ]
+    },
+    {
+      "path": "OpenCADStudio-c8d3241dd5de3834.js",
+      "bytes": 186714,
+      "sha256": "e88e42fc520f1be5c721b0ee83a787cd1f12628a5292ab77fda3d375fdb326b0",
+      "parts": [
+        {
+          "path": "OpenCADStudio-c8d3241dd5de3834.js.part000.gz",
+          "sha256": "fc792c9c316798055dafe82e5b17e918412542a5526dc447a38778738c3be278"
+        }
+      ]
+    },
+    {
+      "path": "snippets/OpenCADStudio-fa5af47005f3076e/web/clipboard.js",
+      "bytes": 970,
+      "sha256": "2645337a10a3d77da5ebde0177aabdb37ec0c691c6650b8b3d5ecb2b53cfedc1",
+      "parts": [
+        {
+          "path": "snippets/OpenCADStudio-fa5af47005f3076e/web/clipboard.js.part000.gz",
+          "sha256": "a8ce6cb471ddcddfe7ebcafdafdb354f9de90a31b5fda1187b9007da63b764e1"
+        }
+      ]
+    },
+    {
+      "path": "videos.json",
+      "bytes": 522,
+      "sha256": "9b64cc4d900baba9cd76f44af1e5dd442977cbb5d2a025d75fd9015f68792cc1",
+      "parts": [
+        {
+          "path": "videos.json.part000.gz",
+          "sha256": "77e61e1718405b695c310c49ead642fe415be034ba0c82721ccae88d767b6ac7"
+        }
+      ]
+    },
+    {
+      "path": "worker_pkg/ocs_web_worker.d.ts",
+      "bytes": 2953,
+      "sha256": "b3f82c6b10f920d41fd6b7195d0502cb1bce9f476e549b955d7179f6b8c53ca9",
+      "parts": [
+        {
+          "path": "worker_pkg/ocs_web_worker.d.ts.part000.gz",
+          "sha256": "985421021dc8203d23226143266b015af446500be2c270a0bc15e021c8ed7d19"
+        }
+      ]
+    },
+    {
+      "path": "worker_pkg/ocs_web_worker.js",
+      "bytes": 13354,
+      "sha256": "9182a6b503b2dc77144ee076d60e4642a10790ce47be7db0932bf22d40849eeb",
+      "parts": [
+        {
+          "path": "worker_pkg/ocs_web_worker.js.part000.gz",
+          "sha256": "22d06b46595021bc036ab770c041daa803b4d4f0c3173d4fc7357ac67cef7116"
+        }
+      ]
+    },
+    {
+      "path": "worker_pkg/ocs_web_worker_bg.wasm",
+      "bytes": 20186023,
+      "sha256": "b5afe42171159f652f310233946ca80224ee5370dc581c17e2a9ab2ba28bc420",
+      "parts": [
+        {
+          "path": "worker_pkg/ocs_web_worker_bg.wasm.part000.gz",
+          "sha256": "ac2ea1e16e5477df78f2c3b47abb8e7675e70d70f5c17fdcc2c158e4b852ad75"
+        }
+      ]
+    },
+    {
+      "path": "worker_pkg/ocs_web_worker_bg.wasm.d.ts",
+      "bytes": 847,
+      "sha256": "a596cf4fe0a1dcbe62a82906f6fba04d001dac34f31012e776ade33dfb02ec74",
+      "parts": [
+        {
+          "path": "worker_pkg/ocs_web_worker_bg.wasm.d.ts.part000.gz",
+          "sha256": "7d10f532bb4f98298d8aa2451c62ea106a9db92d4b8eb41b94ba8f0ae8ef1286"
+        }
+      ]
+    },
+    {
+      "path": "document/browser.js",
+      "bytes": 15247,
+      "sha256": "14b382d7fa1b129ae6a7f9b12b629de386713978020c8d0e3f24ba036c478624",
+      "parts": [
+        {
+          "path": "document/browser.js.part000.gz",
+          "sha256": "88ce5888bce011f579961b41071aa373f06557e28c9add0a293b6a91e57ad0e3"
+        }
+      ]
+    },
+    {
+      "path": "document/browser_bg.wasm",
+      "bytes": 18844620,
+      "sha256": "ce10e1e3d8e3042041cebe35612ce49e7a51b24f26a5fa20ec33bd9ce2d47e41",
+      "parts": [
+        {
+          "path": "document/browser_bg.wasm.part000.gz",
+          "sha256": "3c1a27140ad25a1e10e390bcbc89678174bc189eefd6aae67ba50c8c70940270"
+        }
+      ]
+    },
+    {
+      "path": "document/browser.d.ts",
+      "bytes": 3780,
+      "sha256": "3a8ac48058f9abf4133e42208979633a0eed6105f39885622d32d8d606fab669",
+      "parts": [
+        {
+          "path": "document/browser.d.ts.part000.gz",
+          "sha256": "3b5c86ff1b2a6e0a6ff6075eac6a147b83d299373d235034fcb90b0a37aa1f84"
+        }
+      ]
+    },
+    {
+      "path": "document/browser_bg.wasm.d.ts",
+      "bytes": 2070,
+      "sha256": "04e09a00f6b5788289ffa85f88638f761884bf18c54c7f333a8ed5af1d070aba",
+      "parts": [
+        {
+          "path": "document/browser_bg.wasm.d.ts.part000.gz",
+          "sha256": "fb7a20aed0a76716b282353e60a4deb11059a343181ca63767f38ac94c5b4cc6"
+        }
+      ]
+    },
+    {
+      "path": "document/LICENSE",
+      "bytes": 17175,
+      "sha256": "631eed01d0f126eeb2738fc6a1ab012cba6614be5dd14b8000cc50bcc04284f1",
+      "parts": [
+        {
+          "path": "document/LICENSE.part000.gz",
+          "sha256": "5d77a8dbe140472d467beef654f787dec2851dc2c096783eb1c02bd7d0a4fdd7"
+        }
+      ]
+    }
+  ],
+  "bridge": [
+    {
+      "path": "ocs-messages.mjs",
+      "sha256": "9b6fbe0c849d6f15e9f6246a12e482a2560194752c8f641dd3935986fd4a7b90"
+    },
+    {
+      "path": "ocs-bridge.mjs",
+      "sha256": "ce2421abc14474fdc47b1e6491a9d6b24e886253f3bd39bb28926897daf331b3"
+    },
+    {
+      "path": "ocs-selection.mjs",
+      "sha256": "d6c6b8d629c6fc2a5eb925262f6ccc86f83bf5cc81008512e59772a8a3649ee1"
+    }
+  ],
+  "documentRoute": {
+    "tag": "main",
+    "commit": "aedf475c97463213bd654ae96da8454eb0d7aac9",
+    "repository": "https://github.com/HakanSeven12/OpenCADStudio",
+    "documentCommit": "8e2d60952880066365caba6597762f89999400dd",
+    "codecCommit": "68530d95",
+    "nativeCoreCommit": "14e6562",
+    "explorerCore": "local-workspace-2026.44.0",
+    "explorerDocumentPatch": "patches/opencaddocument/0001-typed-ifccad-api.patch"
+  },
+  "htmlChanges": [
+    "remove analytics loader",
+    "remove service worker registration",
+    "remove Trunk dev websocket reload",
+    "remove PWA manifest link",
+    "load local existing selection bridge"
+  ],
+  "documentBundle": "prebuilt local Explorer Document snapshot; file hashes identify exact bytes, not an independently rebuilt upstream release"
+}

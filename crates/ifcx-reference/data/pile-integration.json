@@ -1,0 +1,1337 @@
+{
+  "version": 1,
+  "status": "synthetic-integration-test",
+  "warning": "TESTPROJECT: draagkracht fictief; sonderingsplaatsing indicatief. Geen funderingsadvies.",
+  "loads": [
+    {
+      "number": 1,
+      "element": "/elements/94c7bafa344655c2af388723537f0d93",
+      "xMm": 670.0,
+      "yMm": -40630.0,
+      "designLoadKn": 292,
+      "tipNapM": -20.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 2,
+      "element": "/elements/92d7994dc7f654e4b2b392fedd3d30e6",
+      "xMm": 670.0,
+      "yMm": -37030.0,
+      "designLoadKn": 353,
+      "tipNapM": -21.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 3,
+      "element": "/elements/f34db552f3d95cc1b354c204351c4459",
+      "xMm": 670.0,
+      "yMm": -33430.0,
+      "designLoadKn": 342,
+      "tipNapM": -22.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 4,
+      "element": "/elements/7dd6226d68fd5916873ac528e8c90307",
+      "xMm": 1027.0,
+      "yMm": -29080.0,
+      "designLoadKn": 228,
+      "tipNapM": -20.5,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 5,
+      "element": "/elements/5e60f41a8373502bb108705a49ae9990",
+      "xMm": 1400.423,
+      "yMm": -25263.543,
+      "designLoadKn": 263,
+      "tipNapM": -21.5,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 6,
+      "element": "/elements/94e832e76da0542ca2760e4fda2185a1",
+      "xMm": 1464.293,
+      "yMm": -23732.241,
+      "designLoadKn": 140,
+      "tipNapM": -18.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 7,
+      "element": "/elements/f5c5dfdfde885d0786dd6b29780ab65d",
+      "xMm": 2870.0,
+      "yMm": -32650.0,
+      "designLoadKn": 251,
+      "tipNapM": -21.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 8,
+      "element": "/elements/f7d1099ea3d75d30b583bc2d1deb0398",
+      "xMm": 4020.0,
+      "yMm": -22630.0,
+      "designLoadKn": 371,
+      "tipNapM": -22.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 9,
+      "element": "/elements/0bc66287b20b5343bd790112366eb3d6",
+      "xMm": 4870.0,
+      "yMm": -41230.0,
+      "designLoadKn": 275,
+      "tipNapM": -20.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 10,
+      "element": "/elements/0b6a8202a695544eb8c93fe7f34d805f",
+      "xMm": 5170.0,
+      "yMm": -25350.0,
+      "designLoadKn": 360,
+      "tipNapM": -22.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 11,
+      "element": "/elements/bb32b9e0664b5ed18ce6282c3b8e3cbb",
+      "xMm": 5470.0,
+      "yMm": -32650.0,
+      "designLoadKn": 238,
+      "tipNapM": -21.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 12,
+      "element": "/elements/d01214a9b7a359a6972a25c9722b1e6b",
+      "xMm": 7650.0,
+      "yMm": -40030.0,
+      "designLoadKn": 347,
+      "tipNapM": -22.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 13,
+      "element": "/elements/4e459a92aef051968678346975242488",
+      "xMm": 7650.0,
+      "yMm": -38230.0,
+      "designLoadKn": 291,
+      "tipNapM": -22.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 14,
+      "element": "/elements/79264f77506a5ec0a4bec0535fb543dd",
+      "xMm": 7650.0,
+      "yMm": -36430.0,
+      "designLoadKn": 310,
+      "tipNapM": -22.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 15,
+      "element": "/elements/f4a69f06daf3580fb96ae6555547f99c",
+      "xMm": 7650.0,
+      "yMm": -34590.0,
+      "designLoadKn": 361,
+      "tipNapM": -22.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 16,
+      "element": "/elements/7426d16872d65f709a0df1801a406a3a",
+      "xMm": 7650.0,
+      "yMm": -32650.0,
+      "designLoadKn": 370,
+      "tipNapM": -22.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 17,
+      "element": "/elements/a7d2f508a18e59b19f463d370d306027",
+      "xMm": 7650.0,
+      "yMm": -30630.0,
+      "designLoadKn": 357,
+      "tipNapM": -22.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 18,
+      "element": "/elements/ff3dcbb655ce515e904a7add50ced3d2",
+      "xMm": 7650.0,
+      "yMm": -27430.0,
+      "designLoadKn": 318,
+      "tipNapM": -21.5,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 19,
+      "element": "/elements/9393ac2752f755278d297af9f9b2daed",
+      "xMm": 7650.0,
+      "yMm": -24230.0,
+      "designLoadKn": 301,
+      "tipNapM": -21.5,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 20,
+      "element": "/elements/248ed61de6ad521b96ef5afbdbe48401",
+      "xMm": 7650.0,
+      "yMm": -21530.0,
+      "designLoadKn": 314,
+      "tipNapM": -21.5,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 21,
+      "element": "/elements/5227a806dc8a59c5bd716c572cbd7dff",
+      "xMm": 9930.0,
+      "yMm": -27030.0,
+      "designLoadKn": 161,
+      "tipNapM": -18.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 22,
+      "element": "/elements/628f36d10b5c58f6bfdf7b1ea9ea7416",
+      "xMm": 9930.0,
+      "yMm": -23030.0,
+      "designLoadKn": 132,
+      "tipNapM": -18.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 23,
+      "element": "/elements/58a87cb159c25e14947a472c54bddb64",
+      "xMm": 10470.0,
+      "yMm": -41230.0,
+      "designLoadKn": 303,
+      "tipNapM": -20.5,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 24,
+      "element": "/elements/90d1d33e7bd05e36ba93e49152085bbe",
+      "xMm": 11070.0,
+      "yMm": -34590.0,
+      "designLoadKn": 253,
+      "tipNapM": -21.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 25,
+      "element": "/elements/9a183eb1466750a4a484e626a5643e5b",
+      "xMm": 11870.0,
+      "yMm": -29540.0,
+      "designLoadKn": 310,
+      "tipNapM": -21.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 26,
+      "element": "/elements/5a70da8a93d755aa913d16101fe712dc",
+      "xMm": 13950.0,
+      "yMm": -40030.0,
+      "designLoadKn": 374,
+      "tipNapM": -21.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 27,
+      "element": "/elements/626bf38b46805ad88bc179875ae2ab1e",
+      "xMm": 13950.0,
+      "yMm": -37780.0,
+      "designLoadKn": 339,
+      "tipNapM": -21.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 28,
+      "element": "/elements/63e472f4d3e4511aa943995a230fcb34",
+      "xMm": 13950.0,
+      "yMm": -35530.0,
+      "designLoadKn": 359,
+      "tipNapM": -21.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 29,
+      "element": "/elements/882c19d6912f5df4a0770a6e2344ba19",
+      "xMm": 13950.0,
+      "yMm": -33280.0,
+      "designLoadKn": 357,
+      "tipNapM": -21.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 30,
+      "element": "/elements/61a72c5542da53f8bda648c171af9ad7",
+      "xMm": 13950.0,
+      "yMm": -31030.0,
+      "designLoadKn": 360,
+      "tipNapM": -21.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 31,
+      "element": "/elements/de72de98a5035029a1152718cd4e180a",
+      "xMm": 16470.0,
+      "yMm": -41230.0,
+      "designLoadKn": 283,
+      "tipNapM": -20.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 32,
+      "element": "/elements/b8d783dfa01551808b5e7b158694a474",
+      "xMm": 16470.0,
+      "yMm": -32650.0,
+      "designLoadKn": 232,
+      "tipNapM": -20.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 33,
+      "element": "/elements/9fb4ea7bedec566aab8b0a3041f4fd4e",
+      "xMm": 17270.0,
+      "yMm": -29540.0,
+      "designLoadKn": 252,
+      "tipNapM": -20.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 34,
+      "element": "/elements/c7227e8746095c0f8217605a980c40c8",
+      "xMm": 20280.0,
+      "yMm": -39830.0,
+      "designLoadKn": 365,
+      "tipNapM": -21.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 35,
+      "element": "/elements/c4c86733e09a5a04a7a8a3b7f1270d57",
+      "xMm": 20280.0,
+      "yMm": -35530.0,
+      "designLoadKn": 378,
+      "tipNapM": -21.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    },
+    {
+      "number": 36,
+      "element": "/elements/ec32a242b92953c591f935771952dac9",
+      "xMm": 20280.0,
+      "yMm": -31230.0,
+      "designLoadKn": 354,
+      "tipNapM": -21.0,
+      "diameterMm": 219,
+      "status": "source-derived",
+      "source": "PP-21; shared authoring identity + checked common label offset"
+    }
+  ],
+  "excludedExistingPiles": 35,
+  "registration": {
+    "source": "PP-21 DWG to IFC model",
+    "matrixMm": [
+      [
+        0,
+        -1,
+        8.458300726488233e-11
+      ],
+      [
+        1,
+        0,
+        -64473.11680056032
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "controls": 36,
+    "toleranceMm": 0.01
+  },
+  "cpts": [
+    {
+      "number": 1,
+      "xMm": 3275,
+      "yMm": 4338,
+      "status": "indicative-registration-test",
+      "source": "ST-2 digitized relative layout; approximate scale; illustrative model anchor, not surveyed coordinates"
+    },
+    {
+      "number": 2,
+      "xMm": 15000,
+      "yMm": 0,
+      "status": "indicative-registration-test",
+      "source": "ST-2 digitized relative layout; approximate scale; illustrative model anchor, not surveyed coordinates"
+    },
+    {
+      "number": 3,
+      "xMm": 14267,
+      "yMm": -18275,
+      "status": "indicative-registration-test",
+      "source": "ST-2 digitized relative layout; approximate scale; illustrative model anchor, not surveyed coordinates"
+    },
+    {
+      "number": 4,
+      "xMm": 3950,
+      "yMm": -24543,
+      "status": "indicative-registration-test",
+      "source": "ST-2 digitized relative layout; approximate scale; illustrative model anchor, not surveyed coordinates"
+    },
+    {
+      "number": 5,
+      "xMm": 4155,
+      "yMm": -36210,
+      "status": "indicative-registration-test",
+      "source": "ST-2 digitized relative layout; approximate scale; illustrative model anchor, not surveyed coordinates"
+    },
+    {
+      "number": 6,
+      "xMm": 15509,
+      "yMm": -37165,
+      "status": "indicative-registration-test",
+      "source": "ST-2 digitized relative layout; approximate scale; illustrative model anchor, not surveyed coordinates"
+    }
+  ],
+  "capacities": [
+    {
+      "cptId": 1,
+      "diameterMm": 219,
+      "tipNapM": -18,
+      "resistanceKn": 372.64,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 219,
+      "tipNapM": -20,
+      "resistanceKn": 427.74,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 219,
+      "tipNapM": -20.5,
+      "resistanceKn": 441.52,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 219,
+      "tipNapM": -21,
+      "resistanceKn": 455.3,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 219,
+      "tipNapM": -21.5,
+      "resistanceKn": 469.07,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 219,
+      "tipNapM": -22,
+      "resistanceKn": 482.85,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 273,
+      "tipNapM": -18,
+      "resistanceKn": 518.64,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 273,
+      "tipNapM": -20,
+      "resistanceKn": 595.34,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 273,
+      "tipNapM": -20.5,
+      "resistanceKn": 614.51,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 273,
+      "tipNapM": -21,
+      "resistanceKn": 633.68,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 273,
+      "tipNapM": -21.5,
+      "resistanceKn": 652.86,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 273,
+      "tipNapM": -22,
+      "resistanceKn": 672.03,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 324,
+      "tipNapM": -18,
+      "resistanceKn": 670.57,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 324,
+      "tipNapM": -20,
+      "resistanceKn": 769.73,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 324,
+      "tipNapM": -20.5,
+      "resistanceKn": 794.52,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 324,
+      "tipNapM": -21,
+      "resistanceKn": 819.31,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 324,
+      "tipNapM": -21.5,
+      "resistanceKn": 844.1,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 1,
+      "diameterMm": 324,
+      "tipNapM": -22,
+      "resistanceKn": 868.89,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 219,
+      "tipNapM": -18,
+      "resistanceKn": 374.16,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 219,
+      "tipNapM": -20,
+      "resistanceKn": 429.48,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 219,
+      "tipNapM": -20.5,
+      "resistanceKn": 443.32,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 219,
+      "tipNapM": -21,
+      "resistanceKn": 457.15,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 219,
+      "tipNapM": -21.5,
+      "resistanceKn": 470.98,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 219,
+      "tipNapM": -22,
+      "resistanceKn": 484.81,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 273,
+      "tipNapM": -18,
+      "resistanceKn": 520.75,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 273,
+      "tipNapM": -20,
+      "resistanceKn": 597.76,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 273,
+      "tipNapM": -20.5,
+      "resistanceKn": 617.01,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 273,
+      "tipNapM": -21,
+      "resistanceKn": 636.26,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 273,
+      "tipNapM": -21.5,
+      "resistanceKn": 655.51,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 273,
+      "tipNapM": -22,
+      "resistanceKn": 674.76,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 324,
+      "tipNapM": -18,
+      "resistanceKn": 673.29,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 324,
+      "tipNapM": -20,
+      "resistanceKn": 772.85,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 324,
+      "tipNapM": -20.5,
+      "resistanceKn": 797.75,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 324,
+      "tipNapM": -21,
+      "resistanceKn": 822.64,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 324,
+      "tipNapM": -21.5,
+      "resistanceKn": 847.53,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 2,
+      "diameterMm": 324,
+      "tipNapM": -22,
+      "resistanceKn": 872.42,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 219,
+      "tipNapM": -18,
+      "resistanceKn": 375.67,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 219,
+      "tipNapM": -20,
+      "resistanceKn": 431.22,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 219,
+      "tipNapM": -20.5,
+      "resistanceKn": 445.11,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 219,
+      "tipNapM": -21,
+      "resistanceKn": 459.0,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 219,
+      "tipNapM": -21.5,
+      "resistanceKn": 472.89,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 219,
+      "tipNapM": -22,
+      "resistanceKn": 486.77,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 273,
+      "tipNapM": -18,
+      "resistanceKn": 522.86,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 273,
+      "tipNapM": -20,
+      "resistanceKn": 600.18,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 273,
+      "tipNapM": -20.5,
+      "resistanceKn": 619.51,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 273,
+      "tipNapM": -21,
+      "resistanceKn": 638.84,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 273,
+      "tipNapM": -21.5,
+      "resistanceKn": 658.16,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 273,
+      "tipNapM": -22,
+      "resistanceKn": 677.49,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 324,
+      "tipNapM": -18,
+      "resistanceKn": 676.02,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 324,
+      "tipNapM": -20,
+      "resistanceKn": 775.98,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 324,
+      "tipNapM": -20.5,
+      "resistanceKn": 800.98,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 324,
+      "tipNapM": -21,
+      "resistanceKn": 825.97,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 324,
+      "tipNapM": -21.5,
+      "resistanceKn": 850.96,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 3,
+      "diameterMm": 324,
+      "tipNapM": -22,
+      "resistanceKn": 875.95,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 219,
+      "tipNapM": -18,
+      "resistanceKn": 377.19,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 219,
+      "tipNapM": -20,
+      "resistanceKn": 432.96,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 219,
+      "tipNapM": -20.5,
+      "resistanceKn": 446.91,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 219,
+      "tipNapM": -21,
+      "resistanceKn": 460.85,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 219,
+      "tipNapM": -21.5,
+      "resistanceKn": 474.79,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 219,
+      "tipNapM": -22,
+      "resistanceKn": 488.74,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 273,
+      "tipNapM": -18,
+      "resistanceKn": 524.97,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 273,
+      "tipNapM": -20,
+      "resistanceKn": 602.6,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 273,
+      "tipNapM": -20.5,
+      "resistanceKn": 622.0,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 273,
+      "tipNapM": -21,
+      "resistanceKn": 641.41,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 273,
+      "tipNapM": -21.5,
+      "resistanceKn": 660.82,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 273,
+      "tipNapM": -22,
+      "resistanceKn": 680.23,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 324,
+      "tipNapM": -18,
+      "resistanceKn": 678.74,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 324,
+      "tipNapM": -20,
+      "resistanceKn": 779.11,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 324,
+      "tipNapM": -20.5,
+      "resistanceKn": 804.2,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 324,
+      "tipNapM": -21,
+      "resistanceKn": 829.3,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 324,
+      "tipNapM": -21.5,
+      "resistanceKn": 854.39,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 4,
+      "diameterMm": 324,
+      "tipNapM": -22,
+      "resistanceKn": 879.48,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 219,
+      "tipNapM": -18,
+      "resistanceKn": 378.7,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 219,
+      "tipNapM": -20,
+      "resistanceKn": 434.7,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 219,
+      "tipNapM": -20.5,
+      "resistanceKn": 448.7,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 219,
+      "tipNapM": -21,
+      "resistanceKn": 462.7,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 219,
+      "tipNapM": -21.5,
+      "resistanceKn": 476.7,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 219,
+      "tipNapM": -22,
+      "resistanceKn": 490.7,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 273,
+      "tipNapM": -18,
+      "resistanceKn": 527.08,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 273,
+      "tipNapM": -20,
+      "resistanceKn": 605.02,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 273,
+      "tipNapM": -20.5,
+      "resistanceKn": 624.5,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 273,
+      "tipNapM": -21,
+      "resistanceKn": 643.99,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 273,
+      "tipNapM": -21.5,
+      "resistanceKn": 663.47,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 273,
+      "tipNapM": -22,
+      "resistanceKn": 682.96,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 324,
+      "tipNapM": -18,
+      "resistanceKn": 681.47,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 324,
+      "tipNapM": -20,
+      "resistanceKn": 782.24,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 324,
+      "tipNapM": -20.5,
+      "resistanceKn": 807.43,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 324,
+      "tipNapM": -21,
+      "resistanceKn": 832.63,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 324,
+      "tipNapM": -21.5,
+      "resistanceKn": 857.82,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 5,
+      "diameterMm": 324,
+      "tipNapM": -22,
+      "resistanceKn": 883.01,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 219,
+      "tipNapM": -18,
+      "resistanceKn": 380.21,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 219,
+      "tipNapM": -20,
+      "resistanceKn": 436.44,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 219,
+      "tipNapM": -20.5,
+      "resistanceKn": 450.49,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 219,
+      "tipNapM": -21,
+      "resistanceKn": 464.55,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 219,
+      "tipNapM": -21.5,
+      "resistanceKn": 478.61,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 219,
+      "tipNapM": -22,
+      "resistanceKn": 492.66,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 273,
+      "tipNapM": -18,
+      "resistanceKn": 529.18,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 273,
+      "tipNapM": -20,
+      "resistanceKn": 607.44,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 273,
+      "tipNapM": -20.5,
+      "resistanceKn": 627.0,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 273,
+      "tipNapM": -21,
+      "resistanceKn": 646.56,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 273,
+      "tipNapM": -21.5,
+      "resistanceKn": 666.13,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 273,
+      "tipNapM": -22,
+      "resistanceKn": 685.69,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 324,
+      "tipNapM": -18,
+      "resistanceKn": 684.2,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 324,
+      "tipNapM": -20,
+      "resistanceKn": 785.37,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 324,
+      "tipNapM": -20.5,
+      "resistanceKn": 810.66,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 324,
+      "tipNapM": -21,
+      "resistanceKn": 835.96,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 324,
+      "tipNapM": -21.5,
+      "resistanceKn": 861.25,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    },
+    {
+      "cptId": 6,
+      "diameterMm": 324,
+      "tipNapM": -22,
+      "resistanceKn": 886.55,
+      "status": "synthetic-integration-test",
+      "source": "OpenAEC integration test fixture; no engineering advice"
+    }
+  ],
+  "capacityAssumption": "Fictional resistance curve calibrated to 1.15 x maximum source load at diameter 219 mm and -20 m NAP, +28 kN/m depth before size/CPT factors; no geotechnical derivation."
+}

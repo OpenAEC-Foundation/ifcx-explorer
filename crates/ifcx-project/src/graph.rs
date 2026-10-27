@@ -1,0 +1,359 @@
+use crate::{Diagnostic, Files, Link, LoadedProject, Manifest, ProjectError, Result};
+use ifcx_core::{IfcxDataEntry, IfcxDocument};
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+fn error(code: &str, msg: impl Into<String>) -> ProjectError {
+    ProjectError::new(code, msg)
+}
+fn visit(
+    id: &str,
+    docs: &BTreeMap<String, IfcxDocument>,
+    active: &mut BTreeSet<String>,
+    seen: &mut BTreeSet<String>,
+    order: &mut Vec<String>,
+) -> Result<()> {
+    if seen.contains(id) {
+        return Ok(());
+    }
+    if active.len() > 128 {
+        return Err(error("IMPORT_DEPTH", "Import nesting exceeds 128"));
+    }
+    if !active.insert(id.into()) {
+        return Err(error("IMPORT_CYCLE", id));
+    }
+    let doc = docs.get(id).ok_or_else(|| error("MISSING_IMPORT", id))?;
+    for import in &doc.imports {
+        visit(&import.uri, docs, active, seen, order)?;
+    }
+    active.remove(id);
+    seen.insert(id.into());
+    order.push(id.into());
+    Ok(())
+}
+fn merge<T: Clone + PartialEq>(
+    target: &mut HashMap<String, T>,
+    incoming: &HashMap<String, T>,
+    overlay: bool,
+    location: &str,
+) -> Result<()> {
+    for (k, v) in incoming {
+        if !overlay && target.get(k).is_some_and(|previous| previous != v) {
+            return Err(error(
+                "OWNERSHIP_CONFLICT",
+                format!("{location}: {k}; declare an explicit overlay"),
+            ));
+        }
+        target.insert(k.clone(), v.clone());
+    }
+    Ok(())
+}
+
+pub(crate) fn load(
+    manifest: Manifest,
+    docs: BTreeMap<String, IfcxDocument>,
+    files: Files,
+) -> Result<LoadedProject> {
+    let mut order = Vec::new();
+    visit(
+        &manifest.entrypoint,
+        &docs,
+        &mut BTreeSet::new(),
+        &mut BTreeSet::new(),
+        &mut order,
+    )?;
+    let mut nodes: BTreeMap<String, IfcxDataEntry> = BTreeMap::new();
+    let mut schemas: BTreeMap<String, Value> = BTreeMap::new();
+    let mut warnings = Vec::new();
+    for id in &order {
+        let doc = &docs[id];
+        let overlay = doc
+            .header
+            .additional
+            .get("openaecComposition")
+            .and_then(Value::as_str)
+            == Some("overlay");
+        for (k, v) in &doc.schemas {
+            if schemas.get(k).is_some_and(|prior| prior != v) {
+                return Err(error("SCHEMA_CONFLICT", k));
+            }
+            schemas.insert(k.clone(), v.clone());
+        }
+        for node in &doc.data {
+            if node.path.trim().is_empty() {
+                return Err(error("EMPTY_NODE_PATH", id));
+            }
+            if let Some(prior) = nodes.get_mut(&node.path) {
+                merge(&mut prior.attributes, &node.attributes, overlay, &node.path)?;
+                merge(&mut prior.children, &node.children, overlay, &node.path)?;
+                merge(&mut prior.inherits, &node.inherits, overlay, &node.path)?;
+                merge(&mut prior.additional, &node.additional, overlay, &node.path)?;
+            } else {
+                nodes.insert(node.path.clone(), node.clone());
+            }
+        }
+    }
+    let mut links = Vec::new();
+    for node in nodes.values() {
+        if node.inherits.values().any(Option::is_some) {
+            return Err(error(
+                "UNSUPPORTED_INHERITANCE",
+                format!(
+                    "{}: active inheritance is not supported by the first project slice",
+                    node.path
+                ),
+            ));
+        }
+        for (slot, target) in &node.children {
+            if let Some(target) = target {
+                links.push(Link {
+                    source: node.path.clone(),
+                    target: target.clone(),
+                    relation: format!("child:{slot}"),
+                });
+            }
+        }
+        for (key, value) in &node.attributes {
+            if let Some(schema) = schemas.get(key) {
+                if value.is_null() {
+                    warnings.push(Diagnostic {
+                        code: "NULL_ATTRIBUTE".into(),
+                        message: format!("{key}: retained null; no deletion semantics assumed"),
+                        node: Some(node.path.clone()),
+                    });
+                    continue;
+                }
+                let mut targets = Vec::new();
+                validate(
+                    schema.get("value").unwrap_or(schema),
+                    value,
+                    &format!("{}: {key}", node.path),
+                    &mut targets,
+                )?;
+                if key == "openaec::links" {
+                    for link in value
+                        .as_array()
+                        .ok_or_else(|| error("SCHEMA_VALUE", "openaec::links must be an array"))?
+                    {
+                        links.push(Link {
+                            source: node.path.clone(),
+                            target: link["target"]
+                                .as_str()
+                                .ok_or_else(|| error("SCHEMA_VALUE", "link target required"))?
+                                .into(),
+                            relation: link["relation"]
+                                .as_str()
+                                .ok_or_else(|| error("SCHEMA_VALUE", "link relation required"))?
+                                .into(),
+                        });
+                    }
+                } else {
+                    for target in targets {
+                        links.push(Link {
+                            source: node.path.clone(),
+                            target,
+                            relation: key.clone(),
+                        });
+                    }
+                }
+            } else {
+                warnings.push(Diagnostic {
+                    code: "UNKNOWN_ATTRIBUTE".into(),
+                    message: format!("{key}: preserved without semantic validation"),
+                    node: Some(node.path.clone()),
+                });
+            }
+        }
+    }
+    for link in &links {
+        if !nodes.contains_key(&link.target) {
+            return Err(error(
+                "MISSING_REFERENCE",
+                format!("{} → {} ({})", link.source, link.target, link.relation),
+            ));
+        }
+    }
+    links.sort();
+    links.dedup();
+    // Recorded results remain recorded; invalidation never invents a recalculation.
+    let mut stale = BTreeSet::new();
+    loop {
+        let previous = stale.len();
+        for node in nodes.values() {
+            if let Some(inputs) = node
+                .attributes
+                .get("openaec::derivation")
+                .and_then(|v| v["inputs"].as_array())
+            {
+                if inputs.iter().any(|input| {
+                    let Some(target) = input["target"].as_str() else {
+                        return true;
+                    };
+                    stale.contains(target)
+                        || nodes.get(target).is_none_or(|source| {
+                            input["fingerprint"].as_str()
+                                != Some(crate::node_fingerprint(source).as_str())
+                        })
+                }) {
+                    stale.insert(node.path.clone());
+                }
+            }
+        }
+        if stale.len() == previous {
+            break;
+        }
+    }
+    for path in stale {
+        warnings.push(Diagnostic {
+            code: "STALE_DERIVATION".into(),
+            message: "An input changed or is stale; recorded output needs review/recalculation"
+                .into(),
+            node: Some(path),
+        });
+    }
+    for id in docs.keys().filter(|id| !order.contains(id)) {
+        warnings.push(Diagnostic {
+            code: "UNUSED_DOCUMENT".into(),
+            message: format!("Manifest document {id} is not imported by the entrypoint"),
+            node: None,
+        });
+    }
+    // HashMap attribute iteration must not change user-visible diagnostic order.
+    warnings.sort_by(|a, b| (&a.node, &a.code, &a.message).cmp(&(&b.node, &b.code, &b.message)));
+    Ok(LoadedProject {
+        manifest,
+        documents: order,
+        nodes,
+        links,
+        warnings,
+        files,
+    })
+}
+
+fn validate(schema: &Value, value: &Value, where_: &str, refs: &mut Vec<String>) -> Result<()> {
+    let kind = schema["dataType"]
+        .as_str()
+        .ok_or_else(|| error("UNSUPPORTED_SCHEMA", format!("{where_}: dataType missing")))?;
+    let mismatch = || error("SCHEMA_VALUE", format!("{where_}: expected {kind}"));
+    match kind {
+        "Reference" => refs.push(
+            value
+                .as_str()
+                .filter(|s| !s.is_empty())
+                .ok_or_else(mismatch)?
+                .into(),
+        ),
+        "String" | "DateTime" | "Blob" => {
+            if !value.is_string() {
+                return Err(mismatch());
+            }
+        }
+        "Boolean" => {
+            if !value.is_boolean() {
+                return Err(mismatch());
+            }
+        }
+        "Real" => {
+            if !value.is_number() {
+                return Err(mismatch());
+            }
+        }
+        "Integer" => {
+            if !(value.is_i64() || value.is_u64()) {
+                return Err(mismatch());
+            }
+        }
+        "Enum" => {
+            if !schema["enumRestrictions"]["options"]
+                .as_array()
+                .is_some_and(|options| options.contains(value))
+            {
+                return Err(mismatch());
+            }
+        }
+        "Array" => {
+            let values = value.as_array().ok_or_else(mismatch)?;
+            let restrictions = &schema["arrayRestrictions"];
+            if restrictions["min"]
+                .as_u64()
+                .is_some_and(|n| values.len() < (n as usize))
+                || restrictions["max"]
+                    .as_u64()
+                    .is_some_and(|n| values.len() > (n as usize))
+            {
+                return Err(mismatch());
+            }
+            if let Some(element) = restrictions.get("value") {
+                for (i, v) in values.iter().enumerate() {
+                    validate(element, v, &format!("{where_}[{i}]"), refs)?;
+                }
+            }
+        }
+        "Object" => {
+            let object = value.as_object().ok_or_else(mismatch)?;
+            if let Some(fields) = schema["objectRestrictions"]["values"].as_object() {
+                // The pinned IFCCAD codec accepts the closed Foreground colour
+                // variant, while its published 0.1 schema still describes only
+                // concrete RGB colours. Keep the upstream bytes untouched and
+                // bridge precisely this native variant, including nested colours.
+                if where_.contains("ifccad::")
+                    && fields.len() == 3
+                    && fields.contains_key("indexedColor")
+                    && fields.contains_key("namedColor")
+                    && fields["rgb"]["arrayRestrictions"]["min"] == 3
+                    && fields["rgb"]["arrayRestrictions"]["max"] == 3
+                    && object.contains_key("kind")
+                {
+                    return if object.len() == 1 && object["kind"] == "Foreground" {
+                        Ok(())
+                    } else {
+                        Err(mismatch())
+                    };
+                }
+                for (field, desc) in fields {
+                    if let Some(v) = object.get(field) {
+                        validate(desc, v, &format!("{where_}.{field}"), refs)?;
+                    } else if desc["optional"] != true {
+                        return Err(error("SCHEMA_VALUE", format!("{where_}: missing {field}")));
+                    }
+                }
+            }
+        }
+        _ => return Err(error("UNSUPPORTED_SCHEMA", format!("{where_}: {kind}"))),
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod native_color_tests {
+    use super::*;
+    #[test]
+    fn pinned_ifccad_foreground_variant_is_valid_but_not_an_arbitrary_schema_bypass() {
+        let profile: Value = serde_json::from_str(include_str!(
+            "../../ifcx-reference/schemas/ifccad-profile-0.1.0.ifcx"
+        ))
+        .unwrap();
+        let color = &profile["schemas"]["ifccad::entity"]["value"]["objectRestrictions"]["values"]
+            ["appearance"]["objectRestrictions"]["values"]["color"]["objectRestrictions"]["values"]
+            ["value"];
+        assert!(validate(
+            color,
+            &serde_json::json!({"kind":"Foreground"}),
+            "ifccad::entity.appearance.color.value",
+            &mut vec![]
+        )
+        .is_ok());
+        for bad in [
+            serde_json::json!({"kind":"Other"}),
+            serde_json::json!({"kind":"Foreground","rgb":[1,2,3]}),
+            serde_json::json!({"rgb":[-1,"x",3]}),
+        ] {
+            assert!(validate(
+                color,
+                &bad,
+                "ifccad::entity.appearance.color.value",
+                &mut vec![]
+            )
+            .is_err());
+        }
+    }
+}

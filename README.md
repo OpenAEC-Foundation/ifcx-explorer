@@ -1,0 +1,72 @@
+# OpenAEC IFCX reference
+
+Een experimentele uitwerking van één verbonden bouwproject in IFCX: modelobjecten, tekeningen, rekenstaven, controles, hoeveelheden, kosten en planning delen dezelfde identiteit.
+
+De viewer opent het **volledige referentiegebouw**: 2.848 bouwdelen op vier niveaus, met 37 bronruimten, installaties, materiaalopbouwen, fundering en zes sonderingen. Zes IFCCAD-snedes, hoeveelheden, voorbeeldbegroting, werkpakketten en berekeningen verwijzen naar diezelfde bouwdelen.
+
+## Relatie met ifcx-rs
+
+Dit is de zelfstandige private referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [ifcx-rs](https://github.com/OpenAEC-Foundation/ifcx-rs), vastgezet op commit `35df7389708b8ef7671b38be208118291f8a81fd` (branch `ifcx-reference-compat`). Die algemene kernuitbreiding bewaart onbekende IFCX-velden en nullable relaties. De kern wordt hier niet gekopieerd. Toegang tot die private dependency is nodig om opnieuw te bouwen.
+
+Deze repository beheert `ifcx-project` (het experimentele pakketprofiel), `ifcx-reference` (de generator), de kleine WASM-pakketbrug en de viewer. Algemene verbeteringen aan parsing, documentmodel en kernvalidatie horen in ifcx-rs; referentiegegevens, projectdomeinen en appkoppelingen horen hier. De meegeleverde codec/CAD-afhankelijkheden houden hun eigen herkomst en licenties; zie THIRD_PARTY_NOTICES.md.
+
+De domeinknoppen openen nu ook echte lokale webversies van Planner, Calc en Pile Plan met een native geconverteerd project. Zie [integraties en testaannamen](integrations/README.md).
+
+## Bekijken
+
+Vereist: Rust, `wasm-pack`, de target `wasm32-unknown-unknown`, Node 22.12+ en pnpm. De browser moet WebGL ondersteunen.
+
+```sh
+wasm-pack build crates/ifcx-wasm --target web --release
+cd viewer
+pnpm install --frozen-lockfile
+pnpm prepare:assets
+pnpm dev
+```
+
+Open de lokale link die de server toont, gewoonlijk <http://127.0.0.1:5173/>. Het voorbeeldpakket wordt meegeleverd. `Pakket openen` controleert een lokaal `.ifcx.zip`-pakket met dezelfde Rust-loader als de CLI. Gegevens worden niet geüpload. Na installatie/bouw worden alle fonts, logo's, code, schema's en voorbeeldgegevens lokaal geleverd.
+
+Selecteer een onderdeel in 3D of in de projectboom. Filter op bronverdieping, categorie of naam; maak een horizontale snede of toon de palen. Focus en isoleren werken ook op samenstellingen. Tekenbladkeuze, begrotingsregels, werkpakketten, ruimtestaat, systeemleden en sonderingen staan in de domeinpanelen. Het grote pakket wordt in een aparte worker gecontroleerd; op de ontwikkelmachine duurt de eerste lading circa 8–22 seconden. De viewer ondersteunt dit experimentele referentieprofiel.
+
+De begane grond opent rechtstreeks als **`ground.ifcx`** in een lokaal ingesloten **Open CAD Studio**, via de nieuwe IFCCAD Explorer / OpenCADDocument-route, met de oorspronkelijke BP-21-plattegrond: 116 maatobjecten, 12 stramienassen, teksten, symbolen en arceringen, plus een eigen A0-blad op 1:50. 1.172 tekenobjecten verwijzen aantoonbaar naar 398 unieke bouwdelen. Selecties werken in beide richtingen tussen CAD en gebouwmodel. Het tekenprogramma start bij het openen van dit paneel en behoudt zijn document en zoomstand. CAD-bewerkingen blijven in de sessie; zij herschrijven de IFCX-bron niet. De overige vijf bladen houden hun lichte contourweergave. Zie [tekening, koppelingen en grenzen](docs/reference/ground-drawing.md).
+
+De vormgeving is gebaseerd op het gedeelde webpakket van OpenAEC-Blueprint: Licht, Donker, Blueprint en twee hoogcontrastthema's. Kies rechtsboven een thema; die keuze wordt lokaal onthouden. Ook de 3D-achtergrond, raster en selectiekleur volgen de Blueprint-tokens. Gedeelde componenten en fonts zijn met bronvermelding lokaal meegeleverd.
+
+## Pakket genereren en controleren
+
+Uitvoer staat in `examples/reference-school/`, met het bijbehorende `reference-school.ifcx.zip`-pakket. Grote IFCX-documenten zijn compacte JSON. Bestaande bestemmingen worden niet overschreven. De gebouwgenerator gebruikt een gecureerde openbare seed; originele projectdocumenten zijn niet nodig.
+
+```sh
+cargo run --release -p ifcx-reference -- generate-building path/to/new-project
+# generate is eveneens een alias voor het volledige referentiegebouw.
+cargo run -p ifcx-reference -- validate path/to/new-project
+cargo run -p ifcx-reference -- package path/to/new-project path/to/new-project.ifcx.zip
+cargo run -p ifcx-reference -- validate path/to/new-project.ifcx.zip
+```
+
+De generator levert dezelfde bytes bij herhaling. De ZIP heeft een vaste bestandsvolgorde en tijdstempels. Manifestchecksums dekken de exacte IFCX-bytes; afleidingen slaan bovendien de fingerprint van hun invoernodes op.
+
+## Verificatie
+
+```sh
+cargo test --release --workspace -- --test-threads=1
+python -m unittest discover -s tools/building_import -v
+cd viewer
+pnpm test
+pnpm build
+```
+
+De viewertests laden het echte pakket via de gebouwde WASM-module. Voer dus eerst de stappen onder Bekijken uit. De optionele [IFCCAD-readerproef](compat/ifccad-check/README.md) toetst dezelfde tekening onafhankelijk.
+
+## Afspraken en dekking
+
+- [Pakketcontract en loadergrenzen](docs/reference/package-contract.md)
+- [Volledig gebouw: dekking en applicatiekoppelingen](docs/reference/building-coverage.md)
+- [Gebouwbronnen en curatie](docs/reference/building-sources.md)
+- [Gebouwverificatie en beperkingen](docs/reference/building-verification.md)
+- [Beganegrondtekening en ingesloten Open CAD Studio](docs/reference/ground-drawing.md)
+- [Inhoud, herkomst, dekking en vervolgstappen](docs/reference/slice-coverage.md)
+- [Ontwerp voor het volledige referentiegebouw](docs/superpowers/specs/2026-10-26-openaec-ifcx-reference-design.md)
+- [Bronnen en overgenomen assets](THIRD_PARTY_NOTICES.md)
+
+De IFCX-envelop volgt het onderzochte IFC5-alpha-checkpoint. De container en `openaec::`-betekenissen zijn OpenAEC-voorstellen. Bronresultaten zijn getranscribeerd, niet herberekend. Kosten en planningsdatums zijn expliciet fictief. Originele projectdocumenten worden niet meegeleverd.

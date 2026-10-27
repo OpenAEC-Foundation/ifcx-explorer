@@ -1,0 +1,227 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { physicalObjects, triangles, type Project } from "./project";
+type SceneColors = {
+  background: string;
+  grid: string;
+  axis: string;
+  accent: string;
+  object: string;
+};
+export class Scene {
+  renderer: THREE.WebGLRenderer;
+  camera = new THREE.PerspectiveCamera(38, 1, 0.001, 10000);
+  scene = new THREE.Scene();
+  controls: OrbitControls;
+  meshes = new Map<string, THREE.Mesh>();
+  isolated = false;
+  private selected = "";
+  private allowed?: Set<string>;
+  private project?: Project;
+  private cut = new THREE.Plane(new THREE.Vector3(0, 0, -1), 100);
+  private grid?: THREE.GridHelper;
+  private colors: SceneColors = {
+    background: "#FFFFFF",
+    grid: "#EAEAEA",
+    axis: "#7F7F84",
+    accent: "#D97706",
+    object: "#5F5F65",
+  };
+  constructor(
+    private host: HTMLElement,
+    private choose: (path: string) => void,
+  ) {
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      logarithmicDepthBuffer: true,
+    });
+    this.renderer.localClippingEnabled = true;
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    host.append(this.renderer.domElement);
+    this.camera.up.set(0, 0, 1);
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x79736a, 3));
+    const sun = new THREE.DirectionalLight(0xffffff, 3);
+    sun.position.set(2, -4, 8);
+    this.scene.add(sun);
+    this.renderer.domElement.setAttribute(
+      "aria-label",
+      "3D-gebouwmodel. Selecteer ook via de projectboom.",
+    );
+    let down = [0, 0];
+    this.renderer.domElement.addEventListener("pointerdown", (e) => {
+      down = [e.clientX, e.clientY];
+    });
+    this.renderer.domElement.addEventListener("pointerup", (e) => {
+      if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+      const rect = this.renderer.domElement.getBoundingClientRect();
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(
+        new THREE.Vector2(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          (-(e.clientY - rect.top) / rect.height) * 2 + 1,
+        ),
+        this.camera,
+      );
+      const hit = ray
+        .intersectObjects([...this.meshes.values()].filter((m) => m.visible))
+        .find((hit) => this.cut.distanceToPoint(hit.point) >= 0);
+      if (hit) this.choose(hit.object.userData.path);
+    });
+    new ResizeObserver(() => this.resize()).observe(host);
+    this.renderer.setAnimationLoop(() => {
+      this.controls.update();
+      this.renderer.render(this.scene, this.camera);
+    });
+    this.theme(this.colors);
+  }
+  resize() {
+    const w = this.host.clientWidth,
+      h = this.host.clientHeight;
+    if (!w || !h) return;
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h);
+  }
+  load(p: Project): string[] {
+    const next = new Map<string, THREE.Mesh>();
+    const errors = [];
+    for (const n of physicalObjects(p)) {
+      if (!n.attributes["usd::usdgeom::mesh"]) continue;
+      try {
+        const data = triangles(n),
+          g = new THREE.BufferGeometry();
+        g.setAttribute(
+          "position",
+          new THREE.Float32BufferAttribute(data.points, 3),
+        );
+        g.setIndex(data.indices);
+        g.computeVertexNormals();
+        const m = new THREE.Mesh(
+          g,
+          new THREE.MeshStandardMaterial({
+            color: 0x85858d,
+            metalness: 0.1,
+            roughness: 0.8,
+            side: THREE.DoubleSide,
+            clippingPlanes: [this.cut],
+          }),
+        );
+        m.userData.path = n.path;
+        const appearance = n.attributes["openaec::appearance"];
+        m.userData.color = appearance?.color
+          ? new THREE.Color().setRGB(
+              ...(appearance.color as [number, number, number]),
+            )
+          : undefined;
+        const material = m.material as THREE.MeshStandardMaterial;
+        material.opacity = appearance?.opacity ?? 1;
+        material.transparent = material.opacity < 1;
+        material.depthWrite = !material.transparent;
+        next.set(n.path, m);
+      } catch (e) {
+        errors.push(String(e));
+      }
+    }
+    if (!next.size)
+      throw new Error(
+        "Geen ondersteunde geometrie; vorige scène blijft behouden.",
+      );
+    for (const m of this.meshes.values()) {
+      this.scene.remove(m);
+      m.geometry.dispose();
+      (m.material as THREE.Material).dispose();
+    }
+    this.meshes = next;
+    for (const m of next.values()) this.scene.add(m);
+    this.project = p;
+    this.allowed = undefined;
+    this.cut.constant = 100;
+    this.isolated = false;
+    this.frame();
+    return errors;
+  }
+  select(path: string) {
+    this.selected = path;
+    const keys = this.descendants(path);
+    for (const [key, m] of this.meshes) {
+      const selected = keys.has(key);
+      (m.material as THREE.MeshStandardMaterial).color.set(
+        selected
+          ? this.colors.accent
+          : (m.userData.color ?? this.colors.object),
+      );
+      m.visible =
+        (!this.allowed || this.allowed.has(key)) &&
+        (!this.isolated || selected);
+    }
+  }
+  frame(path?: string) {
+    const box = new THREE.Box3();
+    const keys = path ? this.descendants(path) : undefined;
+    for (const [key, m] of this.meshes) {
+      if (keys ? keys.has(key) : m.visible) box.expandByObject(m);
+    }
+    if (box.isEmpty()) return;
+    const target = box.getCenter(new THREE.Vector3());
+    const direction = new THREE.Vector3(0.8, -1.3, 0.8).normalize();
+    const right = new THREE.Vector3()
+      .crossVectors(new THREE.Vector3(0, 0, 1), direction)
+      .normalize();
+    const up = new THREE.Vector3().crossVectors(direction, right).normalize();
+    const size = box.getSize(new THREE.Vector3());
+    const extent = (v: THREE.Vector3) =>
+      Math.abs(v.x) * size.x + Math.abs(v.y) * size.y + Math.abs(v.z) * size.z;
+    const tangent = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2);
+    const distance =
+      Math.max(
+        extent(up) / (2 * tangent),
+        extent(right) / (2 * tangent * Math.max(this.camera.aspect, 0.3)),
+      ) *
+        1.12 +
+      extent(direction) / 2;
+    this.controls.target.copy(target);
+    this.camera.position
+      .copy(target)
+      .add(direction.multiplyScalar(Math.max(distance, 0.5)));
+    this.controls.update();
+  }
+  private descendants(path: string) {
+    const seen = new Set<string>();
+    const walk = (id: string) => {
+      if (seen.has(id)) return;
+      seen.add(id);
+      for (const child of Object.values(
+        this.project?.nodes[id]?.children ?? {},
+      ))
+        if (child) walk(child);
+    };
+    walk(path);
+    return seen;
+  }
+  filter(paths: Set<string>, cut?: number) {
+    this.allowed = paths;
+    this.cut.constant = cut ?? 100;
+    this.select(this.selected);
+  }
+  theme(colors: SceneColors) {
+    this.colors = colors;
+    this.scene.background = new THREE.Color(colors.background);
+    if (this.grid) {
+      this.scene.remove(this.grid);
+      this.grid.geometry.dispose();
+      this.grid.material.dispose();
+    }
+    this.grid = new THREE.GridHelper(
+      100,
+      50,
+      new THREE.Color(colors.axis),
+      new THREE.Color(colors.grid),
+    );
+    this.grid.rotation.x = Math.PI / 2;
+    this.grid.position.set(10, -30, -0.06);
+    this.scene.add(this.grid);
+    this.select(this.selected);
+  }
+}

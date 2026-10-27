@@ -1,0 +1,37 @@
+diff --git a/apps/pile-plan-studio/src/App.tsx b/apps/pile-plan-studio/src/App.tsx
+index df55697..c32ec25 100644
+--- a/apps/pile-plan-studio/src/App.tsx
++++ b/apps/pile-plan-studio/src/App.tsx
+@@ -1,3 +1,5 @@
++import { receiveProject } from './ifcx-receiver';
++import { handshakeConfig } from './ifcx-protocol';
+ import { useEffect, useState } from "react";
+ import { useTranslation } from "react-i18next";
+ import sampleProjectText from "../../../sample_project/sample_project.ifcpp?raw";
+@@ -22,9 +24,26 @@ export default function App() {
+   const isDesktop = isDesktopRuntime();
+   const [bootstrap, setBootstrap] = useState<AppBootstrap>({ kind: "loading" });
+ 
++  const [importAck, setImportAck] = useState<(() => void) | null>(null);
++  useEffect(() => { if (bootstrap.kind === "ready" && importAck) importAck(); }, [bootstrap, importAck]);
++
+   useEffect(() => {
+     let cancelled = false;
+     const start = async () => {
++      if (handshakeConfig(location.hash) && window.opener) {
++        receiveProject('pile', async (file,guard) => {
++          if (!file.name.endsWith('.ifcpp')) throw Error('IFCPP expected');
++          const initialProject = requireValidProjectDocument(await readProjectDocumentCore(file.contents));
++          guard.assertActive();
++          return await new Promise<string>(resolve => {
++            if (cancelled) throw Error('Import cancelled');
++            guard.assertActive();
++            setImportAck(() => () => resolve(`${initialProject.project.inputs.load_points.length} belastingen · 6 sonderingen · TEST draagkracht`));
++            setBootstrap({kind:'ready',initialProject,initializeDefaultPiles:false});
++          });
++        });
++        return;
++      }
+       const loadSampleProject = async () => (
+         requireValidProjectDocument(await readProjectDocumentCore(sampleProjectText))
+       );

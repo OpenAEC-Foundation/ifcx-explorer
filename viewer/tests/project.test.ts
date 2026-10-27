@@ -1,0 +1,143 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  physicalObjects,
+  relatedObjects,
+  costTotal,
+  triangles,
+  selectionFor,
+  validateProjection,
+} from "../src/project.ts";
+const wasm = await import("../generated/ifcx_wasm.js");
+await wasm.default({
+  module_or_path: readFileSync(
+    new URL("../generated/ifcx_wasm_bg.wasm", import.meta.url),
+  ),
+});
+const project = JSON.parse(
+  wasm.load_project_zip(
+    readFileSync(
+      new URL(
+        "../../crates/ifcx-reference/tests/fixtures/entrance.ifcx.zip",
+        import.meta.url,
+      ),
+    ),
+  ),
+);
+test("hostile resealed package cannot supply executable SVG values", () => {
+  const hostile = JSON.parse(
+    wasm.load_project_zip(
+      readFileSync(
+        new URL("fixtures/hostile-length.ifcx.zip", import.meta.url),
+      ),
+    ),
+  );
+  assert.throws(() => validateProjection(hostile), /lengthMm/);
+});
+test("domain projection rejects wrong-kind endpoints and malformed coordinates before replacement", () => {
+  validateProjection(project);
+  const wrong = JSON.parse(
+    wasm.load_project_zip(
+      readFileSync(
+        new URL("fixtures/wrong-endpoint.ifcx.zip", import.meta.url),
+      ),
+    ),
+  );
+  assert.throws(() => validateProjection(wrong), /analysisNode/);
+  const coordinates = structuredClone(project);
+  coordinates.nodes["/analysis/n1"].attributes[
+    "openaec::analysisNode"
+  ].position = [];
+  assert.throws(() => validateProjection(coordinates), /position/);
+  const quantity = structuredClone(project);
+  quantity.nodes["/cost/beam"].attributes["openaec::cost"].quantity =
+    "/model/beam";
+  assert.throws(() => validateProjection(quantity), /quantity/);
+});
+test("declared placements on meshes and ancestors cannot silently render at wrong position", () => {
+  const transform = {
+    transform: [
+      [1, 0, 0, 0],
+      [0, 1, 0, 0],
+      [0, 0, 1, 0],
+      [9, 0, 0, 1],
+    ],
+  };
+  for (const path of ["/model/beam", "/project"]) {
+    const p = structuredClone(project);
+    p.nodes[path].attributes["usd::xformop"] = transform;
+    assert.throws(() => validateProjection(p), /plaatsing|xformop/);
+  }
+});
+test("one physical beam with two analytical segments", () => {
+  assert.equal(physicalObjects(project).length, 2);
+  assert.equal(relatedObjects(project, "/model/beam", "analyses").length, 2);
+  assert.equal(relatedObjects(project, "/model/beam", "depicts").length, 1);
+});
+test("budget counts physical quantities once", () => {
+  assert.equal(costTotal(project), 1272.3);
+});
+test("shared activity and source preserve current physical selection", () => {
+  assert.equal(
+    selectionFor(project, "/planning/steel", "/model/column"),
+    "/model/column",
+  );
+  assert.equal(
+    selectionFor(project, "/sources/structure", "/model/column"),
+    "/model/column",
+  );
+  assert.equal(
+    selectionFor(project, "/analysis/m2", "/model/column"),
+    "/model/beam",
+  );
+});
+test("supported triangles and explicit bad-shape failures", () => {
+  for (const n of physicalObjects(project)) {
+    assert.ok(triangles(n).indices.length > 0);
+  }
+  assert.throws(
+    () =>
+      triangles({
+        path: "/bad",
+        attributes: {
+          "usd::usdgeom::mesh": {
+            points: [[0, 0, 0]],
+            faceVertexIndices: [2, 3, 4],
+          },
+        },
+      }),
+    /index/i,
+  );
+  assert.throws(() => triangles({ path: "/missing", attributes: {} }), /mesh/i);
+});
+test("Rust WASM loader accepts fresh package and rejects invalid ZIP", () => {
+  assert.equal(project.warnings.length, 0);
+  assert.throws(
+    () => wasm.load_project_zip(new Uint8Array([1, 2, 3])),
+    /ZIP|zip/,
+  );
+});
+
+test("real resealed package with null system cannot replace the valid model", () => {
+  const malformed = JSON.parse(
+    wasm.load_project_zip(
+      readFileSync(new URL("fixtures/null-system.ifcx.zip", import.meta.url)),
+    ),
+  );
+  assert.throws(() => validateProjection(malformed), /viewer-invoer/);
+});
+
+test("complete published BP-21 package passes the host projection before native CAD opens", () => {
+  const full = JSON.parse(
+    wasm.load_project_zip(
+      readFileSync(
+        new URL("../../examples/reference-school.ifcx.zip", import.meta.url),
+      ),
+    ),
+  );
+  assert.equal(Object.keys(full.cadSources).length, 6);
+  assert.equal(full.cadSources["/cad/d1"].rich, true);
+  assert.doesNotThrow(() => validateProjection(full));
+  assert.equal(physicalObjects(full).length, 2848);
+});

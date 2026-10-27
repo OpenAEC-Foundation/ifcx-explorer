@@ -1,0 +1,282 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "ifccad::modelWindow": {
+          "aspectRatio": 1.5,
+          "grid": {
+            "adaptive": false,
+            "beyondLimits": false,
+            "enabled": false,
+            "followsWorkplane": false,
+            "majorLineFrequency": 5,
+            "spacing": [
+              10.0,
+              10.0
+            ],
+            "style": "Lines",
+            "subdivision": false
+          },
+          "rectangle": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "renderMode": "TwoDimensional",
+          "snap": {
+            "angle": 0.0,
+            "base": [
+              0.0,
+              0.0
+            ],
+            "enabled": false,
+            "isometricPlane": "Top",
+            "spacing": [
+              10.0,
+              10.0
+            ],
+            "style": "Rectangular"
+          },
+          "storedUcs": {
+            "kind": "World"
+          },
+          "useStoredUcs": false,
+          "view": {
+            "backClip": {
+              "mode": "Disabled"
+            },
+            "center": [
+              35674.9965,
+              -24662.5795
+            ],
+            "direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frontClip": {
+              "mode": "Disabled"
+            },
+            "height": 75000.0,
+            "projection": "Orthographic",
+            "target": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "twist": 0.0
+          }
+        }
+      },
+      "path": "/cad/d1/modelWindow/1"
+    },
+    {
+      "attributes": {
+        "ifccad::layout": {
+          "kind": "Paper",
+          "media": {
+            "height": 841.0,
+            "unit": "mm",
+            "width": 1189.0
+          },
+          "name": "BG-01",
+          "plotSettings": {
+            "area": {
+              "mode": "Window",
+              "window": {
+                "maxX": 1189.0,
+                "maxY": 841.0,
+                "minX": 0.0,
+                "minY": 0.0
+              }
+            },
+            "mapping": {
+              "placement": {
+                "mode": "Offset",
+                "reference": "Media",
+                "x": 0.0,
+                "y": 0.0
+              },
+              "scale": {
+                "mode": "Fixed",
+                "outputLength": 1.0,
+                "scopeLength": 1.0
+              }
+            },
+            "options": {
+              "hidePaperSpaceObjects": false,
+              "plotLineWeights": true,
+              "plotPaperSpaceLast": false,
+              "plotTransparency": false,
+              "plotViewportBorders": false,
+              "scaleLineWeights": false
+            },
+            "output": {
+              "applyPlotStyles": false,
+              "shadedPlot": {
+                "mode": "AsDisplayed",
+                "quality": {
+                  "dpi": 300,
+                  "mode": "Custom"
+                }
+              }
+            },
+            "page": {
+              "printableArea": {
+                "maxX": 1189.0,
+                "maxY": 841.0,
+                "minX": 0.0,
+                "minY": 0.0
+              },
+              "rotation": "none"
+            },
+            "plotUnit": "mm"
+          },
+          "tabIndex": 1
+        },
+        "ifccad::paperCanvas": {
+          "grid": {
+            "adaptive": false,
+            "beyondLimits": false,
+            "enabled": false,
+            "followsWorkplane": false,
+            "majorLineFrequency": 5,
+            "spacing": [
+              10.0,
+              10.0
+            ],
+            "style": "Lines",
+            "subdivision": false
+          },
+          "snap": {
+            "angle": 0.0,
+            "base": [
+              0.0,
+              0.0
+            ],
+            "enabled": false,
+            "isometricPlane": "Top",
+            "spacing": [
+              10.0,
+              10.0
+            ],
+            "style": "Rectangular"
+          },
+          "storedUcs": {
+            "kind": "World"
+          },
+          "useStoredUcs": false,
+          "view": {
+            "backClip": {
+              "mode": "Disabled"
+            },
+            "center": [
+              594.5,
+              420.5
+            ],
+            "direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frontClip": {
+              "mode": "Disabled"
+            },
+            "height": 900.0,
+            "projection": "Orthographic",
+            "target": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "twist": 0.0
+          }
+        }
+      },
+      "children": {
+        "0": "/cad/d1/e956"
+      },
+      "path": "/cad/d1/layout/2"
+    },
+    {
+      "attributes": {
+        "ifccad::entity": {
+          "layer": "/cad/d1/layer/0"
+        },
+        "ifccad::viewport": {
+          "frame": {
+            "center": [
+              594.5,
+              420.5
+            ],
+            "height": 750.0,
+            "width": 1150.0
+          },
+          "layerOverrides": [],
+          "model": "/cad/d1/layout/1",
+          "paperClip": {
+            "enabled": false
+          },
+          "renderMode": "TwoDimensional",
+          "view": {
+            "backClip": {
+              "mode": "Disabled"
+            },
+            "center": [
+              0.0,
+              0.0
+            ],
+            "direction": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "frontClip": {
+              "mode": "Disabled"
+            },
+            "height": 75000.0,
+            "lensLengthMm": 50.0,
+            "projection": "Orthographic",
+            "target": [
+              35674.9965,
+              -24662.5795,
+              0.0
+            ],
+            "twist": 0.0
+          },
+          "viewEnabled": true,
+          "viewLocked": true
+        },
+        "openaec::annotation": {
+          "kind": "sheet-viewport",
+          "positionStatus": "paper-A0-1:100",
+          "status": "authored-reference",
+          "unit": "mm"
+        },
+        "openaec::drawingRef": "/cad/d1"
+      },
+      "path": "/cad/d1/e956"
+    }
+  ],
+  "header": {
+    "author": "OpenAEC Foundation",
+    "dataVersion": "0.1.0",
+    "id": "urn:openaec:school:drawing:ground",
+    "ifcxVersion": "ifcx_alpha",
+    "openaecProfile": "openaec-building:0.1",
+    "timestamp": "2026-10-27T00:00:00Z"
+  },
+  "imports": [
+    {
+      "uri": "urn:openaec:school:schema"
+    },
+    {
+      "uri": "urn:openaec:reference:schema"
+    },
+    {
+      "uri": "urn:example:ifccad:0.1.0"
+    }
+  ],
+  "schemas": {}
+}

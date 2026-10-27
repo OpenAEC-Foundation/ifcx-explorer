@@ -1,0 +1,24 @@
+diff --git a/src/main.tsx b/src/main.tsx
+index b1f429c..3a937e9 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -76,3 +76,19 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+     </ErrorBoundary>
+   </React.StrictMode>,
+ );
++
++// Local IFCX integration receiver: native .ifcCalc reader and normal new document.
++import { receiveProject } from './ifcx-receiver';
++import { openProjectJson } from './services/file/openProject';
++import { useAppStore as ifcxStore } from './state/appStore';
++receiveProject('calc', async (file,guard) => {
++ if (!file.name.endsWith('.ifcCalc')) throw Error('ifcCalc expected');
++ guard.assertActive();
++ const id=openProjectJson(file.contents,file.name);
++ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
++ guard.assertActive();
++ const state=ifcxStore.getState();if(state.activeDocumentId!==id)throw Error('Imported document is not active');
++ const rows=state.items.filter(i=>i.rowType==='begrotingspost');
++ const total=rows.reduce((sum,i)=>sum+i.total,0);
++ return `${rows.length} posten · ${new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(total)}`;
++});

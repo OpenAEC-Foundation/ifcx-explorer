@@ -1,0 +1,72 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "openaec::derivation": {
+          "inputs": [
+            {
+              "fingerprint": "a8444a1d5da5302b9d812f3c005b0ff79576078d37e651aa5b8803696e9d70bf",
+              "target": "/model/beam"
+            }
+          ],
+          "method": "Lengte × bronprofielmassa; fysieke ligger eenmaal geteld"
+        },
+        "openaec::label": "Massa beam",
+        "openaec::links": [
+          {
+            "relation": "quantifies",
+            "target": "/model/beam"
+          }
+        ],
+        "openaec::quantity": {
+          "formula": "5.2 m × 45.3 kg/m",
+          "status": "derived",
+          "unit": "kg",
+          "value": 235.56
+        }
+      },
+      "path": "/quantities/beam-mass"
+    },
+    {
+      "attributes": {
+        "openaec::derivation": {
+          "inputs": [
+            {
+              "fingerprint": "384bd569f9a2334265587f4b619db3947b471ae12c3b0c6dcceff630ed4f047d",
+              "target": "/model/column"
+            }
+          ],
+          "method": "Lengte × bronprofielmassa; fysieke ligger eenmaal geteld"
+        },
+        "openaec::label": "Massa column",
+        "openaec::links": [
+          {
+            "relation": "quantifies",
+            "target": "/model/column"
+          }
+        ],
+        "openaec::quantity": {
+          "formula": "2.7 m × 7 kg/m",
+          "status": "derived",
+          "unit": "kg",
+          "value": 18.9
+        }
+      },
+      "path": "/quantities/column-mass"
+    }
+  ],
+  "header": {
+    "author": "OpenAEC Foundation",
+    "dataVersion": "0.1.0",
+    "id": "urn:openaec:reference:quantities",
+    "ifcxVersion": "ifcx_alpha",
+    "openaecProfile": "openaec-reference:0.1",
+    "timestamp": "2026-10-26T00:00:00Z"
+  },
+  "imports": [
+    {
+      "uri": "urn:openaec:reference:schema"
+    }
+  ],
+  "schemas": {}
+}
