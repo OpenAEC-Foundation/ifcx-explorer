@@ -158,3 +158,63 @@ fn explicit_import_integrity_cannot_be_silently_ignored() {
         "IMPORT_INTEGRITY_MISMATCH"
     );
 }
+
+#[test]
+fn document_observer_reuses_the_checked_parse_once_per_manifest_document() {
+    let files = fixture();
+    let mut observed = Vec::new();
+    let p = ifcx_project::load_files_with_document_observer(files.clone(), |file, doc| {
+        observed.push((file.path.clone(), doc.header.id.clone(), doc.data.len()));
+    }).unwrap();
+    assert_eq!(observed.len(), 4);
+    assert_eq!(observed.iter().filter(|(path, _, _)| path == "a.ifcx").count(), 1);
+    assert!(observed.iter().any(|(_, id, count)| id == "urn:test:a" && *count == 1));
+    assert_eq!(serde_json::to_value(p).unwrap(), serde_json::to_value(load_files(files.clone()).unwrap()).unwrap());
+    let mut from_zip = Vec::new();
+    let z = ifcx_project::load_zip_with_document_observer(&encode_zip(&files).unwrap(), |file, _| from_zip.push(file.id.clone())).unwrap();
+    assert_eq!(from_zip.len(), 4);
+    assert_eq!(z.documents.len(), 4);
+    let mut bad = files;
+    bad.get_mut("a.ifcx").unwrap().push(b' ');
+    let mut accepted_bad = false;
+    assert!(ifcx_project::load_files_with_document_observer(bad, |file, _| {if file.path == "a.ifcx" {accepted_bad = true}}).is_err());
+    assert!(!accepted_bad);
+}
+
+#[test]
+fn source_equivalence_matches_exact_final_nodes_for_collisions_partial_overlays_and_restoration() {
+    for mode in ["unchanged", "identical", "changed", "additional", "null", "child", "inherits", "partial", "restored"] {
+        let mut files = fixture();
+        let original: Value = serde_json::from_slice(&files["a.ifcx"]).unwrap();
+        let mut incoming = original["data"][0].clone();
+        match mode {
+            "unchanged" => {},
+            "identical" => {},
+            "changed" | "restored" => incoming["attributes"]["test::name"] = json!("changed"),
+            "additional" => incoming["foreignNode"] = json!(18),
+            "null" => incoming["attributes"]["foreign::data"] = Value::Null,
+            "child" => incoming["children"] = json!({"wall":"/wall"}),
+            "inherits" => incoming["inherits"] = json!({"unused":null}),
+            "partial" => incoming = json!({"path":"/wall","attributes":{"test::name":"wall"}}),
+            _ => unreachable!(),
+        }
+        if mode != "unchanged" {
+            edit(&mut files, "b.ifcx", |v| {v["header"]["openaecComposition"] = json!("overlay");v["data"] = json!([incoming]);});
+        }
+        if mode == "restored" {
+            edit(&mut files, "project.ifcx", |v| {v["header"]["openaecComposition"] = json!("overlay");v["data"] = original["data"].clone();});
+        }
+        let files = seal(files);
+        let p = load_files(files.clone()).unwrap();
+        for (path, bytes) in &files {
+            if path == "manifest.json" {continue;}
+            let doc: ifcx_core::IfcxDocument = serde_json::from_slice(bytes).unwrap();
+            let expected = doc.data.iter().all(|n| p.nodes.get(&n.path).is_some_and(|final_node| ifcx_project::node_fingerprint(n) == ifcx_project::node_fingerprint(final_node)));
+            assert_eq!(p.source_equivalence[&doc.header.id], expected, "{mode}: {path}");
+        }
+    }
+    let mut files = fixture();
+    files.insert("unused.ifcx".into(), serde_json::to_vec(&doc("urn:test:unused", &[], json!([{"path":"/unseen"}]))).unwrap());
+    let p = load_files(seal(files)).unwrap();
+    assert!(!p.source_equivalence.contains_key("urn:test:unused"));
+}

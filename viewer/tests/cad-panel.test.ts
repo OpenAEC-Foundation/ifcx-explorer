@@ -12,6 +12,7 @@ test("a rejected switch recovers from a confirmed native tab or selection, while
   const origin = "https://viewer.example";
   let token = "",
     command = false,
+    badSource = false,
     nextId = 1,
     holdKey = "",
     release: Function | undefined;
@@ -63,6 +64,12 @@ test("a rejected switch recovers from a confirmed native tab or selection, while
           role: "generated",
           status: "opened",
           documentId: ids.get(message.key),
+          ifcxImport: {
+            backend: "opencaddocument", sourceSha256: (badSource ? "c" : message.key === keyA ? "a" : "b").repeat(64),
+            validation: {strictAvailable:true,status:"valid"},
+            viewerSelection: {format:"ifccad",qualification:"actualStudioIfcxImport",entities:[{path:(message.key === keyA ? "/cad/d1" : "/cad/d7")+"/e1",handle:"A",layout:"Model"}]},
+            diagnostics:[],
+          },
         });
       };
       if (message.key === holdKey) {
@@ -95,6 +102,8 @@ test("a rejected switch recovers from a confirmed native tab or selection, while
     nodes: {
       "/cad/d1": { attributes: { "openaec::label": "Ground" } },
       "/cad/d7": { attributes: { "openaec::label": "Piles" } },
+      "/cad/d1/e1": {attributes:{"ifccad::entity":{},"openaec::drawingRef":"/cad/d1"}},
+      "/cad/d7/e1": {attributes:{"ifccad::entity":{},"openaec::drawingRef":"/cad/d7"}},
     },
     links: [],
     warnings: [],
@@ -106,10 +115,10 @@ test("a rejected switch recovers from a confirmed native tab or selection, while
   const drawing = (root: string) => ({
     format: "IFCX",
     name: root === "/cad/d1" ? "ground.ifcx" : "pp21.ifcx",
-    sha256: root,
+    sha256: (root === "/cad/d1" ? "a" : "b").repeat(64),
+    rich: true,
     data: "YQ==",
-    diagnostics: [],
-    mappings: [{ entity: root + "/e1", handle: "A", layout: "Model" }],
+
   });
   (globalThis as any).window = {
     addEventListener: (n: string, f: Function) => listeners.set(n, f),
@@ -135,6 +144,7 @@ test("a rejected switch recovers from a confirmed native tab or selection, while
   const tick = () => new Promise((r) => setTimeout(r, 0));
   try {
     await panel.show(project, "/cad/d1", "", "");
+    assert.match(status.textContent,/^IFCX geopend/, "A source without preflight mappings must use the actual import acknowledgement");
     await panel.show(project, "/cad/d7", "", "");
     await panel.show(project, "/cad/d1", "", "");
     command = true;
@@ -192,6 +202,14 @@ test("a rejected switch recovers from a confirmed native tab or selection, while
     await tick();
     assert.equal(selected.at(-1), "/cad/d1/e1");
     assert.equal(activated.at(-1), "/cad/d1");
+    // A reopened native document with an invalid source report must never
+    // recover through the old document's cached identity map.
+    ids.delete(keyA);badSource = true;
+    await panel.show(project,"/cad/d1","","");
+    assert.match(status.textContent,/IFCX-paneel/);
+    const activationCount = activated.length, selectionCount = selected.length;
+    reply({status:"document-activated",role:"generated",key:keyA,documentId:ids.get(keyA),handles:["A"],layout:"Model"});
+    await tick();assert.equal(activated.length,activationCount);assert.equal(selected.length,selectionCount);
   } finally {
     panel.reset();
     for (const [key, value] of Object.entries(prior)) {

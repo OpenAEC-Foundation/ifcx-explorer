@@ -1,10 +1,11 @@
+import { projectCadSource } from "./project-loader";
 import { mappedSelection, nativeSelection } from "./cad-state";
 import { CadWorkspaceController } from "./cad-sessions";
-import { prepareNativeCad, type NativeCadDocument } from "./native-cad";
+import { assertNativeCadSource, qualifyNativeCadImport, type NativeCadDocument, type NativeCadSource } from "./native-cad";
 import { label, type Project } from "./project";
 // @ts-expect-error local MPL-2.0 bridge has no TypeScript declarations
 import { createOcsSession } from "../vendor/ocs/ocs-messages.mjs";
-type Drawing = { key: string; sheet: string; drawing: NativeCadDocument };
+type Drawing = { key: string; sheet: string; drawing: NativeCadDocument; documentId: number };
 type Workspace = {
   frame: HTMLIFrameElement;
   session: any;
@@ -21,7 +22,7 @@ export class CadPanel {
   private drawings = new Map<string, Drawing>();
   private prepared = new WeakMap<
     Project,
-    Map<string, Promise<NativeCadDocument>>
+    Map<string, Promise<NativeCadSource>>
   >();
   private status: HTMLElement;
   private stage: HTMLElement;
@@ -120,7 +121,7 @@ export class CadPanel {
         if (this.opening) return;
         const key = workspace.controller.keyForDocument(message.documentId);
         const known = key ? this.drawings.get(key) : undefined;
-        if (!known) return;
+        if (!known || known.documentId !== message.documentId) return;
         current = known;
         this.adoptDrawing(
           known,
@@ -156,7 +157,7 @@ export class CadPanel {
       )
         return;
       const next = this.drawings.get(message.key);
-      if (!next) {
+      if (!next || next.documentId !== message.documentId) {
         workspace.controller.invalidate();
         return;
       }
@@ -200,6 +201,7 @@ export class CadPanel {
     }
     const serial = ++this.serial;
     this.opening = true;
+    this.workspace?.controller.invalidate();
     try {
       const workspace = this.getWorkspace(project);
       workspace.session.setVisible(true);
@@ -210,25 +212,29 @@ export class CadPanel {
       }
       let preparing = cache.get(key);
       if (!preparing) {
-        this.status.textContent = "Native IFCX-tekening controleren…";
-        preparing = prepareNativeCad(source, project, sheet);
+        this.status.textContent = "Tekenbestand ophalen…";
+        preparing = projectCadSource(project, sheet);
         cache.set(key, preparing);
         preparing.catch(() => cache!.delete(key));
       }
-      const drawing = await preparing;
+      const bytes = await preparing;
       if (serial !== this.serial) return;
-      const value = { key, sheet, drawing };
-      this.drawings.set(key, value);
-      this.current = value;
+      assertNativeCadSource(bytes, project, sheet);
       this.status.textContent = "Tekening in Studio openen…";
-      await workspace.controller.show(
-        key,
-        drawing,
-        drawing.name,
-        mappedSelection(drawing, project, selected, detail),
-      );
+      await workspace.controller.show(key, bytes, bytes.name, ack => {
+        if (serial !== this.serial) return;
+        let value = this.drawings.get(key);
+        if (!value || value.documentId !== ack.documentId) {
+          const drawing = qualifyNativeCadImport(bytes, project, sheet, ack.ifcxImport);
+          value = {key, sheet, drawing, documentId: ack.documentId};
+          this.drawings.set(key, value);
+        }
+        this.current = value;
+        return mappedSelection(value.drawing, project, selected, detail);
+      });
       if (serial !== this.serial) return;
-      this.display(value);
+      if (this.current?.key !== key) throw Error("Studio-document is niet bevestigd.");
+      this.display(this.current);
     } catch (error) {
       if (serial === this.serial)
         this.status.textContent = `IFCX-paneel: ${error instanceof Error ? error.message : String(error)}`;

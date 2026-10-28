@@ -62,6 +62,12 @@ pub(crate) fn load(
         &mut order,
     )?;
     let mut nodes: BTreeMap<String, IfcxDataEntry> = BTreeMap::new();
+    // Uniquely owned nodes move unchanged. Only colliding paths need original
+    // fingerprints to prove whether a standalone source survives composition.
+    let mut first_owner = BTreeMap::<String, String>::new();
+    let mut collisions = BTreeMap::<String, Vec<(String, String)>>::new();
+    let mut source_equivalence: BTreeMap<String, bool> =
+        order.iter().map(|id| (id.clone(), true)).collect();
     let mut schemas: BTreeMap<String, Value> = BTreeMap::new();
     let mut warnings = Vec::new();
     for id in &order {
@@ -85,12 +91,25 @@ pub(crate) fn load(
                 return Err(error("EMPTY_NODE_PATH", id));
             }
             if let Some(prior) = nodes.get_mut(&node.path) {
+                let originals = collisions.entry(node.path.clone()).or_insert_with(|| {
+                    vec![(first_owner[&node.path].clone(), crate::node_fingerprint(prior))]
+                });
+                originals.push((id.clone(), crate::node_fingerprint(&node)));
                 merge(&mut prior.attributes, &node.attributes, overlay, &node.path)?;
                 merge(&mut prior.children, &node.children, overlay, &node.path)?;
                 merge(&mut prior.inherits, &node.inherits, overlay, &node.path)?;
                 merge(&mut prior.additional, &node.additional, overlay, &node.path)?;
             } else {
+                first_owner.insert(node.path.clone(), id.clone());
                 nodes.insert(node.path.clone(), node);
+            }
+        }
+    }
+    for (path, originals) in collisions {
+        let final_fingerprint = crate::node_fingerprint(&nodes[&path]);
+        for (owner, original) in originals {
+            if original != final_fingerprint {
+                source_equivalence.insert(owner, false);
             }
         }
     }
@@ -228,6 +247,7 @@ pub(crate) fn load(
         links,
         warnings,
         files,
+        source_equivalence,
     })
 }
 

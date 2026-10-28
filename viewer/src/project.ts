@@ -369,7 +369,7 @@ export function validateProjection(project: Project): void {
             );
 }
 export type Project = {
-  cadSources?: Record<string, import("./native-cad").NativeCadSource>;
+  cadSources?: Record<string, import("./native-cad").NativeCadDescriptor>;
   manifest: { projectId: string };
   documents: string[];
   nodes: Record<string, Node>;

@@ -5,13 +5,124 @@
   "bridgeCommit": "2c7a4569804bff090b6cb1d894281bbe3f0b143c",
   "files": [
     {
+      "path": "LICENSE",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "parts": [
+        {
+          "path": "LICENSE.part000.gz",
+          "sha256": "600ade280c68ea46fd5ab10ab8e7362689025f61b8bac90242ae792e80db769f"
+        }
+      ]
+    },
+    {
+      "path": "OpenCADStudio-e0872cf8d502b553.js",
+      "bytes": 183675,
+      "sha256": "4ae79837036276ab2617101cb42ba51d1d0bb4c4425a50c7578da98cc400b2d0",
+      "parts": [
+        {
+          "path": "OpenCADStudio-e0872cf8d502b553.js.part000.gz",
+          "sha256": "50f0451d90139226de755feb104c5ceeda915e71875a9c51da9ac3d923e55206"
+        }
+      ]
+    },
+    {
+      "path": "OpenCADStudio-e0872cf8d502b553_bg.wasm",
+      "bytes": 82781101,
+      "sha256": "aa8a9169a81ea19a5e5465a67407223a0a11a7419654a0474d3a969768debe3c",
+      "parts": [
+        {
+          "path": "OpenCADStudio-e0872cf8d502b553_bg.wasm.part000.gz",
+          "sha256": "6d694fad40fbdf6b037104d317d37ba6d496d1249f9dcab85b4dbb937fe6702b"
+        },
+        {
+          "path": "OpenCADStudio-e0872cf8d502b553_bg.wasm.part001.gz",
+          "sha256": "952c77b9d148b421c094c17c41be1e8c30e291afc67efe01952bdaa5f3aecfc0"
+        },
+        {
+          "path": "OpenCADStudio-e0872cf8d502b553_bg.wasm.part002.gz",
+          "sha256": "20186deb2cb8d0550665233a1770c9ce01974c26484b95257744cd0d3c83d665"
+        },
+        {
+          "path": "OpenCADStudio-e0872cf8d502b553_bg.wasm.part003.gz",
+          "sha256": "f26fe957bce94c6cd5ca163b0ab18d5dcef85f5a4e97a8402faa3dbeb02c61b1"
+        }
+      ]
+    },
+    {
       "path": "discussions.json",
       "bytes": 1175,
       "sha256": "9e50c7787e12481ca862fee03bb46ed34d152b6575938f3c6b6886c4e5778278",
       "parts": [
         {
           "path": "discussions.json.part000.gz",
-          "sha256": "d889351e930b245b0e9bdd1183afa91966e652a9f8655d767f5cc3bf232b5555"
+          "sha256": "95e3b94fde1cc79798ecf86ff61eda1b13bfc396eb987696a2c9fc1cbf6d205a"
+        }
+      ]
+    },
+    {
+      "path": "document/LICENSE",
+      "bytes": 17175,
+      "sha256": "631eed01d0f126eeb2738fc6a1ab012cba6614be5dd14b8000cc50bcc04284f1",
+      "parts": [
+        {
+          "path": "document/LICENSE.part000.gz",
+          "sha256": "5d77a8dbe140472d467beef654f787dec2851dc2c096783eb1c02bd7d0a4fdd7"
+        }
+      ]
+    },
+    {
+      "path": "document/browser.d.ts",
+      "bytes": 3780,
+      "sha256": "3a8ac48058f9abf4133e42208979633a0eed6105f39885622d32d8d606fab669",
+      "parts": [
+        {
+          "path": "document/browser.d.ts.part000.gz",
+          "sha256": "3b5c86ff1b2a6e0a6ff6075eac6a147b83d299373d235034fcb90b0a37aa1f84"
+        }
+      ]
+    },
+    {
+      "path": "document/browser.js",
+      "bytes": 15247,
+      "sha256": "14b382d7fa1b129ae6a7f9b12b629de386713978020c8d0e3f24ba036c478624",
+      "parts": [
+        {
+          "path": "document/browser.js.part000.gz",
+          "sha256": "88ce5888bce011f579961b41071aa373f06557e28c9add0a293b6a91e57ad0e3"
+        }
+      ]
+    },
+    {
+      "path": "document/browser_bg.wasm",
+      "bytes": 18844620,
+      "sha256": "ce10e1e3d8e3042041cebe35612ce49e7a51b24f26a5fa20ec33bd9ce2d47e41",
+      "parts": [
+        {
+          "path": "document/browser_bg.wasm.part000.gz",
+          "sha256": "3c1a27140ad25a1e10e390bcbc89678174bc189eefd6aae67ba50c8c70940270"
+        }
+      ]
+    },
+    {
+      "path": "document/browser_bg.wasm.d.ts",
+      "bytes": 2070,
+      "sha256": "04e09a00f6b5788289ffa85f88638f761884bf18c54c7f333a8ed5af1d070aba",
+      "parts": [
+        {
+          "path": "document/browser_bg.wasm.d.ts.part000.gz",
+          "sha256": "fb7a20aed0a76716b282353e60a4deb11059a343181ca63767f38ac94c5b4cc6"
+        }
+      ]
+    },
+    {
+      "path": "fonts/OFL.txt",
+      "bytes": 5029,
+      "sha256": "9be65bbf38e7f3ed5674dfeaf95d8b6d8deaef0017305c0daf5e3cc4f2ab9e20",
+      "parts": [
+        {
+          "path": "fonts/OFL.txt.part000.gz",
+          "sha256": "abfa52bc7ecd8a1070c3c0f466b274d56707d04c459bbdd8f878423406bdd77e"
         }
       ]
     },
@@ -159,17 +270,6 @@
       ]
     },
     {
-      "path": "fonts/OFL.txt",
-      "bytes": 5029,
-      "sha256": "9be65bbf38e7f3ed5674dfeaf95d8b6d8deaef0017305c0daf5e3cc4f2ab9e20",
-      "parts": [
-        {
-          "path": "fonts/OFL.txt.part000.gz",
-          "sha256": "abfa52bc7ecd8a1070c3c0f466b274d56707d04c459bbdd8f878423406bdd77e"
-        }
-      ]
-    },
-    {
       "path": "fonts/thai.ttf",
       "bytes": 118744,
       "sha256": "f3c7fbb5f1680b7e01c3619a881db8ef725d03b8a57192eaab29de4c6779f259",
@@ -193,23 +293,12 @@
     },
     {
       "path": "index.html",
-      "bytes": 4914,
-      "sha256": "9636c220206e34dfab6355a4534d342578763381d72403c49c64e02ba3cb27d7",
+      "bytes": 4795,
+      "sha256": "7abc2d0e70a607f91ed360e05220fbe9baeb51a58880f9f079179939b6321f6d",
       "parts": [
         {
           "path": "index.html.part000.gz",
-          "sha256": "1fc0b1feb3193a01b321064bfb5df84b9df2b65f2fe8fdccf4a63b69d7148132"
-        }
-      ]
-    },
-    {
-      "path": "LICENSE",
-      "bytes": 35149,
-      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
-      "parts": [
-        {
-          "path": "LICENSE.part000.gz",
-          "sha256": "600ade280c68ea46fd5ab10ab8e7362689025f61b8bac90242ae792e80db769f"
+          "sha256": "e45d190c47676f776075dd6eb16be3f94f90b003fc6b423b9e7e273853df7a11"
         }
       ]
     },
@@ -220,7 +309,7 @@
       "parts": [
         {
           "path": "locale-labels.json.part000.gz",
-          "sha256": "490a43d4654791262f199b9fe15282c4ca5c070ee959079d5e077f493c7d7026"
+          "sha256": "f1d09d7c0fd9f925d7337a18527060fb9867e28616caa64ceed08204afc086c1"
         }
       ]
     },
@@ -231,7 +320,7 @@
       "parts": [
         {
           "path": "logo-45c33c4b340416d6.svg.part000.gz",
-          "sha256": "09787857ba5be2b83ddc87f2bf57e1f8d1c11ea7fea606f4def4d61269e7a5ff"
+          "sha256": "f719074c099df92b70b1b65eae0ae1c7d1240f4cea0785b2f6dee23dc20a061f"
         }
       ]
     },
@@ -253,7 +342,7 @@
       "parts": [
         {
           "path": "ocs-control.js.part000.gz",
-          "sha256": "6baa6128a29f00907b4803aa76bb41c2c70d6de56170f4196274c3b535efeb0d"
+          "sha256": "d9c2227985f6b7b0fc7f401797e13bad661acb464be26f0d45501057c279926a"
         }
       ]
     },
@@ -264,37 +353,7 @@
       "parts": [
         {
           "path": "ocs-parse-worker.js.part000.gz",
-          "sha256": "628e6db08042707be8b52e471691cd153224ac0cfea975362eaa9a3aecd81012"
-        }
-      ]
-    },
-    {
-      "path": "OpenCADStudio-1e5be84aa577cff0_bg.wasm",
-      "bytes": 248368705,
-      "sha256": "4b0dd65b38b6f5cbe5684431a27ed32c3bbc7cb533e75234a040b5f7ea3cd025",
-      "parts": [
-        {
-          "path": "OpenCADStudio-1e5be84aa577cff0_bg.wasm.part000.gz",
-          "sha256": "b10b1cef650269d241c0ae0e2d926fd92f7021f680c787b21fec3bb3235b3b09"
-        },
-        {
-          "path": "OpenCADStudio-1e5be84aa577cff0_bg.wasm.part001.gz",
-          "sha256": "649febaf01b770392e6ec6afe5349447631378300fe12a3f6476650f772ed3da"
-        },
-        {
-          "path": "OpenCADStudio-1e5be84aa577cff0_bg.wasm.part002.gz",
-          "sha256": "e58c65c577e5b9d6a830297add7d2827fbf34e90c7e4e9045782545a5df896ee"
-        }
-      ]
-    },
-    {
-      "path": "OpenCADStudio-c8d3241dd5de3834.js",
-      "bytes": 186714,
-      "sha256": "e88e42fc520f1be5c721b0ee83a787cd1f12628a5292ab77fda3d375fdb326b0",
-      "parts": [
-        {
-          "path": "OpenCADStudio-c8d3241dd5de3834.js.part000.gz",
-          "sha256": "fc792c9c316798055dafe82e5b17e918412542a5526dc447a38778738c3be278"
+          "sha256": "7be72331ebb0eaecc886122572e57e603307856c0029a605bcf7ee42e8a2b842"
         }
       ]
     },
@@ -305,7 +364,7 @@
       "parts": [
         {
           "path": "snippets/OpenCADStudio-fa5af47005f3076e/web/clipboard.js.part000.gz",
-          "sha256": "a8ce6cb471ddcddfe7ebcafdafdb354f9de90a31b5fda1187b9007da63b764e1"
+          "sha256": "b4952aa403d3751b350c77278dcd51bc62b509aec0855c88e48437ff3ddae8b6"
         }
       ]
     },
@@ -316,7 +375,7 @@
       "parts": [
         {
           "path": "videos.json.part000.gz",
-          "sha256": "77e61e1718405b695c310c49ead642fe415be034ba0c82721ccae88d767b6ac7"
+          "sha256": "3e0016fe3445e8ea45032019c2ee5215481789e9ca206b7fc2cd009ed9c74d17"
         }
       ]
     },
@@ -327,7 +386,7 @@
       "parts": [
         {
           "path": "worker_pkg/ocs_web_worker.d.ts.part000.gz",
-          "sha256": "985421021dc8203d23226143266b015af446500be2c270a0bc15e021c8ed7d19"
+          "sha256": "5d1a7769fb91d575189db51932f9acb80580fa5e831fdf99a43fc2bca4c49705"
         }
       ]
     },
@@ -338,18 +397,18 @@
       "parts": [
         {
           "path": "worker_pkg/ocs_web_worker.js.part000.gz",
-          "sha256": "22d06b46595021bc036ab770c041daa803b4d4f0c3173d4fc7357ac67cef7116"
+          "sha256": "f774422c5b4e7bfc752c331b699b8cfbc522e9fed69786f83181999401f66c21"
         }
       ]
     },
     {
       "path": "worker_pkg/ocs_web_worker_bg.wasm",
-      "bytes": 20186023,
-      "sha256": "b5afe42171159f652f310233946ca80224ee5370dc581c17e2a9ab2ba28bc420",
+      "bytes": 20192626,
+      "sha256": "6e85724bb92e80c0fa7feef118dcfe04a2371832af65ce4eb1b868e94e0c8497",
       "parts": [
         {
           "path": "worker_pkg/ocs_web_worker_bg.wasm.part000.gz",
-          "sha256": "ac2ea1e16e5477df78f2c3b47abb8e7675e70d70f5c17fdcc2c158e4b852ad75"
+          "sha256": "eff9364ff87858e5368564d6550baa23bd06ffb3c12e665527169424d319b573"
         }
       ]
     },
@@ -360,62 +419,7 @@
       "parts": [
         {
           "path": "worker_pkg/ocs_web_worker_bg.wasm.d.ts.part000.gz",
-          "sha256": "7d10f532bb4f98298d8aa2451c62ea106a9db92d4b8eb41b94ba8f0ae8ef1286"
-        }
-      ]
-    },
-    {
-      "path": "document/browser.js",
-      "bytes": 15247,
-      "sha256": "14b382d7fa1b129ae6a7f9b12b629de386713978020c8d0e3f24ba036c478624",
-      "parts": [
-        {
-          "path": "document/browser.js.part000.gz",
-          "sha256": "88ce5888bce011f579961b41071aa373f06557e28c9add0a293b6a91e57ad0e3"
-        }
-      ]
-    },
-    {
-      "path": "document/browser_bg.wasm",
-      "bytes": 18844620,
-      "sha256": "ce10e1e3d8e3042041cebe35612ce49e7a51b24f26a5fa20ec33bd9ce2d47e41",
-      "parts": [
-        {
-          "path": "document/browser_bg.wasm.part000.gz",
-          "sha256": "3c1a27140ad25a1e10e390bcbc89678174bc189eefd6aae67ba50c8c70940270"
-        }
-      ]
-    },
-    {
-      "path": "document/browser.d.ts",
-      "bytes": 3780,
-      "sha256": "3a8ac48058f9abf4133e42208979633a0eed6105f39885622d32d8d606fab669",
-      "parts": [
-        {
-          "path": "document/browser.d.ts.part000.gz",
-          "sha256": "3b5c86ff1b2a6e0a6ff6075eac6a147b83d299373d235034fcb90b0a37aa1f84"
-        }
-      ]
-    },
-    {
-      "path": "document/browser_bg.wasm.d.ts",
-      "bytes": 2070,
-      "sha256": "04e09a00f6b5788289ffa85f88638f761884bf18c54c7f333a8ed5af1d070aba",
-      "parts": [
-        {
-          "path": "document/browser_bg.wasm.d.ts.part000.gz",
-          "sha256": "fb7a20aed0a76716b282353e60a4deb11059a343181ca63767f38ac94c5b4cc6"
-        }
-      ]
-    },
-    {
-      "path": "document/LICENSE",
-      "bytes": 17175,
-      "sha256": "631eed01d0f126eeb2738fc6a1ab012cba6614be5dd14b8000cc50bcc04284f1",
-      "parts": [
-        {
-          "path": "document/LICENSE.part000.gz",
-          "sha256": "5d77a8dbe140472d467beef654f787dec2851dc2c096783eb1c02bd7d0a4fdd7"
+          "sha256": "883639b6b94a97e19c0094ec9d6dd111b80489da3edb0ec31c9a44a771d1fcd6"
         }
       ]
     }
@@ -423,11 +427,11 @@
   "bridge": [
     {
       "path": "ocs-messages.mjs",
-      "sha256": "3ebd4f7565ef5784de07d72d00df9305cc47eb634e6901068bf2639d3bf14061"
+      "sha256": "546fbaef7b464ea53ba65cf390ece8c80bc930d5fb0c54061e05fcc836284ac5"
     },
     {
       "path": "ocs-bridge.mjs",
-      "sha256": "71da4f8e72b9034b0096d54b7db4046d7a0a540b4a3103f1de07678ff575cbbc"
+      "sha256": "86768d6b2e1605d71a85008e816d06cc4c98baa752bc0b0bc2da6f3ce045ba39"
     },
     {
       "path": "ocs-selection.mjs",
@@ -453,8 +457,37 @@
   ],
   "documentBundle": "prebuilt local Explorer Document snapshot; file hashes identify exact bytes, not an independently rebuilt upstream release",
   "localBridgeChanges": [
-    "Persistent keyed generated document cache and source-free activation probes",
-    "Confirmed native document activation and guarded native tab adoption",
-    "Late selection/document events fenced by the existing observer revision"
-  ]
+    "Persistent keyed native documents and source-free activation probes",
+    "Actual native IFCX import mappings/diagnostics bound to the opened documentId and exact source SHA256",
+    "Closed/reopened document mapping refresh and stale project/document/selection fences"
+  ],
+  "nativeImport": {
+    "studio": {
+      "repository": "https://github.com/HakanSeven12/OpenCADStudio",
+      "commit": "aedf475c97463213bd654ae96da8454eb0d7aac9",
+      "patch": "native-source/ocs.patch",
+      "patchSha256": "dc00e51aab388b28d7560bba44996abe9b7ba0569a79884cb45d1bd33041e08d"
+    },
+    "document": {
+      "repository": "https://github.com/HakanSeven12/opencaddocument",
+      "commit": "8e2d60952880066365caba6597762f89999400dd",
+      "patch": "native-source/document.patch",
+      "patchSha256": "defb6985a97fd5920189f0f539321abdc830e8b6d889b7420dc1017f97921084"
+    },
+    "lockfile": "native-source/Cargo.lock",
+    "qualification": "actualStudioIfcxImport",
+    "parserProtocol": 6,
+    "profile": "release",
+    "buildCommand": "trunk build --release --public-url /ocs/app/",
+    "bindingsVersion": "0.2.108",
+    "localFixture": "OpenAEC IFCCAD14e656204498864f3846406a8002aed296a123d5:tests/fixtures/ifccad/hello-hatch-solid.ifcx",
+    "notes": [
+      "Apply both patches to sibling checkouts named native-source and document-source. Cargo patches the Document dependency to that exact sibling.",
+      "Install matching wasm-bindgen0.2.108 on PATH, or put its executable in native-source/.build-tools/wasm-bindgen.exe.",
+      "NO_COLOR must be true rather than1 for the local Trunk CLI. CARGO_TARGET_DIR is supported by the worker hook.",
+      "Build in the native-source checkout; include both app and parserworker, never replace only one side of protocol6.",
+      "Native source paths and entity handles are produced by the same strict IFCX import that opens the document; runtime documentId is attached only after successful native installation."
+    ],
+    "lockfileSha256": "11e685af0fabe5b6d74f87c513d5195dd9d3465a167714954effdceebd686f8d"
+  }
 }

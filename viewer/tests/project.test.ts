@@ -128,16 +128,26 @@ test("real resealed package with null system cannot replace the valid model", ()
   assert.throws(() => validateProjection(malformed), /viewer-invoer/);
 });
 
-test("complete published nine-sheet package passes the host projection before native CAD opens", () => {
-  const full = JSON.parse(
-    wasm.load_project_zip(
-      readFileSync(
-        new URL("../../examples/reference-school.ifcx.zip", import.meta.url),
-      ),
-    ),
-  );
-  assert.equal(Object.keys(full.cadSources).length, 9);
-  assert.equal(full.cadSources["/cad/d1"].rich, true);
-  assert.doesNotThrow(() => validateProjection(full));
-  assert.equal(physicalObjects(full).length, 2848);
+test("complete published nine-sheet session transfers metadata once and supplies exact CAD bytes lazily", () => {
+  const session = new wasm.ProjectSession(readFileSync(
+    new URL("../../examples/reference-school.ifcx.zip", import.meta.url),
+  ));
+  try {
+    const full = JSON.parse(session.browser_project());
+    assert.equal(Object.keys(full.cadSources).length, 9);
+    assert.equal(full.cadSources["/cad/d1"].rich, true);
+    for (const descriptor of Object.values(full.cadSources))
+      assert.equal(Object.hasOwn(descriptor as object, "data"), false);
+    assert.doesNotThrow(() => validateProjection(full));
+    assert.equal(physicalObjects(full).length, 2848);
+    assert.equal(Object.keys(full.nodes).length, 106176);
+    assert.equal(full.links.length, 423146);
+    assert.equal(full.warnings.length, 0);
+    const source = JSON.parse(session.cad_source("/cad/d1"));
+    assert.equal(source.sha256, full.cadSources["/cad/d1"].sha256);
+    assert.deepEqual(Buffer.from(source.data, "base64"), readFileSync(
+      new URL("../../examples/reference-school/drawings/ground.ifcx", import.meta.url),
+    ));
+    assert.throws(() => session.browser_project());
+  } finally { session.free(); }
 });

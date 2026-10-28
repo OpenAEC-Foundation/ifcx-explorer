@@ -1,10 +1,11 @@
 import type { CadDocument, Mapping } from "./cad-state";
+export type WorkspaceAck = {documentId: number; ifcxImport?: unknown};
 type WorkspaceSession = {
   activateGenerated(
     key: string,
     data: string,
     name: string,
-  ): Promise<{ documentId: number }>;
+  ): Promise<WorkspaceAck>;
   selectGenerated(handles: string[], layout?: string): Promise<unknown>;
 };
 /** A single native runtime, with selection state scoped to each cached document. */
@@ -47,9 +48,9 @@ export class CadWorkspaceController {
   }
   show(
     key: string,
-    drawing: CadDocument,
+    drawing: Pick<CadDocument, "data" | "sha256">,
     name: string,
-    mapping?: Mapping,
+    requested?: Mapping | ((ack: WorkspaceAck) => Mapping | undefined),
   ): Promise<void> {
     const revision = ++this.revision;
     this.readyKey = "";
@@ -58,6 +59,8 @@ export class CadWorkspaceController {
       const ack = await this.session.activateGenerated(key, drawing.data, name);
       if (!Number.isSafeInteger(ack.documentId) || ack.documentId <= 0)
         throw Error("Native CAD document was not confirmed");
+      if (revision !== this.revision) return;
+      const mapping = typeof requested === "function" ? requested(ack) : requested;
       if (this.documents.get(key) !== ack.documentId)
         this.selections.set(key, "");
       this.documents.set(key, ack.documentId);

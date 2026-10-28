@@ -7,3 +7,5 @@ examples/reference-school/manifest.json -text
 crates/ifcx-reference/tests/fixtures/entrance/manifest.json -text
 viewer/vendor/ocs/** -text whitespace=cr-at-eol
 vendor/opencadcodec/** -text
+# Unified patches contain significant space-only context lines. Preserve exact hashed bytes.
+viewer/vendor/ocs/native-source/*.patch -text -whitespace

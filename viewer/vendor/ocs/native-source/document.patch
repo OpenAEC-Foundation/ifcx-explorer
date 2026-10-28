@@ -1,0 +1,85 @@
+diff --git a/src/ifcx/mod.rs b/src/ifcx/mod.rs
+index 98fca70..cfc7449 100644
+--- a/src/ifcx/mod.rs
++++ b/src/ifcx/mod.rs
+@@ -142,16 +142,19 @@ fn settle(value: f64) -> f64 {
+ 
+ pub struct Ifcx;
+ 
+-impl Format for Ifcx {
+-    fn name(&self) -> &str {
+-        "IFCX"
+-    }
+-
+-    fn extensions(&self) -> &[&str] {
+-        &["ifcx"]
+-    }
+-
+-    fn read(&self, bytes: &[u8]) -> Result<(Document, Vec<Loss>), Error> {
++/// Source identities from this exact IFCX import, never predicted by a second import.
++pub struct IfcxSourceEntity {
++    pub path: String,
++    pub handle: Handle,
++    pub layout: String,
++}
++pub struct IfcxReadOutcome {
++    pub document: Document,
++    pub losses: Vec<Loss>,
++    pub source_entities: Vec<IfcxSourceEntity>,
++}
++impl Ifcx {
++    pub fn read_with_source_mapping(&self, bytes: &[u8]) -> Result<IfcxReadOutcome, Error> {
+         let drawing = load_ifccad_bytes(bytes, Default::default())?.into_document();
+         let mut losses = Losses::default();
+         let mut document = Document::new();
+@@ -264,7 +267,36 @@ impl Format for Ifcx {
+         }
+         layout::finish(&drawing, &mut document, &names, &papers, &handles)?;
+         dimension::associations_in(&drawing, &mut document, &handles);
+-        Ok((document, losses.into_vec()))
++        let mut source_entities = Vec::new();
++        for (layout, entities) in std::iter::once(("Model", &drawing.model.entities))
++            .chain(drawing.paper_layouts.iter().map(|p| (p.name.as_str(), &p.entities))) {
++            for entity in entities {
++                if let Some(handle) = handles.get(&entity.id()).copied() {
++                    if document.get_entity(handle).is_some() {
++                        source_entities.push(IfcxSourceEntity {
++                            path: format!("/cad/d{}/e{}", drawing.drawing_id, entity.id()),
++                            handle, layout: layout.to_owned(),
++                        });
++                    }
++                }
++            }
++        }
++        Ok(IfcxReadOutcome {document, losses: losses.into_vec(), source_entities})
++        }
++}
++
++impl Format for Ifcx {
++    fn name(&self) -> &str {
++        "IFCX"
++    }
++
++    fn extensions(&self) -> &[&str] {
++        &["ifcx"]
++    }
++
++    fn read(&self, bytes: &[u8]) -> Result<(Document, Vec<Loss>), Error> {
++        let outcome = self.read_with_source_mapping(bytes)?;
++        Ok((outcome.document, outcome.losses))
+     }
+ 
+     fn write(&self, document: &Document) -> Result<(Vec<u8>, Vec<Loss>), Error> {
+diff --git a/src/lib.rs b/src/lib.rs
+index c20ea51..811c691 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -18,7 +18,7 @@ pub use acadrust;
+ pub use acadrust::*;
+ pub use format::{snap, Dwg, Dxf, Error, Format, Loss};
+ #[cfg(feature = "ifcx")]
+-pub use ifcx::Ifcx;
++pub use ifcx::{Ifcx, IfcxReadOutcome, IfcxSourceEntity};
+ pub use placement::Placement;
+ pub use read::{DwgReader, DxfReader};
+ 

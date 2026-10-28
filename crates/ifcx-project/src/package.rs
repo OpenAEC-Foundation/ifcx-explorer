@@ -34,6 +34,15 @@ fn parse<T: serde::de::DeserializeOwned>(bytes: &[u8], where_: &str) -> Result<T
 }
 
 pub fn load_files(files: Files) -> Result<LoadedProject> {
+    load_files_with_document_observer(files, |_, _| {})
+}
+
+/// Observe the original typed parse after its byte/header checks. Observations
+/// must not be published until the complete load returns successfully.
+pub fn load_files_with_document_observer(
+    files: Files,
+    mut observe: impl FnMut(&FileRecord, &IfcxDocument),
+) -> Result<LoadedProject> {
     if files.len() > MAX_FILES {
         return Err(err("PACKAGE_LIMIT", "Too many files"));
     }
@@ -97,6 +106,7 @@ pub fn load_files(files: Files) -> Result<LoadedProject> {
         if doc.header.ifcx_version != "ifcx_alpha" {
             return Err(err("UNSUPPORTED_IFCX_VERSION", &doc.header.ifcx_version));
         }
+        observe(item, &doc);
         if documents.insert(item.id.clone(), doc).is_some() {
             return Err(err("DUPLICATE_DOCUMENT", &item.id));
         }
@@ -133,6 +143,13 @@ pub fn load_files(files: Files) -> Result<LoadedProject> {
 }
 
 pub fn load_zip(bytes: &[u8]) -> Result<LoadedProject> {
+    load_zip_with_document_observer(bytes, |_, _| {})
+}
+
+pub fn load_zip_with_document_observer(
+    bytes: &[u8],
+    observe: impl FnMut(&FileRecord, &IfcxDocument),
+) -> Result<LoadedProject> {
     let mut zip =
         ZipArchive::new(Cursor::new(bytes)).map_err(|e| err("INVALID_ZIP", e.to_string()))?;
     if zip.len() > MAX_FILES {
@@ -172,7 +189,7 @@ pub fn load_zip(bytes: &[u8]) -> Result<LoadedProject> {
         }
         files.insert(name, content);
     }
-    load_files(files)
+    load_files_with_document_observer(files, observe)
 }
 
 pub fn encode_zip(files: &Files) -> Result<Vec<u8>> {

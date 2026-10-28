@@ -41,7 +41,7 @@ export function connectOcsFrame(host,{waitForApi=waitForOcs,sessionFactory=api=>
     observer.expect(documentId,message.handles,message.layout);
     reply({id:message.id,role:'generated',status:'selected',documentId});return;
    }
-   if(message.op==='activate'&&message.role==='generated'){const documentId=await session.activateGenerated(message.key,message.base64,message.name);reply({id:message.id,role:'generated',status:documentId===null?'source-required':'opened',documentId});return;}
+   if(message.op==='activate'&&message.role==='generated'){const documentId=await session.activateGenerated(message.key,message.base64,message.name);reply({id:message.id,role:'generated',status:documentId===null?'source-required':'opened',documentId,ifcxImport:session.importInfo?.(documentId)});return;}
    const documentId=message.op==='open'&&message.role==='original'
     ?await session.openOriginal(message.base64,message.name)
     :message.op==='replace'&&message.role==='generated'

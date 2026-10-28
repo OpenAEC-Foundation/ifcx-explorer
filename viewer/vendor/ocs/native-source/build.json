@@ -1,0 +1,29 @@
+{
+  "studio": {
+    "repository": "https://github.com/HakanSeven12/OpenCADStudio",
+    "commit": "aedf475c97463213bd654ae96da8454eb0d7aac9",
+    "patch": "native-source/ocs.patch",
+    "patchSha256": "dc00e51aab388b28d7560bba44996abe9b7ba0569a79884cb45d1bd33041e08d"
+  },
+  "document": {
+    "repository": "https://github.com/HakanSeven12/opencaddocument",
+    "commit": "8e2d60952880066365caba6597762f89999400dd",
+    "patch": "native-source/document.patch",
+    "patchSha256": "defb6985a97fd5920189f0f539321abdc830e8b6d889b7420dc1017f97921084"
+  },
+  "lockfile": "native-source/Cargo.lock",
+  "qualification": "actualStudioIfcxImport",
+  "parserProtocol": 6,
+  "profile": "release",
+  "buildCommand": "trunk build --release --public-url /ocs/app/",
+  "bindingsVersion": "0.2.108",
+  "localFixture": "OpenAEC IFCCAD14e656204498864f3846406a8002aed296a123d5:tests/fixtures/ifccad/hello-hatch-solid.ifcx",
+  "notes": [
+    "Apply both patches to sibling checkouts named native-source and document-source. Cargo patches the Document dependency to that exact sibling.",
+    "Install matching wasm-bindgen0.2.108 on PATH, or put its executable in native-source/.build-tools/wasm-bindgen.exe.",
+    "NO_COLOR must be true rather than1 for the local Trunk CLI. CARGO_TARGET_DIR is supported by the worker hook.",
+    "Build in the native-source checkout; include both app and parserworker, never replace only one side of protocol6.",
+    "Native source paths and entity handles are produced by the same strict IFCX import that opens the document; runtime documentId is attached only after successful native installation."
+  ],
+  "lockfileSha256": "11e685af0fabe5b6d74f87c513d5195dd9d3465a167714954effdceebd686f8d"
+}

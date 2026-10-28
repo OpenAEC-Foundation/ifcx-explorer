@@ -1,3 +1,4 @@
+import { ProjectLoader } from "./project-loader";
 import { studioFile, type Studio } from "./studios/adapters";
 import { openStudio, downloadStudio } from "./studios/opener";
 import "./style.css";
@@ -75,7 +76,8 @@ function studioToolbar(app: Studio): string {
   const status = studioStatus[app];
   return `<div class="studio-launch"><button id="studio-open" class="oa-button oa-button--primary" data-studio="${app}">Openen in ${name} ↗</button><button id="studio-download" data-studio="${app}">Projectbestand downloaden</button><span id="studio-status" role="status" class="${status?.error ? "warning" : "small muted"}">${esc(status?.text ?? "Lokale webversie · nieuw tabblad")}</span></div>${app === "pile" ? '<p class="warning">TESTPROJECT · 36 bronbelastingen; draagkracht fictief, sonderingsplaatsing indicatief. Paalkopniveau −2 m NAP en kosten aangenomen. Geen funderingsadvies.</p>' : ""}`;
 }
-let worker: Worker | undefined;
+let activeLoader: ProjectLoader | undefined;
+let pendingLoader: ProjectLoader | undefined;
 const scene = new Scene(el("viewport"), select);
 const cadHost = document.createElement("div");
 cadHost.id = "cad-panel";
@@ -687,29 +689,11 @@ el<HTMLSelectElement>("theme").onchange = () => {
 applyTheme(
   readTheme(preferences, matchMedia("(prefers-color-scheme: dark)").matches),
 );
-function decode(bytes: ArrayBuffer): Promise<Project> {
-  worker?.terminate();
-  return new Promise((resolve, reject) => {
-    const current = new Worker(new URL("./loader.worker.ts", import.meta.url), {
-      type: "module",
-    });
-    worker = current;
-    current.onmessage = (event) => {
-      current.terminate();
-      if (worker === current) worker = undefined;
-      try {
-        if (event.data.error) throw new Error(event.data.error);
-        resolve(JSON.parse(event.data.json));
-      } catch (error) {
-        reject(error);
-      }
-    };
-    current.onerror = (event) => {
-      current.terminate();
-      reject(new Error(event.message));
-    };
-    current.postMessage(bytes, [bytes]);
-  });
+async function decode(bytes: ArrayBuffer): Promise<{project: Project; loader: ProjectLoader}> {
+  pendingLoader?.close();
+  const loader = new ProjectLoader();pendingLoader = loader;
+  try {return {project:await loader.load(bytes),loader};}
+  catch (error) {loader.close();if (pendingLoader === loader) pendingLoader = undefined;throw error;}
 }
 async function load(
   bytes: ArrayBuffer,
@@ -717,14 +701,20 @@ async function load(
   serial: number,
   reference = false,
 ) {
+  let candidate: ProjectLoader | undefined;
   try {
     notice(`${name} · lokaal controleren…`);
-    const next = await decode(bytes);
-    if (serial !== loadSerial) return;
+    const loaded = await decode(bytes), next = loaded.project;
+    candidate = loaded.loader;
+    if (serial !== loadSerial) {candidate.close();return;}
     validateProjection(next);
     if (!physicalObjects(next).length)
       throw new Error("Geen ondersteunde fysieke objecten in pakket.");
     const errors = scene.load(next);
+    const previousLoader = activeLoader;activeLoader = candidate;
+    if (pendingLoader === candidate) pendingLoader = undefined;
+    previousLoader?.close();
+    cadPanel.reset();
     project = next;
     selected =
       physicalObjects(next).find(
@@ -778,6 +768,7 @@ async function load(
       errors.length > 0,
     );
   } catch (error) {
+    if (candidate && candidate !== activeLoader) {candidate.close();if (pendingLoader === candidate) pendingLoader = undefined;}
     if (serial === loadSerial) {
       notice(
         `Pakket niet geladen: ${String(error)}${project ? " · vorige project blijft zichtbaar" : ""}`,
@@ -789,7 +780,8 @@ async function load(
 async function loadReference() {
   cancelStudio?.();
   const serial = ++loadSerial;
-  worker?.terminate();
+  pendingLoader?.close();
+  pendingLoader = undefined;
   notice("Referentiegebouw ophalen…");
   try {
     const response = await fetch("/reference-school.ifcx.zip");
@@ -812,7 +804,8 @@ el<HTMLInputElement>("file").onchange = async () => {
   }
   cancelStudio?.();
   const serial = ++loadSerial;
-  worker?.terminate();
+  pendingLoader?.close();
+  pendingLoader = undefined;
   const bytes = await f.arrayBuffer();
   if (serial === loadSerial) await load(bytes, f.name, serial);
 };

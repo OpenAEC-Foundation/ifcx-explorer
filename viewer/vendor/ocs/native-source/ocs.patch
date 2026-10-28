@@ -1,0 +1,697 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index a785f44..77ce64f 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -4387,6 +4387,7 @@ dependencies = [
+  "bincode",
+  "opencaddocument",
+  "serde",
++ "sha2 0.10.9",
+ ]
+ 
+ [[package]]
+@@ -4438,7 +4439,6 @@ dependencies = [
+ [[package]]
+ name = "opencaddocument"
+ version = "0.1.0"
+-source = "git+https://github.com/HakanSeven12/opencaddocument.git?rev=8e2d609#8e2d60952880066365caba6597762f89999400dd"
+ dependencies = [
+  "acadrust",
+  "ifccad",
+diff --git a/Cargo.toml b/Cargo.toml
+index 89703a4..37272a0 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -322,3 +322,6 @@ harness = false
+ [[test]]
+ name = "integration"
+ path = "tests/integration.rs"
++
++[patch."https://github.com/HakanSeven12/opencaddocument.git"]
++opencaddocument = { path = "../document-source" }
+diff --git a/crates/ocs_save/Cargo.toml b/crates/ocs_save/Cargo.toml
+index b76b90b..0e40d34 100644
+--- a/crates/ocs_save/Cargo.toml
++++ b/crates/ocs_save/Cargo.toml
+@@ -13,3 +13,5 @@ publish = false
+ codec = { package = "opencaddocument", git = "https://github.com/HakanSeven12/opencaddocument.git", rev = "8e2d609", features = ["serde", "ifcx"] }
+ bincode = "1.3"
+ serde = { version = "1", features = ["derive"] }
++
++sha2 = "0.10"
+diff --git a/crates/ocs_save/src/ifcx_import.rs b/crates/ocs_save/src/ifcx_import.rs
+new file mode 100644
+index 0000000..e9523c9
+--- /dev/null
++++ b/crates/ocs_save/src/ifcx_import.rs
+@@ -0,0 +1,58 @@
++use serde::{Deserialize, Serialize};
++use sha2::{Digest, Sha256};
++
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(rename_all = "camelCase")]
++pub struct NativeValidation { pub strict_available: bool, pub status: String }
++#[derive(Debug, Clone, Serialize, Deserialize)]
++pub struct NativeSourceEntity {pub path: String, pub handle: String, pub layout: String}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++pub struct NativeSelectionMap {pub format: String, pub qualification: String, pub entities: Vec<NativeSourceEntity>}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++pub struct NativeImportDiagnostic {pub code: String, pub message: String, pub action: String}
++#[derive(Debug, Clone, Serialize, Deserialize)]
++#[serde(rename_all = "camelCase")]
++pub struct NativeIfcxImport {
++    pub backend: String,
++    pub source_sha256: String,
++    pub validation: NativeValidation,
++    pub viewer_selection: NativeSelectionMap,
++    pub diagnostics: Vec<NativeImportDiagnostic>,
++}
++
++/// Strict read and native conversion happen once. The source map comes from
++/// the same conversion that creates the returned live document.
++pub fn read_ifcx_with_mapping(bytes: &[u8]) -> Result<(codec::ReadOutcome, NativeIfcxImport), String> {
++    let imported = codec::Ifcx.read_with_source_mapping(bytes).map_err(|e| e.to_string())?;
++    let entities = imported.source_entities.into_iter().map(|e| NativeSourceEntity {
++        path: e.path, handle: format!("{:X}", e.handle.value()), layout: e.layout,
++    }).collect();
++    let outcome = super::external_read_outcome(imported.document, imported.losses);
++    let mut diagnostics = vec![NativeImportDiagnostic {
++        code: "DOCUMENT_MIGRATION_LIMITS".into(),
++        message: "Import follows the pinned OCS mapping; unreported fidelity is unassessed.".into(),
++        action: "unassessed".into(),
++    }];
++    diagnostics.extend(outcome.stats.diagnostics.iter().filter(|d| d.code == super::CONVERSION_LOSS).map(|d| NativeImportDiagnostic {
++        code: "DOCUMENT_CONVERSION_LOSS".into(), message: d.message.clone(), action: "loss".into(),
++    }));
++    Ok((outcome, NativeIfcxImport {
++        backend: "opencaddocument".into(), source_sha256: format!("{:x}", Sha256::digest(bytes)),
++        validation: NativeValidation {strict_available: true, status: "valid".into()},
++        viewer_selection: NativeSelectionMap {format: "ifccad".into(), qualification: "actualStudioIfcxImport".into(), entities}, diagnostics,
++    }))
++}
++
++impl NativeIfcxImport {
++    /// Open-time fixups must not leave a coupling to an absent native entity.
++    pub fn retain_present_entities(&mut self, document: &codec::Document) {
++        let before = self.viewer_selection.entities.len();
++        self.viewer_selection.entities.retain(|entry| u64::from_str_radix(&entry.handle, 16).ok()
++            .is_some_and(|h| document.get_entity(codec::Handle::new(h)).is_some()));
++        let removed = before - self.viewer_selection.entities.len();
++        if removed > 0 {self.diagnostics.push(NativeImportDiagnostic {
++            code: "SOURCE_ENTITY_UNAVAILABLE".into(),
++            message: format!("{removed} imported source entities are absent after open preparation."), action: "loss".into(),
++        });}
++    }
++}
+diff --git a/crates/ocs_save/src/lib.rs b/crates/ocs_save/src/lib.rs
+index 482d72e..2df854c 100644
+--- a/crates/ocs_save/src/lib.rs
++++ b/crates/ocs_save/src/lib.rs
+@@ -13,6 +13,9 @@
+ //! sidecar) are also shared with the existing `parse_document` action, which
+ //! returns documents over the same boundary in the opposite direction.
+ 
++mod ifcx_import;
++pub use ifcx_import::*;
++
+ use codec::{
+     push_read_diagnostic, Document, DwgWriter, DxfWriter, Format, ReadDiagnostic, ReadOutcome,
+     ReadStage, ReadStats,
+@@ -22,7 +25,7 @@ use codec::{
+ /// changes; the `?v=` cache-buster on the worker URL must match. v5 adds the
+ /// `serialize` action and extends the runtime-field sidecar with
+ /// `graphic_data`.
+-pub const PROTOCOL_VERSION: u16 = 5;
++pub const PROTOCOL_VERSION: u16 = 6;
+ 
+ /// Serialize a document to an in-memory byte buffer, format chosen by `ext`
+ /// (`dxf` → DXF, a listed converter's extension → that converter, anything
+@@ -93,6 +96,10 @@ pub const CONVERSION_LOSS: &str = "conversion-loss";
+ /// read does not count as recovered.
+ pub fn read_external(format: &dyn Format, bytes: &[u8]) -> Result<ReadOutcome, String> {
+     let (document, losses) = format.read(bytes).map_err(|e| format!("{}: {e}", format.name()))?;
++    Ok(external_read_outcome(document, losses))
++}
++
++fn external_read_outcome(document: Document, losses: Vec<codec::Loss>) -> ReadOutcome {
+     let output_entities = document.entities().count();
+     let output_objects = document.objects.len();
+     // The open path refuses a read that decoded no records; an empty
+@@ -113,7 +120,7 @@ pub fn read_external(format: &dyn Format, bytes: &[u8]) -> Result<ReadOutcome, S
+         diagnostic.record_handle = loss.handle.map(|handle| handle.value());
+         push_read_diagnostic(&mut stats.diagnostics, diagnostic);
+     }
+-    Ok(ReadOutcome::new(document, stats))
++    ReadOutcome::new(document, stats)
+ }
+ 
+ // ── Runtime-field sidecar ──────────────────────────────────────────────────
+diff --git a/crates/ocs_save/tests/fixtures/source-map.ifcx b/crates/ocs_save/tests/fixtures/source-map.ifcx
+new file mode 100644
+index 0000000..a045419
+--- /dev/null
++++ b/crates/ocs_save/tests/fixtures/source-map.ifcx
+@@ -0,0 +1,268 @@
++{
++  "header": {
++    "id": "ifccad-experimental-hello",
++    "ifcxVersion": "ifcx_alpha",
++    "dataVersion": "0.1.0",
++    "author": "OpenAEC",
++    "timestamp": "2026-09-29T00:00:00Z"
++  },
++  "imports": [
++    {
++      "uri": "urn:example:ifccad:0.1.0"
++    }
++  ],
++  "schemas": {},
++  "data": [
++    {
++      "path": "/cad/d1",
++      "children": {
++        "layer0": "/cad/d1/layer/0",
++        "layer1": "/cad/d1/layer/1",
++        "layer2": "/cad/d1/layer/2",
++        "linePattern0": "/cad/d1/linePattern/0",
++        "model": "/cad/d1/layout/1"
++      },
++      "attributes": {
++        "ifccad::drawing": {
++          "lengthUnit": "cm",
++          "linePatternScale": 1.0,
++          "nextBlockId": 1,
++          "nextEntityId": 3,
++          "nextLayerId": 3,
++          "nextLayoutId": 2,
++          "nextLinePatternId": 1,
++          "nextSymbolSourceId": 1,
++          "nextModelWindowId": 1,
++          "nextUcsId": 1,
++          "profileVersion": "0.1.0"
++        }
++      }
++    },
++    {
++      "path": "/cad/d1/layout/1",
++      "children": {
++        "0": "/cad/d1/e1",
++        "1": "/cad/d1/e2"
++      },
++      "attributes": {
++        "ifccad::layout": {
++          "bounds": {
++            "max": [
++              3.0,
++              3.0,
++              0.0
++            ],
++            "min": [
++              -3.0,
++              -3.0,
++              0.0
++            ]
++          },
++          "boundsQuality": "enclosing",
++          "kind": "Model",
++          "tabIndex": 0
++        }
++      }
++    },
++    {
++      "path": "/cad/d1/linePattern/0",
++      "attributes": {
++        "ifccad::linePattern": {
++          "name": "Continuous",
++          "pattern": []
++        }
++      }
++    },
++    {
++      "path": "/cad/d1/layer/0",
++      "attributes": {
++        "ifccad::layer": {
++          "appearance": {
++            "color": {
++              "kind": "Foreground"
++            },
++            "linePattern": "/cad/d1/linePattern/0",
++            "lineWeight": 0.1,
++            "opacity": 1.0
++          },
++          "name": "0"
++        }
++      }
++    },
++    {
++      "path": "/cad/d1/layer/1",
++      "attributes": {
++        "ifccad::layer": {
++          "appearance": {
++            "color": {
++              "rgb": [
++                0,
++                255,
++                0
++              ]
++            },
++            "linePattern": "/cad/d1/linePattern/0",
++            "lineWeight": 0.25,
++            "opacity": 0.8
++          },
++          "name": "Construction"
++        }
++      }
++    },
++    {
++      "path": "/cad/d1/layer/2",
++      "attributes": {
++        "ifccad::layer": {
++          "appearance": {
++            "color": {
++              "rgb": [
++                255,
++                0,
++                0
++              ]
++            },
++            "linePattern": "/cad/d1/linePattern/0",
++            "lineWeight": 0.35,
++            "opacity": 1.0
++          },
++          "name": "Symbols"
++        }
++      }
++    },
++    {
++      "path": "/cad/d1/e1",
++      "attributes": {
++        "ifccad::entity": {
++          "appearance": {
++            "color": {
++              "mode": "ByLayer"
++            },
++            "linePattern": {
++              "mode": "ByLayer"
++            },
++            "lineWeight": {
++              "mode": "ByLayer"
++            },
++            "opacity": {
++              "mode": "ByLayer"
++            }
++          },
++          "layer": "/cad/d1/layer/1",
++          "linePatternScale": 1.0
++        },
++        "ifccad::geom::placement": {
++          "origin": [
++            0.0,
++            0.0,
++            0.0
++          ],
++          "xAxis": [
++            1.0,
++            0.0,
++            0.0
++          ],
++          "yAxis": [
++            0.0,
++            1.0,
++            0.0
++          ]
++        },
++        "ifccad::hatch": {
++          "areaRule": "normal",
++          "fill": {
++            "kind": "solid"
++          },
++          "joinTolerance": 1e-09,
++          "loops": [
++            {
++              "boundary": {
++                "bulges": [
++                  0.0,
++                  0.0,
++                  0.0,
++                  0.0
++                ],
++                "kind": "polyline",
++                "vertices": [
++                  [
++                    -3.0,
++                    -3.0
++                  ],
++                  [
++                    3.0,
++                    -3.0
++                  ],
++                  [
++                    3.0,
++                    3.0
++                  ],
++                  [
++                    -3.0,
++                    3.0
++                  ]
++                ]
++              }
++            },
++            {
++              "boundary": {
++                "center": [
++                  0.0,
++                  0.0
++                ],
++                "kind": "circle",
++                "radius": 1.0
++              },
++              "sources": [
++                "/cad/d1/e2"
++              ]
++            }
++          ],
++          "associationEnabled": true
++        }
++      }
++    },
++    {
++      "path": "/cad/d1/e2",
++      "attributes": {
++        "ifccad::entity": {
++          "appearance": {
++            "color": {
++              "mode": "ByLayer"
++            },
++            "linePattern": {
++              "mode": "ByLayer"
++            },
++            "lineWeight": {
++              "mode": "ByLayer"
++            },
++            "opacity": {
++              "mode": "ByLayer"
++            }
++          },
++          "layer": "/cad/d1/layer/1",
++          "linePatternScale": 1.0
++        },
++        "ifccad::geom::circle": {
++          "radius": 1.0
++        },
++        "ifccad::geom::placement": {
++          "origin": [
++            0.0,
++            0.0,
++            0.0
++          ],
++          "xAxis": [
++            1.0,
++            0.0,
++            0.0
++          ],
++          "yAxis": [
++            0.0,
++            1.0,
++            0.0
++          ]
++        }
++      }
++    }
++  ]
++}
+diff --git a/crates/ocs_save/tests/ifcx_source_map.rs b/crates/ocs_save/tests/ifcx_source_map.rs
+new file mode 100644
+index 0000000..aeb4621
+--- /dev/null
++++ b/crates/ocs_save/tests/ifcx_source_map.rs
+@@ -0,0 +1,27 @@
++use codec::{Format, Ifcx};
++const SOURCE: &[u8] = include_bytes!("fixtures/source-map.ifcx");
++#[test]
++fn actual_import_returns_exact_source_identities_and_same_native_document() {
++    let (outcome, metadata) = ocs_save::read_ifcx_with_mapping(SOURCE).unwrap();
++    assert_eq!(metadata.validation.status, "valid");
++    assert!(metadata.validation.strict_available);
++    assert_eq!(metadata.viewer_selection.qualification, "actualStudioIfcxImport");
++    assert_eq!(metadata.source_sha256.len(),64);
++    assert!(!metadata.viewer_selection.entities.is_empty());
++    let mut paths=std::collections::BTreeSet::new();
++    let mut handles=std::collections::BTreeSet::new();
++    for entry in &metadata.viewer_selection.entities {
++        assert!(entry.path.starts_with("/cad/d"));
++        assert!(paths.insert(&entry.path));assert!(handles.insert(&entry.handle));
++        let handle=codec::Handle::new(u64::from_str_radix(&entry.handle,16).unwrap());
++        assert!(outcome.document.get_entity(handle).is_some());
++        assert!(!entry.layout.is_empty());
++    }
++    let original=Ifcx.read(SOURCE).unwrap().0;
++    let actual:Vec<_>=outcome.document.entities().map(|e|e.common().handle).collect();
++    let expected:Vec<_>=original.entities().map(|e|e.common().handle).collect();
++    assert_eq!(actual,expected);
++    let losses=outcome.stats.diagnostics.iter().filter(|d|d.code=="conversion-loss").count();
++    assert_eq!(metadata.diagnostics.iter().filter(|d|d.action=="loss").count(),losses);
++    assert!(ocs_save::read_ifcx_with_mapping(b"invalid IFCX").is_err());
++}
+diff --git a/crates/ocs_web_worker/src/lib.rs b/crates/ocs_web_worker/src/lib.rs
+index a0b53e6..f2f05f7 100644
+--- a/crates/ocs_web_worker/src/lib.rs
++++ b/crates/ocs_web_worker/src/lib.rs
+@@ -38,8 +38,10 @@ pub fn parse_document(
+             None,
+             false,
+             &bytes,
++            None,
+         );
+     }
++    let mut ifcx_import = None;
+     let outcome_result = match ext.as_str() {
+         "dwg" => {
+             if recovery_mode {
+@@ -67,6 +69,9 @@ pub fn parse_document(
+                     .and_then(|reader| reader.read_with_stats())
+             }
+         }
++        "ifcx" => ocs_save::read_ifcx_with_mapping(&bytes).map(|(outcome, metadata)| {
++            ifcx_import = Some(metadata);outcome
++        }).map_err(codec::DxfError::Custom),
+         _ => match external {
+             Some(format) => {
+                 ocs_save::read_external(format, &bytes).map_err(codec::DxfError::Custom)
+@@ -84,6 +89,7 @@ pub fn parse_document(
+                 source_sha256,
+                 recoverable_parse_error,
+                 &bytes,
++                None,
+             );
+         }
+     };
+@@ -99,6 +105,7 @@ pub fn parse_document(
+             source_sha256,
+             !recovery_mode,
+             &bytes,
++            None,
+         );
+     }
+     if !recovery_mode && report_fingerprint_needed(&outcome.stats) {
+@@ -108,7 +115,7 @@ pub fn parse_document(
+             .first()
+             .map(|diagnostic| diagnostic.message.clone())
+             .unwrap_or_else(|| "normal read detected recoverable drawing errors".to_string());
+-        return encode_result(Err((message, Some(outcome.stats))), None, true, &bytes);
++        return encode_result(Err((message, Some(outcome.stats))), None, true, &bytes, None);
+     }
+     if recovery_mode {
+         outcome.document.notifications.notify(
+@@ -128,7 +135,10 @@ pub fn parse_document(
+     let source_sha256 =
+         report_fingerprint_needed(&outcome.stats).then(|| sha256_document_bytes(&bytes));
+     report_stage.call1(&JsValue::NULL, &JsValue::from_str("serialize document"))?;
+-    let encoded = encode_result(Ok(outcome), source_sha256, false, &bytes)?;
++    if recovery_mode {if let Some(metadata) = ifcx_import.as_mut() {
++        metadata.validation.strict_available = false;metadata.validation.status = "recovered".into();
++    }}
++    let encoded = encode_result(Ok(outcome), source_sha256, false, &bytes, ifcx_import)?;
+     report_stage.call1(&JsValue::NULL, &JsValue::from_str("copy output"))?;
+     Ok(encoded)
+ }
+@@ -187,6 +197,7 @@ fn encode_result(
+     source_sha256: Option<String>,
+     recoverable_parse_error: bool,
+     bytes: &[u8],
++    ifcx_import: Option<ocs_save::NativeIfcxImport>,
+ ) -> Result<Uint8Array, JsValue> {
+     let runtime_fields = result
+         .as_ref()
+@@ -199,6 +210,7 @@ fn encode_result(
+         source_sha256,
+         recoverable_parse_error,
+         runtime_fields,
++        ifcx_import,
+     ))
+     .map_err(|error| worker_error(error.to_string(), bytes, true))?;
+     Ok(Uint8Array::from(encoded.as_slice()))
+diff --git a/scripts/build-web-worker.sh b/scripts/build-web-worker.sh
+index 2c96d54..6d4a81e 100644
+--- a/scripts/build-web-worker.sh
++++ b/scripts/build-web-worker.sh
+@@ -8,8 +8,10 @@ cargo build --locked --release --target wasm32-unknown-unknown --package ocs_web
+ staging=$(printf '%s\n' "${TRUNK_STAGING_DIR:?}" | sed 's|^\\\\?\\||')
+ worker_out="${staging:?}/worker_pkg"
+ mkdir -p "$worker_out"
+-wasm-bindgen \
++bindgen="${WASM_BINDGEN:-wasm-bindgen}"
++if [ -x .build-tools/wasm-bindgen.exe ]; then bindgen=.build-tools/wasm-bindgen.exe; fi
++"$bindgen" \
+   --target web \
+   --out-dir "$worker_out" \
+   --out-name ocs_web_worker \
+-  target/wasm32-unknown-unknown/release/ocs_web_worker.wasm
++  "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/ocs_web_worker.wasm"
+diff --git a/src/app/control/mod.rs b/src/app/control/mod.rs
+index c2d0111..9ee92dd 100644
+--- a/src/app/control/mod.rs
++++ b/src/app/control/mod.rs
+@@ -1468,6 +1468,13 @@ impl OpenCADStudio {
+         })
+     }
+ 
++    pub(super) fn set_ifcx_open_result(&mut self, document_id: u64, metadata: ocs_save::NativeIfcxImport) {
++        if self.control.pending.as_ref().is_some_and(|p| p.request["op"] == "open" && !p.cancelled) {
++            if let Some(pending) = self.control.pending.as_mut() {pending.document_id = Some(document_id);}
++            self.set_control_result(json!({"documentId":document_id,"ifcxImport": metadata}));
++        }
++    }
++
+     pub(super) fn set_control_result(&mut self, value: Value) {
+         if let Some(operation) = self.control.pending.as_mut() {
+             operation.result = value;
+diff --git a/src/app/update/file.rs b/src/app/update/file.rs
+index 3e84990..ae800f5 100644
+--- a/src/app/update/file.rs
++++ b/src/app/update/file.rs
+@@ -2410,6 +2410,10 @@ impl OpenCADStudio {
+         // boundary announces `DocumentOpened` to native plugins exactly once
+         // for this load (API v9).
+         self.tabs[i].note_document_loaded();
++        if let Some(mut metadata) = caches.ifcx_import.take() {
++            metadata.retain_present_entities(&self.tabs[i].scene.document);
++            self.set_ifcx_open_result(self.tabs[i].id, metadata);
++        }
+         // The tab list just changed (and the active tab with it): remember
+         // it for the next boot's restore flow (web session memory).
+         #[cfg(target_arch = "wasm32")]
+diff --git a/src/io/mod.rs b/src/io/mod.rs
+index 329e40a..04c1970 100644
+--- a/src/io/mod.rs
++++ b/src/io/mod.rs
+@@ -764,7 +764,7 @@ async fn load_web_bytes(
+     mut initial_stats: Option<codec::ReadStats>,
+ ) -> Result<(String, PathBuf, Document, DerivedCaches), OpenLoadError> {
+     progress.set(crate::app::OPEN_PHASE_PARSING, 1000, 0, 1);
+-    let (outcome, mut source_sha256) =
++    let (outcome, mut source_sha256, ifcx_import) =
+         match web_worker::parse_document(name, bytes, recovery_mode, initial_error).await {
+             Ok(result) => result,
+             Err(error) => {
+@@ -816,6 +816,7 @@ async fn load_web_bytes(
+     // phase order the native open uses.
+     let xref_infos = resolve_web_xrefs(&mut doc, progress.clone()).await;
+     let mut caches = crate::scene::build_derived_caches(&doc);
++    caches.ifcx_import = ifcx_import;
+     caches.read_stats = Some(outcome.stats);
+     caches.xrefs = xref_infos;
+     if source_sha256.is_none() && recovery_fingerprint_needed(&caches) {
+@@ -832,7 +833,7 @@ async fn load_web_bytes(
+ /// `load_web_bytes` applies — the byte-level counterpart of `load_file`.
+ #[cfg(target_arch = "wasm32")]
+ async fn parse_web_document(name: &str, bytes: &[u8]) -> Result<Document, String> {
+-    let (outcome, _) = web_worker::parse_document(name, bytes, false, "")
++    let (outcome, _, _) = web_worker::parse_document(name, bytes, false, "")
+         .await
+         .map_err(|error| error.message)?;
+     let mut doc = outcome.document;
+@@ -909,7 +910,7 @@ async fn resolve_web_xrefs(
+         // The strict worker refuses recoverable parses; those fall through
+         // to a direct registry read inside the resolve so their stats (and
+         // the Failed status derived from them) match the native loader.
+-        if let Ok((outcome, _)) = web_worker::parse_document(&key, &bytes, false, "").await {
++        if let Ok((outcome, _, _)) = web_worker::parse_document(&key, &bytes, false, "").await {
+             crate::io::xref::register_parsed(&key, outcome);
+         }
+     }
+@@ -950,7 +951,7 @@ pub async fn pick_and_register_xref_web() -> Result<PathBuf, String> {
+     let name = handle.file_name();
+     let bytes = handle.read().await;
+     crate::io::xref::register_source(&name, Arc::new(bytes.clone()));
+-    if let Ok((outcome, _)) = web_worker::parse_document(&name, &bytes, false, "").await {
++    if let Ok((outcome, _, _)) = web_worker::parse_document(&name, &bytes, false, "").await {
+         crate::io::xref::register_parsed(&name, outcome);
+     }
+     Ok(PathBuf::from(name))
+diff --git a/src/io/web_worker.rs b/src/io/web_worker.rs
+index 7abacf4..604b928 100644
+--- a/src/io/web_worker.rs
++++ b/src/io/web_worker.rs
+@@ -10,21 +10,21 @@ const HASH_MARKER: &str = "\nreport-source-sha256:";
+ /// Version of the shared worker wire format (`ocs_save`); the `?v=` on the
+ /// worker URL cache-busts to match. v5 adds the `serialize` action.
+ const PROTOCOL_VERSION: u16 = ocs_save::PROTOCOL_VERSION;
+-const WORKER_URL: &str = "ocs-parse-worker.js?v=5";
++const WORKER_URL: &str = "ocs-parse-worker.js?v=6";
+ 
+ pub(super) async fn parse_document(
+     name: &str,
+     bytes: &[u8],
+     recovery_mode: bool,
+     initial_error: &str,
+-) -> Result<(codec::ReadOutcome, Option<String>), super::OpenLoadError> {
++) -> Result<(codec::ReadOutcome, Option<String>, Option<ocs_save::NativeIfcxImport>), super::OpenLoadError> {
+     let options = WorkerOptions::new();
+     options.set_type(WorkerType::Module);
+     let worker = Worker::new_with_options(WORKER_URL, &options)
+         .map_err(|error| super::OpenLoadError::from(js_error(error)))?;
+ 
+     let (sender, receiver) = iced::futures::channel::oneshot::channel::<
+-        Result<(codec::ReadOutcome, Option<String>), super::OpenLoadError>,
++        Result<(codec::ReadOutcome, Option<String>, Option<ocs_save::NativeIfcxImport>), super::OpenLoadError>,
+     >();
+     let sender = Rc::new(RefCell::new(Some(sender)));
+     let message_sender = sender.clone();
+@@ -45,6 +45,7 @@ pub(super) async fn parse_document(
+                         Option<String>,
+                         bool,
+                         Vec<ocs_save::EntityRuntimeFields>,
++                        Option<ocs_save::NativeIfcxImport>,
+                     ) = bincode::deserialize(&bytes)
+                         .map_err(|error| super::OpenLoadError::from(error.to_string()))?;
+                     if payload.0 != PROTOCOL_VERSION {
+@@ -59,7 +60,7 @@ pub(super) async fn parse_document(
+                                 &mut outcome.document,
+                                 payload.4,
+                             );
+-                            Ok((outcome, payload.2))
++                            Ok((outcome, payload.2, payload.5))
+                         }
+                         Err((message, read_stats)) => Err(super::OpenLoadError {
+                             message,
+diff --git a/src/scene/mod.rs b/src/scene/mod.rs
+index 8f25a7e..d971f75 100644
+--- a/src/scene/mod.rs
++++ b/src/scene/mod.rs
+@@ -1533,6 +1533,7 @@ pub(crate) fn sanitized_table_name(raw: &str, fallback: &str) -> String {
+ /// Produced in the file-load background task so the UI thread only assigns.
+ #[derive(Debug, Clone)]
+ pub struct DerivedCaches {
++    pub ifcx_import: Option<ocs_save::NativeIfcxImport>,
+     pub read_stats: Option<codec::ReadStats>,
+     pub source_sha256: Option<String>,
+     pub local_extent_max: f32,
+@@ -1833,6 +1834,7 @@ fn build_derived_caches_impl(
+     }
+ 
+     DerivedCaches {
++        ifcx_import: None,
+         read_stats: None,
+         source_sha256: None,
+         local_extent_max,

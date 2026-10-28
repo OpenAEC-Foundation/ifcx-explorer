@@ -3,7 +3,8 @@ mod graph;
 mod package;
 use ifcx_core::IfcxDataEntry;
 pub use package::{
-    encode_zip, load_files, load_zip, read_directory, seal_files, validate_directory,
+    encode_zip, load_files, load_files_with_document_observer, load_zip,
+    load_zip_with_document_observer, read_directory, seal_files, validate_directory,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -64,6 +65,10 @@ pub struct LoadedProject {
     pub warnings: Vec<Diagnostic>,
     #[serde(skip)]
     pub files: Files,
+    /// Exact final-node equivalence for imported source documents at load time.
+    /// Valid only for this loaded graph; mutation invalidates this provenance.
+    #[serde(skip)]
+    pub source_equivalence: BTreeMap<String, bool>,
 }
 impl std::fmt::Debug for LoadedProject {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

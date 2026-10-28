@@ -144,7 +144,7 @@ test('switching versions preserves an edited roundtrip tab and opens the next fi
 test('persistent workspace activates cached edited documents without closing or reimporting',async()=>{
  let current=1,next=2,works=true,command=null;const docs=new Map([[1,{id:1,title:'Unrelated',dirty:true,layout:'Model',selection:[]}]]),calls=[];
  const control=async r=>{calls.push(r);if(r.op==='state')return {ok:true,document_id:current,revision:0,documents:[...docs.values()],command,modal:null,...docs.get(current)};
-  if(r.op==='open'){current=next++;docs.set(current,{id:current,title:r.name,dirty:false,layout:'Model',selection:[]});return {ok:true};}
+  if(r.op==='open'){current=next++;docs.set(current,{id:current,title:r.name,dirty:false,layout:'Model',selection:[]});return {ok:true,result:{documentId:current,ifcxImport:{sourceSha256:r.name}}};}
   if(r.op==='activate'){if(works)current=r.document_id;return {ok:true};}
   if(r.op==='select'){docs.get(current).selection=r.handles;return {ok:true};}
   throw Error('Unexpected operation '+r.op);
@@ -180,4 +180,48 @@ test('cached document activation probes avoid duplicate payloads and accept only
   receive({status:'selection-changed',role:'generated',documentId:7,handles:['A'],layout:'Model'});assert.equal(events.length,1);
   assert.equal(posted.filter(m=>m.base64).length,1);
  }finally{session.close();}
+});
+
+test('native import metadata belongs to the actual retained document and is refreshed after native close',async()=>{
+ let id=1,next=2,documents=[{id:1}],opens=0;
+ const control=async r=>{
+  if(r.op==='state')return {ok:true,document_id:id,documents,command:null,modal:null};
+  if(r.op==='open'){id=next++;documents.push({id});opens++;return {ok:true,result:{documentId:id,ifcxImport:{sourceSha256:'source',viewerSelection:{entities:[{path:'/cad/d1/e1',handle:String(id),layout:'Model'}]}}}};}
+  if(r.op==='activate'){id=r.document_id;return {ok:true};}
+  throw Error('unexpected op '+r.op);
+ };
+ const session=createDocumentSession(control);
+ const first=await session.activateGenerated('g','YQ==','ground.ifcx');assert.equal(first,2);assert.equal(session.importInfo(first).viewerSelection.entities[0].handle,'2');
+ assert.equal(await session.activateGenerated('g'),2);assert.equal(opens,1);
+ documents=documents.filter(d=>d.id!==2);id=1;
+ assert.equal(await session.activateGenerated('g'),null);
+ assert.equal(session.importInfo(2),undefined);
+ const reopened=await session.activateGenerated('g','YQ==','ground.ifcx');assert.equal(reopened,3);assert.equal(session.importInfo(reopened).viewerSelection.entities[0].handle,'3');assert.equal(opens,2);
+});
+
+test('an asynchronous IFCX opening binds its map to the reported opened document, not a tab activated afterwards',async()=>{
+ let active=9;const control=async r=>{
+  if(r.op==='state')return {ok:true,document_id:active,documents:[{id:2},{id:9}],command:null,modal:null};
+  if(r.op==='open')return {ok:true,result:{documentId:2,ifcxImport:{sourceSha256:'source'}}};
+  if(r.op==='activate'){active=r.document_id;return {ok:true};}
+  throw Error('unexpected '+r.op);
+ };
+ const session=createDocumentSession(control);
+ await assert.rejects(session.activateGenerated('g','YQ==','ground.ifcx'),/confirmed/);
+ assert.equal(session.importInfo(9),undefined);
+ assert.deepEqual(session.importInfo(2),{sourceSha256:'source'});
+ assert.equal(await session.activateGenerated('g'),2);
+});
+
+test('an IFCX opening without a native import report cannot cache an unrelated active document',async()=>{
+ let id=1;const docs=[{id:1}];
+ const control=async r=>{
+  if(r.op==='state')return {ok:true,document_id:id,documents:docs,command:null,modal:null};
+  if(r.op==='open'&&r.name==='ground.ifcx'){id=2;docs.push({id});return {ok:true,result:{documentId:id,ifcxImport:{sourceSha256:'ground'}}};}
+  if(r.op==='open')return {ok:true,status:'waiting_input'};
+  throw Error('unexpected '+r.op);
+ };
+ const session=createDocumentSession(control);assert.equal(await session.activateGenerated('g','YQ==','ground.ifcx'),2);
+ await assert.rejects(session.activateGenerated('p','YQ==','pp21.ifcx'),/import|report/i);
+ assert.equal(await session.activateGenerated('p'),null);assert.equal(session.ids().generatedId,2);
 });

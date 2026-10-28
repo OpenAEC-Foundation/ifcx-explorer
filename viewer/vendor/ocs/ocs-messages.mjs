@@ -88,15 +88,19 @@ export function isCurrentOcsMessage(event,iframe,token,origin){
  return event?.origin===origin&&event?.source===iframe?.contentWindow&&message?.channel===ocsChannel&&message?.token===token&&['ready','opened','selected','selection-changed','document-activated','source-required','error'].includes(message.status);
 }
 export function createDocumentSession(control){
- let originalId=null,generatedId=null,queue=Promise.resolve();const cachedDocuments=new Map();
+ let originalId=null,generatedId=null,queue=Promise.resolve();const cachedDocuments=new Map(),nativeImports=new Map();
  const schedule=operation=>{const next=queue.then(operation);queue=next.catch(()=>{});return next;};
- async function open(base64,name){
+ async function open(base64,name,requireImport=false){
   if(!base64||!name)throw Error('CAD bytes and name are required');
   const reply=await control({op:'open',name,data_base64:base64});
   if(!reply.ok)throw Error(reply.error||'Open CAD Studio could not open the drawing');
   const state=await control({op:'state'});
-  if(!state.ok||!state.documents?.some(document=>document.id===state.document_id))throw Error('Open CAD Studio did not report the opened document');
-  return state.document_id;
+  const imported=reply.result?.ifcxImport;
+  if(requireImport&&/\.ifcx$/i.test(name)&&(!imported||typeof imported!=='object'||Array.isArray(imported)))throw Error('Open CAD Studio did not return its IFCX import report');
+  const openedId=imported?reply.result.documentId:(reply.state?.document_id??state.document_id);
+  if(!state.ok||!Number.isSafeInteger(openedId)||openedId<=0||!state.documents?.some(document=>document.id===openedId))throw Error('Open CAD Studio did not report the opened document');
+  if(imported)nativeImports.set(openedId,imported);
+  return openedId;
  }
  async function closeGenerated(){
   if(generatedId===null)return;
@@ -120,14 +124,16 @@ export function createDocumentSession(control){
   activateGenerated:(key,base64,name)=>schedule(async()=>{
    if(typeof key!=='string'||!key||key.length>256)throw Error('Invalid CAD document key');
    let state=await control({op:'state'});if(!state.ok)throw Error('Cannot read CAD workspace');
+   for(const id of nativeImports.keys())if(!state.documents?.some(d=>d.id===id))nativeImports.delete(id);
    let id=cachedDocuments.get(key);
    if(!state.documents?.some(d=>d.id===id)){cachedDocuments.delete(key);id=undefined;}
    if((state.command||state.modal)&&state.document_id!==id)throw Error('Finish the current CAD command or dialog before changing drawings');
-   if(id===undefined){if(!base64||!name)return null;id=await open(base64,name);cachedDocuments.set(key,id);}
+   if(id===undefined){if(!base64||!name)return null;id=await open(base64,name,true);cachedDocuments.set(key,id);}
    else if(state.document_id!==id){const activated=await control({op:'activate',document_id:id});if(!activated.ok)throw Error(activated.error||'Cannot activate cached drawing');}
    state=await control({op:'state'});if(!state.ok||state.document_id!==id||!state.documents?.some(d=>d.id===id))throw Error('Cached drawing activation was not confirmed');
    generatedId=id;return id;
   }),
+  importInfo(documentId){return nativeImports.get(documentId);},
   observeDocument(documentId){if(documentId===generatedId)return;for(const [key,id]of cachedDocuments)if(id===documentId){generatedId=id;return key;}},
   openOriginal:(base64,name)=>schedule(async()=>{if(originalId!==null)throw Error('Original drawing already open');originalId=await open(base64,name);return originalId;}),
   replaceGenerated:(base64,name)=>schedule(async()=>{await closeGenerated();generatedId=await open(base64,name);return generatedId;}),
