@@ -128,7 +128,7 @@ test("real resealed package with null system cannot replace the valid model", ()
   assert.throws(() => validateProjection(malformed), /viewer-invoer/);
 });
 
-test("complete published BP-21 package passes the host projection before native CAD opens", () => {
+test("complete published nine-sheet package passes the host projection before native CAD opens", () => {
   const full = JSON.parse(
     wasm.load_project_zip(
       readFileSync(
@@ -136,7 +136,7 @@ test("complete published BP-21 package passes the host projection before native 
       ),
     ),
   );
-  assert.equal(Object.keys(full.cadSources).length, 6);
+  assert.equal(Object.keys(full.cadSources).length, 9);
   assert.equal(full.cadSources["/cad/d1"].rich, true);
   assert.doesNotThrow(() => validateProjection(full));
   assert.equal(physicalObjects(full).length, 2848);

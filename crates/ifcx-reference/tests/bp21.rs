@@ -13,6 +13,7 @@ fn bp21_preserves_original_dimensions_grids_and_source_placement_with_model_link
     let dims: Vec<_> = p
         .nodes
         .values()
+        .filter(|n| n.path.starts_with("/cad/d1/") || n.path.starts_with("/grids/bp21/"))
         .filter(|n| n.attributes.contains_key("ifccad::dimension"))
         .collect();
     assert_eq!(dims.len(), 116);
@@ -39,6 +40,7 @@ fn bp21_preserves_original_dimensions_grids_and_source_placement_with_model_link
     assert_eq!(
         p.nodes
             .values()
+            .filter(|n| n.path.starts_with("/cad/d1/") || n.path.starts_with("/grids/bp21/"))
             .filter(|n| n
                 .attributes
                 .get("openaec::annotation")
@@ -49,6 +51,7 @@ fn bp21_preserves_original_dimensions_grids_and_source_placement_with_model_link
     assert_eq!(
         p.nodes
             .values()
+            .filter(|n| n.path.starts_with("/cad/d1/") || n.path.starts_with("/grids/bp21/"))
             .filter(|n| n
                 .attributes
                 .get("openaec::annotation")
@@ -71,6 +74,7 @@ fn bp21_preserves_original_dimensions_grids_and_source_placement_with_model_link
     let vp = p
         .nodes
         .values()
+        .filter(|n| n.path.starts_with("/cad/d1/") || n.path.starts_with("/grids/bp21/"))
         .find_map(|n| n.attributes.get("ifccad::viewport"))
         .unwrap();
     assert!(

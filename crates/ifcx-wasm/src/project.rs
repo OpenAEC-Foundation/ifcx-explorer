@@ -61,9 +61,20 @@ fn native_cad_sources(p: &ifcx_project::LoadedProject) -> BTreeMap<String, Value
 pub fn load_project_zip(bytes: &[u8]) -> Result<String, JsValue> {
     let p = ifcx_project::load_zip(bytes).map_err(|e| JsValue::from_str(&e.to_string()))?;
     let sources = native_cad_sources(&p);
-    let mut output = serde_json::to_value(&p).map_err(|e| JsValue::from_str(&e.to_string()))?;
-    output["cadSources"] = json!(sources);
-    serde_json::to_string(&output).map_err(|e| JsValue::from_str(&e.to_string()))
+    // Serialize the validated graph by reference. Building an intermediate Value
+    // duplicates millions of geometry numbers and arrays before sending JSON.
+    #[derive(serde::Serialize)]
+    struct BrowserProject<'a> {
+        #[serde(flatten)]
+        project: &'a ifcx_project::LoadedProject,
+        #[serde(rename = "cadSources")]
+        sources: BTreeMap<String, Value>,
+    }
+    serde_json::to_string(&BrowserProject {
+        project: &p,
+        sources,
+    })
+    .map_err(|e| JsValue::from_str(&e.to_string()))
 }
 #[cfg(test)]
 #[path = "project_tests.rs"]

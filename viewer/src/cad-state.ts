@@ -58,6 +58,13 @@ export function validateCadMappings(
   };
   if (!Array.isArray(mappings) || !mappings.length || mappings.length > 50000)
     fail();
+  const layouts = new Set([
+    "Model",
+    ...Object.entries(p.nodes)
+      .filter(([path]) => path.startsWith(sheet + "/layout/"))
+      .map(([, n]) => n.attributes["ifccad::layout"]?.name)
+      .filter((name): name is string => typeof name === "string"),
+  ]);
   const handles = new Set(),
     entities = new Set();
   for (const m of mappings) {
@@ -70,7 +77,7 @@ export function validateCadMappings(
       !p.nodes[m.entity].attributes["ifccad::entity"] ||
       typeof m.handle !== "string" ||
       !/^[1-9A-F][0-9A-F]{0,15}$/.test(m.handle) ||
-      !["Model", "BG-01"].includes(m.layout) ||
+      !layouts.has(m.layout) ||
       handles.has(m.handle) ||
       entities.has(m.entity)
     )
@@ -116,7 +123,7 @@ export function nativeSelection(
 }
 type Session = {
   replaceGenerated: (data: string, name: string) => Promise<any>;
-  selectGenerated: (handles: string[], layout: string) => Promise<any>;
+  selectGenerated: (handles: string[], layout?: string) => Promise<any>;
 };
 /** One cache open per identity; invalidation fences late results and selection loops. */
 export class CadDocumentController {
@@ -144,7 +151,7 @@ export class CadDocumentController {
     if (signature !== this.selection) {
       await this.session.selectGenerated(
         mapping ? [mapping.handle] : [],
-        mapping?.layout ?? "Model",
+        mapping?.layout,
       );
       if (revision === this.revision) this.selection = signature;
     }

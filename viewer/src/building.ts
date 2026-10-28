@@ -1,5 +1,5 @@
-import { studioFile, type Studio } from './studios/adapters';
-import { openStudio, downloadStudio } from './studios/opener';
+import { studioFile, type Studio } from "./studios/adapters";
+import { openStudio, downloadStudio } from "./studios/opener";
 import "./style.css";
 import "./blueprint.css";
 import "./building.css";
@@ -63,12 +63,17 @@ let project: Project | undefined,
   costPage = 0,
   selectedCosts = false,
   loadSerial = 0;
-const studioStatus: Partial<Record<Studio,{text:string;error:boolean}>> = {};
-let cancelStudio: (()=>void) | undefined;
-function studioToolbar(app:Studio):string {
- const name={planner:'Open Planner Studio',calc:'Open Calc Studio',pile:'Open Pile Plan Studio'}[app];
- const status=studioStatus[app];
- return `<div class="studio-launch"><button id="studio-open" class="oa-button oa-button--primary" data-studio="${app}">Openen in ${name} ↗</button><button id="studio-download" data-studio="${app}">Projectbestand downloaden</button><span id="studio-status" role="status" class="${status?.error?'warning':'small muted'}">${esc(status?.text??'Lokale webversie · nieuw tabblad')}</span></div>${app==='pile'?'<p class="warning">TESTPROJECT · 36 bronbelastingen; draagkracht fictief, sonderingsplaatsing indicatief. Paalkopniveau −2 m NAP en kosten aangenomen. Geen funderingsadvies.</p>':''}`;
+const studioStatus: Partial<Record<Studio, { text: string; error: boolean }>> =
+  {};
+let cancelStudio: (() => void) | undefined;
+function studioToolbar(app: Studio): string {
+  const name = {
+    planner: "Open Planner Studio",
+    calc: "Open Calc Studio",
+    pile: "Open Pile Plan Studio",
+  }[app];
+  const status = studioStatus[app];
+  return `<div class="studio-launch"><button id="studio-open" class="oa-button oa-button--primary" data-studio="${app}">Openen in ${name} ↗</button><button id="studio-download" data-studio="${app}">Projectbestand downloaden</button><span id="studio-status" role="status" class="${status?.error ? "warning" : "small muted"}">${esc(status?.text ?? "Lokale webversie · nieuw tabblad")}</span></div>${app === "pile" ? '<p class="warning">TESTPROJECT · 36 bronbelastingen; draagkracht fictief, sonderingsplaatsing indicatief. Paalkopniveau −2 m NAP en kosten aangenomen. Geen funderingsadvies.</p>' : ""}`;
 }
 let worker: Worker | undefined;
 const scene = new Scene(el("viewport"), select);
@@ -356,7 +361,11 @@ function renderDomain() {
       ]
         .map(([v, n]) => `<div><strong>${v}</strong>${n}</div>`)
         .join("")}</div><div class="summary-grid">${[
-        ["drawing", "Tekeningen", building ? "6 IFCCAD-bladen" : "IFCCAD"],
+        [
+          "drawing",
+          "Tekeningen",
+          `${nodes("openaec::drawing").length} IFCCAD-bladen`,
+        ],
         ["cost", "Voorbeeldbegroting", euro(costTotal(project))],
         [
           "planning",
@@ -378,13 +387,30 @@ function renderDomain() {
         )}</div><p class="small muted">${building ? "De volledige beschikbare brongeometrie: architectuur, constructie, installaties en fundering. Ruimten zijn bronannotaties zonder verzonnen grenzen." : "Een gecureerd model uit het geopende pakket."} Tarieven, werkdatums en eigengewichtformules zijn illustratief. Bronraamwerkresultaten zijn geregistreerd, niet herberekend of automatisch geldig verklaard voor het gebouwmodel.</p>`;
   if (tab === "drawing") {
     const sheets = nodes("openaec::drawing");
+    const rich = project.cadSources?.[sheet]?.rich;
+    const report =
+      project.nodes[sheet]?.attributes["openaec::annotation"]?.report;
+    const hasSheetCounts = [
+      report?.technicalViewports,
+      report?.inventory?.linearDimensions,
+      report?.inventory?.angularDimensions,
+      report?.distinctModelObjects,
+    ].every((value) => Number.isSafeInteger(value) && value >= 0);
+    const sourceDescription = hasSheetCounts
+      ? `${label(project.nodes[sheet])}: ${report.technicalViewports} oorspronkelijke tekenvensters, ${report.inventory.linearDimensions} lineaire en ${report.inventory.angularDimensions} hoekmaten; ${report.distinctModelObjects} gekoppelde modelobjecten. Oorspronkelijke technische broninhoud met eigen OpenAEC-bladopmaak. Broncoördinaten in mm; vensters behouden hun eigen schaal. Klik een CAD-object voor brongegevens en bewezen modelkoppelingen.`
+      : sheet === "/cad/d1" && report?.inventory?.sourceDimensions === 116
+        ? "BP-21: oorspronkelijke maatvoering, stramienen, ruimteteksten en symbolen. Tekening in broncoördinaten (mm), gecontroleerd gekoppeld aan het IFC-model. Papierweergave BG-01 op 1:50. Klik een CAD-object voor brongegevens en beschikbare modelkoppelingen."
+        : `${label(project.nodes[sheet])}: native IFCX-tekening in broncoördinaten. Klik een CAD-object voor beschikbare modelkoppelingen.`;
     html =
-      heading("Tekeningen · dezelfde bouwdelen", "Afgeleid · mm") +
+      heading(
+        "Tekeningen · dezelfde bouwdelen",
+        rich ? "Brontekening · mm" : "Afgeleid · mm",
+      ) +
       (sheets.length
         ? `<div class="domain-tools"><label>Tekenblad<select id="sheet">${sheets.map((n) => `<option value="${esc(n.path)}" ${n.path === sheet ? "selected" : ""}>${esc(label(n))}</option>`).join("")}</select></label><button id="selection-sheet">Blad bij selectie</button></div>`
         : "") +
       (project.cadSources?.[sheet]?.rich ? "" : cadDiagram()) +
-      `<p class="small muted">${project.cadSources?.[sheet]?.rich ? "BP-21: oorspronkelijke maatvoering, stramienen, ruimteteksten en symbolen. Tekening in broncoördinaten (mm), gecontroleerd gekoppeld aan het IFC-model. Papierweergave BG-01 op 1:50. Klik een CAD-object voor brongegevens en beschikbare modelkoppelingen." : building ? "Werkelijke driehoeksdoorsneden uit het gebouwmodel. De horizontale snijhoogten zijn 1,20 / 4,52 / 7,10 / 8,76 m; verticale sneden X=15 m en Y=−30 m. Klik een lijn voor het bouwdeel." : "Lijnprojectie uit het geopende pakket."}</p>`;
+      `<p class="small muted">${rich ? esc(sourceDescription) : building ? "Werkelijke driehoeksdoorsneden uit het gebouwmodel. De horizontale snijhoogten zijn 1,20 / 4,52 / 7,10 / 8,76 m; verticale sneden X=15 m en Y=−30 m. Klik een lijn voor het bouwdeel." : "Lijnprojectie uit het geopende pakket."}</p>`;
   }
   if (tab === "analysis")
     html =
@@ -505,13 +531,42 @@ function renderDomain() {
       heading("IFCX · pakket, dekking en herkomst", "Offline gecontroleerd") +
       `<p class="small path">${esc(project.manifest.projectId)}</p><p class="small muted">Imports, checksums en getypeerde verwijzingen worden door de Rust-loader gecontroleerd. De viewer controleert aanvullend de vormen die hij gebruikt. Eigen OpenAEC-uitbreidingen zijn experimenteel; dit is geen definitieve IFC5-specificatie.</p>${(coverage?.issues ?? []).map((i: any) => `<p class="warning">${esc(i.code)} · ${esc(i.note)}</p>`).join("")}${project.warnings.map((w) => `<p class="warning">${esc(w.code)} · ${esc(w.node)} · ${esc(w.message)}</p>`).join("")}<h3>Bronregister</h3><div class="cards">${cards(nodes("openaec::source"), (n) => `<span>${esc(n.attributes["openaec::source"].document)}</span><span>Origineel niet opgenomen</span>`)}</div><h3>${esc(label(d))}</h3><pre>${esc(jsonSummary(d))}</pre>`;
   }
-  const studio:Studio|undefined=tab==='planning'?'planner':tab==='cost'?'calc':tab==='foundation'?'pile':undefined;
-  el("domain-content").innerHTML = (studio?studioToolbar(studio):'')+html;
-  const launch=el<HTMLButtonElement>('studio-open'),download=el<HTMLButtonElement>('studio-download');
-  if(studio&&launch&&download){
-    const report=(text:string,error=false)=>{studioStatus[studio]={text,error};const status=el('studio-status');if(status&&el('studio-open')?.dataset.studio===studio){status.textContent=text;status.className=error?'warning':'small muted';}};
-    download.onclick=()=>{try{downloadStudio(studioFile(studio,project!));}catch(e){report(String(e),true);}};
-    launch.onclick=()=>{try{const file=studioFile(studio,project!);cancelStudio?.();cancelStudio=openStudio(studio,file,report);}catch(e){report(String(e),true);}};
+  const studio: Studio | undefined =
+    tab === "planning"
+      ? "planner"
+      : tab === "cost"
+        ? "calc"
+        : tab === "foundation"
+          ? "pile"
+          : undefined;
+  el("domain-content").innerHTML = (studio ? studioToolbar(studio) : "") + html;
+  const launch = el<HTMLButtonElement>("studio-open"),
+    download = el<HTMLButtonElement>("studio-download");
+  if (studio && launch && download) {
+    const report = (text: string, error = false) => {
+      studioStatus[studio] = { text, error };
+      const status = el("studio-status");
+      if (status && el("studio-open")?.dataset.studio === studio) {
+        status.textContent = text;
+        status.className = error ? "warning" : "small muted";
+      }
+    };
+    download.onclick = () => {
+      try {
+        downloadStudio(studioFile(studio, project!));
+      } catch (e) {
+        report(String(e), true);
+      }
+    };
+    launch.onclick = () => {
+      try {
+        const file = studioFile(studio, project!);
+        cancelStudio?.();
+        cancelStudio = openStudio(studio, file, report);
+      } catch (e) {
+        report(String(e), true);
+      }
+    };
   }
   if (tab === "drawing") void cadPanel.show(project, sheet, selected, detail);
   else cadPanel.hide();

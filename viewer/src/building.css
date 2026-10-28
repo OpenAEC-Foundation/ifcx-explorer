@@ -309,4 +309,17 @@
   }
 }
 
-.studio-launch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}.studio-launch [role=status]{flex-basis:100%}
+.studio-launch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+}
+.studio-launch [role="status"] {
+  flex-basis: 100%;
+}
+
+.cad-frame[hidden] {
+  display: none;
+}

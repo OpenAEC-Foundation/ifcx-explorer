@@ -7,6 +7,8 @@ use std::{collections::BTreeMap, io::Read};
 mod domains;
 #[path = "ground_drawing.rs"]
 mod ground_drawing;
+#[path="source_drawings.rs"]
+mod source_drawings;
 pub(super) const SCHEMA: &str = "urn:openaec:school:schema";
 pub(super) fn write(files: &mut Files, path: &str, id: &str, imports: &[&str], data: Vec<Value>) {
     let mut d = doc(id, imports, data);
@@ -364,6 +366,7 @@ pub fn building_files() -> Result<Files> {
     );
     domains::add(&mut files, &seed, &element_nodes)?;
     ground_drawing::enrich(&mut files, &seed, &element_nodes)?;
+    source_drawings::enrich(&mut files, &element_nodes)?;
     let mut root = doc(
         "urn:openaec:school:project",
         &[],

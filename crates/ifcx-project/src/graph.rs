@@ -50,7 +50,7 @@ fn merge<T: Clone + PartialEq>(
 
 pub(crate) fn load(
     manifest: Manifest,
-    docs: BTreeMap<String, IfcxDocument>,
+    mut docs: BTreeMap<String, IfcxDocument>,
     files: Files,
 ) -> Result<LoadedProject> {
     let mut order = Vec::new();
@@ -65,7 +65,7 @@ pub(crate) fn load(
     let mut schemas: BTreeMap<String, Value> = BTreeMap::new();
     let mut warnings = Vec::new();
     for id in &order {
-        let doc = &docs[id];
+        let doc = docs.get_mut(id).expect("visited document exists");
         let overlay = doc
             .header
             .additional
@@ -78,7 +78,9 @@ pub(crate) fn load(
             }
             schemas.insert(k.clone(), v.clone());
         }
-        for node in &doc.data {
+        // Documents have been traversed; move owned nodes instead of duplicating
+        // every CAD/mesh array in the browser heap. Original bytes stay in files.
+        for node in std::mem::take(&mut doc.data) {
             if node.path.trim().is_empty() {
                 return Err(error("EMPTY_NODE_PATH", id));
             }
@@ -88,7 +90,7 @@ pub(crate) fn load(
                 merge(&mut prior.inherits, &node.inherits, overlay, &node.path)?;
                 merge(&mut prior.additional, &node.additional, overlay, &node.path)?;
             } else {
-                nodes.insert(node.path.clone(), node.clone());
+                nodes.insert(node.path.clone(), node);
             }
         }
     }

@@ -27,4 +27,4 @@ Installeer `tools/building_import/requirements.txt` in een afzonderlijke Python-
 
 Kosten, werkdatums, aangenomen volumiek gewicht en afgeleide tekenbladen zijn aanvullende referentiegegevens; geen oorspronkelijke begroting, planning, constructieve goedkeuring of originele werktekening.
 
-De beganegrondtekening bevat inmiddels het gecureerde oorspronkelijke BP-21-plattegrondvenster uit de DWG. Maatvoering, stramienen, teksten en symbolen zijn broninhoud; het volledige oorspronkelijke blad blijft privé. De andere vijf bladen blijven afgeleide modeldoorsneden. Zie [broncuratie en koppelingen](ground-drawing.md).
+De beganegrondtekening bevat inmiddels het gecureerde oorspronkelijke BP-21-plattegrondvenster uit de DWG. Maatvoering, stramienen, teksten en symbolen zijn broninhoud; het volledige oorspronkelijke blad blijft privé. PP-21, CP-21 en BDS-21 bevatten daarnaast de volledige technische Model-space-inhoud en alle 21 bronvensters met eigen titelblokken; zie [verbonden tekenbladen](connected-drawings.md). De andere vijf bladen blijven afgeleide modeldoorsneden. Zie [broncuratie en koppelingen](ground-drawing.md).

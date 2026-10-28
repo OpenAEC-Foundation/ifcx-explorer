@@ -134,3 +134,21 @@ test("selected source room resolves its own drawing text before the retained phy
   };
   assert.equal(mappedSelection(v, p, "/elements/a", "/spaces/0.03"), room);
 });
+
+test("clearing a selection absent from this sheet preserves its paper layout", async () => {
+  let layout = "Model";
+  let handles: string[] = [];
+  const controller = new CadDocumentController({
+    replaceGenerated: async () => {},
+    selectGenerated: async (next, requested) => {
+      handles = next;
+      if (requested !== undefined) layout = requested;
+    },
+  });
+  await controller.show(preview, "BG", preview.mappings[0]);
+  layout = "BG-01";
+  controller.invalidate();
+  await controller.show(preview, "BG");
+  assert.deepEqual(handles, []);
+  assert.equal(layout, "BG-01");
+});

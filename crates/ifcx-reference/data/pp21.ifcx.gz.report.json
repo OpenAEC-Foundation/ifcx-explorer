@@ -1,0 +1,1732 @@
+{
+  "document": "PP-21",
+  "sourceDwgSha256": "714f4fb38f8fe2fcadf255283e69114c5718b6ad37fb9e537ef970bc48cbe744",
+  "inventory": {
+    "Line": 318,
+    "Hatch": 111,
+    "Insert": 53,
+    "Arc": 1018,
+    "MText": 174,
+    "linearDimensions": 47,
+    "Dimension": 47,
+    "LwPolyline": 14,
+    "angularDimensions": 0
+  },
+  "technicalViewports": 2,
+  "paperWidthMm": 1189.0,
+  "paperHeightMm": 861,
+  "sourceViewScales": [
+    20.0,
+    49.99999999999999
+  ],
+  "linkedOccurrences": 1429,
+  "linkedPileAnnotations": 98,
+  "distinctModelObjects": 75,
+  "ambiguousOccurrencesUnlinked": 0,
+  "recovered": [],
+  "conversionDiagnostics": [
+    {
+      "handle": null,
+      "message": "dimension 0xA7C graphics p0: picture member 0xA6B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xA7C graphics p1: picture member 0xA6C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xA7C graphics p2: picture member 0xA6D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xA7C graphics p3: picture member 0xA6E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xA7C graphics p4: picture member 0xA6F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xA7C graphics p5: picture member 0xA70 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xA7C graphics p6: picture member 0xA71 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xA7C graphics p7: picture member 0xA73 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xA7C graphics p7: picture member 0xA73 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xAB2 graphics p0: picture member 0xAA7 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xAB2 graphics p1: picture member 0xAA8 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xAB2 graphics p2: picture member 0xAA9 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xAB2 graphics p3: picture member 0xAAA XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xAB2 graphics p4: picture member 0xAAB XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xAB2 graphics p5: picture member 0xAAC XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xAB2 graphics p6: picture member 0xAAD XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xAB2 graphics p7: picture member 0xAAE XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xAB2 graphics p7: picture member 0xAAE cached MText extents omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xAB2 graphics p7: picture member 0xAAE inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xACC graphics p0: picture member 0xAC0 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xACC graphics p1: picture member 0xAC1 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xACC graphics p2: picture member 0xAC2 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xACC graphics p3: picture member 0xAC3 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xACC graphics p4: picture member 0xAC4 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xACC graphics p5: picture member 0xAC5 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xACC graphics p6: picture member 0xAC6 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xACC graphics p7: picture member 0xAC8 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xACC graphics p7: picture member 0xAC8 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB63 graphics p0: picture member 0xB58 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB63 graphics p1: picture member 0xB59 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB63 graphics p2: picture member 0xB5A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB63 graphics p3: picture member 0xB5B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB63 graphics p4: picture member 0xB5C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB63 graphics p5: picture member 0xB5D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB63 graphics p6: picture member 0xB5E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB63 graphics p7: picture member 0xB5F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB63 graphics p7: picture member 0xB5F inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB7B graphics p0: picture member 0xB71 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB7B graphics p1: picture member 0xB72 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB7B graphics p2: picture member 0xB73 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB7B graphics p3: picture member 0xB74 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB7B graphics p4: picture member 0xB75 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB7B graphics p5: picture member 0xB76 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB7B graphics p6: picture member 0xB77 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB7B graphics p7: picture member 0xB78 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB7B graphics p7: picture member 0xB78 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB93 graphics p0: picture member 0xB89 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB93 graphics p1: picture member 0xB8A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB93 graphics p2: picture member 0xB8B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB93 graphics p3: picture member 0xB8C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB93 graphics p4: picture member 0xB8D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB93 graphics p5: picture member 0xB8E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB93 graphics p6: picture member 0xB8F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB93 graphics p7: picture member 0xB90 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xB93 graphics p7: picture member 0xB90 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBAB graphics p0: picture member 0xBA1 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBAB graphics p1: picture member 0xBA2 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBAB graphics p2: picture member 0xBA3 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBAB graphics p3: picture member 0xBA4 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBAB graphics p4: picture member 0xBA5 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBAB graphics p5: picture member 0xBA6 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBAB graphics p6: picture member 0xBA7 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBAB graphics p7: picture member 0xBA8 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBAB graphics p7: picture member 0xBA8 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBC3 graphics p0: picture member 0xBB9 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBC3 graphics p1: picture member 0xBBA XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBC3 graphics p2: picture member 0xBBB XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBC3 graphics p3: picture member 0xBBC XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBC3 graphics p4: picture member 0xBBD XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBC3 graphics p5: picture member 0xBBE XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBC3 graphics p6: picture member 0xBBF XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBC3 graphics p7: picture member 0xBC0 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBC3 graphics p7: picture member 0xBC0 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBDB graphics p0: picture member 0xBD1 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBDB graphics p1: picture member 0xBD2 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBDB graphics p2: picture member 0xBD3 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBDB graphics p3: picture member 0xBD4 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBDB graphics p4: picture member 0xBD5 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBDB graphics p5: picture member 0xBD6 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBDB graphics p6: picture member 0xBD7 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBDB graphics p7: picture member 0xBD8 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBDB graphics p7: picture member 0xBD8 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBF3 graphics p0: picture member 0xBE9 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBF3 graphics p1: picture member 0xBEA XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBF3 graphics p2: picture member 0xBEB XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBF3 graphics p3: picture member 0xBEC XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBF3 graphics p4: picture member 0xBED XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBF3 graphics p5: picture member 0xBEE XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBF3 graphics p6: picture member 0xBEF XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBF3 graphics p7: picture member 0xBF0 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xBF3 graphics p7: picture member 0xBF0 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC0B graphics p0: picture member 0xC01 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC0B graphics p1: picture member 0xC02 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC0B graphics p2: picture member 0xC03 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC0B graphics p3: picture member 0xC04 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC0B graphics p4: picture member 0xC05 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC0B graphics p5: picture member 0xC06 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC0B graphics p6: picture member 0xC07 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC0B graphics p7: picture member 0xC08 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC0B graphics p7: picture member 0xC08 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC25 graphics p0: picture member 0xC1B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC25 graphics p1: picture member 0xC1C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC25 graphics p2: picture member 0xC1D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC25 graphics p3: picture member 0xC1E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC25 graphics p4: picture member 0xC1F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC25 graphics p5: picture member 0xC20 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC25 graphics p6: picture member 0xC21 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC25 graphics p7: picture member 0xC22 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC25 graphics p7: picture member 0xC22 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC3D graphics p0: picture member 0xC33 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC3D graphics p1: picture member 0xC34 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC3D graphics p2: picture member 0xC35 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC3D graphics p3: picture member 0xC36 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC3D graphics p4: picture member 0xC37 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC3D graphics p5: picture member 0xC38 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC3D graphics p6: picture member 0xC39 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC3D graphics p7: picture member 0xC3A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC3D graphics p7: picture member 0xC3A inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC55 graphics p0: picture member 0xC4B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC55 graphics p1: picture member 0xC4C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC55 graphics p2: picture member 0xC4D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC55 graphics p3: picture member 0xC4E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC55 graphics p4: picture member 0xC4F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC55 graphics p5: picture member 0xC50 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC55 graphics p6: picture member 0xC51 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC55 graphics p7: picture member 0xC52 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC55 graphics p7: picture member 0xC52 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC6D graphics p0: picture member 0xC63 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC6D graphics p1: picture member 0xC64 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC6D graphics p2: picture member 0xC65 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC6D graphics p3: picture member 0xC66 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC6D graphics p4: picture member 0xC67 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC6D graphics p5: picture member 0xC68 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC6D graphics p6: picture member 0xC69 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC6D graphics p7: picture member 0xC6A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC6D graphics p7: picture member 0xC6A inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC85 graphics p0: picture member 0xC7B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC85 graphics p1: picture member 0xC7C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC85 graphics p2: picture member 0xC7D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC85 graphics p3: picture member 0xC7E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC85 graphics p4: picture member 0xC7F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC85 graphics p5: picture member 0xC80 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC85 graphics p6: picture member 0xC81 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC85 graphics p7: picture member 0xC82 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC85 graphics p7: picture member 0xC82 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC9F graphics p0: picture member 0xC95 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC9F graphics p1: picture member 0xC96 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC9F graphics p2: picture member 0xC97 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC9F graphics p3: picture member 0xC98 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC9F graphics p4: picture member 0xC99 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC9F graphics p5: picture member 0xC9A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC9F graphics p6: picture member 0xC9B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC9F graphics p7: picture member 0xC9C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xC9F graphics p7: picture member 0xC9C inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCB7 graphics p0: picture member 0xCAD XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCB7 graphics p1: picture member 0xCAE XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCB7 graphics p2: picture member 0xCAF XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCB7 graphics p3: picture member 0xCB0 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCB7 graphics p4: picture member 0xCB1 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCB7 graphics p5: picture member 0xCB2 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCB7 graphics p6: picture member 0xCB3 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCB7 graphics p7: picture member 0xCB4 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCB7 graphics p7: picture member 0xCB4 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCCF graphics p0: picture member 0xCC5 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCCF graphics p1: picture member 0xCC6 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCCF graphics p2: picture member 0xCC7 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCCF graphics p3: picture member 0xCC8 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCCF graphics p4: picture member 0xCC9 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCCF graphics p5: picture member 0xCCA XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCCF graphics p6: picture member 0xCCB XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCCF graphics p7: picture member 0xCCC XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCCF graphics p7: picture member 0xCCC inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCE7 graphics p0: picture member 0xCDD XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCE7 graphics p1: picture member 0xCDE XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCE7 graphics p2: picture member 0xCDF XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCE7 graphics p3: picture member 0xCE0 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCE7 graphics p4: picture member 0xCE1 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCE7 graphics p5: picture member 0xCE2 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCE7 graphics p6: picture member 0xCE3 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCE7 graphics p7: picture member 0xCE4 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCE7 graphics p7: picture member 0xCE4 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCFF graphics p0: picture member 0xCF5 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCFF graphics p1: picture member 0xCF6 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCFF graphics p2: picture member 0xCF7 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCFF graphics p3: picture member 0xCF8 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCFF graphics p4: picture member 0xCF9 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCFF graphics p5: picture member 0xCFA XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCFF graphics p6: picture member 0xCFB XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCFF graphics p7: picture member 0xCFC XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xCFF graphics p7: picture member 0xCFC inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD17 graphics p0: picture member 0xD0D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD17 graphics p1: picture member 0xD0E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD17 graphics p2: picture member 0xD0F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD17 graphics p3: picture member 0xD10 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD17 graphics p4: picture member 0xD11 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD17 graphics p5: picture member 0xD12 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD17 graphics p6: picture member 0xD13 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD17 graphics p7: picture member 0xD14 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD17 graphics p7: picture member 0xD14 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD30 graphics p0: picture member 0xD25 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD30 graphics p1: picture member 0xD26 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD30 graphics p2: picture member 0xD27 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD30 graphics p3: picture member 0xD28 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD30 graphics p4: picture member 0xD29 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD30 graphics p5: picture member 0xD2A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD30 graphics p6: picture member 0xD2B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD30 graphics p7: picture member 0xD2C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD30 graphics p7: picture member 0xD2C inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD48 graphics p0: picture member 0xD3E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD48 graphics p1: picture member 0xD3F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD48 graphics p2: picture member 0xD40 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD48 graphics p3: picture member 0xD41 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD48 graphics p4: picture member 0xD42 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD48 graphics p5: picture member 0xD43 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD48 graphics p6: picture member 0xD44 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD48 graphics p7: picture member 0xD45 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD48 graphics p7: picture member 0xD45 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD60 graphics p0: picture member 0xD56 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD60 graphics p1: picture member 0xD57 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD60 graphics p2: picture member 0xD58 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD60 graphics p3: picture member 0xD59 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD60 graphics p4: picture member 0xD5A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD60 graphics p5: picture member 0xD5B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD60 graphics p6: picture member 0xD5C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD60 graphics p7: picture member 0xD5D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD60 graphics p7: picture member 0xD5D inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD78 graphics p0: picture member 0xD6E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD78 graphics p1: picture member 0xD6F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD78 graphics p2: picture member 0xD70 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD78 graphics p3: picture member 0xD71 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD78 graphics p4: picture member 0xD72 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD78 graphics p5: picture member 0xD73 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD78 graphics p6: picture member 0xD74 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD78 graphics p7: picture member 0xD75 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD78 graphics p7: picture member 0xD75 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD90 graphics p0: picture member 0xD86 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD90 graphics p1: picture member 0xD87 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD90 graphics p2: picture member 0xD88 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD90 graphics p3: picture member 0xD89 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD90 graphics p4: picture member 0xD8A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD90 graphics p5: picture member 0xD8B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD90 graphics p6: picture member 0xD8C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD90 graphics p7: picture member 0xD8D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xD90 graphics p7: picture member 0xD8D inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDA8 graphics p0: picture member 0xD9E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDA8 graphics p1: picture member 0xD9F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDA8 graphics p2: picture member 0xDA0 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDA8 graphics p3: picture member 0xDA1 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDA8 graphics p4: picture member 0xDA2 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDA8 graphics p5: picture member 0xDA3 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDA8 graphics p6: picture member 0xDA4 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDA8 graphics p7: picture member 0xDA5 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDA8 graphics p7: picture member 0xDA5 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDC0 graphics p0: picture member 0xDB6 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDC0 graphics p1: picture member 0xDB7 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDC0 graphics p2: picture member 0xDB8 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDC0 graphics p3: picture member 0xDB9 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDC0 graphics p4: picture member 0xDBA XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDC0 graphics p5: picture member 0xDBB XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDC0 graphics p6: picture member 0xDBC XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDC0 graphics p7: picture member 0xDBD XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDC0 graphics p7: picture member 0xDBD inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDD8 graphics p0: picture member 0xDCE XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDD8 graphics p1: picture member 0xDCF XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDD8 graphics p2: picture member 0xDD0 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDD8 graphics p3: picture member 0xDD1 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDD8 graphics p4: picture member 0xDD2 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDD8 graphics p5: picture member 0xDD3 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDD8 graphics p6: picture member 0xDD4 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDD8 graphics p7: picture member 0xDD5 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDD8 graphics p7: picture member 0xDD5 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDF0 graphics p0: picture member 0xDE6 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDF0 graphics p1: picture member 0xDE7 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDF0 graphics p2: picture member 0xDE8 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDF0 graphics p3: picture member 0xDE9 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDF0 graphics p4: picture member 0xDEA XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDF0 graphics p5: picture member 0xDEB XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDF0 graphics p6: picture member 0xDEC XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDF0 graphics p7: picture member 0xDED XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xDF0 graphics p7: picture member 0xDED inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE08 graphics p0: picture member 0xDFE XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE08 graphics p1: picture member 0xDFF XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE08 graphics p2: picture member 0xE00 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE08 graphics p3: picture member 0xE01 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE08 graphics p4: picture member 0xE02 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE08 graphics p5: picture member 0xE03 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE08 graphics p6: picture member 0xE04 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE08 graphics p7: picture member 0xE05 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE08 graphics p7: picture member 0xE05 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE20 graphics p0: picture member 0xE16 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE20 graphics p1: picture member 0xE17 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE20 graphics p2: picture member 0xE18 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE20 graphics p3: picture member 0xE19 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE20 graphics p4: picture member 0xE1A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE20 graphics p5: picture member 0xE1B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE20 graphics p6: picture member 0xE1C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE20 graphics p7: picture member 0xE1D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE20 graphics p7: picture member 0xE1D inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE38 graphics p0: picture member 0xE2E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE38 graphics p1: picture member 0xE2F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE38 graphics p2: picture member 0xE30 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE38 graphics p3: picture member 0xE31 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE38 graphics p4: picture member 0xE32 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE38 graphics p5: picture member 0xE33 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE38 graphics p6: picture member 0xE34 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE38 graphics p7: picture member 0xE35 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE38 graphics p7: picture member 0xE35 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE50 graphics p0: picture member 0xE46 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE50 graphics p1: picture member 0xE47 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE50 graphics p2: picture member 0xE48 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE50 graphics p3: picture member 0xE49 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE50 graphics p4: picture member 0xE4A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE50 graphics p5: picture member 0xE4B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE50 graphics p6: picture member 0xE4C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE50 graphics p7: picture member 0xE4D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE50 graphics p7: picture member 0xE4D inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE68 graphics p0: picture member 0xE5E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE68 graphics p1: picture member 0xE5F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE68 graphics p2: picture member 0xE60 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE68 graphics p3: picture member 0xE61 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE68 graphics p4: picture member 0xE62 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE68 graphics p5: picture member 0xE63 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE68 graphics p6: picture member 0xE64 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE68 graphics p7: picture member 0xE65 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE68 graphics p7: picture member 0xE65 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE80 graphics p0: picture member 0xE76 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE80 graphics p1: picture member 0xE77 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE80 graphics p2: picture member 0xE78 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE80 graphics p3: picture member 0xE79 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE80 graphics p4: picture member 0xE7A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE80 graphics p5: picture member 0xE7B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE80 graphics p6: picture member 0xE7C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE80 graphics p7: picture member 0xE7D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE80 graphics p7: picture member 0xE7D inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE98 graphics p0: picture member 0xE8E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE98 graphics p1: picture member 0xE8F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE98 graphics p2: picture member 0xE90 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE98 graphics p3: picture member 0xE91 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE98 graphics p4: picture member 0xE92 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE98 graphics p5: picture member 0xE93 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE98 graphics p6: picture member 0xE94 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE98 graphics p7: picture member 0xE95 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xE98 graphics p7: picture member 0xE95 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEB0 graphics p0: picture member 0xEA6 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEB0 graphics p1: picture member 0xEA7 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEB0 graphics p2: picture member 0xEA8 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEB0 graphics p3: picture member 0xEA9 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEB0 graphics p4: picture member 0xEAA XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEB0 graphics p5: picture member 0xEAB XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEB0 graphics p6: picture member 0xEAC XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEB0 graphics p7: picture member 0xEAD XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEB0 graphics p7: picture member 0xEAD inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEC8 graphics p0: picture member 0xEBE XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEC8 graphics p1: picture member 0xEBF XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEC8 graphics p2: picture member 0xEC0 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEC8 graphics p3: picture member 0xEC1 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEC8 graphics p4: picture member 0xEC2 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEC8 graphics p5: picture member 0xEC3 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEC8 graphics p6: picture member 0xEC4 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEC8 graphics p7: picture member 0xEC5 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEC8 graphics p7: picture member 0xEC5 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEE0 graphics p0: picture member 0xED6 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEE0 graphics p1: picture member 0xED7 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEE0 graphics p2: picture member 0xED8 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEE0 graphics p3: picture member 0xED9 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEE0 graphics p4: picture member 0xEDA XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEE0 graphics p5: picture member 0xEDB XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEE0 graphics p6: picture member 0xEDC XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEE0 graphics p7: picture member 0xEDD XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEE0 graphics p7: picture member 0xEDD inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEF8 graphics p0: picture member 0xEEE XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEF8 graphics p1: picture member 0xEEF XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEF8 graphics p2: picture member 0xEF0 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEF8 graphics p3: picture member 0xEF1 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEF8 graphics p4: picture member 0xEF2 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEF8 graphics p5: picture member 0xEF3 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEF8 graphics p6: picture member 0xEF4 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEF8 graphics p7: picture member 0xEF5 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xEF8 graphics p7: picture member 0xEF5 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF10 graphics p0: picture member 0xF06 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF10 graphics p1: picture member 0xF07 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF10 graphics p2: picture member 0xF08 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF10 graphics p3: picture member 0xF09 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF10 graphics p4: picture member 0xF0A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF10 graphics p5: picture member 0xF0B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF10 graphics p6: picture member 0xF0C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF10 graphics p7: picture member 0xF0D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF10 graphics p7: picture member 0xF0D inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF28 graphics p0: picture member 0xF1E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF28 graphics p1: picture member 0xF1F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF28 graphics p2: picture member 0xF20 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF28 graphics p3: picture member 0xF21 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF28 graphics p4: picture member 0xF22 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF28 graphics p5: picture member 0xF23 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF28 graphics p6: picture member 0xF24 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF28 graphics p7: picture member 0xF25 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF28 graphics p7: picture member 0xF25 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF40 graphics p0: picture member 0xF36 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF40 graphics p1: picture member 0xF37 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF40 graphics p2: picture member 0xF38 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF40 graphics p3: picture member 0xF39 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF40 graphics p4: picture member 0xF3A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF40 graphics p5: picture member 0xF3B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF40 graphics p6: picture member 0xF3C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF40 graphics p7: picture member 0xF3D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF40 graphics p7: picture member 0xF3D inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF58 graphics p0: picture member 0xF4E XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF58 graphics p1: picture member 0xF4F XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF58 graphics p2: picture member 0xF50 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF58 graphics p3: picture member 0xF51 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF58 graphics p4: picture member 0xF52 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF58 graphics p5: picture member 0xF53 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF58 graphics p6: picture member 0xF54 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF58 graphics p7: picture member 0xF55 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF58 graphics p7: picture member 0xF55 inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF70 graphics p0: picture member 0xF66 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF70 graphics p1: picture member 0xF67 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF70 graphics p2: picture member 0xF68 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF70 graphics p3: picture member 0xF69 XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF70 graphics p4: picture member 0xF6A XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF70 graphics p5: picture member 0xF6B XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF70 graphics p6: picture member 0xF6C XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF70 graphics p7: picture member 0xF6D XDATA application REVIT omitted: not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension 0xF70 graphics p7: picture member 0xF6D inactive MText background colour omitted (canvas selected): not converted"
+    },
+    {
+      "handle": null,
+      "message": "dimension style Annotative: annotative scaling: not converted"
+    }
+  ],
+  "scope": "All technical Model-space content and dependencies; original paper title blocks excluded",
+  "positionStatus": "Identity-linked drawing occurrences; no inferred section/world-coordinate registration",
+  "fontSubstitution": "Arial; original font metadata retained"
+}

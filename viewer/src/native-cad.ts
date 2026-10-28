@@ -108,7 +108,7 @@ function openInWorker(name: string, bytes: Uint8Array): Promise<any> {
     };
     const timer = setTimeout(
       () => finish(Error("Native IFCX-opening duurde te lang.")),
-      180000,
+      240000,
     );
     worker.onmessage = (event) =>
       event.data.error

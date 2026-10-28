@@ -1,0 +1,69 @@
+{
+  "package": {
+    "documents": 26,
+    "nodes": 106176,
+    "links": 423146,
+    "warnings": 0,
+    "ifcxBytes": 150588977,
+    "zipBytes": 20110859
+  },
+  "tests": {
+    "rust": 33,
+    "viewer": 60,
+    "python": 25
+  },
+  "nativeReader": "pinned OpenCADDocument IFCCAD; all three source sheets strict valid; no import losses",
+  "review": {
+    "independent": true,
+    "importantFixed": "all original Angular3Pt witness coordinates retained",
+    "minorDeferred": "standalone recovery sidecars use d1 names; embedded reports correct"
+  },
+  "browserStatus": "passed all4 real native sheet roundtrips and cached document/layout checks",
+  "browser": {
+    "results": [
+      {
+        "name": "ground",
+        "id": 1,
+        "paper": "BG-01",
+        "documentId": 2,
+        "mappings": 2779,
+        "linked": 1172,
+        "loadMs": 80148,
+        "target": "/elements/933925e9ab4f574abcef2cf5c084755f"
+      },
+      {
+        "name": "pp21",
+        "id": 7,
+        "paper": "PP-21",
+        "documentId": 2,
+        "mappings": 1741,
+        "linked": 1527,
+        "loadMs": 15737,
+        "target": "/elements/ff3dcbb655ce515e904a7add50ced3d2"
+      },
+      {
+        "name": "cp21",
+        "id": 8,
+        "paper": "CP-21",
+        "documentId": 2,
+        "mappings": 5229,
+        "linked": 3241,
+        "loadMs": 26764,
+        "target": "/elements/becae9669e4a55efa098d2c70e4ea46b"
+      },
+      {
+        "name": "bds21",
+        "id": 9,
+        "paper": "BDS-21",
+        "documentId": 2,
+        "mappings": 7158,
+        "linked": 4698,
+        "loadMs": 287921,
+        "target": "/elements/836cec759f2c5a6cb3794fbc00345005"
+      }
+    ],
+    "errors": [],
+    "external": []
+  },
+  "visualComparison": "All3 new paper sheets compared with original private PDFs; own title blocks, source CAD colors and rendering limits documented"
+}
