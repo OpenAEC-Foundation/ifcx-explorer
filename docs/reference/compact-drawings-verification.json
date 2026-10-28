@@ -31,15 +31,15 @@
     ]
   },
   "package": {
-    "bytes": 16940584,
-    "sha256": "11930d370cb787bb3888becf95228f04d4648a7818ec083f12f1684efa6653c7",
-    "ifcxBytes": 110632530,
-    "documents": 26,
-    "nodes": 85768,
-    "links": 336115,
+    "bytes": 16902034,
+    "sha256": "c25ad88e17c9d9e53be9054f9087b933762c8c1054f5641de9a1bc023cf41a1f",
+    "ifcxBytes": 110401949,
+    "documents": 23,
+    "nodes": 85517,
+    "links": 335144,
     "physicalObjects": 2848,
     "rooms": 37,
-    "drawings": 9,
+    "drawings": 6,
     "sourceBasedDrawings": 6,
     "warnings": 0,
     "archiveInsideDefaultPackage": false,
@@ -2673,7 +2673,8 @@
     ],
     "totalWallMs": 12323,
     "errors": [],
-    "build": "Compact nine-sheet project, six source-based2D sheets, final authoring bounds fix verified byte-identical seeds; isolated production load measurement after functional suites."
+    "build": "Compact nine-sheet project, six source-based2D sheets, final authoring bounds fix verified byte-identical seeds; isolated production load measurement after functional suites.",
+    "measuredPackageSha256": "11930d370cb787bb3888becf95228f04d4648a7818ec083f12f1684efa6653c7"
   },
   "mainSmoke": {
     "projectMs": 17454,
@@ -2740,5 +2741,56 @@
     "url": "http://127.0.0.1:5173/",
     "codeCommit": "3ce5bbd",
     "result": "COMPACT_MAIN_THREE_SOURCE_SHEETS_AND_EDITS_PASS"
-  }
+  },
+  "previousCompactPackage": {
+    "bytes": 16940584,
+    "sha256": "11930d370cb787bb3888becf95228f04d4648a7818ec083f12f1684efa6653c7",
+    "ifcxBytes": 110632530,
+    "documents": 26,
+    "nodes": 85768,
+    "links": 336115,
+    "physicalObjects": 2848,
+    "rooms": 37,
+    "drawings": 9,
+    "sourceBasedDrawings": 6,
+    "warnings": 0,
+    "archiveInsideDefaultPackage": false,
+    "nonDrawingDomainBytesUnchanged": true
+  },
+  "ocsOnlyUpdate": {
+    "documents": 23,
+    "nodes": 85517,
+    "links": 335144,
+    "warnings": 0,
+    "drawings": 6,
+    "bytes": 16902034,
+    "ifcxBytes": 110401949,
+    "sha256": "c25ad88e17c9d9e53be9054f9087b933762c8c1054f5641de9a1bc023cf41a1f",
+    "removedFiles": [
+      "drawings/section-x.ifcx",
+      "drawings/section-y.ifcx",
+      "drawings/upper-roof.ifcx"
+    ],
+    "retainedDrawingSha256": {
+      "drawings/pp21.ifcx": "2f5308cd4aa4d34ab3487332a8137436b87993d0b1e5fc9beb18744aa5763112",
+      "drawings/roof.ifcx": "22d95cfee7866d18a780e81f3a9bda9b47f21bce4dc89200e7f98ab0565a2c45",
+      "drawings/first.ifcx": "ea2ca5fe83d00a27884d8596fbdfd182eff08f3459fe16939b5a82b0e8d4d728",
+      "drawings/ground.ifcx": "3974d1006faa5cd230e3b54a15f9f7f055e5a6a6eea819a8eb779c8f771d6536",
+      "drawings/cp21.ifcx": "a2789faa309cc05748374580f80dca2b48c420195aad74fe081b16a65a3003dc",
+      "drawings/bds21.ifcx": "9442db8f18c8f6805b30c6d6ae6b953b7af4dbcb7cd4e4f7255bdfcfb89111a5"
+    },
+    "nonDrawingDomainsUnchanged": true,
+    "retainedDrawingsUnchanged": true,
+    "archiveSha256": "a41db56ce003c1fa13335e38c8cf31353abca2eed81f7123fcf9a31ca24ff406",
+    "nativeSourceBytesUnchanged": true,
+    "checks": {
+      "rust": 40,
+      "viewer": 77,
+      "drawingPython": 27,
+      "buildingPython": 6,
+      "studioPython": 4,
+      "review": "No actionable findings; native source drawing IDs/hashes and archive preservation independently checked."
+    }
+  },
+  "nativeEvidencePackageSha256": "11930d370cb787bb3888becf95228f04d4648a7818ec083f12f1684efa6653c7"
 }

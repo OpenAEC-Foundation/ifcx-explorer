@@ -291,9 +291,6 @@ pub(super) fn add(
         ("ground", "Begane grond", 2, 1.2),
         ("first", "Eerste verdieping", 2, 4.52),
         ("roof", "Dakniveau", 2, 7.1),
-        ("upper-roof", "Bovenste dakniveau", 2, 8.76),
-        ("section-x", "Doorsnede X", 0, 15.0),
-        ("section-y", "Doorsnede Y", 1, -30.0),
     ]
     .into_iter()
     .enumerate()

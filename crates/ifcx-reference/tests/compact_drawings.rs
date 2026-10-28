@@ -14,7 +14,10 @@ fn compact_defaults_keep_archive_lineage_all_domains_and_six_linked_source_sheet
   }
  }
  for (path,bytes) in &archive.files {if !path.starts_with("drawings/")&&path!="manifest.json"&&path!="project.ifcx" {assert_eq!(&files[path],bytes,"Non-drawing domain changed: {path}");}}
- assert_eq!(p.nodes.values().filter(|n|n.attributes.contains_key("openaec::drawing")).count(),9);
+ assert_eq!(p.nodes.values().filter(|n|n.attributes.contains_key("openaec::drawing")).count(),6);
  assert!(p.nodes.values().any(|n|n.path.starts_with("/cad/d2/")&&n.attributes.get("openaec::links").and_then(|v|v.as_array()).is_some_and(|links|links.iter().any(|l|l["relation"]=="annotates"&&l["target"].as_str().is_some_and(|s|s.starts_with("/spaces/1."))))));
+ for (key,id) in [("upper-roof",4),("section-x",5),("section-y",6)] {
+  assert!(!files.contains_key(&format!("drawings/{key}.ifcx")));assert!(!p.nodes.contains_key(&format!("/cad/d{id}")));
+ }
  assert!(p.warnings.is_empty(),"{:?}",p.warnings);
 }

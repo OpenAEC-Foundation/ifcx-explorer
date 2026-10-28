@@ -66,7 +66,7 @@ fn connected_source_sheets_keep_all_views_dimensions_and_model_identities() {
             .values()
             .filter(|n| n.attributes.contains_key("openaec::drawing"))
             .count(),
-        9
+        6
     );
     assert!(p.warnings.is_empty(), "{:?}", p.warnings);
 }

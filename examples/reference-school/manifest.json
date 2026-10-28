@@ -56,24 +56,6 @@
       "sha256": "22d95cfee7866d18a780e81f3a9bda9b47f21bce4dc89200e7f98ab0565a2c45"
     },
     {
-      "id": "urn:openaec:school:drawing:section-x",
-      "path": "drawings/section-x.ifcx",
-      "profile": "openaec-building:0.1",
-      "sha256": "f204aa2ff2ff8d0cd718763bda295dc5b23486b6f010dde579869ebf91346024"
-    },
-    {
-      "id": "urn:openaec:school:drawing:section-y",
-      "path": "drawings/section-y.ifcx",
-      "profile": "openaec-building:0.1",
-      "sha256": "55c62bf26f4084bf6e81b91a36f26dd2da58348e17acff9bee3d87d2c7a02aa1"
-    },
-    {
-      "id": "urn:openaec:school:drawing:upper-roof",
-      "path": "drawings/upper-roof.ifcx",
-      "profile": "openaec-building:0.1",
-      "sha256": "a20a767453ba96191b3501c4b696d5b9960d1e269c7d0f67052b1bbb843e164c"
-    },
-    {
       "id": "urn:openaec:school:ground",
       "path": "ground/foundation.ifcx",
       "profile": "openaec-building:0.1",
@@ -113,7 +95,7 @@
       "id": "urn:openaec:school:project",
       "path": "project.ifcx",
       "profile": "openaec-reference:0.1",
-      "sha256": "96659cdab5d7f012db42cc14280543f41406cb0b1b5a8ecbfb00adb930591d99"
+      "sha256": "429d897a31168980d89d82d4d14ef63c1e512eaab776b7e8a7b50890289f4ba7"
     },
     {
       "id": "urn:openaec:school:quantities",

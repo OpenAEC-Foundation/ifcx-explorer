@@ -11,7 +11,7 @@ De standaardviewer en `examples/reference-school.ifcx.zip` gebruiken een compact
 | CP-21 · Constructieve plattegronden | `/cad/d8` · `cp21.ifcx` | 4, 5, 6, 7 | 229 | 2 | 189 |
 | BDS-21 · Doorsneden A–B–C | `/cad/d9` · `bds21.ifcx` | 2, 3, 5 | 76 | 1 | 669 |
 
-De eerste verdieping en het dak vervangen de eerdere lichte snijcontourbladen op dezelfde bestaande teken-ID's. De drie overige bladen (bovenste dakniveau en twee modeldoorsneden) blijven afgeleide voorbeelden. Er zijn dus nog steeds negen tekenbladen. De bronbladen krijgen een eigen compacte A0-opmaak; oorspronkelijke plotschalen worden behouden waar ze passen, anders wordt de papierschaal aangepast. Model-space-lijnen en bronmaatwaarden veranderen daarbij niet. Broncoördinaten bewijzen geen registratie met de wereldcoördinaten van het gebouw.
+De eerste verdieping en het dak vervangen de eerdere lichte snijcontourbladen op dezelfde bestaande teken-ID's. De oude contourbladen Bovenste dakniveau, Doorsnede X en Doorsnede Y zijn uit de standaardset verwijderd. Alleen de zes bronbladen met native OCS-integratie blijven over. De bronbladen krijgen een eigen compacte A0-opmaak; oorspronkelijke plotschalen worden behouden waar ze passen, anders wordt de papierschaal aangepast. Model-space-lijnen en bronmaatwaarden veranderen daarbij niet. Broncoördinaten bewijzen geen registratie met de wereldcoördinaten van het gebouw.
 
 ## Volledige variant bewaren
 
@@ -43,7 +43,7 @@ Bemonsterde broncurven behouden de al vastgelegde geometrie met het eerdere koor
 
 ## Omvang en controle
 
-De compacte standaardset bevat 26 documenten, 85.768 nodes, 336.115 relaties, 2.848 bouwdelen, 37 ruimten en negen bladen, zonder loaderwaarschuwingen. De IFCX-bestanden samen zijn 110.632.530 bytes; de ZIP is 16.940.584 bytes. Het bewaarde volle voorbeeld had 150.588.977 IFCX-bytes en een ZIP van 20.110.859 bytes. De set bevat nu zes uitgewerkte bronbladen tegenover vier in de vorige standaardset.
+De compacte standaardset bevat 23 documenten, 85.517 nodes, 335.144 relaties, 2.848 bouwdelen, 37 ruimten en zes bladen, zonder loaderwaarschuwingen. De IFCX-bestanden samen zijn 110.401.949 bytes; de ZIP is 16.902.034 bytes. Het bewaarde volle voorbeeld had 150.588.977 IFCX-bytes en een ZIP van 20.110.859 bytes. De set bevat nu zes uitgewerkte bronbladen tegenover vier in de vorige standaardset.
 
 De eerdere [laadverificatie](efficient-loading-verification.json) betreft het volledige pakket vóór deze inhoudelijke vereenvoudiging. De compacte profielcontroles en native browserproeven staan in [de compacte verificatie](compact-drawings-verification.json).
 
