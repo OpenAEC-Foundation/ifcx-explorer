@@ -43,3 +43,6 @@ tools/drawing_import/__pycache__/
 
 .studio-dev/
 tools/studio_import/__pycache__/
+
+# Isolated feature checkouts
+.worktrees/
