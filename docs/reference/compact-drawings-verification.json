@@ -1,0 +1,2678 @@
+{
+  "date": "2026-10-28",
+  "archive": {
+    "kind": "immutable-full-source-drawing-archive",
+    "defaultPackage": false,
+    "publishedByViewer": false,
+    "originCommit": "cb3f470",
+    "files": {
+      "bp22-bindings.json": {
+        "bytes": 111910,
+        "sha256": "4cb377946b0d1382d42b14a766335dab5135723364ec9d13a0c2f78572fb3b9f"
+      },
+      "bp22.ifcx.gz": {
+        "bytes": 3594396,
+        "sha256": "d9472e590e0fa3fb09c0c410582a38ff4962ea1f3d35ae7554f32125340f20e5"
+      },
+      "reference-school.ifcx.zip": {
+        "bytes": 20110859,
+        "sha256": "a41db56ce003c1fa13335e38c8cf31353abca2eed81f7123fcf9a31ca24ff406"
+      },
+      "bp23.ifcx.gz": {
+        "bytes": 48876,
+        "sha256": "1c9aa6d34552796de8b78a6b3fbbb794c4e95a8777250142854c537c4fb68b00",
+        "scope": "New curated roof main-plan source only, original isometry/legend excluded at authoring."
+      }
+    },
+    "notes": [
+      "Exact sealed full reference package before compact demonstration profile.",
+      "BP22 full curated seed and its reviewed bindings copied read-only from the parked authoring checkout; that checkout remains unchanged.",
+      "Original private PDF/DWG/IFC dossiers are not included."
+    ]
+  },
+  "package": {
+    "bytes": 16940584,
+    "sha256": "11930d370cb787bb3888becf95228f04d4648a7818ec083f12f1684efa6653c7",
+    "ifcxBytes": 110632530,
+    "documents": 26,
+    "nodes": 85768,
+    "links": 336115,
+    "physicalObjects": 2848,
+    "rooms": 37,
+    "drawings": 9,
+    "sourceBasedDrawings": 6,
+    "warnings": 0,
+    "archiveInsideDefaultPackage": false,
+    "nonDrawingDomainBytesUnchanged": true
+  },
+  "sheets": {
+    "bp21": {
+      "sourceDrawingRoot": "/cad/d1",
+      "drawingRoot": "/cad/d1",
+      "sourceViewports": [
+        2
+      ],
+      "sourceNodes": 18759,
+      "retainedNodes": 17666,
+      "sourceBytes": 16279282,
+      "compactBytes": 12129293,
+      "sourceSeedSha256": "8f5a9396f591bf8d72ac77162aae579d3872a130e0222c21fc9319571e4ac1dd",
+      "compactSeedSha256": "68f5816acfa3f773cb6c830a66f7293ee8f55b48d182410c26aae227dc5d8eb6",
+      "inventory": {
+        "sourceDimensions": 116,
+        "linearDimensions": 116,
+        "angularDimensions": 0,
+        "texts": 397,
+        "hatches": 331
+      },
+      "distinctModelObjects": 398,
+      "linkedPileAnnotations": 0,
+      "textCleanup": {
+        "duplicates": 1,
+        "moved": 5,
+        "removed": 0,
+        "unresolvedDirectLabels": 0,
+        "nestedObstacles": 118,
+        "boundsMethod": "Conservative estimated glyph bounds; native font/visual verification required"
+      }
+    },
+    "bp22": {
+      "sourceDrawingRoot": "/cad/d10",
+      "drawingRoot": "/cad/d2",
+      "sourceViewports": [
+        2
+      ],
+      "sourceNodes": 53450,
+      "retainedNodes": 20387,
+      "sourceBytes": 50558614,
+      "compactBytes": 14371375,
+      "sourceSeedSha256": "d9472e590e0fa3fb09c0c410582a38ff4962ea1f3d35ae7554f32125340f20e5",
+      "compactSeedSha256": "1bbd0ea4dfe86ee3cefc2357a26bdfc9449565a00f2a8f2877dcab3d1ca37494",
+      "inventory": {
+        "sourceDimensions": 113,
+        "linearDimensions": 113,
+        "angularDimensions": 0,
+        "texts": 364,
+        "hatches": 345
+      },
+      "distinctModelObjects": 375,
+      "linkedPileAnnotations": 0,
+      "textCleanup": {
+        "duplicates": 0,
+        "moved": 4,
+        "removed": 0,
+        "unresolvedDirectLabels": 0,
+        "nestedObstacles": 114,
+        "boundsMethod": "Conservative estimated glyph bounds; native font/visual verification required"
+      }
+    },
+    "bp23": {
+      "sourceDrawingRoot": "/cad/d3",
+      "drawingRoot": "/cad/d3",
+      "sourceViewports": [
+        2
+      ],
+      "sourceNodes": 981,
+      "retainedNodes": 788,
+      "sourceBytes": 752974,
+      "compactBytes": 500764,
+      "sourceSeedSha256": "1c9aa6d34552796de8b78a6b3fbbb794c4e95a8777250142854c537c4fb68b00",
+      "compactSeedSha256": "47c034ab9f4e61c6b9610f9f4adfb2db467baa7bea784d189802d785e67482e0",
+      "inventory": {
+        "sourceDimensions": 17,
+        "linearDimensions": 17,
+        "angularDimensions": 0,
+        "texts": 69,
+        "hatches": 7
+      },
+      "distinctModelObjects": 39,
+      "linkedPileAnnotations": 0,
+      "textCleanup": {
+        "duplicates": 0,
+        "moved": 1,
+        "removed": 0,
+        "unresolvedDirectLabels": 0,
+        "nestedObstacles": 17,
+        "boundsMethod": "Conservative estimated glyph bounds; native font/visual verification required"
+      }
+    },
+    "pp21": {
+      "sourceDrawingRoot": "/cad/d7",
+      "drawingRoot": "/cad/d7",
+      "sourceViewports": [
+        3
+      ],
+      "sourceNodes": 2693,
+      "retainedNodes": 2110,
+      "sourceBytes": 2298572,
+      "compactBytes": 1499951,
+      "sourceSeedSha256": "8925ed29c01a42deb0a328799c1d38117a134cfeb977578d9d20a77cf45780cb",
+      "compactSeedSha256": "8e0fc54a383c59c0c8afaf3e59f0a0f7c73d65963f9128b4d6ff000294951c52",
+      "inventory": {
+        "sourceDimensions": 44,
+        "linearDimensions": 44,
+        "angularDimensions": 0,
+        "texts": 148,
+        "hatches": 113
+      },
+      "distinctModelObjects": 75,
+      "linkedPileAnnotations": 72,
+      "textCleanup": {
+        "duplicates": 26,
+        "moved": 0,
+        "removed": 0,
+        "unresolvedDirectLabels": 0,
+        "nestedObstacles": 44,
+        "boundsMethod": "Conservative estimated glyph bounds; native font/visual verification required"
+      }
+    },
+    "cp21": {
+      "sourceDrawingRoot": "/cad/d8",
+      "drawingRoot": "/cad/d8",
+      "sourceViewports": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "sourceNodes": 13945,
+      "retainedNodes": 6271,
+      "sourceBytes": 10540181,
+      "compactBytes": 3667950,
+      "sourceSeedSha256": "e38698a42f720d5a2eb14a6d5a80dc02b71a6b4a2ed1cf01f9203b4f8aa3784f",
+      "compactSeedSha256": "a0db04503633a88c83e90a7b9851de2cedc2137d92df3f2ac35b4dfcdaf96e4a",
+      "inventory": {
+        "sourceDimensions": 229,
+        "linearDimensions": 229,
+        "angularDimensions": 2,
+        "texts": 579,
+        "hatches": 166
+      },
+      "distinctModelObjects": 189,
+      "linkedPileAnnotations": 0,
+      "textCleanup": {
+        "duplicates": 0,
+        "moved": 3,
+        "removed": 0,
+        "unresolvedDirectLabels": 0,
+        "nestedObstacles": 231,
+        "boundsMethod": "Conservative estimated glyph bounds; native font/visual verification required"
+      }
+    },
+    "bds21": {
+      "sourceDrawingRoot": "/cad/d9",
+      "drawingRoot": "/cad/d9",
+      "sourceViewports": [
+        2,
+        3,
+        5
+      ],
+      "sourceNodes": 58557,
+      "retainedNodes": 26816,
+      "sourceBytes": 58998218,
+      "compactBytes": 18301035,
+      "sourceSeedSha256": "387fbbad2a98ac7ca4305d029c2b8e0542a20dc583080f75aa9d69dfce735428",
+      "compactSeedSha256": "34ee2a1bf728baa7be65d39a3f92b876ab1f71b40b86322dd7dc6c5030022cfd",
+      "inventory": {
+        "sourceDimensions": 76,
+        "linearDimensions": 76,
+        "angularDimensions": 1,
+        "texts": 294,
+        "hatches": 462
+      },
+      "distinctModelObjects": 669,
+      "linkedPileAnnotations": 0,
+      "textCleanup": {
+        "duplicates": 0,
+        "moved": 0,
+        "removed": 0,
+        "unresolvedDirectLabels": 0,
+        "nestedObstacles": 77,
+        "boundsMethod": "Conservative estimated glyph bounds; native font/visual verification required"
+      }
+    }
+  },
+  "checks": {
+    "drawingPython": 27,
+    "generatorArchiveAndDomainComparison": "passed",
+    "roomBaselineRegression": "RED changed room erroneously accepted before guard, GREEN after",
+    "nativeReader": "all six compact seeds accepted by generator",
+    "rustFull": 39,
+    "viewerFull": 77,
+    "nativeBrowser": "COMPACT_SIX_NATIVE_SHEETS_AND_EDITS_PASS",
+    "additionalFirstFloorRoomGuard": 1,
+    "buildingPython": 6,
+    "studioPython": 4,
+    "postReviewSourceReproduction": "all six compact seed bytes identical; no baseline refresh needed",
+    "archiveIndexBytesMatchManifest": true,
+    "nativeEditSourceZipSha256": "11930d370cb787bb3888becf95228f04d4648a7818ec083f12f1684efa6653c7",
+    "totalAutomatedCases": 154
+  },
+  "limitations": [
+    "Source-derived demonstration selections; excluded isometries, separate legends and construction details remain in full source archive.",
+    "Text bounds are conservative estimates; nested dimension/block text is protected and included as obstacles, not automatically rewritten. No guarantee of exact font/PDF appearance.",
+    "Native CAD edits remain session-local; no automatic source ZIP writeback.",
+    "Local opening times vary with machine load; functional browser run may coincide with other test processes."
+  ],
+  "nativeBrowser": {
+    "timings": [
+      {
+        "name": "ground-first",
+        "sheet": "/cad/d1",
+        "ms": 21675,
+        "documentId": 2
+      },
+      {
+        "name": "first-first",
+        "sheet": "/cad/d2",
+        "ms": 12798,
+        "documentId": 3
+      },
+      {
+        "name": "roof-first",
+        "sheet": "/cad/d3",
+        "ms": 2101,
+        "documentId": 4
+      },
+      {
+        "name": "pp21-first",
+        "sheet": "/cad/d7",
+        "ms": 2233,
+        "documentId": 5
+      },
+      {
+        "name": "cp21-first",
+        "sheet": "/cad/d8",
+        "ms": 6935,
+        "documentId": 6
+      },
+      {
+        "name": "bds21-first",
+        "sheet": "/cad/d9",
+        "ms": 16754,
+        "documentId": 7
+      },
+      {
+        "name": "ground-cached-after-five-other-drawings",
+        "sheet": "/cad/d1",
+        "ms": 762,
+        "documentId": 2
+      }
+    ],
+    "roundtrips": [
+      {
+        "name": "ground",
+        "target": "/elements/933925e9ab4f574abcef2cf5c084755f",
+        "mappings": 2778,
+        "documentId": 2
+      },
+      {
+        "name": "first",
+        "target": "/elements/be4578222fff505fb17e933aa2d6d6a0",
+        "mappings": 2636,
+        "documentId": 3
+      },
+      {
+        "name": "roof",
+        "target": "/elements/875b066d845b574d8baef510a4bc94a2",
+        "mappings": 371,
+        "documentId": 4
+      },
+      {
+        "name": "pp21",
+        "target": "/elements/ff3dcbb655ce515e904a7add50ced3d2",
+        "mappings": 1634,
+        "documentId": 5
+      },
+      {
+        "name": "cp21",
+        "target": "/elements/becae9669e4a55efa098d2c70e4ea46b",
+        "mappings": 3144,
+        "documentId": 6
+      },
+      {
+        "name": "bds21",
+        "target": "/elements/836cec759f2c5a6cb3794fbc00345005",
+        "mappings": 3788,
+        "documentId": 7
+      }
+    ],
+    "errors": [],
+    "external": [],
+    "qualification": "actualStudioIfcxImport",
+    "projectMs": 28568,
+    "roomSelections": [
+      {
+        "name": "ground",
+        "path": "/cad/d1/e14497"
+      },
+      {
+        "name": "first",
+        "path": "/cad/d2/e48141"
+      }
+    ],
+    "cadEdits": {
+      "text": {
+        "handle": "41BC",
+        "number": "0.11",
+        "change": {
+          "changes": [
+            {
+              "after": "0.11 DEMO",
+              "before": "0.11",
+              "handle": "41BC",
+              "replaced": 1,
+              "type": "MText"
+            }
+          ],
+          "dry_run": false,
+          "entities_changed": 1,
+          "ok": true,
+          "replaced": 1
+        },
+        "search": {
+          "count": 1,
+          "matches": [
+            {
+              "block": "*Model_Space",
+              "handle": "41BC",
+              "layer": "A--TSE--_Ruimte element",
+              "match_text": "DEMO",
+              "plain_text": "0.11 DEMO",
+              "position": [
+                -29335.643857892035,
+                -2765.9595649859302,
+                0
+              ],
+              "raw_value": "0.11 DEMO",
+              "space": "active",
+              "type": "MText"
+            }
+          ],
+          "ok": true,
+          "truncated": false
+        }
+      },
+      "dimension": {
+        "handle": "41EF",
+        "before": {
+          "ok": true,
+          "sections": [
+            {
+              "properties": [
+                {
+                  "id": "color",
+                  "kind": "color",
+                  "label": "Kleur",
+                  "options": null,
+                  "value": 256
+                },
+                {
+                  "id": "layer",
+                  "kind": "layer",
+                  "label": "Laag",
+                  "options": null,
+                  "value": "A--M$1--_Algemeen"
+                },
+                {
+                  "id": "linetype",
+                  "kind": "linetype",
+                  "label": "Lijntype",
+                  "options": null,
+                  "value": "ByLayer"
+                },
+                {
+                  "id": "linetype_scale",
+                  "kind": "number",
+                  "label": "Lijntypeschaal",
+                  "options": null,
+                  "value": "1.0000"
+                },
+                {
+                  "id": "plot_style",
+                  "kind": "readonly",
+                  "label": "Plotstijl",
+                  "options": null,
+                  "value": "Op kleur"
+                },
+                {
+                  "id": "lineweight",
+                  "kind": "lineweight",
+                  "label": "Lijndikte",
+                  "options": [
+                    -1,
+                    -2,
+                    -3,
+                    0,
+                    5,
+                    9,
+                    13,
+                    15,
+                    18,
+                    20,
+                    25,
+                    30,
+                    35,
+                    40,
+                    50,
+                    53,
+                    60,
+                    70,
+                    80,
+                    90,
+                    100,
+                    106,
+                    120,
+                    140,
+                    158,
+                    200,
+                    211
+                  ],
+                  "value": 13
+                },
+                {
+                  "id": "transparency",
+                  "kind": "editable_choice",
+                  "label": "Transparantie",
+                  "options": [
+                    "ByLayer",
+                    "ByBlock",
+                    "0",
+                    "10",
+                    "20",
+                    "30",
+                    "40",
+                    "50",
+                    "60",
+                    "70",
+                    "80",
+                    "90"
+                  ],
+                  "value": "ByLayer"
+                },
+                {
+                  "id": "hyperlink",
+                  "kind": "hyperlink",
+                  "label": "Hyperlink",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "association_status",
+                  "kind": "readonly",
+                  "label": "Association status",
+                  "options": null,
+                  "value": "Nonassociative"
+                },
+                {
+                  "id": "associative",
+                  "kind": "readonly",
+                  "label": "Associatief",
+                  "options": null,
+                  "value": "Nee"
+                }
+              ],
+              "title": "Algemeen"
+            },
+            {
+              "properties": [
+                {
+                  "id": "material",
+                  "kind": "choice",
+                  "label": "Materiaal",
+                  "options": [
+                    "ByLayer",
+                    "ByBlock",
+                    "Global"
+                  ],
+                  "value": "ByLayer"
+                }
+              ],
+              "title": "3D Visualisatie"
+            },
+            {
+              "properties": [
+                {
+                  "id": "style_name",
+                  "kind": "choice",
+                  "label": "Maatstijl",
+                  "options": [
+                    "Standard",
+                    "2_5_mm",
+                    "2_5_mm_1",
+                    "1_3mm_continuous_mm",
+                    "2_5_mm_2"
+                  ],
+                  "value": "2_5_mm"
+                },
+                {
+                  "id": "annotative",
+                  "kind": "choice",
+                  "label": "Annotatief",
+                  "options": [
+                    "Ja",
+                    "Nee"
+                  ],
+                  "value": "Nee"
+                },
+                {
+                  "id": "rotation",
+                  "kind": "number",
+                  "label": "Hoek van maatlijn",
+                  "options": null,
+                  "value": "360°"
+                },
+                {
+                  "id": "ext_line_rotation",
+                  "kind": "number",
+                  "label": "Hoek van hulplijn",
+                  "options": null,
+                  "value": "0°"
+                }
+              ],
+              "title": "Diverse"
+            },
+            {
+              "properties": [
+                {
+                  "id": "xdata_value",
+                  "kind": "readonly",
+                  "label": "Toepassing",
+                  "options": null,
+                  "value": "ACAD: String(\"DSTYLE\"), ControlString(\"{\"), Integer16(49), Real(6599.999999999833), ControlString(\"}\")"
+                }
+              ],
+              "title": "Uitgebreide gegevens"
+            },
+            {
+              "properties": [
+                {
+                  "id": "dim_arrowhead_1",
+                  "kind": "choice",
+                  "label": "Pijl 1",
+                  "options": [
+                    "Closed filled",
+                    "Closed blank",
+                    "Closed",
+                    "Dot",
+                    "Architectural tick",
+                    "Oblique",
+                    "Open",
+                    "Origin indicator",
+                    "Origin indicator 2",
+                    "Right angle",
+                    "Open 30",
+                    "Dot small",
+                    "Dot blank",
+                    "Dot small blank",
+                    "Box blank",
+                    "Box filled",
+                    "Datum triangle",
+                    "Datum triangle filled",
+                    "None"
+                  ],
+                  "value": "Dot blank"
+                },
+                {
+                  "id": "dim_arrowhead_2",
+                  "kind": "choice",
+                  "label": "Pijl 2",
+                  "options": [
+                    "Closed filled",
+                    "Closed blank",
+                    "Closed",
+                    "Dot",
+                    "Architectural tick",
+                    "Oblique",
+                    "Open",
+                    "Origin indicator",
+                    "Origin indicator 2",
+                    "Right angle",
+                    "Open 30",
+                    "Dot small",
+                    "Dot blank",
+                    "Dot small blank",
+                    "Box blank",
+                    "Box filled",
+                    "Datum triangle",
+                    "Datum triangle filled",
+                    "None"
+                  ],
+                  "value": "Dot blank"
+                },
+                {
+                  "id": "dim_arrow_size",
+                  "kind": "number",
+                  "label": "Pijlgrootte",
+                  "options": null,
+                  "value": "0.1640"
+                },
+                {
+                  "id": "dim_line_lineweight",
+                  "kind": "choice",
+                  "label": "Dim lijndiktes",
+                  "options": [
+                    "ByLayer",
+                    "ByBlock",
+                    "Default",
+                    "0.00 mm",
+                    "0.05 mm",
+                    "0.09 mm",
+                    "0.13 mm",
+                    "0.15 mm",
+                    "0.18 mm",
+                    "0.20 mm",
+                    "0.25 mm",
+                    "0.30 mm",
+                    "0.35 mm",
+                    "0.40 mm",
+                    "0.50 mm",
+                    "0.53 mm",
+                    "0.60 mm",
+                    "0.70 mm",
+                    "0.80 mm",
+                    "0.90 mm",
+                    "1.00 mm",
+                    "1.06 mm",
+                    "1.20 mm",
+                    "1.40 mm",
+                    "1.58 mm",
+                    "2.00 mm",
+                    "2.11 mm"
+                  ],
+                  "value": "ByBlock"
+                },
+                {
+                  "id": "dim_ext_line_lineweight",
+                  "kind": "choice",
+                  "label": "Lijndikte maatlijnhulp",
+                  "options": [
+                    "ByLayer",
+                    "ByBlock",
+                    "Default",
+                    "0.00 mm",
+                    "0.05 mm",
+                    "0.09 mm",
+                    "0.13 mm",
+                    "0.15 mm",
+                    "0.18 mm",
+                    "0.20 mm",
+                    "0.25 mm",
+                    "0.30 mm",
+                    "0.35 mm",
+                    "0.40 mm",
+                    "0.50 mm",
+                    "0.53 mm",
+                    "0.60 mm",
+                    "0.70 mm",
+                    "0.80 mm",
+                    "0.90 mm",
+                    "1.00 mm",
+                    "1.06 mm",
+                    "1.20 mm",
+                    "1.40 mm",
+                    "1.58 mm",
+                    "2.00 mm",
+                    "2.11 mm"
+                  ],
+                  "value": "ByBlock"
+                },
+                {
+                  "id": "dim_line_1",
+                  "kind": "choice",
+                  "label": "Dim lijn 1",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_line_2",
+                  "kind": "choice",
+                  "label": "Dim lijn 2",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_line_color",
+                  "kind": "color",
+                  "label": "Kleur van de dimregel",
+                  "options": null,
+                  "value": 0
+                },
+                {
+                  "id": "dim_linetype",
+                  "kind": "choice",
+                  "label": "Lijntype van maatlijn",
+                  "options": [
+                    "Continuous",
+                    "ByLayer",
+                    "ByBlock",
+                    "MV_hidden",
+                    "MV_60_min",
+                    "MV_center",
+                    "Dash",
+                    "Streep-stip _ detail",
+                    "MV_stramien"
+                  ],
+                  "value": "ByBlock"
+                },
+                {
+                  "id": "dim_line_ext",
+                  "kind": "number",
+                  "label": "Dim regel ext",
+                  "options": null,
+                  "value": "0.2953"
+                },
+                {
+                  "id": "dim_ext_linetype_1",
+                  "kind": "choice",
+                  "label": "Lijntype maatlijnhulp 1",
+                  "options": [
+                    "Continuous",
+                    "ByLayer",
+                    "ByBlock",
+                    "MV_hidden",
+                    "MV_60_min",
+                    "MV_center",
+                    "Dash",
+                    "Streep-stip _ detail",
+                    "MV_stramien"
+                  ],
+                  "value": "ByBlock"
+                },
+                {
+                  "id": "dim_ext_linetype_2",
+                  "kind": "choice",
+                  "label": "Lijntype maatlijnhulp 2",
+                  "options": [
+                    "Continuous",
+                    "ByLayer",
+                    "ByBlock",
+                    "MV_hidden",
+                    "MV_60_min",
+                    "MV_center",
+                    "Dash",
+                    "Streep-stip _ detail",
+                    "MV_stramien"
+                  ],
+                  "value": "ByBlock"
+                },
+                {
+                  "id": "dim_ext_line_1",
+                  "kind": "choice",
+                  "label": "Ext lijn 1",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_ext_line_2",
+                  "kind": "choice",
+                  "label": "Ext lijn 2",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_ext_line_fixed",
+                  "kind": "choice",
+                  "label": "Ext-lijn vast",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_ext_line_fixed_length",
+                  "kind": "number",
+                  "label": "Ext-lijn vaste lengte",
+                  "options": null,
+                  "value": "6600.0000"
+                },
+                {
+                  "id": "dim_ext_line_color",
+                  "kind": "color",
+                  "label": "Kleur maatlijnhulp",
+                  "options": null,
+                  "value": 0
+                },
+                {
+                  "id": "dim_ext_line_ext",
+                  "kind": "number",
+                  "label": "Ext-regelext",
+                  "options": null,
+                  "value": "0.2953"
+                },
+                {
+                  "id": "dim_ext_line_offset",
+                  "kind": "number",
+                  "label": "Ext-regelverschuiving",
+                  "options": null,
+                  "value": "0.0625"
+                }
+              ],
+              "title": "Regels & pijlen"
+            },
+            {
+              "properties": [
+                {
+                  "id": "dim_text_fill_color",
+                  "kind": "choice",
+                  "label": "Vulkleur",
+                  "options": [
+                    "None",
+                    "Background",
+                    "Color"
+                  ],
+                  "value": "Background"
+                },
+                {
+                  "id": "dim_fractional_type",
+                  "kind": "readonly",
+                  "label": "Breuknotatie",
+                  "options": null,
+                  "value": "Horizontal"
+                },
+                {
+                  "id": "dim_text_color",
+                  "kind": "color",
+                  "label": "Tekst kleur",
+                  "options": null,
+                  "value": 0
+                },
+                {
+                  "id": "dim_text_height",
+                  "kind": "readonly",
+                  "label": "Teksthoogte",
+                  "options": null,
+                  "value": "125.0000"
+                },
+                {
+                  "id": "dim_text_offset",
+                  "kind": "number",
+                  "label": "Tekstverschuiving",
+                  "options": null,
+                  "value": "0.1476"
+                },
+                {
+                  "id": "dim_text_outside_align",
+                  "kind": "choice",
+                  "label": "Tekst buiten uitlijning",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_text_pos_hor",
+                  "kind": "choice",
+                  "label": "Tekst",
+                  "options": [
+                    "Centered",
+                    "At extension line 1",
+                    "At extension line 2",
+                    "Over extension line 1",
+                    "Over extension line 2"
+                  ],
+                  "value": "Centered"
+                },
+                {
+                  "id": "dim_text_pos_vert",
+                  "kind": "choice",
+                  "label": "Tekst pos vert",
+                  "options": [
+                    "Centered",
+                    "Above",
+                    "Outside",
+                    "JIS",
+                    "Below"
+                  ],
+                  "value": "Above"
+                },
+                {
+                  "id": "dim_text_style",
+                  "kind": "choice",
+                  "label": "Tekststijl",
+                  "options": [
+                    "Standard",
+                    "Arial",
+                    "Swis721 Cn BT_B",
+                    "Swis721 Cn BT",
+                    "Swis721 Cn BT_B_1",
+                    "Swis721 Cn BT_I",
+                    "Swis721 Cn BT_1",
+                    "Swis721 Cn BT_2",
+                    "Swis721 Cn BT_3",
+                    "Swis721 Cn BT_I_1",
+                    "Swis721 Cn BT_I_2",
+                    "Swis721 Cn BT_4"
+                  ],
+                  "value": "Swis721 Cn BT_1"
+                },
+                {
+                  "id": "dim_text_inside_align",
+                  "kind": "choice",
+                  "label": "Tekst binnenuitlijning",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "text_x",
+                  "kind": "number",
+                  "label": "Tekstpositie X",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "text_y",
+                  "kind": "number",
+                  "label": "Tekstpositie Y",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "text_rotation",
+                  "kind": "number",
+                  "label": "Tekstrotatie",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "dim_text_view_direction",
+                  "kind": "choice",
+                  "label": "Kijkrichting van tekst",
+                  "options": [
+                    "Left-to-Right",
+                    "Right-to-Left"
+                  ],
+                  "value": "Left-to-Right"
+                },
+                {
+                  "id": "measurement",
+                  "kind": "readonly",
+                  "label": "Meting",
+                  "options": null,
+                  "value": "6600.0000"
+                },
+                {
+                  "id": "text_override",
+                  "kind": "text",
+                  "label": "Tekstoverschrijving",
+                  "options": null,
+                  "value": ""
+                }
+              ],
+              "title": "Tekst"
+            },
+            {
+              "properties": [
+                {
+                  "id": "dim_fit",
+                  "kind": "choice",
+                  "label": "Passen",
+                  "options": [
+                    "Both text and arrows",
+                    "Arrows",
+                    "Text",
+                    "Best fit"
+                  ],
+                  "value": "Best fit"
+                },
+                {
+                  "id": "dim_text_inside",
+                  "kind": "choice",
+                  "label": "Tekst binnen",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_text_movement",
+                  "kind": "choice",
+                  "label": "Tekstbeweging",
+                  "options": [
+                    "Keep dim line with text",
+                    "Move text, add leader",
+                    "Move text, no leader"
+                  ],
+                  "value": "Keep dim line with text"
+                },
+                {
+                  "id": "dim_scale_overall",
+                  "kind": "number",
+                  "label": "Dimschaal over het geheel",
+                  "options": null,
+                  "value": "304.8000"
+                },
+                {
+                  "id": "dim_line_forced",
+                  "kind": "choice",
+                  "label": "Dimlijn geforceerd",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_line_inside",
+                  "kind": "choice",
+                  "label": "Binnenin een lijn dimmen",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                }
+              ],
+              "title": "Passen"
+            },
+            {
+              "properties": [
+                {
+                  "id": "dim_decimal_separator",
+                  "kind": "text",
+                  "label": "Decimaalscheidingsteken",
+                  "options": null,
+                  "value": "0"
+                },
+                {
+                  "id": "dim_prefix",
+                  "kind": "text",
+                  "label": "Maatvoorvoegsel",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "dim_suffix",
+                  "kind": "text",
+                  "label": "Maatachtervoegsel",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "dim_sub_units_suffix",
+                  "kind": "readonly",
+                  "label": "Achtervoegsel van maatsubeenheden",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "dim_roundoff",
+                  "kind": "number",
+                  "label": "Dim de roundoff",
+                  "options": null,
+                  "value": "0.0010"
+                },
+                {
+                  "id": "dim_scale_linear",
+                  "kind": "number",
+                  "label": "Dimschaal lineair",
+                  "options": null,
+                  "value": "1.0000"
+                },
+                {
+                  "id": "dim_sub_units_scale",
+                  "kind": "readonly",
+                  "label": "Schaal van maatsubeenheden",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "dim_units",
+                  "kind": "choice",
+                  "label": "Dimeenheden",
+                  "options": [
+                    "Scientific",
+                    "Decimal",
+                    "Engineering",
+                    "Architectural",
+                    "Fractional",
+                    "Desktop"
+                  ],
+                  "value": "Decimal"
+                },
+                {
+                  "id": "dim_suppress_leading_zeros",
+                  "kind": "choice",
+                  "label": "Onderdruk de voorste nullen",
+                  "options": [
+                    "Yes",
+                    "No"
+                  ],
+                  "value": "No"
+                },
+                {
+                  "id": "dim_suppress_trailing_zeros",
+                  "kind": "choice",
+                  "label": "Nullen achter elkaar onderdrukken",
+                  "options": [
+                    "Yes",
+                    "No"
+                  ],
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_suppress_zero_feet",
+                  "kind": "readonly",
+                  "label": "Nulwaarden in voet onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_suppress_zero_inches",
+                  "kind": "readonly",
+                  "label": "Nulwaarden in inch onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_precision",
+                  "kind": "choice",
+                  "label": "Precisie",
+                  "options": [
+                    "0",
+                    "0.0",
+                    "0.00",
+                    "0.000",
+                    "0.0000",
+                    "0.00000",
+                    "0.000000",
+                    "0.0000000",
+                    "0.00000000"
+                  ],
+                  "value": "0.000"
+                }
+              ],
+              "title": "Primaire eenheden"
+            },
+            {
+              "properties": [
+                {
+                  "id": "dim_alt_enabled",
+                  "kind": "choice",
+                  "label": "Alt ingeschakeld",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "Off"
+                },
+                {
+                  "id": "dim_alt_format",
+                  "kind": "readonly",
+                  "label": "Alt formaat",
+                  "options": null,
+                  "value": "Decimal"
+                },
+                {
+                  "id": "dim_alt_precision",
+                  "kind": "readonly",
+                  "label": "Alt precisie",
+                  "options": null,
+                  "value": "0.000"
+                },
+                {
+                  "id": "dim_alt_scale_factor",
+                  "kind": "readonly",
+                  "label": "Alt schaalfactor",
+                  "options": null,
+                  "value": "25.4000"
+                },
+                {
+                  "id": "dim_alt_sub_units_scale",
+                  "kind": "readonly",
+                  "label": "Schaal van alternatieve subeenheden",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "dim_alt_roundoff",
+                  "kind": "readonly",
+                  "label": "Alternatieve afronding",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "dim_alt_prefix",
+                  "kind": "readonly",
+                  "label": "Alternatief voorvoegsel",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "dim_alt_suffix",
+                  "kind": "readonly",
+                  "label": "Alternatief achtervoegsel",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "dim_alt_sub_units_suffix",
+                  "kind": "readonly",
+                  "label": "Achtervoegsel van alternatieve subeenheden",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "dim_alt_suppress_leading_zeros",
+                  "kind": "readonly",
+                  "label": "Alt onderdrukken de leidende nullen",
+                  "options": null,
+                  "value": "No"
+                },
+                {
+                  "id": "dim_alt_suppress_trailing_zeros",
+                  "kind": "readonly",
+                  "label": "Alt-onderdrukken nullen die volgen",
+                  "options": null,
+                  "value": "No"
+                },
+                {
+                  "id": "dim_alt_suppress_zero_feet",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Nulwaarden in voet onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_alt_suppress_zero_inches",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Nulwaarden in inch onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                }
+              ],
+              "title": "Alternatieve eenheden"
+            },
+            {
+              "properties": [
+                {
+                  "id": "dim_tolerance_display",
+                  "kind": "choice",
+                  "label": "Tolerantieweergave",
+                  "options": [
+                    "None",
+                    "Symmetrical",
+                    "Deviation",
+                    "Limits",
+                    "Basic"
+                  ],
+                  "value": "None"
+                },
+                {
+                  "id": "dim_tolerance_precision",
+                  "kind": "readonly",
+                  "label": "Tolerantie-nauwkeurigheid",
+                  "options": null,
+                  "value": "0.00"
+                },
+                {
+                  "id": "dim_tolerance_limit_lower",
+                  "kind": "readonly",
+                  "label": "Tolerantielimiet lager",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "dim_tolerance_limit_upper",
+                  "kind": "readonly",
+                  "label": "Tolerantiegrens boven",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "dim_tolerance_text_height",
+                  "kind": "readonly",
+                  "label": "Tolerantieteksthoogte",
+                  "options": null,
+                  "value": "1.0000"
+                },
+                {
+                  "id": "dim_tolerance_pos_vert",
+                  "kind": "choice",
+                  "label": "Tolerantie pos vert",
+                  "options": [
+                    "Bottom",
+                    "Middle",
+                    "Top"
+                  ],
+                  "value": "Bottom"
+                },
+                {
+                  "id": "dim_tolerance_alignment",
+                  "kind": "choice",
+                  "label": "Tolerantie: Uitlijning",
+                  "options": [
+                    "Decimal Separator",
+                    "Operational Symbols"
+                  ],
+                  "value": "Decimal Separator"
+                },
+                {
+                  "id": "dim_tolerance_suppress_leading_zeros",
+                  "kind": "readonly",
+                  "label": "Tolerantie onderdrukt de voorste nullen",
+                  "options": null,
+                  "value": "No"
+                },
+                {
+                  "id": "dim_tolerance_suppress_trailing_zeros",
+                  "kind": "readonly",
+                  "label": "Tolerantie onderdrukken achterliggende nullen",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_tolerance_suppress_zero_feet",
+                  "kind": "readonly",
+                  "label": "Tolerantie: Nulwaarden in voet onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_tolerance_suppress_zero_inches",
+                  "kind": "readonly",
+                  "label": "Tolerantie: Nulwaarden in inch onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_alt_tolerance_precision",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Tolerantie-nauwkeurigheid",
+                  "options": null,
+                  "value": "0.000"
+                },
+                {
+                  "id": "dim_alt_tolerance_suppress_leading_zeros",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Tolerantie onderdrukt de voorste nullen",
+                  "options": null,
+                  "value": "No"
+                },
+                {
+                  "id": "dim_alt_tolerance_suppress_trailing_zeros",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Tolerantie onderdrukken achterliggende nullen",
+                  "options": null,
+                  "value": "No"
+                },
+                {
+                  "id": "dim_alt_tolerance_suppress_zero_feet",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Tolerantie: Nulwaarden in voet onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_alt_tolerance_suppress_zero_inches",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Tolerantie: Nulwaarden in inch onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                }
+              ],
+              "title": "Toleranties"
+            }
+          ]
+        },
+        "after": {
+          "ok": true,
+          "sections": [
+            {
+              "properties": [
+                {
+                  "id": "color",
+                  "kind": "color",
+                  "label": "Kleur",
+                  "options": null,
+                  "value": 256
+                },
+                {
+                  "id": "layer",
+                  "kind": "layer",
+                  "label": "Laag",
+                  "options": null,
+                  "value": "A--M$1--_Algemeen"
+                },
+                {
+                  "id": "linetype",
+                  "kind": "linetype",
+                  "label": "Lijntype",
+                  "options": null,
+                  "value": "ByLayer"
+                },
+                {
+                  "id": "linetype_scale",
+                  "kind": "number",
+                  "label": "Lijntypeschaal",
+                  "options": null,
+                  "value": "1.0000"
+                },
+                {
+                  "id": "plot_style",
+                  "kind": "readonly",
+                  "label": "Plotstijl",
+                  "options": null,
+                  "value": "Op kleur"
+                },
+                {
+                  "id": "lineweight",
+                  "kind": "lineweight",
+                  "label": "Lijndikte",
+                  "options": [
+                    -1,
+                    -2,
+                    -3,
+                    0,
+                    5,
+                    9,
+                    13,
+                    15,
+                    18,
+                    20,
+                    25,
+                    30,
+                    35,
+                    40,
+                    50,
+                    53,
+                    60,
+                    70,
+                    80,
+                    90,
+                    100,
+                    106,
+                    120,
+                    140,
+                    158,
+                    200,
+                    211
+                  ],
+                  "value": 13
+                },
+                {
+                  "id": "transparency",
+                  "kind": "editable_choice",
+                  "label": "Transparantie",
+                  "options": [
+                    "ByLayer",
+                    "ByBlock",
+                    "0",
+                    "10",
+                    "20",
+                    "30",
+                    "40",
+                    "50",
+                    "60",
+                    "70",
+                    "80",
+                    "90"
+                  ],
+                  "value": "ByLayer"
+                },
+                {
+                  "id": "hyperlink",
+                  "kind": "hyperlink",
+                  "label": "Hyperlink",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "association_status",
+                  "kind": "readonly",
+                  "label": "Association status",
+                  "options": null,
+                  "value": "Nonassociative"
+                },
+                {
+                  "id": "associative",
+                  "kind": "readonly",
+                  "label": "Associatief",
+                  "options": null,
+                  "value": "Nee"
+                }
+              ],
+              "title": "Algemeen"
+            },
+            {
+              "properties": [
+                {
+                  "id": "material",
+                  "kind": "choice",
+                  "label": "Materiaal",
+                  "options": [
+                    "ByLayer",
+                    "ByBlock",
+                    "Global"
+                  ],
+                  "value": "ByLayer"
+                }
+              ],
+              "title": "3D Visualisatie"
+            },
+            {
+              "properties": [
+                {
+                  "id": "style_name",
+                  "kind": "choice",
+                  "label": "Maatstijl",
+                  "options": [
+                    "Standard",
+                    "2_5_mm",
+                    "2_5_mm_1",
+                    "1_3mm_continuous_mm",
+                    "2_5_mm_2"
+                  ],
+                  "value": "2_5_mm"
+                },
+                {
+                  "id": "annotative",
+                  "kind": "choice",
+                  "label": "Annotatief",
+                  "options": [
+                    "Ja",
+                    "Nee"
+                  ],
+                  "value": "Nee"
+                },
+                {
+                  "id": "rotation",
+                  "kind": "number",
+                  "label": "Hoek van maatlijn",
+                  "options": null,
+                  "value": "360°"
+                },
+                {
+                  "id": "ext_line_rotation",
+                  "kind": "number",
+                  "label": "Hoek van hulplijn",
+                  "options": null,
+                  "value": "0°"
+                }
+              ],
+              "title": "Diverse"
+            },
+            {
+              "properties": [
+                {
+                  "id": "xdata_value",
+                  "kind": "readonly",
+                  "label": "Toepassing",
+                  "options": null,
+                  "value": "ACAD: String(\"DSTYLE\"), ControlString(\"{\"), Integer16(49), Real(6599.999999999833), ControlString(\"}\")"
+                }
+              ],
+              "title": "Uitgebreide gegevens"
+            },
+            {
+              "properties": [
+                {
+                  "id": "dim_arrowhead_1",
+                  "kind": "choice",
+                  "label": "Pijl 1",
+                  "options": [
+                    "Closed filled",
+                    "Closed blank",
+                    "Closed",
+                    "Dot",
+                    "Architectural tick",
+                    "Oblique",
+                    "Open",
+                    "Origin indicator",
+                    "Origin indicator 2",
+                    "Right angle",
+                    "Open 30",
+                    "Dot small",
+                    "Dot blank",
+                    "Dot small blank",
+                    "Box blank",
+                    "Box filled",
+                    "Datum triangle",
+                    "Datum triangle filled",
+                    "None"
+                  ],
+                  "value": "Dot blank"
+                },
+                {
+                  "id": "dim_arrowhead_2",
+                  "kind": "choice",
+                  "label": "Pijl 2",
+                  "options": [
+                    "Closed filled",
+                    "Closed blank",
+                    "Closed",
+                    "Dot",
+                    "Architectural tick",
+                    "Oblique",
+                    "Open",
+                    "Origin indicator",
+                    "Origin indicator 2",
+                    "Right angle",
+                    "Open 30",
+                    "Dot small",
+                    "Dot blank",
+                    "Dot small blank",
+                    "Box blank",
+                    "Box filled",
+                    "Datum triangle",
+                    "Datum triangle filled",
+                    "None"
+                  ],
+                  "value": "Dot blank"
+                },
+                {
+                  "id": "dim_arrow_size",
+                  "kind": "number",
+                  "label": "Pijlgrootte",
+                  "options": null,
+                  "value": "0.1640"
+                },
+                {
+                  "id": "dim_line_lineweight",
+                  "kind": "choice",
+                  "label": "Dim lijndiktes",
+                  "options": [
+                    "ByLayer",
+                    "ByBlock",
+                    "Default",
+                    "0.00 mm",
+                    "0.05 mm",
+                    "0.09 mm",
+                    "0.13 mm",
+                    "0.15 mm",
+                    "0.18 mm",
+                    "0.20 mm",
+                    "0.25 mm",
+                    "0.30 mm",
+                    "0.35 mm",
+                    "0.40 mm",
+                    "0.50 mm",
+                    "0.53 mm",
+                    "0.60 mm",
+                    "0.70 mm",
+                    "0.80 mm",
+                    "0.90 mm",
+                    "1.00 mm",
+                    "1.06 mm",
+                    "1.20 mm",
+                    "1.40 mm",
+                    "1.58 mm",
+                    "2.00 mm",
+                    "2.11 mm"
+                  ],
+                  "value": "ByBlock"
+                },
+                {
+                  "id": "dim_ext_line_lineweight",
+                  "kind": "choice",
+                  "label": "Lijndikte maatlijnhulp",
+                  "options": [
+                    "ByLayer",
+                    "ByBlock",
+                    "Default",
+                    "0.00 mm",
+                    "0.05 mm",
+                    "0.09 mm",
+                    "0.13 mm",
+                    "0.15 mm",
+                    "0.18 mm",
+                    "0.20 mm",
+                    "0.25 mm",
+                    "0.30 mm",
+                    "0.35 mm",
+                    "0.40 mm",
+                    "0.50 mm",
+                    "0.53 mm",
+                    "0.60 mm",
+                    "0.70 mm",
+                    "0.80 mm",
+                    "0.90 mm",
+                    "1.00 mm",
+                    "1.06 mm",
+                    "1.20 mm",
+                    "1.40 mm",
+                    "1.58 mm",
+                    "2.00 mm",
+                    "2.11 mm"
+                  ],
+                  "value": "ByBlock"
+                },
+                {
+                  "id": "dim_line_1",
+                  "kind": "choice",
+                  "label": "Dim lijn 1",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_line_2",
+                  "kind": "choice",
+                  "label": "Dim lijn 2",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_line_color",
+                  "kind": "color",
+                  "label": "Kleur van de dimregel",
+                  "options": null,
+                  "value": 0
+                },
+                {
+                  "id": "dim_linetype",
+                  "kind": "choice",
+                  "label": "Lijntype van maatlijn",
+                  "options": [
+                    "Continuous",
+                    "ByLayer",
+                    "ByBlock",
+                    "MV_hidden",
+                    "MV_60_min",
+                    "MV_center",
+                    "Dash",
+                    "Streep-stip _ detail",
+                    "MV_stramien"
+                  ],
+                  "value": "ByBlock"
+                },
+                {
+                  "id": "dim_line_ext",
+                  "kind": "number",
+                  "label": "Dim regel ext",
+                  "options": null,
+                  "value": "0.2953"
+                },
+                {
+                  "id": "dim_ext_linetype_1",
+                  "kind": "choice",
+                  "label": "Lijntype maatlijnhulp 1",
+                  "options": [
+                    "Continuous",
+                    "ByLayer",
+                    "ByBlock",
+                    "MV_hidden",
+                    "MV_60_min",
+                    "MV_center",
+                    "Dash",
+                    "Streep-stip _ detail",
+                    "MV_stramien"
+                  ],
+                  "value": "ByBlock"
+                },
+                {
+                  "id": "dim_ext_linetype_2",
+                  "kind": "choice",
+                  "label": "Lijntype maatlijnhulp 2",
+                  "options": [
+                    "Continuous",
+                    "ByLayer",
+                    "ByBlock",
+                    "MV_hidden",
+                    "MV_60_min",
+                    "MV_center",
+                    "Dash",
+                    "Streep-stip _ detail",
+                    "MV_stramien"
+                  ],
+                  "value": "ByBlock"
+                },
+                {
+                  "id": "dim_ext_line_1",
+                  "kind": "choice",
+                  "label": "Ext lijn 1",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_ext_line_2",
+                  "kind": "choice",
+                  "label": "Ext lijn 2",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_ext_line_fixed",
+                  "kind": "choice",
+                  "label": "Ext-lijn vast",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_ext_line_fixed_length",
+                  "kind": "number",
+                  "label": "Ext-lijn vaste lengte",
+                  "options": null,
+                  "value": "6600.0000"
+                },
+                {
+                  "id": "dim_ext_line_color",
+                  "kind": "color",
+                  "label": "Kleur maatlijnhulp",
+                  "options": null,
+                  "value": 0
+                },
+                {
+                  "id": "dim_ext_line_ext",
+                  "kind": "number",
+                  "label": "Ext-regelext",
+                  "options": null,
+                  "value": "0.2953"
+                },
+                {
+                  "id": "dim_ext_line_offset",
+                  "kind": "number",
+                  "label": "Ext-regelverschuiving",
+                  "options": null,
+                  "value": "0.0625"
+                }
+              ],
+              "title": "Regels & pijlen"
+            },
+            {
+              "properties": [
+                {
+                  "id": "dim_text_fill_color",
+                  "kind": "choice",
+                  "label": "Vulkleur",
+                  "options": [
+                    "None",
+                    "Background",
+                    "Color"
+                  ],
+                  "value": "Background"
+                },
+                {
+                  "id": "dim_fractional_type",
+                  "kind": "readonly",
+                  "label": "Breuknotatie",
+                  "options": null,
+                  "value": "Horizontal"
+                },
+                {
+                  "id": "dim_text_color",
+                  "kind": "color",
+                  "label": "Tekst kleur",
+                  "options": null,
+                  "value": 0
+                },
+                {
+                  "id": "dim_text_height",
+                  "kind": "readonly",
+                  "label": "Teksthoogte",
+                  "options": null,
+                  "value": "125.0000"
+                },
+                {
+                  "id": "dim_text_offset",
+                  "kind": "number",
+                  "label": "Tekstverschuiving",
+                  "options": null,
+                  "value": "0.1476"
+                },
+                {
+                  "id": "dim_text_outside_align",
+                  "kind": "choice",
+                  "label": "Tekst buiten uitlijning",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_text_pos_hor",
+                  "kind": "choice",
+                  "label": "Tekst",
+                  "options": [
+                    "Centered",
+                    "At extension line 1",
+                    "At extension line 2",
+                    "Over extension line 1",
+                    "Over extension line 2"
+                  ],
+                  "value": "Centered"
+                },
+                {
+                  "id": "dim_text_pos_vert",
+                  "kind": "choice",
+                  "label": "Tekst pos vert",
+                  "options": [
+                    "Centered",
+                    "Above",
+                    "Outside",
+                    "JIS",
+                    "Below"
+                  ],
+                  "value": "Above"
+                },
+                {
+                  "id": "dim_text_style",
+                  "kind": "choice",
+                  "label": "Tekststijl",
+                  "options": [
+                    "Standard",
+                    "Arial",
+                    "Swis721 Cn BT_B",
+                    "Swis721 Cn BT",
+                    "Swis721 Cn BT_B_1",
+                    "Swis721 Cn BT_I",
+                    "Swis721 Cn BT_1",
+                    "Swis721 Cn BT_2",
+                    "Swis721 Cn BT_3",
+                    "Swis721 Cn BT_I_1",
+                    "Swis721 Cn BT_I_2",
+                    "Swis721 Cn BT_4"
+                  ],
+                  "value": "Swis721 Cn BT_1"
+                },
+                {
+                  "id": "dim_text_inside_align",
+                  "kind": "choice",
+                  "label": "Tekst binnenuitlijning",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "text_x",
+                  "kind": "number",
+                  "label": "Tekstpositie X",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "text_y",
+                  "kind": "number",
+                  "label": "Tekstpositie Y",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "text_rotation",
+                  "kind": "number",
+                  "label": "Tekstrotatie",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "dim_text_view_direction",
+                  "kind": "choice",
+                  "label": "Kijkrichting van tekst",
+                  "options": [
+                    "Left-to-Right",
+                    "Right-to-Left"
+                  ],
+                  "value": "Left-to-Right"
+                },
+                {
+                  "id": "measurement",
+                  "kind": "readonly",
+                  "label": "Meting",
+                  "options": null,
+                  "value": "6600.0000"
+                },
+                {
+                  "id": "text_override",
+                  "kind": "text",
+                  "label": "Tekstoverschrijving",
+                  "options": null,
+                  "value": "DEMO <>"
+                }
+              ],
+              "title": "Tekst"
+            },
+            {
+              "properties": [
+                {
+                  "id": "dim_fit",
+                  "kind": "choice",
+                  "label": "Passen",
+                  "options": [
+                    "Both text and arrows",
+                    "Arrows",
+                    "Text",
+                    "Best fit"
+                  ],
+                  "value": "Best fit"
+                },
+                {
+                  "id": "dim_text_inside",
+                  "kind": "choice",
+                  "label": "Tekst binnen",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_text_movement",
+                  "kind": "choice",
+                  "label": "Tekstbeweging",
+                  "options": [
+                    "Keep dim line with text",
+                    "Move text, add leader",
+                    "Move text, no leader"
+                  ],
+                  "value": "Keep dim line with text"
+                },
+                {
+                  "id": "dim_scale_overall",
+                  "kind": "number",
+                  "label": "Dimschaal over het geheel",
+                  "options": null,
+                  "value": "304.8000"
+                },
+                {
+                  "id": "dim_line_forced",
+                  "kind": "choice",
+                  "label": "Dimlijn geforceerd",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                },
+                {
+                  "id": "dim_line_inside",
+                  "kind": "choice",
+                  "label": "Binnenin een lijn dimmen",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "On"
+                }
+              ],
+              "title": "Passen"
+            },
+            {
+              "properties": [
+                {
+                  "id": "dim_decimal_separator",
+                  "kind": "text",
+                  "label": "Decimaalscheidingsteken",
+                  "options": null,
+                  "value": "0"
+                },
+                {
+                  "id": "dim_prefix",
+                  "kind": "text",
+                  "label": "Maatvoorvoegsel",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "dim_suffix",
+                  "kind": "text",
+                  "label": "Maatachtervoegsel",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "dim_sub_units_suffix",
+                  "kind": "readonly",
+                  "label": "Achtervoegsel van maatsubeenheden",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "dim_roundoff",
+                  "kind": "number",
+                  "label": "Dim de roundoff",
+                  "options": null,
+                  "value": "0.0010"
+                },
+                {
+                  "id": "dim_scale_linear",
+                  "kind": "number",
+                  "label": "Dimschaal lineair",
+                  "options": null,
+                  "value": "1.0000"
+                },
+                {
+                  "id": "dim_sub_units_scale",
+                  "kind": "readonly",
+                  "label": "Schaal van maatsubeenheden",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "dim_units",
+                  "kind": "choice",
+                  "label": "Dimeenheden",
+                  "options": [
+                    "Scientific",
+                    "Decimal",
+                    "Engineering",
+                    "Architectural",
+                    "Fractional",
+                    "Desktop"
+                  ],
+                  "value": "Decimal"
+                },
+                {
+                  "id": "dim_suppress_leading_zeros",
+                  "kind": "choice",
+                  "label": "Onderdruk de voorste nullen",
+                  "options": [
+                    "Yes",
+                    "No"
+                  ],
+                  "value": "No"
+                },
+                {
+                  "id": "dim_suppress_trailing_zeros",
+                  "kind": "choice",
+                  "label": "Nullen achter elkaar onderdrukken",
+                  "options": [
+                    "Yes",
+                    "No"
+                  ],
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_suppress_zero_feet",
+                  "kind": "readonly",
+                  "label": "Nulwaarden in voet onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_suppress_zero_inches",
+                  "kind": "readonly",
+                  "label": "Nulwaarden in inch onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_precision",
+                  "kind": "choice",
+                  "label": "Precisie",
+                  "options": [
+                    "0",
+                    "0.0",
+                    "0.00",
+                    "0.000",
+                    "0.0000",
+                    "0.00000",
+                    "0.000000",
+                    "0.0000000",
+                    "0.00000000"
+                  ],
+                  "value": "0.000"
+                }
+              ],
+              "title": "Primaire eenheden"
+            },
+            {
+              "properties": [
+                {
+                  "id": "dim_alt_enabled",
+                  "kind": "choice",
+                  "label": "Alt ingeschakeld",
+                  "options": [
+                    "On",
+                    "Off"
+                  ],
+                  "value": "Off"
+                },
+                {
+                  "id": "dim_alt_format",
+                  "kind": "readonly",
+                  "label": "Alt formaat",
+                  "options": null,
+                  "value": "Decimal"
+                },
+                {
+                  "id": "dim_alt_precision",
+                  "kind": "readonly",
+                  "label": "Alt precisie",
+                  "options": null,
+                  "value": "0.000"
+                },
+                {
+                  "id": "dim_alt_scale_factor",
+                  "kind": "readonly",
+                  "label": "Alt schaalfactor",
+                  "options": null,
+                  "value": "25.4000"
+                },
+                {
+                  "id": "dim_alt_sub_units_scale",
+                  "kind": "readonly",
+                  "label": "Schaal van alternatieve subeenheden",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "dim_alt_roundoff",
+                  "kind": "readonly",
+                  "label": "Alternatieve afronding",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "dim_alt_prefix",
+                  "kind": "readonly",
+                  "label": "Alternatief voorvoegsel",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "dim_alt_suffix",
+                  "kind": "readonly",
+                  "label": "Alternatief achtervoegsel",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "dim_alt_sub_units_suffix",
+                  "kind": "readonly",
+                  "label": "Achtervoegsel van alternatieve subeenheden",
+                  "options": null,
+                  "value": ""
+                },
+                {
+                  "id": "dim_alt_suppress_leading_zeros",
+                  "kind": "readonly",
+                  "label": "Alt onderdrukken de leidende nullen",
+                  "options": null,
+                  "value": "No"
+                },
+                {
+                  "id": "dim_alt_suppress_trailing_zeros",
+                  "kind": "readonly",
+                  "label": "Alt-onderdrukken nullen die volgen",
+                  "options": null,
+                  "value": "No"
+                },
+                {
+                  "id": "dim_alt_suppress_zero_feet",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Nulwaarden in voet onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_alt_suppress_zero_inches",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Nulwaarden in inch onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                }
+              ],
+              "title": "Alternatieve eenheden"
+            },
+            {
+              "properties": [
+                {
+                  "id": "dim_tolerance_display",
+                  "kind": "choice",
+                  "label": "Tolerantieweergave",
+                  "options": [
+                    "None",
+                    "Symmetrical",
+                    "Deviation",
+                    "Limits",
+                    "Basic"
+                  ],
+                  "value": "None"
+                },
+                {
+                  "id": "dim_tolerance_precision",
+                  "kind": "readonly",
+                  "label": "Tolerantie-nauwkeurigheid",
+                  "options": null,
+                  "value": "0.00"
+                },
+                {
+                  "id": "dim_tolerance_limit_lower",
+                  "kind": "readonly",
+                  "label": "Tolerantielimiet lager",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "dim_tolerance_limit_upper",
+                  "kind": "readonly",
+                  "label": "Tolerantiegrens boven",
+                  "options": null,
+                  "value": "0.0000"
+                },
+                {
+                  "id": "dim_tolerance_text_height",
+                  "kind": "readonly",
+                  "label": "Tolerantieteksthoogte",
+                  "options": null,
+                  "value": "1.0000"
+                },
+                {
+                  "id": "dim_tolerance_pos_vert",
+                  "kind": "choice",
+                  "label": "Tolerantie pos vert",
+                  "options": [
+                    "Bottom",
+                    "Middle",
+                    "Top"
+                  ],
+                  "value": "Bottom"
+                },
+                {
+                  "id": "dim_tolerance_alignment",
+                  "kind": "choice",
+                  "label": "Tolerantie: Uitlijning",
+                  "options": [
+                    "Decimal Separator",
+                    "Operational Symbols"
+                  ],
+                  "value": "Decimal Separator"
+                },
+                {
+                  "id": "dim_tolerance_suppress_leading_zeros",
+                  "kind": "readonly",
+                  "label": "Tolerantie onderdrukt de voorste nullen",
+                  "options": null,
+                  "value": "No"
+                },
+                {
+                  "id": "dim_tolerance_suppress_trailing_zeros",
+                  "kind": "readonly",
+                  "label": "Tolerantie onderdrukken achterliggende nullen",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_tolerance_suppress_zero_feet",
+                  "kind": "readonly",
+                  "label": "Tolerantie: Nulwaarden in voet onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_tolerance_suppress_zero_inches",
+                  "kind": "readonly",
+                  "label": "Tolerantie: Nulwaarden in inch onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_alt_tolerance_precision",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Tolerantie-nauwkeurigheid",
+                  "options": null,
+                  "value": "0.000"
+                },
+                {
+                  "id": "dim_alt_tolerance_suppress_leading_zeros",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Tolerantie onderdrukt de voorste nullen",
+                  "options": null,
+                  "value": "No"
+                },
+                {
+                  "id": "dim_alt_tolerance_suppress_trailing_zeros",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Tolerantie onderdrukken achterliggende nullen",
+                  "options": null,
+                  "value": "No"
+                },
+                {
+                  "id": "dim_alt_tolerance_suppress_zero_feet",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Tolerantie: Nulwaarden in voet onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                },
+                {
+                  "id": "dim_alt_tolerance_suppress_zero_inches",
+                  "kind": "readonly",
+                  "label": "Alternatieve eenheden: Tolerantie: Nulwaarden in inch onderdrukken",
+                  "options": null,
+                  "value": "Yes"
+                }
+              ],
+              "title": "Toleranties"
+            }
+          ]
+        }
+      }
+    },
+    "workers": [
+      {
+        "url": "http://127.0.0.1:5180/assets/loader.worker-Cm_wsPqo.js",
+        "operations": [
+          {
+            "op": "load",
+            "id": 1
+          },
+          {
+            "op": "source",
+            "id": 2,
+            "sheet": "/cad/d1"
+          },
+          {
+            "op": "source",
+            "id": 3,
+            "sheet": "/cad/d2"
+          },
+          {
+            "op": "source",
+            "id": 4,
+            "sheet": "/cad/d3"
+          },
+          {
+            "op": "source",
+            "id": 5,
+            "sheet": "/cad/d7"
+          },
+          {
+            "op": "source",
+            "id": 6,
+            "sheet": "/cad/d8"
+          },
+          {
+            "op": "source",
+            "id": 7,
+            "sheet": "/cad/d9"
+          }
+        ],
+        "responses": [
+          {
+            "id": 1,
+            "jsonChars": 140573597
+          },
+          {
+            "id": 2,
+            "jsonChars": 17126664
+          },
+          {
+            "id": 3,
+            "jsonChars": 19980403
+          },
+          {
+            "id": 4,
+            "jsonChars": 753926
+          },
+          {
+            "id": 5,
+            "jsonChars": 2680714
+          },
+          {
+            "id": 6,
+            "jsonChars": 5708918
+          },
+          {
+            "id": 7,
+            "jsonChars": 25783327
+          }
+        ],
+        "terminated": false
+      }
+    ],
+    "nativeWorkers": [
+      {
+        "url": "ocs-parse-worker.js?v=6",
+        "operations": [
+          {}
+        ],
+        "responses": [
+          {}
+        ],
+        "terminated": true
+      },
+      {
+        "url": "ocs-parse-worker.js?v=6",
+        "operations": [
+          {}
+        ],
+        "responses": [
+          {}
+        ],
+        "terminated": true
+      },
+      {
+        "url": "ocs-parse-worker.js?v=6",
+        "operations": [
+          {}
+        ],
+        "responses": [
+          {}
+        ],
+        "terminated": true
+      },
+      {
+        "url": "ocs-parse-worker.js?v=6",
+        "operations": [
+          {}
+        ],
+        "responses": [
+          {}
+        ],
+        "terminated": true
+      },
+      {
+        "url": "ocs-parse-worker.js?v=6",
+        "operations": [
+          {}
+        ],
+        "responses": [
+          {}
+        ],
+        "terminated": true
+      },
+      {
+        "url": "ocs-parse-worker.js?v=6",
+        "operations": [
+          {}
+        ],
+        "responses": [
+          {}
+        ],
+        "terminated": true
+      }
+    ],
+    "studioBootstrapCount": 1,
+    "editsSurviveCachedSwitch": true,
+    "sourceZipUnchanged": true
+  },
+  "visualReview": {
+    "sheets": [
+      "ground",
+      "first",
+      "roof",
+      "pp21",
+      "cp21",
+      "bds21"
+    ],
+    "paperFramesChecked": true,
+    "physicalBoundsInsideSelectedPlanFrames": true,
+    "source3DViewsAbsent": true,
+    "notes": "Native paper screenshots inspected. Source linework, dimensions/text remain; text/frame approximation limits documented. Editing text/linear dimension override survives five other opened drawings."
+  },
+  "review": {
+    "critical": 0,
+    "importantFixed": [
+      "Bounds now dispatch explicitly by supported geometry type; bulged planar polylines and polyline hatch boundaries include curved extents; unknown shapes/boundary variants fail closed. Three regression tests observed fail then pass."
+    ],
+    "minor": [],
+    "declinedToJudge": []
+  },
+  "packagePerformance": {
+    "workers": [
+      {
+        "url": "http://127.0.0.1:5180/assets/loader.worker-Cm_wsPqo.js",
+        "created": 413,
+        "sent": 413.1999999284744,
+        "received": 10911.799999952316,
+        "elapsedMs": 10498.600000023842,
+        "jsonChars": 140573597
+      }
+    ],
+    "parses": [
+      {
+        "chars": 140573597,
+        "elapsedMs": 388.89999997615814,
+        "ended": 11367.399999976158
+      }
+    ],
+    "readyAt": 12303.5,
+    "message": "Volledig referentiegebouw · 26 documenten · 2848 bouwdelen gecontroleerd",
+    "cadIframeCount": 0,
+    "resources": [
+      {
+        "url": "http://127.0.0.1:5180/assets/index-D-Thk8SS.css",
+        "durationMs": 18.899999976158142,
+        "transferSize": 5069
+      },
+      {
+        "url": "http://127.0.0.1:5180/assets/index-Cfy0d4bN.js",
+        "durationMs": 142.20000004768372,
+        "transferSize": 150746
+      },
+      {
+        "url": "http://127.0.0.1:5180/reference-school.ifcx.zip",
+        "durationMs": 121,
+        "transferSize": 16940884
+      }
+    ],
+    "totalWallMs": 12323,
+    "errors": [],
+    "build": "Compact nine-sheet project, six source-based2D sheets, final authoring bounds fix verified byte-identical seeds; isolated production load measurement after functional suites."
+  }
+}

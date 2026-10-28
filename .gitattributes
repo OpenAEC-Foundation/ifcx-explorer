@@ -9,3 +9,6 @@ viewer/vendor/ocs/** -text whitespace=cr-at-eol
 vendor/opencadcodec/** -text
 # Unified patches contain significant space-only context lines. Preserve exact hashed bytes.
 viewer/vendor/ocs/native-source/*.patch -text -whitespace
+
+# Immutable archived source bytes and recorded hashes must survive every checkout.
+examples/archives/** -text whitespace=cr-at-eol

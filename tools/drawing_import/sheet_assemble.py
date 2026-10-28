@@ -9,7 +9,7 @@ from curves import spline_polyline
 from bind import clean_text
 from assemble import read,link,plane
 
-CONFIG={'pp21':(7,'Palenplan',2),'cp21':(8,'Constructietekening',14),'bds21':(9,'Doorsneden deel 1',5)}
+CONFIG={'pp21':(7,'Palenplan',2),'cp21':(8,'Constructietekening',14),'bds21':(9,'Doorsneden deel 1',5),'bp23':(3,'Dak',1)}
 
 def paper_geometry(views):
     if not views:raise ValueError('No source viewports')

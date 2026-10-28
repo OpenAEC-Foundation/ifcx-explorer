@@ -1,0 +1,85 @@
+{
+  "document": "BP-23",
+  "sourceViewports": [
+    2
+  ],
+  "technicalViewports": 1,
+  "scope": "Selected source-based2D demonstration views; complete full source retained separately",
+  "sourceDwgSha256": "629200037958147fc4fbf0f2fdc410788709c8d6feb5dabc8219c39c275dffdc",
+  "sourceNodes": 981,
+  "removedModelOccurrences": [
+    "/cad/d3/e77",
+    "/cad/d3/e78"
+  ],
+  "textCleanup": {
+    "duplicates": [],
+    "moved": [
+      {
+        "path": "/cad/d3/e567",
+        "text": "CLT",
+        "originalPlacement": {
+          "origin": [
+            -42357.33758786,
+            -3488.93604899,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "placement": {
+          "origin": [
+            -42357.33758786,
+            -3326.43604899,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "reason": "avoid-visible-text-overlap"
+      }
+    ],
+    "removed": [],
+    "unresolved": [],
+    "nestedObstacles": 17,
+    "boundsMethod": "Conservative estimated glyph bounds; native font/visual verification required"
+  },
+  "paperWidthMm": 1189.0,
+  "paperHeightMm": 841.0,
+  "sourceViewScales": [
+    50
+  ],
+  "registration": null,
+  "inventorySourceDimensions": null,
+  "sourceDrawingRoot": "/cad/d3",
+  "drawingRoot": "/cad/d3",
+  "linkedPileAnnotations": 0,
+  "retainedNodes": 788,
+  "distinctModelObjects": 39,
+  "inventory": {
+    "sourceDimensions": 17,
+    "linearDimensions": 17,
+    "angularDimensions": 0,
+    "texts": 69,
+    "hatches": 7
+  },
+  "sourceSeedSha256": "1c9aa6d34552796de8b78a6b3fbbb794c4e95a8777250142854c537c4fb68b00",
+  "compactSeedSha256": "47c034ab9f4e61c6b9610f9f4adfb2db467baa7bea784d189802d785e67482e0",
+  "sourceBytes": 752974,
+  "compactBytes": 500764
+}

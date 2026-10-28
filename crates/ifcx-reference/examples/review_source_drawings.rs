@@ -15,12 +15,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
     }
     let mut model = BTreeMap::new();
-    for name in ["architecture", "services", "foundation"] {
+    for name in ["architecture", "services", "foundation", "context"] {
         let d: Value = serde_json::from_slice(&fs::read(
             Path::new(&args[1]).join(format!("models/{name}.ifcx")),
         )?)?;
         for n in d["data"].as_array().ok_or("Model data")? {
-            if n["attributes"].get("openaec::element").is_some() {
+            if n["attributes"].get("openaec::element").is_some() || n["attributes"].get("openaec::space").is_some() {
                 model.insert(n["path"].as_str().unwrap().to_owned(), n.clone());
             }
         }
@@ -53,7 +53,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     .flatten()
             })
             .filter_map(|l| l["target"].as_str())
-            .filter(|t| t.starts_with("/elements/"))
+            .filter(|t| t.starts_with("/elements/") || t.starts_with("/spaces/"))
             .collect();
         let mut bindings = BTreeMap::new();
         for target in targets {
@@ -70,7 +70,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .open(&output)?
             .write_all(&serde_json::to_vec_pretty(&value)?)?;
         println!(
-            "{}: {} reviewed physical bindings",
+            "{}: {} reviewed model/room bindings",
             output.display(),
             bindings.len()
         );

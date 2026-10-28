@@ -23,37 +23,37 @@
       "id": "urn:openaec:school:drawing:bds21",
       "path": "drawings/bds21.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "15b853d3f7bbfa3e2e43db6ae518d12614b8ca6a4ba8dbdeec3eb89a5906003d"
+      "sha256": "9442db8f18c8f6805b30c6d6ae6b953b7af4dbcb7cd4e4f7255bdfcfb89111a5"
     },
     {
       "id": "urn:openaec:school:drawing:cp21",
       "path": "drawings/cp21.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "6645f56d659d0a4e1a7b9777e18734c90b61cd5df2769368998fbd93d07390c3"
+      "sha256": "a2789faa309cc05748374580f80dca2b48c420195aad74fe081b16a65a3003dc"
     },
     {
       "id": "urn:openaec:school:drawing:first",
       "path": "drawings/first.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "282975378b8ab25282b215411ed8081515441b05541c2bd7f50522fcd6433c96"
+      "sha256": "ea2ca5fe83d00a27884d8596fbdfd182eff08f3459fe16939b5a82b0e8d4d728"
     },
     {
       "id": "urn:openaec:school:drawing:ground",
       "path": "drawings/ground.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "c0a1f3dcc84983fcbb72a55f62c18c0b697046cfa06bdb490a57493b63dea6dc"
+      "sha256": "3974d1006faa5cd230e3b54a15f9f7f055e5a6a6eea819a8eb779c8f771d6536"
     },
     {
       "id": "urn:openaec:school:drawing:pp21",
       "path": "drawings/pp21.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "1a035c1060f346c45b517d2b16e7d673254cd4cb198f59defc6195bf1ca7bd40"
+      "sha256": "2f5308cd4aa4d34ab3487332a8137436b87993d0b1e5fc9beb18744aa5763112"
     },
     {
       "id": "urn:openaec:school:drawing:roof",
       "path": "drawings/roof.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "fe392e55fa119cba82f68aa280bbb591a998e0e044141e9e968a85e84538c95a"
+      "sha256": "22d95cfee7866d18a780e81f3a9bda9b47f21bce4dc89200e7f98ab0565a2c45"
     },
     {
       "id": "urn:openaec:school:drawing:section-x",

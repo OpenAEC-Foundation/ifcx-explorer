@@ -1,3 +1,4 @@
+import { gunzipSync } from "node:zlib";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { prepareNativeCad } from "../src/native-cad.ts";
@@ -110,12 +111,7 @@ test("real Explorer Document WASM imports the original BP-21 IFCX and supplies 2
       new URL("../public/ocs/app/document/browser_bg.wasm", import.meta.url),
     ),
   });
-  const bytes = readFileSync(
-    new URL(
-      "../../examples/reference-school/drawings/ground.ifcx",
-      import.meta.url,
-    ),
-  );
+  const bytes = gunzipSync(readFileSync(new URL("../../crates/ifcx-reference/data/bp21.ifcx.gz", import.meta.url)));
   const doc = JSON.parse(bytes.toString("utf8"));
   const nativeSource = {
     name: "ground.ifcx",

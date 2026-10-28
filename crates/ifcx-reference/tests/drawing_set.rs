@@ -4,9 +4,9 @@ use ifcx_reference::building_files;
 fn connected_source_sheets_keep_all_views_dimensions_and_model_identities() {
     let p = load_files(building_files().unwrap()).unwrap();
     for (id, name, views, linear, angular) in [
-        (7, "pp21", 2, 47, 0),
-        (8, "cp21", 14, 257, 2),
-        (9, "bds21", 5, 76, 1),
+        (7, "pp21", 1, 44, 0),
+        (8, "cp21", 4, 229, 2),
+        (9, "bds21", 3, 76, 1),
     ] {
         let root = &p.nodes[&format!("/cad/d{id}")];
         let report = &root.attributes["openaec::annotation"]["report"];

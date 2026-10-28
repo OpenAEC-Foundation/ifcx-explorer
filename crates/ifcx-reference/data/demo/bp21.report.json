@@ -1,0 +1,451 @@
+{
+  "document": "BP-21",
+  "sourceViewports": [
+    2
+  ],
+  "technicalViewports": 1,
+  "scope": "Selected source-based2D demonstration views; complete full source retained separately",
+  "sourceDwgSha256": "c33cfa9a600edd82503404e14992eecabc70ba15d3744f41b6dc39978b72794c",
+  "sourceNodes": 18759,
+  "removedModelOccurrences": [],
+  "textCleanup": {
+    "duplicates": [
+      {
+        "path": "/cad/d1/e15570",
+        "retained": "/cad/d1/e15569",
+        "text": "Klapdeuren uitvoeren"
+      }
+    ],
+    "moved": [
+      {
+        "path": "/cad/d1/e14791",
+        "text": "V103",
+        "originalPlacement": {
+          "origin": [
+            -42573.2467735,
+            -10125.45720559,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "placement": {
+          "origin": [
+            -42573.2467735,
+            -10008.45720559,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "reason": "avoid-visible-text-overlap"
+      },
+      {
+        "path": "/cad/d1/e15303",
+        "text": "",
+        "originalPlacement": {
+          "origin": [
+            -31326.49125902,
+            -18763.56371718,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "placement": {
+          "origin": [
+            -31326.49125902,
+            -18601.06371718,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "reason": "avoid-visible-text-overlap"
+      },
+      {
+        "path": "/cad/d1/e15306",
+        "text": "",
+        "originalPlacement": {
+          "origin": [
+            -31257.03813402,
+            -18965.30850885,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "placement": {
+          "origin": [
+            -31257.03813402,
+            -18802.80850885,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "reason": "avoid-visible-text-overlap"
+      },
+      {
+        "path": "/cad/d1/e15309",
+        "text": "",
+        "originalPlacement": {
+          "origin": [
+            -30982.53292568,
+            -19167.05330051,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "placement": {
+          "origin": [
+            -30982.53292568,
+            -19004.55330051,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "reason": "avoid-visible-text-overlap"
+      },
+      {
+        "path": "/cad/d1/e15612",
+        "text": "CLT",
+        "originalPlacement": {
+          "origin": [
+            -42654.20533866,
+            -3488.93604899,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "placement": {
+          "origin": [
+            -42654.20533866,
+            -3326.43604899,
+            0.0
+          ],
+          "xAxis": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "yAxis": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "reason": "avoid-visible-text-overlap"
+      }
+    ],
+    "removed": [],
+    "unresolved": [],
+    "nestedObstacles": 118,
+    "boundsMethod": "Conservative estimated glyph bounds; native font/visual verification required"
+  },
+  "paperWidthMm": 1189.0,
+  "paperHeightMm": 841.0,
+  "sourceViewScales": [
+    50
+  ],
+  "registration": {
+    "sourceUnit": "mm",
+    "targetUnit": "m",
+    "sourceToModelXY": [
+      [
+        0,
+        -0.001,
+        0
+      ],
+      [
+        0.001,
+        0,
+        0
+      ]
+    ],
+    "controlCount": 17,
+    "maxResidualMm": 1.0278593924693339e-09,
+    "status": "checked-shared-element-placement-controls",
+    "controls": [
+      {
+        "sourceMm": [
+          -22499.4714962474,
+          -2179.2817111648505
+        ],
+        "modelMm": [
+          2179.2817111647964,
+          -22499.471496247403
+        ],
+        "target": "/elements/33873eb9a89a564b8eb1493dd2259266"
+      },
+      {
+        "sourceMm": [
+          -20909.314776698462,
+          -6057.712734454982
+        ],
+        "modelMm": [
+          6057.712734454933,
+          -20909.31477669848
+        ],
+        "target": "/elements/35cc749bdb405f9d88f4923159f7fc16"
+      },
+      {
+        "sourceMm": [
+          -32969.50000000004,
+          -13917.000000000044
+        ],
+        "modelMm": [
+          13917.0,
+          -32969.500000000065
+        ],
+        "target": "/elements/52987aa0c68956bfbe8d2492fec576bd"
+      },
+      {
+        "sourceMm": [
+          -32238.74999999996,
+          -13917.000000000045
+        ],
+        "modelMm": [
+          13917.0,
+          -32238.749999999996
+        ],
+        "target": "/elements/ebe8189e678e5bdbbcaf4a501b64f10b"
+      },
+      {
+        "sourceMm": [
+          -15910.00000000102,
+          -605.5000000000078
+        ],
+        "modelMm": [
+          605.4999999999699,
+          -15910.0
+        ],
+        "target": "/elements/4732e232da9656a9ab2ff526e3ff9a51"
+      },
+      {
+        "sourceMm": [
+          -21740.00000000004,
+          -605.4999999999997
+        ],
+        "modelMm": [
+          605.4999999999477,
+          -21740.0
+        ],
+        "target": "/elements/1081cfbdb17c594e81e796812aceec58"
+      },
+      {
+        "sourceMm": [
+          -18329.9999999999,
+          -605.5000000000005
+        ],
+        "modelMm": [
+          605.4999999999567,
+          -18330.0
+        ],
+        "target": "/elements/320eb7223aff502791834365a7f03d1f"
+      },
+      {
+        "sourceMm": [
+          -19632.653897827193,
+          -15592.672746399343
+        ],
+        "modelMm": [
+          15592.672746399297,
+          -19632.653897827233
+        ],
+        "target": "/elements/56836c6fcc8e55f1a69d9204615e789e"
+      },
+      {
+        "sourceMm": [
+          -20428.358535024858,
+          -13424.04319519836
+        ],
+        "modelMm": [
+          13424.043195198312,
+          -20428.35853502489
+        ],
+        "target": "/elements/ca6dd08f29aa5f1489174ee8c81f549b"
+      },
+      {
+        "sourceMm": [
+          -17056.775422950974,
+          -22613.024167992815
+        ],
+        "modelMm": [
+          22613.02416799278,
+          -17056.775422951032
+        ],
+        "target": "/elements/9234fa32014450d59a650d279335ea11"
+      },
+      {
+        "sourceMm": [
+          -17852.480060148635,
+          -20444.394616791833
+        ],
+        "modelMm": [
+          20444.39461679179,
+          -17852.48006014869
+        ],
+        "target": "/elements/cea2e85f1cf75100b11d2209701d1f97"
+      },
+      {
+        "sourceMm": [
+          -34567.000000000015,
+          -10320.500000000053
+        ],
+        "modelMm": [
+          10320.49999999997,
+          -34567.0
+        ],
+        "target": "/elements/17db081fc0d850dcbd44b2f78a92ce65"
+      },
+      {
+        "sourceMm": [
+          -34567.00000000002,
+          -12304.000000000038
+        ],
+        "modelMm": [
+          12304.0,
+          -34567.0
+        ],
+        "target": "/elements/6f201945b3945f9abed41e55caad4650"
+      },
+      {
+        "sourceMm": [
+          -13496.000000001028,
+          -7683.000000000016
+        ],
+        "modelMm": [
+          7683.0,
+          -13496.0
+        ],
+        "target": "/elements/ab04ce64600a5807aa5db2cbfdd36079"
+      },
+      {
+        "sourceMm": [
+          -32967.0,
+          -7708.000000000032
+        ],
+        "modelMm": [
+          7708.0,
+          -32967.0
+        ],
+        "target": "/elements/a7de495092d855ef92a397b517ef584a"
+      },
+      {
+        "sourceMm": [
+          -30447.999999999938,
+          -7708.000000000006
+        ],
+        "modelMm": [
+          7708.0,
+          -30448.0
+        ],
+        "target": "/elements/504c273305065032802232103555a74d"
+      },
+      {
+        "sourceMm": [
+          -31336.000000000007,
+          -7708.000000000008
+        ],
+        "modelMm": [
+          7708.0,
+          -31336.0
+        ],
+        "target": "/elements/ab9aaa82e4b757bf9933e8381409c469"
+      }
+    ]
+  },
+  "inventorySourceDimensions": 116,
+  "sourceDrawingRoot": "/cad/d1",
+  "drawingRoot": "/cad/d1",
+  "linkedPileAnnotations": 0,
+  "retainedNodes": 17666,
+  "distinctModelObjects": 398,
+  "inventory": {
+    "sourceDimensions": 116,
+    "linearDimensions": 116,
+    "angularDimensions": 0,
+    "texts": 397,
+    "hatches": 331
+  },
+  "sourceSeedSha256": "8f5a9396f591bf8d72ac77162aae579d3872a130e0222c21fc9319571e4ac1dd",
+  "compactSeedSha256": "68f5816acfa3f773cb6c830a66f7293ee8f55b48d182410c26aae227dc5d8eb6",
+  "sourceBytes": 16279282,
+  "compactBytes": 12129293
+}

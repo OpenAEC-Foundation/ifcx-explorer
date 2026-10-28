@@ -1,5 +1,7 @@
 # Begane grond BP-21 en gekoppeld CAD-paneel
 
+Dit document beschrijft de volledige broncuratie. De standaardviewer gebruikt nu [de compacte variant](connected-drawings.md); historische brontellingen en volledige metadata hieronder blijven via het archief beschikbaar.
+
 De begane grond is een gecureerde IFCX-weergave van het oorspronkelijke BP-21-plattegrondvenster uit de bijbehorende DWG, revisie B van 21 februari 2024. De eerdere gegenereerde modeldoorsnede met buitenmaten is vervangen. Het oorspronkelijke PDF-/DWG-bestand, titelblok, contactgegevens, afzonderlijke isometrie en legenda-viewport zijn niet opgenomen. BG-01 is een eigen A0-papierlay-out met het oorspronkelijke plattegrondvenster op 1:50; het is geen kopie van het volledige oorspronkelijke blad.
 
 ## Broninhoud en identiteit
@@ -26,7 +28,7 @@ Een kleine compatibiliteitsregel in de projectlezer accepteert de gesloten nativ
 
 Het paneel vraagt de gecontroleerde bytes van `drawings/ground.ifcx` pas bij het openen op uit de blijvende bronworker. De pakketlezer heeft de checksum en exacte overeenstemming met de uiteindelijke projectcompositie al gecontroleerd. OCS leest, valideert en importeert de tekening één keer. Het paneel gebruikt uitsluitend de `actualStudioIfcxImport`-koppelingen uit die daadwerkelijke import, gebonden aan de bron-SHA-256 en het geopende native document-ID. Het huidige pakket bevat geen oude DXF-previewcache en er is geen automatische DXF-terugval.
 
-De host controleert de gegevens die hij zelf verwerkt. Rijke CAD-geometrie, waaronder lokale maatbeeldcoördinaten, bloktransformaties en boogarceringen, wordt door de gepinde native reader binnen OCS gecontroleerd. De afzonderlijke Explorer Document-worker wordt niet door het tekenpaneel gestart. De vijf lichte tekenbladen behouden de beperkingen van hun eenvoudige SVG-projectie. Een integratietest opent het volledige ZIP-pakket via WASM en de hostcontrole.
+De host controleert de gegevens die hij zelf verwerkt. Rijke CAD-geometrie, waaronder lokale maatbeeldcoördinaten, bloktransformaties en boogarceringen, wordt door de gepinde native reader binnen OCS gecontroleerd. De afzonderlijke Explorer Document-worker wordt niet door het tekenpaneel gestart. De drie overgebleven lichte tekenbladen behouden de beperkingen van hun eenvoudige SVG-projectie. Een integratietest opent het volledige ZIP-pakket via WASM en de hostcontrole.
 
 Een zelfstandig tekenbestand is alleen beschikbaar wanneer zijn nodes overeenkomen met het samengestelde project. Het vaste `bp21-bindings.json` bewaart de beoordeelde tekeningseedhash en 398 model-fingerprints. Genereren weigert een gewijzigde tekeningseed, een gewijzigd/ontbrekend gekoppeld bouwdeel of een nieuwe onbeoordeelde koppeling met `BP21_MODEL_REVISION`. Het uitgangspunt wordt dus niet automatisch naar de nieuwste invoer verschoven. Na expliciete bron-/modelhercontrole kan een nieuwe beoordeelde set worden vastgelegd. Modelkoppelingen bewaren daarnaast fingerprints via kleine gedeelde bindingnodes. Een gewijzigd bouwdeel maakt de binding en gekoppelde CAD-objecten `STALE_DERIVATION`; openen vraagt dan om hercontrole/regeneratie. Dit herberekent oorspronkelijke bronmaten niet automatisch.
 
@@ -57,3 +59,8 @@ Actuele pakketcontrole: 23 documenten, 29.636 nodes, 111.880 relaties en nul loa
 Eén onafhankelijke read-only review vond één Important-punt: genereren kon de oude tekening opnieuw als actueel merken bij gewijzigd model met dezelfde IDs. Een falende regressie bevestigde dit; de vaste beoordeelde bindingbaseline voorkomt dit nu. Een tweede controle vergelijkt ongewijzigde regeneratie met het gepubliceerde tekenbestand, byte voor byte.
 
 Bekend klein authoringrestpunt: de DWG-SHA en revisie in de assembler zijn voor deze bronset vastgelegd en worden niet opnieuw uit het oorspronkelijke bestand berekend. Bij hercuratie van andere bronbestanden moeten deze herkomstgegevens expliciet worden gecontroleerd en bijgewerkt; de huidige bronchecksum is afzonderlijk tegen de oorspronkelijke DWG gecontroleerd. Exacte oorspronkelijke typografie, gecertificeerde spline-/arceringsfoutgrenzen, onafhankelijke herbouw van de opaque prebuilt runtime en volledige PDF-bladgetrouwheid vallen buiten de aangetoonde dekking.
+
+
+## Compacte standaardvariant
+
+De standaard-ZIP gebruikt sinds de compacte demonstratieset een geselecteerde BP-21-seed, met alle 116 oorspronkelijke lineaire maten, de 12 stramienassen, 20 gekoppelde ruimten en 398 gekoppelde bouwdelen behouden. Eén identieke tekst is verwijderd en vijf losse teksten zijn verplaatst. Volledige curveparameters en uitgebreide bronrapporten blijven in het ongewijzigde grote bronarchief; de zichtbare brongeometrie en maatwaarden blijven gelijk. De historische tellingen hierboven beschrijven de volledige uitwerking. Zie [de compacte set](connected-drawings.md) voor actuele omvang, wijzigingen en de nieuwe verdiepings-/dakbladen.

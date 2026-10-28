@@ -48,17 +48,9 @@ fn bp21_preserves_original_dimensions_grids_and_source_placement_with_model_link
             .count(),
         12
     );
-    assert_eq!(
-        p.nodes
-            .values()
-            .filter(|n| n.path.starts_with("/cad/d1/") || n.path.starts_with("/grids/bp21/"))
-            .filter(|n| n
-                .attributes
-                .get("openaec::annotation")
-                .is_some_and(|a| a.get("sourceCurve").is_some()))
-            .count(),
-        587
-    );
+    // Full original curve parameters remain in the exact immutable archive.
+    let archive=ifcx_project::load_zip(include_bytes!("../../../examples/archives/full-source-drawings/reference-school.ifcx.zip")).unwrap();
+    assert_eq!(archive.nodes.values().filter(|n|n.path.starts_with("/cad/d1/") && n.attributes.get("openaec::annotation").is_some_and(|a|a.get("sourceCurve").is_some())).count(),587);
     assert_eq!(
         p.links
             .iter()

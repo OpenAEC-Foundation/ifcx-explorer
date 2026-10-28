@@ -12,11 +12,11 @@ pub(super) fn enrich(
 ) -> Result<()> {
     // This is a reviewed source/model pair, not a baseline that generation may
     // reset. A new model or drawing revision requires an explicit binding review.
-    let reviewed: Value = serde_json::from_str(include_str!("../data/bp21-bindings.json"))
+    let reviewed: Value = serde_json::from_str(include_str!("../data/demo/bp21-bindings.json"))
         .map_err(|e| ProjectError::new("BP21_MODEL_REVISION", e.to_string()))?;
     let seed_hash = format!(
         "{:x}",
-        Sha256::digest(include_bytes!("../data/bp21.ifcx.gz"))
+        Sha256::digest(include_bytes!("../data/demo/bp21.ifcx.gz"))
     );
     if reviewed["drawingSeedSha256"].as_str() != Some(seed_hash.as_str()) {
         return Err(ProjectError::new(
@@ -44,7 +44,7 @@ pub(super) fn enrich(
         model_derivations.insert(target.clone(), input);
     }
     let mut bytes = Vec::new();
-    flate2::read::GzDecoder::new(&include_bytes!("../data/bp21.ifcx.gz")[..])
+    flate2::read::GzDecoder::new(&include_bytes!("../data/demo/bp21.ifcx.gz")[..])
         .read_to_end(&mut bytes)
         .map_err(|e| ProjectError::new("BP21_SEED", e.to_string()))?;
     let mut document: Value = serde_json::from_slice(&bytes)
@@ -57,7 +57,7 @@ pub(super) fn enrich(
             .flatten()
             .filter_map(|l| l["target"].as_str())
         {
-            if target.starts_with("/elements/") && !model_derivations.contains_key(target) {
+            if (target.starts_with("/elements/") || target.starts_with("/spaces/")) && !model_derivations.contains_key(target) {
                 return Err(ProjectError::new(
                     "BP21_MODEL_REVISION",
                     format!("Unreviewed BP-21 model binding: {target}"),
@@ -124,13 +124,13 @@ mod regeneration_tests {
             })
             .collect();
         let mut elements = BTreeMap::new();
-        for name in ["architecture", "services", "foundation"] {
+        for name in ["architecture", "services", "foundation", "context"] {
             let doc: Value = serde_json::from_slice(
                 &std::fs::read(root.join(format!("models/{name}.ifcx"))).unwrap(),
             )
             .unwrap();
             for n in doc["data"].as_array().unwrap() {
-                if n["attributes"].get("openaec::element").is_some() {
+                if n["attributes"].get("openaec::element").is_some() || n["attributes"].get("openaec::space").is_some() {
                     elements.insert(n["path"].as_str().unwrap().to_owned(), n.clone());
                 }
             }
@@ -176,4 +176,16 @@ mod regeneration_tests {
         .unwrap();
         assert_eq!(files["drawings/ground.ifcx"], published);
     }
+    #[test]
+    fn changed_room_facts_require_rechecking_source_annotation_bindings() {
+        let (mut nodes, _) = inputs();
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/reference-school");
+        let context: Value=serde_json::from_slice(&std::fs::read(root.join("models/context.ifcx")).unwrap()).unwrap();
+        for n in context["data"].as_array().unwrap().iter().filter(|n|n["attributes"].get("openaec::space").is_some()) {nodes.insert(n["path"].as_str().unwrap().to_owned(),n.clone());}
+        let drawing: Value=serde_json::from_slice(&std::fs::read(root.join("drawings/ground.ifcx")).unwrap()).unwrap();
+        let room=drawing["data"].as_array().unwrap().iter().flat_map(|n|n["attributes"]["openaec::links"].as_array().into_iter().flatten()).filter_map(|l|l["target"].as_str()).find(|s|s.starts_with("/spaces/")).unwrap();
+        nodes.get_mut(room).unwrap()["attributes"]["openaec::space"]["areaM2"]=serde_json::json!(999.);
+        assert!(enrich(&mut Files::new(),&Value::Null,&nodes).is_err(),"changed room facts cannot inherit old source annotations");
+    }
+
 }

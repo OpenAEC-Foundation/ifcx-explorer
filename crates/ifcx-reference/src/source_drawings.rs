@@ -1,25 +1,15 @@
-//! Full source sheets. Reviewed source/model pairs are never reapproved by regeneration.
+//! Compact source sheets; complete source variants are archived. Reviewed source/model pairs are never reapproved by regeneration.
 use super::super::{derivation, link, node};
 use ifcx_project::{Files, ProjectError, Result};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, io::Read};
-const SOURCES: [(&str, &[u8], &str); 3] = [
-    (
-        "pp21",
-        include_bytes!("../data/pp21.ifcx.gz"),
-        include_str!("../data/pp21-bindings.json"),
-    ),
-    (
-        "cp21",
-        include_bytes!("../data/cp21.ifcx.gz"),
-        include_str!("../data/cp21-bindings.json"),
-    ),
-    (
-        "bds21",
-        include_bytes!("../data/bds21.ifcx.gz"),
-        include_str!("../data/bds21-bindings.json"),
-    ),
+const SOURCES: [(&str, &[u8], &str, &str); 5] = [
+    ("pp21",include_bytes!("../data/demo/pp21.ifcx.gz"),include_str!("../data/demo/pp21-bindings.json"),"drawings/pp21.ifcx"),
+    ("cp21",include_bytes!("../data/demo/cp21.ifcx.gz"),include_str!("../data/demo/cp21-bindings.json"),"drawings/cp21.ifcx"),
+    ("bds21",include_bytes!("../data/demo/bds21.ifcx.gz"),include_str!("../data/demo/bds21-bindings.json"),"drawings/bds21.ifcx"),
+    ("bp22",include_bytes!("../data/demo/bp22.ifcx.gz"),include_str!("../data/demo/bp22-bindings.json"),"drawings/first.ifcx"),
+    ("bp23",include_bytes!("../data/demo/bp23.ifcx.gz"),include_str!("../data/demo/bp23-bindings.json"),"drawings/roof.ifcx"),
 ];
 fn checked_bindings(
     name: &str,
@@ -65,7 +55,7 @@ pub(super) fn enrich(files: &mut Files, elements: &BTreeMap<String, Value>) -> R
         .iter()
         .find(|n| n["path"] == "/ground/pile-plan-integration")
         .ok_or_else(|| ProjectError::new("SOURCE_DRAWING", "Missing pile inputs"))?;
-    for (name, compressed, review_json) in SOURCES {
+    for (name, compressed, review_json, output_path) in SOURCES {
         let review: Value = serde_json::from_str(review_json)
             .map_err(|e| ProjectError::new("SOURCE_DRAWING_MODEL_REVISION", e.to_string()))?;
         let bindings = checked_bindings(name, compressed, &review, elements)?;
@@ -83,7 +73,7 @@ pub(super) fn enrich(files: &mut Files, elements: &BTreeMap<String, Value>) -> R
                 .flatten()
                 .filter_map(|l| l["target"].as_str())
             {
-                if target.starts_with("/elements/") {
+                if target.starts_with("/elements/") || target.starts_with("/spaces/") {
                     inputs.push(bindings.get(target).ok_or_else(|| {
                         ProjectError::new(
                             "SOURCE_DRAWING_MODEL_REVISION",
@@ -134,7 +124,7 @@ pub(super) fn enrich(files: &mut Files, elements: &BTreeMap<String, Value>) -> R
         }
         ifccad::load_ifccad_bytes(&bytes, Default::default())
             .map_err(|e| ProjectError::new("SOURCE_DRAWING_IFCCAD", format!("{name}: {e}")))?;
-        files.insert(format!("drawings/{name}.ifcx"), bytes);
+        files.insert(output_path.into(), bytes);
     }
     Ok(())
 }
@@ -161,4 +151,23 @@ mod tests {
         elements.clear();
         assert!(checked_bindings("test", bytes, &review, &elements).is_err());
     }
+    #[test]
+    fn first_floor_annotations_reject_changed_or_missing_room_nodes() {
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/reference-school");
+        let mut nodes=BTreeMap::new();
+        for name in ["architecture","services","foundation","context"] {
+            let d: Value=serde_json::from_slice(&std::fs::read(root.join(format!("models/{name}.ifcx"))).unwrap()).unwrap();
+            for n in d["data"].as_array().unwrap() {if n["attributes"].get("openaec::element").is_some() || n["attributes"].get("openaec::space").is_some() {nodes.insert(n["path"].as_str().unwrap().to_owned(),n.clone());}}
+        }
+        let review:Value=serde_json::from_str(include_str!("../data/demo/bp22-bindings.json")).unwrap();
+        let room=review["bindings"].as_object().unwrap().keys().find(|p|p.starts_with("/spaces/1.")).unwrap();
+        for missing in [false,true] {
+            let mut revised=nodes.clone();
+            if missing {revised.remove(room);}else{revised.get_mut(room).unwrap()["attributes"]["openaec::space"]["areaM2"]=json!(999.);}
+            let mut files=Files::new();files.insert("ground/foundation.ifcx".into(),std::fs::read(root.join("ground/foundation.ifcx")).unwrap());
+            let error=enrich(&mut files,&revised).expect_err("Changed floor room requires new source annotation review");
+            assert_eq!(error.code,"SOURCE_DRAWING_MODEL_REVISION");assert!(!files.contains_key("drawings/first.ifcx"));
+        }
+    }
+
 }

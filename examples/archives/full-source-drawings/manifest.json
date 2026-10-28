@@ -1,0 +1,30 @@
+{
+  "kind": "immutable-full-source-drawing-archive",
+  "defaultPackage": false,
+  "publishedByViewer": false,
+  "originCommit": "cb3f470",
+  "files": {
+    "bp22-bindings.json": {
+      "bytes": 111910,
+      "sha256": "4cb377946b0d1382d42b14a766335dab5135723364ec9d13a0c2f78572fb3b9f"
+    },
+    "bp22.ifcx.gz": {
+      "bytes": 3594396,
+      "sha256": "d9472e590e0fa3fb09c0c410582a38ff4962ea1f3d35ae7554f32125340f20e5"
+    },
+    "reference-school.ifcx.zip": {
+      "bytes": 20110859,
+      "sha256": "a41db56ce003c1fa13335e38c8cf31353abca2eed81f7123fcf9a31ca24ff406"
+    },
+    "bp23.ifcx.gz": {
+      "bytes": 48876,
+      "sha256": "1c9aa6d34552796de8b78a6b3fbbb794c4e95a8777250142854c537c4fb68b00",
+      "scope": "New curated roof main-plan source only, original isometry/legend excluded at authoring."
+    }
+  },
+  "notes": [
+    "Exact sealed full reference package before compact demonstration profile.",
+    "BP22 full curated seed and its reviewed bindings copied read-only from the parked authoring checkout; that checkout remains unchanged.",
+    "Original private PDF/DWG/IFC dossiers are not included."
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "document": "PP-21",
+  "sourceViewports": [
+    3
+  ],
+  "technicalViewports": 1,
+  "scope": "Selected source-based2D demonstration views; complete full source retained separately",
+  "sourceDwgSha256": "714f4fb38f8fe2fcadf255283e69114c5718b6ad37fb9e537ef970bc48cbe744",
+  "sourceNodes": 2693,
+  "removedModelOccurrences": [
+    "/cad/d7/e3",
+    "/cad/d7/e4",
+    "/cad/d7/e13",
+    "/cad/d7/e14",
+    "/cad/d7/e15",
+    "/cad/d7/e16",
+    "/cad/d7/e17",
+    "/cad/d7/e1524",
+    "/cad/d7/e1525",
+    "/cad/d7/e1526",
+    "/cad/d7/e1527",
+    "/cad/d7/e18",
+    "/cad/d7/e1528",
+    "/cad/d7/e1529",
+    "/cad/d7/e1530",
+    "/cad/d7/e1531",
+    "/cad/d7/e1532",
+    "/cad/d7/e1533",
+    "/cad/d7/e1534",
+    "/cad/d7/e1535",
+    "/cad/d7/e1536",
+    "/cad/d7/e1537",
+    "/cad/d7/e1538",
+    "/cad/d7/e1539",
+    "/cad/d7/e1540",
+    "/cad/d7/e1541",
+    "/cad/d7/e1542",
+    "/cad/d7/e1543",
+    "/cad/d7/e1544",
+    "/cad/d7/e1545",
+    "/cad/d7/e1546",
+    "/cad/d7/e1547",
+    "/cad/d7/e1548",
+    "/cad/d7/e1549",
+    "/cad/d7/e1550",
+    "/cad/d7/e1551",
+    "/cad/d7/e1552",
+    "/cad/d7/e1553",
+    "/cad/d7/e1554",
+    "/cad/d7/e1555",
+    "/cad/d7/e1556",
+    "/cad/d7/e1557",
+    "/cad/d7/e1558",
+    "/cad/d7/e1559",
+    "/cad/d7/e1560",
+    "/cad/d7/e1561",
+    "/cad/d7/e1562",
+    "/cad/d7/e1563",
+    "/cad/d7/e1564",
+    "/cad/d7/e1565",
+    "/cad/d7/e1566",
+    "/cad/d7/e1567",
+    "/cad/d7/e1568",
+    "/cad/d7/e1569",
+    "/cad/d7/e1570",
+    "/cad/d7/e1571",
+    "/cad/d7/e1572",
+    "/cad/d7/e1573",
+    "/cad/d7/e19",
+    "/cad/d7/e20",
+    "/cad/d7/e21",
+    "/cad/d7/e22",
+    "/cad/d7/e5",
+    "/cad/d7/e23",
+    "/cad/d7/e24",
+    "/cad/d7/e25",
+    "/cad/d7/e26",
+    "/cad/d7/e27",
+    "/cad/d7/e28",
+    "/cad/d7/e29",
+    "/cad/d7/e30",
+    "/cad/d7/e31",
+    "/cad/d7/e6",
+    "/cad/d7/e7",
+    "/cad/d7/e8",
+    "/cad/d7/e9",
+    "/cad/d7/e10",
+    "/cad/d7/e11",
+    "/cad/d7/e12"
+  ],
+  "textCleanup": {
+    "duplicates": [
+      {
+        "path": "/cad/d7/e1646",
+        "retained": "/cad/d7/e1620",
+        "text": "Fu;d:253 kN"
+      },
+      {
+        "path": "/cad/d7/e1647",
+        "retained": "/cad/d7/e1621",
+        "text": "24"
+      },
+      {
+        "path": "/cad/d7/e1648",
+        "retained": "/cad/d7/e1618",
+        "text": "Fu;d:310 kN"
+      },
+      {
+        "path": "/cad/d7/e1649",
+        "retained": "/cad/d7/e1619",
+        "text": "25"
+      },
+      {
+        "path": "/cad/d7/e1650",
+        "retained": "/cad/d7/e1622",
+        "text": "Fu;d:374 kN"
+      },
+      {
+        "path": "/cad/d7/e1651",
+        "retained": "/cad/d7/e1623",
+        "text": "26"
+      },
+      {
+        "path": "/cad/d7/e1652",
+        "retained": "/cad/d7/e1624",
+        "text": "Fu;d:339 kN"
+      },
+      {
+        "path": "/cad/d7/e1653",
+        "retained": "/cad/d7/e1625",
+        "text": "27"
+      },
+      {
+        "path": "/cad/d7/e1654",
+        "retained": "/cad/d7/e1626",
+        "text": "Fu;d:359 kN"
+      },
+      {
+        "path": "/cad/d7/e1655",
+        "retained": "/cad/d7/e1627",
+        "text": "28"
+      },
+      {
+        "path": "/cad/d7/e1656",
+        "retained": "/cad/d7/e1628",
+        "text": "Fu;d:357 kN"
+      },
+      {
+        "path": "/cad/d7/e1657",
+        "retained": "/cad/d7/e1629",
+        "text": "29"
+      },
+      {
+        "path": "/cad/d7/e1658",
+        "retained": "/cad/d7/e1630",
+        "text": "Fu;d:360 kN"
+      },
+      {
+        "path": "/cad/d7/e1659",
+        "retained": "/cad/d7/e1631",
+        "text": "30"
+      },
+      {
+        "path": "/cad/d7/e1660",
+        "retained": "/cad/d7/e1632",
+        "text": "Fu;d:283 kN"
+      },
+      {
+        "path": "/cad/d7/e1661",
+        "retained": "/cad/d7/e1633",
+        "text": "31"
+      },
+      {
+        "path": "/cad/d7/e1662",
+        "retained": "/cad/d7/e1634",
+        "text": "Fu;d:232 kN"
+      },
+      {
+        "path": "/cad/d7/e1663",
+        "retained": "/cad/d7/e1635",
+        "text": "32"
+      },
+      {
+        "path": "/cad/d7/e1664",
+        "retained": "/cad/d7/e1636",
+        "text": "Fu;d:252 kN"
+      },
+      {
+        "path": "/cad/d7/e1665",
+        "retained": "/cad/d7/e1637",
+        "text": "33"
+      },
+      {
+        "path": "/cad/d7/e1666",
+        "retained": "/cad/d7/e1638",
+        "text": "Fu;d:365 kN"
+      },
+      {
+        "path": "/cad/d7/e1667",
+        "retained": "/cad/d7/e1639",
+        "text": "34"
+      },
+      {
+        "path": "/cad/d7/e1668",
+        "retained": "/cad/d7/e1640",
+        "text": "Fu;d:378 kN"
+      },
+      {
+        "path": "/cad/d7/e1669",
+        "retained": "/cad/d7/e1641",
+        "text": "35"
+      },
+      {
+        "path": "/cad/d7/e1670",
+        "retained": "/cad/d7/e1642",
+        "text": "Fu;d:354 kN"
+      },
+      {
+        "path": "/cad/d7/e1671",
+        "retained": "/cad/d7/e1643",
+        "text": "36"
+      }
+    ],
+    "moved": [],
+    "removed": [],
+    "unresolved": [],
+    "nestedObstacles": 44,
+    "boundsMethod": "Conservative estimated glyph bounds; native font/visual verification required"
+  },
+  "paperWidthMm": 1189.0,
+  "paperHeightMm": 841.0,
+  "sourceViewScales": [
+    50
+  ],
+  "registration": null,
+  "inventorySourceDimensions": null,
+  "sourceDrawingRoot": "/cad/d7",
+  "drawingRoot": "/cad/d7",
+  "linkedPileAnnotations": 72,
+  "retainedNodes": 2110,
+  "distinctModelObjects": 75,
+  "inventory": {
+    "sourceDimensions": 44,
+    "linearDimensions": 44,
+    "angularDimensions": 0,
+    "texts": 148,
+    "hatches": 113
+  },
+  "sourceSeedSha256": "8925ed29c01a42deb0a328799c1d38117a134cfeb977578d9d20a77cf45780cb",
+  "compactSeedSha256": "8e0fc54a383c59c0c8afaf3e59f0a0f7c73d65963f9128b4d6ff000294951c52",
+  "sourceBytes": 2298572,
+  "compactBytes": 1499951
+}

@@ -1,0 +1,77 @@
+{
+  "bp21": {
+    "viewIds": [
+      2
+    ],
+    "title": "Begane grond · BP-21",
+    "name": "BP-21",
+    "excludeBlocks": [
+      "3D",
+      "renvooi"
+    ]
+  },
+  "bp22": {
+    "viewIds": [
+      2
+    ],
+    "title": "Eerste verdieping · BP-22",
+    "name": "BP-22",
+    "excludeBlocks": [
+      "3D",
+      "renvooi"
+    ],
+    "targetDrawingId": 2,
+    "headerId": "urn:openaec:school:drawing:first"
+  },
+  "bp23": {
+    "viewIds": [
+      2
+    ],
+    "title": "Dak · BP-23",
+    "name": "BP-23",
+    "excludeBlocks": [
+      "3D",
+      "renvooi"
+    ],
+    "targetDrawingId": 3,
+    "headerId": "urn:openaec:school:drawing:roof"
+  },
+  "pp21": {
+    "viewIds": [
+      3
+    ],
+    "title": "Palenplan · PP-21",
+    "name": "PP-21",
+    "excludeBlocks": [
+      "3D",
+      "renvooi"
+    ]
+  },
+  "cp21": {
+    "viewIds": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "title": "Constructieve plattegronden · CP-21",
+    "name": "CP-21",
+    "excludeBlocks": [
+      "3D",
+      "renvooi"
+    ]
+  },
+  "bds21": {
+    "viewIds": [
+      2,
+      3,
+      5
+    ],
+    "title": "Doorsneden A–B–C · BDS-21",
+    "name": "BDS-21",
+    "excludeBlocks": [
+      "3D",
+      "renvooi"
+    ]
+  }
+}

@@ -140,8 +140,8 @@ test("complete published nine-sheet session transfers metadata once and supplies
       assert.equal(Object.hasOwn(descriptor as object, "data"), false);
     assert.doesNotThrow(() => validateProjection(full));
     assert.equal(physicalObjects(full).length, 2848);
-    assert.equal(Object.keys(full.nodes).length, 106176);
-    assert.equal(full.links.length, 423146);
+    assert.equal(Object.keys(full.nodes).length, 85768);
+    assert.equal(full.links.length, 336115);
     assert.equal(full.warnings.length, 0);
     const source = JSON.parse(session.cad_source("/cad/d1"));
     assert.equal(source.sha256, full.cadSources["/cad/d1"].sha256);

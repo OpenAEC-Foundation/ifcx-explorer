@@ -66,13 +66,13 @@ def select_plan(entities,records,clip,suffix='Plattegrond Begane Grond Nieuw UIT
         if keep:chosen.append(e);roots.add(common(e)['handle']);dependency(e)
     return chosen,roots
 
-def curate_document(document):
+def curate_document(document, suffix='Plattegrond Begane Grond Nieuw UITVOERING'):
     view=next(e['Viewport'] for e in document['entities'] if 'Viewport' in e and e['Viewport']['id']==2)
     if view['view_direction']!={'x':0.,'y':0.,'z':1.} or abs(view['twist_angle'])>1e-8:raise ValueError('Expected orthographic BP-21 plan viewport')
     height=view['view_height'];width=height*view['width']/view['height'];c=view['view_center']
     clip=[c['x']-width/2,c['y']-height/2,c['x']+width/2,c['y']+height/2]
     records=document['block_records']['entries']
-    selected,roots=select_plan(document['entities'],records,clip)
+    selected,roots=select_plan(document['entities'],records,clip,suffix=suffix)
     arrow_handles={s.get(k) for s in document['dim_styles']['entries'].values() for k in ['dimblk','dimblk1','dimblk2','dimldrblk']} - {None,0}
     arrow_owners={r['handle'] for r in records.values() if r['handle'] in arrow_handles}
     present={common(e)['handle'] for e in selected}

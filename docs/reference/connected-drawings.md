@@ -1,46 +1,50 @@
-# Verbonden technische tekenbladen
+# Compacte verbonden tekenbladen
 
-Naast de gecureerde BP-21-plattegrond bevat de referentie drie volledige technische bladen uit de DWG-bronnen: PP-21, CP-21 en BDS-21. Alle oorspronkelijke Model-space-inhoud, afhankelijke blokken en niet-standaard papier-vensters blijven behouden. Oorspronkelijke papierobjecten en titelblokken zijn vervangen door eigen OpenAEC-bladopmaak; originele DWG/PDF-bestanden en contactgegevens blijven buiten de repository.
+De standaardviewer en `examples/reference-school.ifcx.zip` gebruiken een compacte demonstratieset. De gebouwlijnen en oorspronkelijke bronmaten blijven behouden voor de gekozen 2D-vensters. Isometrieën, aparte renvooien en losse constructiedetails zijn buiten de selectie gehouden. Teksten en maatobjecten blijven native CAD-objecten boven op dezelfde gebouwidentiteiten.
 
-| Blad | Eigen IFCX-root | Tekenvensters | Lineaire maten | Hoekmaten | Unieke gekoppelde bouwdelen |
-|---|---|---:|---:|---:|---:|
-| PP-21 · Palenplan | `/cad/d7` | 2 | 47 | 0 | 75 |
-| CP-21 · Constructietekening | `/cad/d8` | 14 | 257 | 2 | 196 |
-| BDS-21 · Doorsneden deel 1 | `/cad/d9` | 5 | 76 | 1 | 1.073 |
+| Blad | IFCX-root / bestand | Gekozen bronvensters | Lineaire maten | Hoekmaten | Gekoppelde bouwdelen |
+|---|---|---|---:|---:|---:|
+| BP-21 · Begane grond | `/cad/d1` · `ground.ifcx` | 2 | 116 | 0 | 398 |
+| BP-22 · Eerste verdieping | `/cad/d2` · `first.ifcx` | 2 | 113 | 0 | 375 |
+| BP-23 · Dak | `/cad/d3` · `roof.ifcx` | 2 | 17 | 0 | 39 |
+| PP-21 · Palenplan | `/cad/d7` · `pp21.ifcx` | 3 | 44 | 0 | 75 |
+| CP-21 · Constructieve plattegronden | `/cad/d8` · `cp21.ifcx` | 4, 5, 6, 7 | 229 | 2 | 189 |
+| BDS-21 · Doorsneden A–B–C | `/cad/d9` · `bds21.ifcx` | 2, 3, 5 | 76 | 1 | 669 |
 
-De bladen bevatten ook technische legenda's, details en isometrieën. Elk venster behoudt de oorspronkelijke schaal en onderlinge plaatsing. Het eigen papierformaat omsluit alle vensters; CP-21 gebruikt daardoor een aangepast formaat van 1.462 × 900 mm. Dit is een technische bronuitwerking, geen kopie van de oorspronkelijke papieropmaak of een nieuwe constructieve goedkeuring.
+De eerste verdieping en het dak vervangen de eerdere lichte snijcontourbladen op dezelfde bestaande teken-ID's. De drie overige bladen (bovenste dakniveau en twee modeldoorsneden) blijven afgeleide voorbeelden. Er zijn dus nog steeds negen tekenbladen. De bronbladen krijgen een eigen compacte A0-opmaak; oorspronkelijke plotschalen worden behouden waar ze passen, anders wordt de papierschaal aangepast. Model-space-lijnen en bronmaatwaarden veranderen daarbij niet. Broncoördinaten bewijzen geen registratie met de wereldcoördinaten van het gebouw.
 
-## Modelrelaties
+## Volledige variant bewaren
 
-Alleen plaatsingen met een unieke gedeelde authoring-identiteit krijgen een fysieke modelkoppeling. Herbruikbare blokdefinities krijgen geen eigen fysieke identiteit. Herhaalde weergaven van hetzelfde bouwdeel blijven aparte tekenobjecten met dezelfde modelverwijzing. Numerieke CAD-bronhandles uit verschillende DWG's worden gescheiden door de tekenroot.
+Het volledige pakket vóór deze vereenvoudiging is exact opgeslagen in [het bronarchief](../../examples/archives/full-source-drawings/reference-school.ifcx.zip), met [een hash-/herkomstregister](../../examples/archives/full-source-drawings/manifest.json). De oorspronkelijke grote BP-21/PP-21/CP-21/BDS-21-seeds blijven eveneens ongewijzigd in `crates/ifcx-reference/data/`. Het nog niet gepubliceerde volledige BP-22-bronblad is als gecureerde seed afzonderlijk bewaard; het bestaande BP-22-werk blijft intact. Voor BP-23 bevat het archief de nieuw gecureerde hoofdplattegrond, geen kopie van de gehele DWG.
 
-Bij PP-21 zijn de kracht- en nummerlabels van de 36 nieuwe palen gecontroleerd met dezelfde globale bronregistratie als de bestaande Pile Plan-invoer. Een wijziging van kracht, paalnummer of identiteit wordt afgewezen. De 35 bestaande palen behouden hun status. De fictieve draagkracht en indicatieve CPT-registratie blijven expliciet als testgegevens gemarkeerd. Een modelkoppeling van een doorsnede bewijst geen ruimtelijke doorsnede-/wereldregistratie; die wordt niet verzonnen.
+De oude ZIP is 20.110.859 bytes, SHA-256 `a41db56ce003c1fa13335e38c8cf31353abca2eed81f7123fcf9a31ca24ff406`. Het archief wordt niet aan de standaard-ZIP of browserbestanden toegevoegd. Originele private PDF/DWG/IFC-stukken blijven buiten de repository. De oude ZIP kan nog via Pakket openen worden bekeken.
 
-Iedere seed heeft een vastgelegde SHA-256 en een expliciet beoordeelde modelbaseline. Normaal genereren kan een gewijzigde seed, gewijzigd of ontbrekend gekoppeld bouwdeel niet opnieuw goedkeuren. `review_source_drawings` is uitsluitend een afzonderlijke authoringstap en weigert bestaande baselines te overschrijven. De generator bewaart afleidingsrelaties voor latere stale-controle.
+## Bronselectie en modelkoppelingen
 
-## Conversiegrenzen
+`tools/drawing_import/compact.py` selecteert originele vensters, behoudt hun geometrie en maatdefinities, en bewaart alle benodigde blokken, stijlen en maatbeelden. Ongebruikte afhankelijkheden verdwijnen. Herhaalde auditmetadata en uitgebreide curveparameters zijn terug te vinden in de volledige bronvariant; de zichtbare geometrie wordt niet opnieuw vereenvoudigd. De profielen, compacte seeds, vastgelegde model-/ruimtebaselines en wijzigingsrapporten staan in `crates/ifcx-reference/data/demo/`.
 
-Vier CP-21-splines en 1.664 BDS-21-splines behouden hun oorspronkelijke parameters; de zichtbare CAD-geometrie gebruikt adaptief bemonsterde polylijnen met een koordcriterium van 0,05 mm. Dit is geen gecertificeerde maximale curve-afwijking. De twee CP-21- en één BDS-21-hoekmaat behouden hun oorspronkelijke maatbeeld als blokplaatsing en exacte hoekparameters, inclusief beide meetpunten, hoekpunt en definitiepunt in oorspronkelijke millimeters. De DWG-radialen worden correct naar graden vertaald; native parametrisch hoekmaatbewerken is nog niet beschikbaar. Eén BDS-21-arcering gebruikt de expliciete alternatieve converter met een aansluitmarge van 0,25 mm.
+Alleen aantoonbare gedeelde authoring-identiteiten geven een fysieke modelkoppeling. Herbruikbare blokdefinities krijgen geen eigen fysieke identiteit. Ruimtelabels verwijzen naar 20 bestaande beganegrondruimten en 17 bestaande verdiepingsruimten; er worden geen nieuwe ruimtebegrenzingen verzonnen. Gewone regeneratie weigert gewijzigde seeds en gewijzigde of ontbrekende gekoppelde gebouw- of ruimtenodes. De afzonderlijke `review_source_drawings`-authoringstap bewaart baselines met create-new en overschrijft bestaande beoordelingen niet.
 
-Tekst gebruikt Arial met behoud van de oorspronkelijke fontmetadata. Exacte oorspronkelijke typografie is niet gegarandeerd. Alle conversiemeldingen en herstelacties staan in de bronrapporten bij de seeds en in het IFCX-bestand. Geen onbekend technisch bronobject wordt stilzwijgend weggelaten.
+PP-21 behoudt de gecontroleerde kracht-/nummerlabels van de 36 nieuwe palen en de status van 35 bestaande palen. De fictieve draagkrachtwaarden van de Pile Plan-demonstratie en de indicatieve CPT-registratie blijven expliciet testgegevens. Model, materiaal-/ruimteregister, hoeveelheden, begroting, planning en Pile Plan-invoer zijn byte voor byte gelijk aan het archief.
 
-## Open CAD Studio
+## Tekstopschoning en CAD-bewerkingen
 
-De vier rijke tekenbladen openen rechtstreeks als IFCX via de gepinde OpenCADDocument-route. Studio start één keer per geopend project. Elk tekenblad wordt bij eerste gebruik als een apart native document in dezelfde werkruimte geopend. Wisselen behoudt het document, de zoomstand, papierlay-out en sessiebewerkingen. Alleen de actieve, volledig geopende sessie mag selecties naar het gebouw doorgeven; oude worker-/document-/selectieberichten worden afgeschermd. Terugkeer activeert het bestaande document zonder herimport; bewerkingen en andere geopende tabs blijven behouden. Native tabkeuze volgt ook de tekenbladkeuze van de viewer. Een handmatig gesloten document wordt bij heropenen opnieuw uit de gecontroleerde bron ingelezen. Een nieuw project start een nieuwe werkruimte.
+De selectie verwijdert 27 identieke, samenvallende teksten met gelijke opmaak en koppelingen. Twaalf losse annotaties zijn beperkt verplaatst om tekstbotsingen te vermijden; inhoud en modelverwijzing blijven gelijk. Verschillende gekoppelde nummers worden behouden. Zichtbare teksten in geneste blokken en maatbeelden tellen mee als obstakels; deze gedeelde definities worden niet voor één tekstverplaatsing aangepast. Alle verwijderingen/verplaatsingen staan met bronpad, oorspronkelijke plaatsing en reden in de rapporten. `demoEdit` markeert verplaatste annotaties in IFCX.
 
-BDS-21 bevat circa 61 MB ongecomprimeerde IFCX-brondata. Deze bytes worden pas opgevraagd wanneer het blad wordt geopend. De native validatie, conversie en bron-/CAD-koppelingen komen uit één daadwerkelijke OCS-import; de eerdere aparte Explorer-controle vervalt. Een importbevestiging noemt zowel het werkelijk geopende document-ID als de exacte bronhash. Handmatig sluiten en heropenen levert een nieuwe bevestiging en koppeling op. Een ontbrekend of ongeldig importrapport kan geen andere actieve CAD-tab in de broncache vastleggen. Studio-opdrachten hebben een wachttijd van vier minuten. Geheugengebruik neemt toe per bezocht rijk blad; bewerkingen worden niet automatisch naar het projectpakket teruggeschreven.
+De automatische tekstkaders zijn een conservatieve schatting; lettervormen en regelafbreking kunnen per native font verschillen. Een geometrische overlapcontrole is geen garantie op perfecte typografie. Beoordeel de native weergave op bruikbare zoom, vooral bij samengestelde maatbeelden en kleine symbolen.
 
-De vijf bestaande lichte modeldoorsneden blijven beschikbaar. De viewer toont per bronblad zijn eigen vensteraantal, maten en modeldekking. De model-/begrotings-/plannings-/Pile Plan-identiteiten blijven ongewijzigd.
+Teksten en maatlabels kunnen in Open CAD Studio worden bewerkt terwijl dezelfde CAD-/gebouwkoppelingen actief blijven. Een aangepaste maattekst verandert geen bronmaat of gebouwfeit. Bewerkingen leven in de Studio-sessie en worden niet automatisch teruggeschreven naar de IFCX-ZIP.
 
-Een bekend authoringrestpunt betreft de losse `.report.json`-bestanden: herstelverwijzingen gebruiken nog de d1-namespace. De bronrapporten in de IFCX-documenten bevatten wel de juiste d8-/d9-paden; runtime-selecties gebruiken die losse rapportbestanden niet.
+## Native route en conversiegrenzen
 
-De PDF-bron kan afwijkende plotkleuren en ingekleurde isometrieën bevatten. De native CAD-weergave toont de beschikbare DWG-laagkleuren en draad-/vlakgeometrie; exacte PDF-rendergetrouwheid is niet aangetoond.
+De zes bronbladen openen rechtstreeks als IFCX in één blijvende Open CAD Studio-werkruimte. Tekenbytes worden pas bij eerste gebruik opgehaald. De echte native import levert strikte validatie, bronhash, document-ID en source-path/handle/layout-koppelingen; een aparte Explorer-proefimport is niet nodig. Wisselen behoudt geopende documenten en bewerkingen; handmatig sluiten/heropenen vereist nieuwe native koppelingen. Een afgewezen project laat het vorige project bruikbaar. Een complete samengestelde tekening is nodig voor direct openen; oude bronbytes mogen nieuwe CAD-nodes uit overlays niet verbergen.
 
-Historische controle vóór de laadoptimalisatie: 33 Rust-, 60 viewer- en 25 curatietests geslaagd. Alle vier rijke bladen zijn in de echte native viewer geopend; selectie in beide richtingen, behouden document-/papierlay-outs en ontbreken van applicatie-excepties/externe aanvragen zijn gecontroleerd. Eerste BDS-21-opening duurde in deze proef circa 4 minuten en 48 seconden, inclusief native controle en Studio-import. Bronmodel, hoeveelheden, begroting, planning en Pile Plan-invoer zijn byte voor byte ongewijzigd. Pakket: 26 documenten, 106.176 nodes, 423.146 relaties, nul loaderwaarschuwingen; 150.588.977 IFCX-bytes en een ZIP van 20.110.859 bytes.
+Bemonsterde broncurven behouden de al vastgelegde geometrie met het eerdere koordcriterium van 0,05 mm; dit is geen gecertificeerde maximale afwijking. Het dakplan vereiste expliciet herstel van twee splines. Native hoekmaten kunnen als oorspronkelijk maatbeeld met echte bronparameters voorkomen; parametrisch bewerken daarvan is niet overal beschikbaar. Arial vervangt oorspronkelijke fonts; originele fontmetadata en conversiemeldingen zijn in de volledige bronvariant bewaard. Exacte PDF-plotkleuren of typografie zijn niet gegarandeerd.
 
+## Omvang en controle
 
-De huidige laadroute gebruikt een releasebuild van OCS met lokaal vastgelegde bronpatches. Pakketcontroles blijven volledig: bronovereenstemming wordt tijdens het oorspronkelijke inlezen/componeren vastgelegd; alleen botsende nodepaden hoeven daarbij canonieke fingerprints te vergelijken. De bronworker houdt na de eenmalige overdracht geen tweede projectobject vast en levert tekenbestanden op verzoek. Een afgewezen nieuw pakket laat het vorige project en diens bronworker beschikbaar. De native runtime en bron-/buildregistratie staan in `viewer/vendor/ocs/manifest.json` en `native-source/build.json`.
+De compacte standaardset bevat 26 documenten, 85.768 nodes, 336.115 relaties, 2.848 bouwdelen, 37 ruimten en negen bladen, zonder loaderwaarschuwingen. De IFCX-bestanden samen zijn 110.632.530 bytes; de ZIP is 16.940.584 bytes. Het bewaarde volle voorbeeld had 150.588.977 IFCX-bytes en een ZIP van 20.110.859 bytes. De set bevat nu zes uitgewerkte bronbladen tegenover vier in de vorige standaardset.
 
-Meetresultaten, native import-/selectieproeven en hun beperkingen staan in [de laadverificatie](efficient-loading-verification.json). De timings zijn lokale indicaties; de volledige geïntegreerde proef had een tragere pakketopening dan de afzonderlijke pakketmeting.
+De eerdere [laadverificatie](efficient-loading-verification.json) betreft het volledige pakket vóór deze inhoudelijke vereenvoudiging. De compacte profielcontroles en native browserproeven staan in [de compacte verificatie](compact-drawings-verification.json).
 
-Direct openen vereist ook volledige brondekking van de samengestelde tekening. Nieuwe nodes binnen de tekennamespace of nieuwe CAD-nodes met dezelfde `openaec::drawingRef` maken de oude losse bron ongeschikt, ook wanneer geen bestaande node is gewijzigd. Andere modelgegevens en losse OpenAEC-annotaties blijven toegestaan. Zo kan native validatie van een oudere deelbron geen nieuw samengestelde CAD-inhoud verbergen.
+De selectie gebruikt expliciete grenzen voor bekende geometriesoorten, inclusief gebogen polylijnen en polylijn-arceringsgrenzen. Onbekende geometrie of arceringsvarianten blokkeren authoring in plaats van stilzwijgend zichtbare lijnen weg te laten. Na deze reviewcorrectie worden alle zes compacte seeds byte voor byte gereproduceerd.

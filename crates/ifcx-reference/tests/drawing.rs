@@ -63,7 +63,7 @@ fn published_native_bp21_has_complete_owners_and_no_private_original_documents()
     let doc = ifccad::load_ifccad_bytes(&bytes, Default::default())
         .unwrap()
         .into_document();
-    assert_eq!(doc.model.entities.len(), 2778);
+    assert_eq!(doc.model.entities.len(), 2777);
     assert_eq!(doc.paper_layouts.len(), 1);
     assert_eq!(doc.paper_layouts[0].entities.len(), 1);
 }

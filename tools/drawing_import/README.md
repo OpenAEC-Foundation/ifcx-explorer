@@ -26,3 +26,12 @@ Output JSON is canonical in assembly order and gzip uses `mtime=0`. Exact regene
 
 
 `crates/ifcx-reference/data/bp21-bindings.json` is a separate reviewed pairing of the drawing seed SHA-256 and 398 semantic model fingerprints. It is deliberately NOT rewritten by assembly or generation. A changed source/model pair requires checking registration controls, revision/identity correspondence and relevant geometry before deliberately recording a new baseline. The generator rejects changed or missing linked objects and mismatching drawing seed with `BP21_MODEL_REVISION`; regenerating alone cannot approve a changed model. The source checksum/revision in `assemble.py` are fixed for this dossier; a different source must have those provenance facts checked and updated explicitly.
+
+
+## Compact demonstration profile
+
+The full curated seeds above remain unchanged. `compact.py` produces a separate deterministic source selection using the profiles in `crates/ifcx-reference/data/demo/profiles.json`. `compact_document(document, profile)` returns the document and the complete selection/text-edit report. Input is the original full BP21/PP21/CP21/BDS21 seed, or the separately archived BP22/BP23 curated source. BP23 is curated with `curate_document(document, suffix='Plattegrond Dak Nieuw UITVOERING')`, then the existing native export and `assemble_sheet(..., 'bp23', ...)` route; the assembler metadata contains only its main viewport. Two unsupported splines are explicitly recovered, no omitted source shape is silently accepted.
+
+Profiles keep PP3, CP4/5/6/7 and BDS2/3/5; BP21/22/23 keep2. Native child ownership numbering and dependencies must remain complete. Only direct annotations may move; nested block/dimension text provides collision obstacles. Every retained native geometry/measurement/link is compared with the original in `test_compact.py`, except declared paper changes and audited text-only placement edits.
+
+Compact seeds have separate reviewed model/room baselines. `review_source_drawings` creates new review files and refuses overwriting; normal generation must reject changed seeds or model/room facts. Source authoring changes require explicit review, not regeneration to bless new fingerprints. The archived original ZIP must never be copied into viewer public assets or included in the default package. See `docs/reference/connected-drawings.md` for the publication and archive paths.

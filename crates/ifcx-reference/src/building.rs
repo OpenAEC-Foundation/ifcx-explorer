@@ -365,6 +365,11 @@ pub fn building_files() -> Result<Files> {
         ground,
     );
     domains::add(&mut files, &seed, &element_nodes)?;
+    // Drawing baselines include source room facts as well as physical identities.
+    let context_document: Value = serde_json::from_slice(&files["models/context.ifcx"]).unwrap();
+    for room in context_document["data"].as_array().unwrap().iter().filter(|n|n["attributes"].get("openaec::space").is_some()) {
+        element_nodes.insert(room["path"].as_str().unwrap().to_owned(), room.clone());
+    }
     ground_drawing::enrich(&mut files, &seed, &element_nodes)?;
     source_drawings::enrich(&mut files, &element_nodes)?;
     let mut root = doc(
