@@ -35,4 +35,4 @@ Files: isolated pinned native OCS source; minimal retained patches/build recipe 
 - [x] Required Rust/Python/viewer suites and production builds; no original/example data changed.
 - [x] Real package/model and actual CAD↔model/room/native tab/closed-tab checks with one native runtime; malformed input and failed switches remain safe.
 - [x] Measure production package and first drawing times against retained baseline; capture byte/import/worker counts and limitations.
-- [ ] One fresh read-only final review, one RED→GREEN fix pass for Important findings; record decisions/deferred minors, commit/integrate/private push and update5173 under standing authorization.
+- [x] One fresh read-only final review, one RED→GREEN fix pass for Important findings; record decisions/deferred minors, commit/integrate/private push and update5173 under standing authorization.

@@ -385,5 +385,85 @@
     "totalWallMs": 22427,
     "errors": [],
     "build": "Final lazy immutable-source session, single graph transfer, release WASM; same viewport and production measurement as baseline."
+  },
+  "mainVerification": {
+    "timings": [
+      {
+        "name": "ground-first",
+        "sheet": "/cad/d1",
+        "ms": 9565,
+        "documentId": 2
+      },
+      {
+        "name": "main-piles-first",
+        "sheet": "/cad/d7",
+        "ms": 1835,
+        "documentId": 3
+      },
+      {
+        "name": "main-ground-cached",
+        "sheet": "/cad/d1",
+        "ms": 567,
+        "documentId": 2
+      }
+    ],
+    "roundtrips": [
+      {
+        "name": "ground",
+        "target": "/elements/933925e9ab4f574abcef2cf5c084755f",
+        "mappings": 2779,
+        "documentId": 2
+      },
+      {
+        "name": "pp21",
+        "target": "/elements/ff3dcbb655ce515e904a7add50ced3d2",
+        "mappings": 1741,
+        "documentId": 3
+      }
+    ],
+    "errors": [],
+    "external": [],
+    "qualification": "actualStudioIfcxImport",
+    "projectMs": 32838,
+    "workers": [
+      {
+        "url": "http://127.0.0.1:5173/src/loader.worker.ts?worker_file&type=module",
+        "operations": [
+          {
+            "op": "load",
+            "id": 1
+          },
+          {
+            "op": "source",
+            "id": 2,
+            "sheet": "/cad/d1"
+          },
+          {
+            "op": "source",
+            "id": 3,
+            "sheet": "/cad/d7"
+          }
+        ],
+        "responses": [
+          {
+            "id": 1,
+            "jsonChars": 187957692
+          },
+          {
+            "id": 2,
+            "jsonChars": 22609120
+          },
+          {
+            "id": 3,
+            "jsonChars": 3760414
+          }
+        ],
+        "terminated": false
+      }
+    ],
+    "bootstrapRequests": 1,
+    "codeCommit": "ec822a3",
+    "url": "http://127.0.0.1:5173/",
+    "result": "MAIN_5173_REAL_NATIVE_ROUTE_PASS"
   }
 }
