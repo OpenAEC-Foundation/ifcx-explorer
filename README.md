@@ -34,6 +34,21 @@ Het pakket wordt één keer ingelezen en volledig gecontroleerd op integriteit, 
 
 De vormgeving is gebaseerd op het gedeelde webpakket van OpenAEC-Blueprint: Licht, Donker, Blueprint en twee hoogcontrastthema's. Kies rechtsboven een thema; die keuze wordt lokaal onthouden. Ook de 3D-achtergrond, raster en selectiekleur volgen de Blueprint-tokens. Gedeelde componenten en fonts zijn met bronvermelding lokaal meegeleverd.
 
+## Toekomstige publicatie: vooraf verwerkt voorbeeld
+
+Voorgenomen vervolgstap voor het publiceren van de website; deze route is nog niet geïmplementeerd. Doel is dat bezoekers het meegeleverde referentiegebouw snel kunnen bekijken, doordat het uitpakken, controleren en samenstellen van het IFCX-pakket al tijdens de websitebouw gebeurt.
+
+De publicatiebouw moet hetzelfde pakket met dezelfde integriteits-, schema-, verwijzings-, compositie- en stale-controles verwerken als de huidige loader. Daaruit worden compacte webgegevens afgeleid: geometrie voor de eerste modelweergave, objectidentiteiten, belangrijkste eigenschappen en de benodigde relatie-indexen. De volledige huidige browserprojectie bevat ook veel CAD-detailgegevens; die integraal vooraf als één groot JSON-bestand meesturen zou het overdrachtsprobleem behouden. De beoogde webweergave verdeelt de gegevens daarom naar gebruik:
+
+- Het compacte gebouwmodel en de belangrijkste eigenschappen laden eerst.
+- Tekeningen, berekeningen en overige detailgegevens worden pas opgehaald wanneer nodig. De oorspronkelijke gecontroleerde IFCX-tekenbytes blijven beschikbaar voor de bestaande eenmalige import en validatie in OCS; Studio start bij het eerste tekengebruik en behoudt zijn geopende documenten.
+- Versiegebonden bestanden kunnen via browsercache en eventueel een CDN worden hergebruikt. Een lokale projectcache voor volgende bezoeken moet gekoppeld zijn aan de pakketchecksum en de versies van profiel en webexport, zodat oude en nieuwe projectgegevens niet vermengen.
+- Het oorspronkelijke `.ifcx.zip`-pakket blijft beschikbaar voor downloaden en openen in andere applicaties. Zelf gekozen lokale pakketten blijven de bestaande volledige laad- en controleroute gebruiken.
+
+Deze webgegevens zijn een afgeleide van hetzelfde IFCX-project. Object-ID's, model-/CAD-koppelingen en bronchecksums moeten behouden blijven. Bij een gewijzigde bron of exporter wordt de webuitvoer opnieuw gegenereerd en als één samenhangende versie gepubliceerd. De statische tekenbronnen moeten ook zonder een actieve pakketworker opvraagbaar zijn; dit vraagt bij implementatie een bronvoorziening naast de huidige workerroute. Publicatie gebruikt uitsluitend de gecureerde referentiegegevens; de oorspronkelijke dossierstukken blijven buiten de website.
+
+Downloaden, gegevens in de browser opbouwen en tekenen blijven nodig; een onmiddellijk zichtbaar model betekent geen gegarandeerd laadtijdloze website of direct geopende CAD-omgeving. Meet bij uitwerking de eerste bruikbare modelweergave, de eerste CAD-opening en herhaalbezoeken met en zonder cache. Vergelijk daarbij modelaantallen, bronversies en selecties in beide richtingen met het oorspronkelijke pakket. De huidige [laadverificatie](docs/reference/efficient-loading-verification.json) is de uitgangsmeting.
+
 ## Pakket genereren en controleren
 
 Uitvoer staat in `examples/reference-school/`, met het bijbehorende `reference-school.ifcx.zip`-pakket. Grote IFCX-documenten zijn compacte JSON. Bestaande bestemmingen worden niet overschreven. De gebouwgenerator gebruikt een gecureerde openbare seed; originele projectdocumenten zijn niet nodig.
