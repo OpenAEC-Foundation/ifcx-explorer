@@ -139,3 +139,45 @@ test('switching versions preserves an edited roundtrip tab and opens the next fi
  assert.deepEqual([...docs.values()].filter(d=>!d.start).map(d=>d.title),['original.dxf','via-ifccad-2018.dxf','via-ifccad-2013.dxf']);
  assert.equal(calls.filter(c=>c.op==='action'&&c.name==='close_document').length,0);
 });
+
+
+test('persistent workspace activates cached edited documents without closing or reimporting',async()=>{
+ let current=1,next=2,works=true,command=null;const docs=new Map([[1,{id:1,title:'Unrelated',dirty:true,layout:'Model',selection:[]}]]),calls=[];
+ const control=async r=>{calls.push(r);if(r.op==='state')return {ok:true,document_id:current,revision:0,documents:[...docs.values()],command,modal:null,...docs.get(current)};
+  if(r.op==='open'){current=next++;docs.set(current,{id:current,title:r.name,dirty:false,layout:'Model',selection:[]});return {ok:true};}
+  if(r.op==='activate'){if(works)current=r.document_id;return {ok:true};}
+  if(r.op==='select'){docs.get(current).selection=r.handles;return {ok:true};}
+  throw Error('Unexpected operation '+r.op);
+ };
+ const session=createDocumentSession(control);
+ assert.equal(await session.activateGenerated('ground'),null);
+ const a=await session.activateGenerated('ground','YQ==','ground.ifcx');docs.get(a).dirty=true;docs.get(a).layout='BG-01';docs.get(a).userEdit='retained';
+ const b=await session.activateGenerated('piles','Yg==','pp21.ifcx');assert.notEqual(a,b);
+ assert.equal(await session.activateGenerated('ground'),a);assert.equal(current,a);assert.equal(docs.get(a).userEdit,'retained');assert.equal(docs.get(a).layout,'BG-01');
+ assert.equal(calls.filter(r=>r.op==='open').length,2);assert.equal(docs.size,3);
+ works=false;await assert.rejects(session.activateGenerated('piles'),/activat/i);assert.equal(current,a);
+ works=true;command={name:'LINE'};await assert.rejects(session.activateGenerated('piles'),/command/i);assert.equal(current,a);
+ command=null;docs.delete(b);assert.equal(await session.activateGenerated('piles'),null);
+ const reopened=await session.activateGenerated('piles','Yg==','pp21.ifcx');assert.notEqual(reopened,b);assert.equal(calls.filter(r=>r.op==='open').length,3);assert.equal(docs.get(1).dirty,true);
+});
+
+test('cached document activation probes avoid duplicate payloads and accept only registered native tab identities',async()=>{
+ const listeners=new Map(),posted=[],events=[],docEvents=[],origin='https://viewer.example';
+ const host={addEventListener:(n,f)=>listeners.set(n,f),removeEventListener:n=>listeners.delete(n)};
+ const frame={contentWindow:{postMessage:m=>posted.push(m)},addEventListener:(n,f)=>listeners.set('frame-'+n,f),removeEventListener:n=>listeners.delete('frame-'+n)};
+ const session=createOcsSession(frame,'token',{host,origin,timeoutMs:1000});
+ const receive=m=>listeners.get('message')({origin,source:frame.contentWindow,data:{channel:'ocdraw-ocs',token:'token',...m}});
+ const tick=()=>new Promise(r=>setImmediate(r));
+ try{
+  receive({status:'ready'});session.subscribeSelection(e=>events.push(e));session.subscribeDocumentActivation(e=>docEvents.push(e));
+  const a=session.activateGenerated('ground','YQ==','ground.ifcx');await tick();let request=posted.at(-1);assert.equal(request.op,'activate');assert.equal(request.base64,undefined);
+  receive({id:request.id,status:'source-required',role:'generated'});await tick();request=posted.at(-1);assert.equal(request.base64,'YQ==');receive({id:request.id,status:'opened',role:'generated',documentId:7});await a;
+  const b=session.activateGenerated('piles','Yg==','pp21.ifcx');await tick();request=posted.at(-1);receive({id:request.id,status:'opened',role:'generated',documentId:8});await b;
+  receive({status:'document-activated',role:'generated'});assert.equal(docEvents.length,0);
+  receive({status:'document-activated',role:'generated',key:'ground',documentId:9});assert.equal(docEvents.length,0);
+  receive({status:'document-activated',role:'generated',key:'ground',documentId:7,handles:[],layout:'BG-01'});assert.equal(docEvents.length,1);
+  receive({status:'selection-changed',role:'generated',documentId:8,handles:['A'],layout:'Model'});assert.equal(events.length,0);
+  receive({status:'selection-changed',role:'generated',documentId:7,handles:['A'],layout:'Model'});assert.equal(events.length,1);
+  assert.equal(posted.filter(m=>m.base64).length,1);
+ }finally{session.close();}
+});

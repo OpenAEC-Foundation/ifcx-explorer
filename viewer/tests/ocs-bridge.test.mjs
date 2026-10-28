@@ -17,3 +17,14 @@ test('frame accepts only its same-origin parent and active token',async()=>{
  await new Promise(resolve=>setTimeout(resolve,0));
  assert.deepEqual(calls,[['YQ==','a.dxf']]);assert.equal(sent.at(-1).message.documentId,7);assert.equal(sent.at(-1).message.id,'2');
 });
+
+test('frame activation requests source only for missing documents and acknowledges the retained native id',async()=>{
+ let receive;const sent=[],calls=[],parent={postMessage:m=>sent.push(m)};
+ const host={parent,location:{origin:'https://viewer.example'},addEventListener:(n,f)=>{if(n==='message')receive=f;},removeEventListener:()=>{}};
+ const api={ocs_control_submit:()=> '1',ocs_control_take:()=>JSON.stringify({ok:true,document_id:1,revision:0,modal:null})};
+ const frame=connectOcsFrame(host,{waitForApi:async()=>api,sessionFactory:()=>({activateGenerated:async(...args)=>{calls.push(args);return args[1]?7:null;},ids:()=>({generatedId:7})})});
+ const message=m=>receive({origin:host.location.origin,source:parent,data:{channel:'ocdraw-ocs',token:'token',...m}});
+ try{await message({op:'init'});await message({op:'activate',id:'1',role:'generated',key:'ground'});assert.equal(sent.at(-1).status,'source-required');
+  await message({op:'activate',id:'2',role:'generated',key:'ground',base64:'YQ==',name:'ground.ifcx'});assert.equal(sent.at(-1).status,'opened');assert.equal(sent.at(-1).documentId,7);assert.deepEqual(calls[1],['ground','YQ==','ground.ifcx']);
+ }finally{frame.disconnect();}
+});

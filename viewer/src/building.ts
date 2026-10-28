@@ -81,7 +81,10 @@ const cadHost = document.createElement("div");
 cadHost.id = "cad-panel";
 cadHost.hidden = true;
 el("domain-content").after(cadHost);
-const cadPanel = new CadPanel(cadHost, select);
+const cadPanel = new CadPanel(cadHost, select, (nextSheet) => {
+  sheet = nextSheet;
+  renderDomain(true);
+});
 document
   .querySelectorAll(".view-actions button")
   .forEach((b) => b.classList.add("oa-button", "oa-button--compact"));
@@ -116,7 +119,7 @@ function applyFilters(frame = false) {
   if (frame) scene.frame();
   renderTree();
 }
-function select(path: string) {
+function select(path: string, skipCad = false) {
   if (!project || !project.nodes[path]) return;
   selected = selectionFor(project, path, selected);
   detail = path;
@@ -155,7 +158,7 @@ function select(path: string) {
   }
   if (n.attributes["openaec::sounding"]) sounding = path;
   scene.select(selected);
-  render();
+  render(skipCad);
 }
 function renderTree() {
   if (!project) return;
@@ -204,7 +207,7 @@ function jsonSummary(n: Node) {
     2,
   );
 }
-function render() {
+function render(skipCad = false) {
   if (!project) return;
   renderTree();
   const n = project.nodes[selected],
@@ -270,7 +273,7 @@ function render() {
     .forEach((b) =>
       b.setAttribute("aria-selected", String(b.dataset.tab === tab)),
     );
-  renderDomain();
+  renderDomain(skipCad);
   el("footer-status").textContent =
     `${Object.keys(project.nodes).length} nodes · ${project.warnings.length} laadmeldingen · offline gecontroleerd`;
 }
@@ -341,7 +344,7 @@ function analysisDiagram() {
 function heading(title: string, status = "") {
   return `<div class="section-heading"><h2>${esc(title)}</h2>${status ? `<span class="status">${esc(status)}</span>` : ""}</div>`;
 }
-function renderDomain() {
+function renderDomain(skipCad = false) {
   if (!project) return;
   let html = "";
   const building = nodes("openaec::element").length > 0;
@@ -568,8 +571,9 @@ function renderDomain() {
       }
     };
   }
-  if (tab === "drawing") void cadPanel.show(project, sheet, selected, detail);
-  else cadPanel.hide();
+  if (tab === "drawing") {
+    if (!skipCad) void cadPanel.show(project, sheet, selected, detail);
+  } else cadPanel.hide();
   const sheetSelect = el<HTMLSelectElement>("sheet");
   if (sheetSelect)
     sheetSelect.onchange = () => {

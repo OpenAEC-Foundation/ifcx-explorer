@@ -26,7 +26,7 @@ Tekst gebruikt Arial met behoud van de oorspronkelijke fontmetadata. Exacte oors
 
 ## Open CAD Studio
 
-De vier rijke tekenbladen openen rechtstreeks als IFCX via de gepinde OpenCADDocument-route. Elk blad krijgt pas bij eerste gebruik een eigen CAD-sessie. Wisselen behoudt het document, de zoomstand, papierlay-out en sessiebewerkingen. Alleen de actieve, volledig geopende sessie mag selecties naar het gebouw doorgeven; oude worker-/document-/selectieberichten worden afgeschermd. Een nieuw project sluit de oude sessies.
+De vier rijke tekenbladen openen rechtstreeks als IFCX via de gepinde OpenCADDocument-route. Studio start één keer per geopend project. Elk tekenblad wordt bij eerste gebruik als een apart native document in dezelfde werkruimte geopend. Wisselen behoudt het document, de zoomstand, papierlay-out en sessiebewerkingen. Alleen de actieve, volledig geopende sessie mag selecties naar het gebouw doorgeven; oude worker-/document-/selectieberichten worden afgeschermd. Terugkeer activeert het bestaande document zonder herimport; bewerkingen en andere geopende tabs blijven behouden. Native tabkeuze volgt ook de tekenbladkeuze van de viewer. Een handmatig gesloten document wordt bij heropenen opnieuw uit de gecontroleerde bron ingelezen. Een nieuw project start een nieuwe werkruimte.
 
 BDS-21 bevat ongeveer 59 MB ongecomprimeerde IFCX-brondata. De eerste native controle is daardoor aanzienlijk zwaarder. De native controle en afzonderlijke Studio-opdrachten hebben elk een wachttijd van vier minuten; bij wisselen wordt de gecontroleerde import en bestaande documentsessie hergebruikt. Geheugengebruik neemt toe per bezocht rijk blad. CAD-bewerkingen worden niet automatisch naar het projectpakket teruggeschreven.
 

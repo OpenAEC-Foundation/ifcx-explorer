@@ -1,0 +1,53 @@
+{
+  "date": "2026-10-28",
+  "scope": "One persistent Open CAD Studio runtime per IFCX project, with cached native documents keyed by sheet and source SHA. Changing project resets the workspace. Native imports remain lazy; edits are retained in Studio but not written back to IFCX.",
+  "validation": {
+    "viewerTests": {
+      "passed": 67,
+      "failed": 0
+    },
+    "productionBuild": "passed",
+    "fullProjectBrowser": {
+      "singleIframe": true,
+      "singleRuntime": true,
+      "documentIds": {
+        "ground": 2,
+        "piles": 3,
+        "structure": 4,
+        "pilesReopened": 5
+      },
+      "sourcePayloads": 4,
+      "studioBootstrapRequests": 1,
+      "studioWasmRequests": 1,
+      "nativeTabSync": true,
+      "paperPreserved": true,
+      "errors": [],
+      "external": []
+    },
+    "postReviewNativeRecoveryBrowser": {
+      "commandRejectionNativeTabRecovery": true,
+      "commandRejectionSelectionRecovery": true,
+      "singleRuntime": true,
+      "documentIds": [
+        2,
+        3
+      ],
+      "errors": []
+    }
+  },
+  "review": {
+    "critical": 0,
+    "importantFound": 1,
+    "importantResolved": 1,
+    "minor": 0,
+    "resolution": "Fresh confirmed native tab or selection restores coupling after a rejected command/modal activation. Pending operations remain fenced. Regression observed failing before the fix and passing after it."
+  },
+  "unchanged": [
+    "Pinned native Studio and OpenCadDocument binaries",
+    "Rust core and IFCX project data"
+  ],
+  "modified": [
+    "Local bridge protocol and polling adapters",
+    "Viewer workspace controller, panel and native selection direction"
+  ]
+}

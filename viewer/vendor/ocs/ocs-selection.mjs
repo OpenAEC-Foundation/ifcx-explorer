@@ -1,5 +1,5 @@
 /** Read-only observation for the pinned OCS state API (which has no event export). */
-export function createSelectionObserver({readState,getGeneratedId,emit,isFocused=()=>true,schedule=setTimeout,cancel=clearTimeout,interval=300}){
+export function createSelectionObserver({readState,getGeneratedId,emit,adoptDocument=()=>{},isFocused=()=>true,schedule=setTimeout,cancel=clearTimeout,interval=300}){
  let enabled=false,closed=false,held=0,version=0,timer=null,inFlight=false,last=null,lastLayout;
  const canonical=handles=>handles.map(handle=>handle.toUpperCase().replace(/^0+(?=[0-9A-F])/,'')).sort();
  const signature=(documentId,layout,handles)=>JSON.stringify([documentId,layout,canonical(handles)]);
@@ -14,7 +14,7 @@ export function createSelectionObserver({readState,getGeneratedId,emit,isFocused
    const state=await readState();
    if(current!==version||documentId!==getGeneratedId()||!enabled||closed||held||!isFocused())return;
    if(!state.ok||state.modal)return;
-   if(state.document_id!==documentId){last=null;return;}
+   if(state.document_id!==documentId){last=null;adoptDocument(state);return;}
    if(!Array.isArray(state.selection))return;
    if(state.selection.length!==1){last=signature(documentId,state.layout,[]);lastLayout=state.layout;return;}
    if(state.selection.some(handle=>typeof handle!=='string'||!/^([0-9a-f]{1,16})$/i.test(handle)||BigInt('0x'+handle)===0n))return;

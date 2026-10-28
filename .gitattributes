@@ -5,5 +5,5 @@ viewer/public/blueprint/** -text whitespace=cr-at-eol
 *.gz -text
 examples/reference-school/manifest.json -text
 crates/ifcx-reference/tests/fixtures/entrance/manifest.json -text
-viewer/vendor/ocs/** -text
+viewer/vendor/ocs/** -text whitespace=cr-at-eol
 vendor/opencadcodec/** -text

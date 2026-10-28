@@ -1,7 +1,7 @@
 export const ocsChannel='ocdraw-ocs';
 export function createOcsSession(iframe,token,{host=window,origin=location.origin,timeoutMs=120000}={}){
  let closed=false,serial=0,queue=Promise.resolve(),readyResolve,readyReject,generatedDocumentId,readyDone=false,visible=false;
- const selectionListeners=new Set();
+ const selectionListeners=new Set(),documentListeners=new Set(),documentKeys=new Map();
  const pending=new Map();
  const ready=new Promise((resolve,reject)=>{readyResolve=resolve;readyReject=reject;});
  ready.catch(()=>{});
@@ -12,12 +12,16 @@ export function createOcsSession(iframe,token,{host=window,origin=location.origi
   const message=event.data;
   if(message.status==='ready'){clearTimeout(readyTimer);readyDone=true;readyResolve();iframe.contentWindow.postMessage({channel:ocsChannel,token,op:'observe',visible},origin);return;}
   if(message.status==='error'&&!message.id){clearTimeout(readyTimer);readyReject(Error(message.message||'Open CAD Studio could not start'));return;}
+  if(message.status==='document-activated'){
+   if(message.role==='generated'&&documentKeys.has(message.key)&&Number.isSafeInteger(message.documentId)&&message.documentId>0&&documentKeys.get(message.key)===message.documentId){generatedDocumentId=message.documentId;for(const listener of documentListeners)listener(message);}
+   return;
+  }
   if(message.status==='selection-changed'){
    if(message.role==='generated'&&generatedDocumentId!=null&&message.documentId===generatedDocumentId&&Array.isArray(message.handles)&&typeof message.layout==='string')for(const listener of selectionListeners)listener(message);
    return;
   }
   const item=pending.get(message.id);if(!item)return;
-  if(message.status==='opened'&&message.role==='generated')generatedDocumentId=message.documentId;
+  if(message.status==='opened'&&message.role==='generated'){generatedDocumentId=message.documentId;if(typeof item.key==='string'&&Number.isSafeInteger(message.documentId)&&message.documentId>0)documentKeys.set(item.key,message.documentId);}
   pending.delete(message.id);clearTimeout(item.timer);
   if(message.status==='error')item.reject(Error(message.message||'Open CAD Studio could not open the drawing'));
   else item.resolve(message);
@@ -30,7 +34,7 @@ export function createOcsSession(iframe,token,{host=window,origin=location.origi
    const id=String(++serial);
    return new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>{pending.delete(id);reject(Error('Open CAD Studio did not answer in time'));},timeoutMs);
-    pending.set(id,{resolve,reject,timer});
+    pending.set(id,{resolve,reject,timer,key:payload?.key});
     iframe.contentWindow.postMessage({channel:ocsChannel,token,id,op,role,...payload},origin);
    });
   };
@@ -38,12 +42,14 @@ export function createOcsSession(iframe,token,{host=window,origin=location.origi
  }
  return {
   ready,
+  activateGenerated:async(key,base64,name)=>{let reply=await send('activate','generated',{key});if(reply.status==='source-required')reply=await send('activate','generated',{key,base64,name});return reply;},
+  subscribeDocumentActivation(listener){documentListeners.add(listener);return()=>documentListeners.delete(listener);},
   openOriginal:(base64,name)=>send('open','original',{base64,name}),
   replaceGenerated:(base64,name)=>send('replace','generated',{base64,name}),
   selectGenerated:(handles,layout)=>send('select','generated',{handles,layout,documentId:generatedDocumentId}),
   subscribeSelection(listener){selectionListeners.add(listener);return()=>selectionListeners.delete(listener);},
   setVisible(value){const next=!!value;if(next===visible)return;visible=next;if(readyDone&&!closed)iframe.contentWindow.postMessage({channel:ocsChannel,token,op:'observe',visible},origin);},
-  close(){if(closed)return;closed=true;iframe.contentWindow?.postMessage({channel:ocsChannel,token,op:'disconnect'},origin);selectionListeners.clear();clearTimeout(readyTimer);iframe.removeEventListener('load',onLoad);host.removeEventListener('message',onMessage);readyReject(Error('Viewer session closed'));for(const item of pending.values()){clearTimeout(item.timer);item.reject(Error('Viewer session closed'));}pending.clear();}
+  close(){if(closed)return;closed=true;iframe.contentWindow?.postMessage({channel:ocsChannel,token,op:'disconnect'},origin);selectionListeners.clear();documentListeners.clear();documentKeys.clear();clearTimeout(readyTimer);iframe.removeEventListener('load',onLoad);host.removeEventListener('message',onMessage);readyReject(Error('Viewer session closed'));for(const item of pending.values()){clearTimeout(item.timer);item.reject(Error('Viewer session closed'));}pending.clear();}
  };
 }
 export function createOcsControl(api,{delay=ms=>new Promise(resolve=>setTimeout(resolve,ms)),maxPolls=600,maxBusyRetries=20}={}){
@@ -79,10 +85,10 @@ export function createOcsControl(api,{delay=ms=>new Promise(resolve=>setTimeout(
 }
 export function isCurrentOcsMessage(event,iframe,token,origin){
  const message=event?.data;
- return event?.origin===origin&&event?.source===iframe?.contentWindow&&message?.channel===ocsChannel&&message?.token===token&&['ready','opened','selected','selection-changed','error'].includes(message.status);
+ return event?.origin===origin&&event?.source===iframe?.contentWindow&&message?.channel===ocsChannel&&message?.token===token&&['ready','opened','selected','selection-changed','document-activated','source-required','error'].includes(message.status);
 }
 export function createDocumentSession(control){
- let originalId=null,generatedId=null,queue=Promise.resolve();
+ let originalId=null,generatedId=null,queue=Promise.resolve();const cachedDocuments=new Map();
  const schedule=operation=>{const next=queue.then(operation);queue=next.catch(()=>{});return next;};
  async function open(base64,name){
   if(!base64||!name)throw Error('CAD bytes and name are required');
@@ -94,6 +100,7 @@ export function createDocumentSession(control){
  }
  async function closeGenerated(){
   if(generatedId===null)return;
+  if([...cachedDocuments.values()].includes(generatedId)){generatedId=null;return;}
   let state=await control({op:'state'});
   const generated=state.documents?.find(document=>document.id===generatedId);
   if(!generated){generatedId=null;return;}
@@ -110,6 +117,18 @@ export function createDocumentSession(control){
   generatedId=null;
  }
  return {
+  activateGenerated:(key,base64,name)=>schedule(async()=>{
+   if(typeof key!=='string'||!key||key.length>256)throw Error('Invalid CAD document key');
+   let state=await control({op:'state'});if(!state.ok)throw Error('Cannot read CAD workspace');
+   let id=cachedDocuments.get(key);
+   if(!state.documents?.some(d=>d.id===id)){cachedDocuments.delete(key);id=undefined;}
+   if((state.command||state.modal)&&state.document_id!==id)throw Error('Finish the current CAD command or dialog before changing drawings');
+   if(id===undefined){if(!base64||!name)return null;id=await open(base64,name);cachedDocuments.set(key,id);}
+   else if(state.document_id!==id){const activated=await control({op:'activate',document_id:id});if(!activated.ok)throw Error(activated.error||'Cannot activate cached drawing');}
+   state=await control({op:'state'});if(!state.ok||state.document_id!==id||!state.documents?.some(d=>d.id===id))throw Error('Cached drawing activation was not confirmed');
+   generatedId=id;return id;
+  }),
+  observeDocument(documentId){if(documentId===generatedId)return;for(const [key,id]of cachedDocuments)if(id===documentId){generatedId=id;return key;}},
   openOriginal:(base64,name)=>schedule(async()=>{if(originalId!==null)throw Error('Original drawing already open');originalId=await open(base64,name);return originalId;}),
   replaceGenerated:(base64,name)=>schedule(async()=>{await closeGenerated();generatedId=await open(base64,name);return generatedId;}),
   selectGenerated(handles,layout,documentId=generatedId){return schedule(async()=>{

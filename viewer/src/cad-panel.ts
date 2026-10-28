@@ -1,24 +1,24 @@
-import {
-  mappedSelection,
-  nativeSelection,
-  CadDocumentController,
-} from "./cad-state";
-import { CadSessionPool } from "./cad-sessions";
+import { mappedSelection, nativeSelection } from "./cad-state";
+import { CadWorkspaceController } from "./cad-sessions";
 import { prepareNativeCad, type NativeCadDocument } from "./native-cad";
 import { label, type Project } from "./project";
-// @ts-expect-error unmodified pinned MPL-2.0 bridge
+// @ts-expect-error local MPL-2.0 bridge has no TypeScript declarations
 import { createOcsSession } from "../vendor/ocs/ocs-messages.mjs";
-type Entry = {
+type Drawing = { key: string; sheet: string; drawing: NativeCadDocument };
+type Workspace = {
   frame: HTMLIFrameElement;
   session: any;
-  controller: CadDocumentController;
+  controller: CadWorkspaceController;
 };
 export class CadPanel {
   private project?: Project;
   private visible = false;
+  private opening = false;
   private serial = 0;
   private active = "";
-  private sessions = new CadSessionPool<Entry>();
+  private workspace?: Workspace;
+  private current?: Drawing;
+  private drawings = new Map<string, Drawing>();
   private prepared = new WeakMap<
     Project,
     Map<string, Promise<NativeCadDocument>>
@@ -27,10 +27,11 @@ export class CadPanel {
   private stage: HTMLElement;
   constructor(
     private host: HTMLElement,
-    private select: (path: string) => void,
+    private select: (path: string, fromCad?: boolean) => void,
+    private activateSheet: (sheet: string) => void = () => {},
   ) {
     host.innerHTML =
-      '<div class="cad-toolbar"><strong>Open CAD Studio</strong><span class="cad-status" role="status"></span><button type="button" class="cad-expand" aria-pressed="false">Vergroten</button></div><div class="cad-stage"></div><p class="small muted">Studio opent het native IFCX-tekenbestand. Ieder tekenblad behoudt zijn eigen CAD-sessie. Bewerkingen worden niet teruggeschreven naar het IFCX-pakket.</p>';
+      '<div class="cad-toolbar"><strong>Open CAD Studio</strong><span class="cad-status" role="status"></span><button type="button" class="cad-expand" aria-pressed="false">Vergroten</button></div><div class="cad-stage"></div><p class="small muted">Eén blijvende Studio-werkruimte met meerdere tekenbladen. Documenten, zoomstand en bewerkingen blijven bij het wisselen behouden. Bewerkingen worden niet teruggeschreven naar het IFCX-pakket.</p>';
     this.status = host.querySelector(".cad-status")!;
     this.stage = host.querySelector(".cad-stage")!;
     const button = host.querySelector<HTMLButtonElement>(".cad-expand")!;
@@ -42,20 +43,139 @@ export class CadPanel {
   }
   reset() {
     this.serial++;
-    this.sessions.reset();
+    this.opening = false;
+    this.workspace?.controller.invalidate();
+    this.workspace?.session.close();
+    this.workspace?.frame.remove();
+    this.workspace = undefined;
+    this.current = undefined;
+    this.drawings.clear();
     this.project = undefined;
     this.active = "";
   }
   hide() {
     this.visible = false;
+    this.opening = false;
     this.active = "";
     this.serial++;
-    this.sessions.hide();
+    this.workspace?.controller.invalidate();
+    this.workspace?.session.setVisible(false);
     this.host.hidden = true;
     this.host.classList.remove("cad-expanded");
     const b = this.host.querySelector<HTMLButtonElement>(".cad-expand")!;
     b.textContent = "Vergroten";
     b.setAttribute("aria-pressed", "false");
+  }
+  private display(value: Drawing) {
+    const { drawing, sheet } = value,
+      frame = this.workspace!.frame;
+    frame.dataset.drawing = sheet;
+    frame.title = "Open CAD Studio · " + label(this.project!.nodes[sheet]);
+    const losses = drawing.diagnostics.filter(
+      (d) => d.action === "loss",
+    ).length;
+    this.status.textContent = `IFCX geopend · ${drawing.mappings.length} koppelingen${losses ? " · " + losses + " importmeldingen" : ""}`;
+    this.status.title = drawing.diagnostics.map((d) => d.message).join("\n");
+  }
+  private adoptDrawing(
+    value: Drawing,
+    documentId: number,
+    handles: string[],
+    layout: string,
+  ) {
+    this.serial++;
+    this.active = value.key;
+    this.current = value;
+    this.workspace!.controller.adopt(value.key, documentId, handles, layout);
+    this.display(value);
+    this.activateSheet(value.sheet);
+  }
+  private getWorkspace(project: Project): Workspace {
+    if (this.workspace) return this.workspace;
+    const frame = document.createElement("iframe");
+    frame.title = "Open CAD Studio";
+    frame.className = "cad-frame";
+    const session = createOcsSession(frame, crypto.randomUUID(), {
+        timeoutMs: 240000,
+      }),
+      workspace = {
+        frame,
+        session,
+        controller: new CadWorkspaceController(session),
+      };
+    this.workspace = workspace;
+    session.subscribeSelection((message: any) => {
+      let current = this.current;
+      if (
+        !this.visible ||
+        this.project !== project ||
+        !current ||
+        !Array.isArray(message.handles) ||
+        message.handles.length !== 1 ||
+        typeof message.handles[0] !== "string" ||
+        typeof message.layout !== "string"
+      )
+        return;
+      if (!workspace.controller.accepts(current.key, message.documentId)) {
+        if (this.opening) return;
+        const key = workspace.controller.keyForDocument(message.documentId);
+        const known = key ? this.drawings.get(key) : undefined;
+        if (!known) return;
+        current = known;
+        this.adoptDrawing(
+          known,
+          message.documentId,
+          message.handles,
+          message.layout,
+        );
+      }
+      const id = nativeSelection(
+        current.drawing,
+        message.handles,
+        message.layout,
+      );
+      if (id) {
+        // The native selection is already applied. Remember it before updating
+        // the host so its echo cannot restore Model after a user chose Paper.
+        workspace.controller.adopt(
+          current.key,
+          message.documentId,
+          message.handles,
+          message.layout,
+        );
+        this.select(id, true);
+      }
+    });
+    session.subscribeDocumentActivation((message: any) => {
+      const previous = this.current;
+      if (
+        !this.visible ||
+        this.project !== project ||
+        !previous ||
+        this.opening
+      )
+        return;
+      const next = this.drawings.get(message.key);
+      if (!next) {
+        workspace.controller.invalidate();
+        return;
+      }
+      const handles =
+          Array.isArray(message.handles) &&
+          message.handles.every(
+            (h: unknown) =>
+              typeof h === "string" && /^[0-9a-f]{1,16}$/i.test(h),
+          )
+            ? message.handles
+            : [],
+        layout = typeof message.layout === "string" ? message.layout : "Model";
+      this.adoptDrawing(next, message.documentId, handles, layout);
+      const id = nativeSelection(next.drawing, handles, layout);
+      if (id) this.select(id, true);
+    });
+    frame.src = "/ocs/app/index.html";
+    this.stage.append(frame);
+    return workspace;
   }
   async show(
     project: Project,
@@ -74,11 +194,15 @@ export class CadPanel {
     this.host.hidden = false;
     const key = sheet + ":" + source.sha256;
     if (this.active !== key) {
-      this.sessions.hide();
+      this.workspace?.controller.invalidate();
       this.active = key;
+      this.status.textContent = "IFCX-tekening openen…";
     }
     const serial = ++this.serial;
+    this.opening = true;
     try {
+      const workspace = this.getWorkspace(project);
+      workspace.session.setVisible(true);
       let cache = this.prepared.get(project);
       if (!cache) {
         cache = new Map();
@@ -93,49 +217,23 @@ export class CadPanel {
       }
       const drawing = await preparing;
       if (serial !== this.serial) return;
-      const entry = this.sessions.get(key, () => {
-        this.status.textContent = "Open CAD Studio starten…";
-        const frame = document.createElement("iframe");
-        frame.title = "Open CAD Studio · " + label(project.nodes[sheet]);
-        frame.className = "cad-frame";
-        frame.hidden = true;
-        frame.dataset.drawing = sheet;
-        const session = createOcsSession(frame, crypto.randomUUID(), {
-            timeoutMs: 240000,
-          }),
-          controller = new CadDocumentController(session);
-        session.subscribeSelection((message: any) => {
-          if (
-            !this.visible ||
-            this.project !== project ||
-            !this.sessions.accepts(key) ||
-            !Array.isArray(message.handles) ||
-            message.handles.length !== 1
-          )
-            return;
-          const id = nativeSelection(drawing, message.handles, message.layout);
-          if (id) this.select(id);
-        });
-        frame.src = "/ocs/app/index.html";
-        this.stage.append(frame);
-        return { frame, session, controller };
-      });
-      this.sessions.show(key);
-      await entry.controller.show(
+      const value = { key, sheet, drawing };
+      this.drawings.set(key, value);
+      this.current = value;
+      this.status.textContent = "Tekening in Studio openen…";
+      await workspace.controller.show(
+        key,
         drawing,
         drawing.name,
         mappedSelection(drawing, project, selected, detail),
       );
       if (serial !== this.serial) return;
-      this.sessions.ready(key);
-      const losses = drawing.diagnostics.filter(
-        (d) => d.action === "loss",
-      ).length;
-      this.status.textContent = `IFCX geopend · ${drawing.mappings.length} koppelingen${losses ? " · " + losses + " importmeldingen" : ""}`;
-      this.status.title = drawing.diagnostics.map((d) => d.message).join("\n");
-    } catch (e) {
+      this.display(value);
+    } catch (error) {
       if (serial === this.serial)
-        this.status.textContent = `IFCX-paneel: ${e instanceof Error ? e.message : String(e)}`;
+        this.status.textContent = `IFCX-paneel: ${error instanceof Error ? error.message : String(error)}`;
+    } finally {
+      if (serial === this.serial) this.opening = false;
     }
   }
 }

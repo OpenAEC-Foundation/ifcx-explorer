@@ -1,53 +1,79 @@
-/** Lazy independent CAD documents; switching visibility never replaces an edited document. */
-export type ManagedCadSession = {
-  frame: { hidden: boolean; remove(): void };
-  session: { setVisible(value: boolean): void; close(): void };
-  controller: { invalidate(): void };
+import type { CadDocument, Mapping } from "./cad-state";
+type WorkspaceSession = {
+  activateGenerated(
+    key: string,
+    data: string,
+    name: string,
+  ): Promise<{ documentId: number }>;
+  selectGenerated(handles: string[], layout?: string): Promise<unknown>;
 };
-export class CadSessionPool<T extends ManagedCadSession> {
-  private entries = new Map<string, T>();
-  private active = "";
-  private armed = false;
-  get(key: string, create: () => T): T {
-    let value = this.entries.get(key);
-    if (!value) {
-      value = create();
-      this.entries.set(key, value);
-    }
-    return value;
+/** A single native runtime, with selection state scoped to each cached document. */
+export class CadWorkspaceController {
+  private revision = 0;
+  private readyKey = "";
+  private queue: Promise<unknown> = Promise.resolve();
+  private documents = new Map<string, number>();
+  private selections = new Map<string, string>();
+  constructor(private session: WorkspaceSession) {}
+  invalidate() {
+    this.revision++;
+    this.readyKey = "";
   }
-  show(key: string): void {
-    if (!this.entries.has(key)) throw Error("Unknown CAD session");
-    this.active = key;
-    this.armed = false;
-    for (const [id, value] of this.entries) {
-      const visible = id === key;
-      value.frame.hidden = !visible;
-      value.session.setVisible(visible);
-      if (!visible) value.controller.invalidate();
-    }
+  accepts(key: string, documentId?: number) {
+    return (
+      this.readyKey === key &&
+      (documentId === undefined || this.documents.get(key) === documentId)
+    );
   }
-  ready(key: string): void {
-    if (this.active === key) this.armed = true;
+  keyForDocument(documentId: number): string | undefined {
+    const keys = [...this.documents].filter(([, id]) => id === documentId);
+    return keys.length === 1 ? keys[0][0] : undefined;
   }
-  accepts(key: string): boolean {
-    return this.active === key && this.armed;
+  adopt(
+    key: string,
+    documentId: number,
+    handles: readonly string[],
+    layout: string,
+  ) {
+    this.invalidate();
+    this.documents.set(key, documentId);
+    this.selections.set(
+      key,
+      handles.length === 1
+        ? layout + ":" + handles[0].toUpperCase().replace(/^0+(?=[0-9A-F])/, "")
+        : "",
+    );
+    this.readyKey = key;
   }
-  hide(): void {
-    this.active = "";
-    this.armed = false;
-    for (const value of this.entries.values()) {
-      value.frame.hidden = true;
-      value.session.setVisible(false);
-      value.controller.invalidate();
-    }
-  }
-  reset(): void {
-    this.hide();
-    for (const value of this.entries.values()) {
-      value.session.close();
-      value.frame.remove();
-    }
-    this.entries.clear();
+  show(
+    key: string,
+    drawing: CadDocument,
+    name: string,
+    mapping?: Mapping,
+  ): Promise<void> {
+    const revision = ++this.revision;
+    this.readyKey = "";
+    const operation = this.queue.then(async () => {
+      if (revision !== this.revision) return;
+      const ack = await this.session.activateGenerated(key, drawing.data, name);
+      if (!Number.isSafeInteger(ack.documentId) || ack.documentId <= 0)
+        throw Error("Native CAD document was not confirmed");
+      if (this.documents.get(key) !== ack.documentId)
+        this.selections.set(key, "");
+      this.documents.set(key, ack.documentId);
+      if (revision !== this.revision) return;
+      const signature = mapping ? mapping.layout + ":" + mapping.handle : "";
+      if (signature !== (this.selections.get(key) ?? "")) {
+        await this.session.selectGenerated(
+          mapping ? [mapping.handle] : [],
+          mapping?.layout,
+        );
+        if (revision !== this.revision) return;
+        this.selections.set(key, signature);
+      }
+      this.readyKey = key;
+    });
+    this.queue = operation.catch(() => {});
+    return operation;
   }
 }

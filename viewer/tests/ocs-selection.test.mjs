@@ -27,3 +27,11 @@ test('a late poll cannot undo a forward selection, but a user hint can reaffirm 
  const echo=start();finish({ok:true,document_id:7,layout:'Model',selection:['B']});await echo;assert.deepEqual(events,[]);
  observer.wake();const user=start();finish({ok:true,document_id:7,layout:'Model',selection:['B']});await user;assert.deepEqual(events[0].handles,['B']);observer.close();
 });
+
+test('native document adoption is fenced by the same poll revision as selection',async()=>{
+ let generated=7,finish;const events=[],adopted=[],timers=new Map();let next=0;
+ const observer=module.createSelectionObserver({readState:()=>new Promise(r=>finish=r),getGeneratedId:()=>generated,emit:e=>events.push(e),adoptDocument:state=>{adopted.push(state.document_id);generated=state.document_id;},schedule:cb=>{timers.set(++next,cb);return next;},cancel:id=>timers.delete(id)});
+ const start=()=>{const [id,cb]=timers.entries().next().value;timers.delete(id);return cb();};
+ observer.setEnabled(true);const old=start();observer.pause();observer.resume();finish({ok:true,document_id:8,layout:'Model',selection:['A']});await old;assert.deepEqual(adopted,[]);
+ const fresh=start();finish({ok:true,document_id:8,layout:'Paper',selection:[]});await fresh;assert.deepEqual(adopted,[8]);assert.deepEqual(events,[]);observer.close();
+});

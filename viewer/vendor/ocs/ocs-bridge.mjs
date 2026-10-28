@@ -24,7 +24,7 @@ export function connectOcsFrame(host,{waitForApi=waitForOcs,sessionFactory=api=>
     if(disconnected)return;
     if(state.modal){const dismissed=await control({op:'action',name:'close_modal',document_id:state.document_id});if(!dismissed.ok)throw Error(dismissed.error||'Startup dialog could not be closed');}
     session=sessionFactory(api);
-    observer=createSelectionObserver({readState:()=>control({op:'state'}),getGeneratedId:()=>session?.ids?.()?.generatedId,isFocused:()=>!host.document?.hidden&&(host.document?.hasFocus?.()??true),emit:event=>reply({role:'generated',status:'selection-changed',...event})});
+    observer=createSelectionObserver({readState:()=>control({op:'state'}),getGeneratedId:()=>session?.ids?.()?.generatedId,adoptDocument:state=>{const key=session?.observeDocument?.(state.document_id);if(key)reply({role:'generated',status:'document-activated',key,documentId:state.document_id,handles:state.selection,layout:state.layout});},isFocused:()=>!host.document?.hidden&&(host.document?.hasFocus?.()??true),emit:event=>reply({role:'generated',status:'selection-changed',...event})});
     reply({status:'ready'});
    }catch(error){reply({status:'error',message:error.message});}
    return;
@@ -32,7 +32,7 @@ export function connectOcsFrame(host,{waitForApi=waitForOcs,sessionFactory=api=>
   if(!session||message.token!==token||disconnected)return;
   if(message.op==='observe'){observer.setEnabled(message.visible===true);return;}
   if(message.op==='disconnect'){disconnect();return;}
-  if(!['open','replace','select'].includes(message.op)||!['original','generated'].includes(message.role))return;
+  if(!['open','replace','select','activate'].includes(message.op)||!['original','generated'].includes(message.role))return;
   observer.pause();
   try{
    if(message.op==='select'){
@@ -41,6 +41,7 @@ export function connectOcsFrame(host,{waitForApi=waitForOcs,sessionFactory=api=>
     observer.expect(documentId,message.handles,message.layout);
     reply({id:message.id,role:'generated',status:'selected',documentId});return;
    }
+   if(message.op==='activate'&&message.role==='generated'){const documentId=await session.activateGenerated(message.key,message.base64,message.name);reply({id:message.id,role:'generated',status:documentId===null?'source-required':'opened',documentId});return;}
    const documentId=message.op==='open'&&message.role==='original'
     ?await session.openOriginal(message.base64,message.name)
     :message.op==='replace'&&message.role==='generated'

@@ -423,15 +423,15 @@
   "bridge": [
     {
       "path": "ocs-messages.mjs",
-      "sha256": "9b6fbe0c849d6f15e9f6246a12e482a2560194752c8f641dd3935986fd4a7b90"
+      "sha256": "3ebd4f7565ef5784de07d72d00df9305cc47eb634e6901068bf2639d3bf14061"
     },
     {
       "path": "ocs-bridge.mjs",
-      "sha256": "ce2421abc14474fdc47b1e6491a9d6b24e886253f3bd39bb28926897daf331b3"
+      "sha256": "71da4f8e72b9034b0096d54b7db4046d7a0a540b4a3103f1de07678ff575cbbc"
     },
     {
       "path": "ocs-selection.mjs",
-      "sha256": "d6c6b8d629c6fc2a5eb925262f6ccc86f83bf5cc81008512e59772a8a3649ee1"
+      "sha256": "9b532deae6dbe37fd16315002298852b622c0a8c9308f186a4b2e0fe1f1f5b33"
     }
   ],
   "documentRoute": {
@@ -451,5 +451,10 @@
     "remove PWA manifest link",
     "load local existing selection bridge"
   ],
-  "documentBundle": "prebuilt local Explorer Document snapshot; file hashes identify exact bytes, not an independently rebuilt upstream release"
+  "documentBundle": "prebuilt local Explorer Document snapshot; file hashes identify exact bytes, not an independently rebuilt upstream release",
+  "localBridgeChanges": [
+    "Persistent keyed generated document cache and source-free activation probes",
+    "Confirmed native document activation and guarded native tab adoption",
+    "Late selection/document events fenced by the existing observer revision"
+  ]
 }
