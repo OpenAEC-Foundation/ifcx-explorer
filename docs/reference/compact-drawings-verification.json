@@ -2674,5 +2674,71 @@
     "totalWallMs": 12323,
     "errors": [],
     "build": "Compact nine-sheet project, six source-based2D sheets, final authoring bounds fix verified byte-identical seeds; isolated production load measurement after functional suites."
+  },
+  "mainSmoke": {
+    "projectMs": 17454,
+    "timings": [
+      {
+        "name": "ground-first",
+        "sheet": "/cad/d1",
+        "ms": 8375,
+        "documentId": 2
+      },
+      {
+        "name": "first-first",
+        "sheet": "/cad/d2",
+        "ms": 7072,
+        "documentId": 3
+      },
+      {
+        "name": "roof-first",
+        "sheet": "/cad/d3",
+        "ms": 1248,
+        "documentId": 4
+      },
+      {
+        "name": "ground-cached-after-two-new-source-sheets",
+        "sheet": "/cad/d1",
+        "ms": 550,
+        "documentId": 2
+      }
+    ],
+    "roundtrips": [
+      {
+        "name": "ground",
+        "target": "/elements/933925e9ab4f574abcef2cf5c084755f",
+        "mappings": 2778,
+        "documentId": 2
+      },
+      {
+        "name": "first",
+        "target": "/elements/be4578222fff505fb17e933aa2d6d6a0",
+        "mappings": 2636,
+        "documentId": 3
+      },
+      {
+        "name": "roof",
+        "target": "/elements/875b066d845b574d8baef510a4bc94a2",
+        "mappings": 371,
+        "documentId": 4
+      }
+    ],
+    "roomSelections": [
+      {
+        "name": "ground",
+        "path": "/cad/d1/e14497"
+      },
+      {
+        "name": "first",
+        "path": "/cad/d2/e48141"
+      }
+    ],
+    "errors": [],
+    "external": [],
+    "editsSurviveCachedSwitch": true,
+    "studioBootstrapCount": 1,
+    "url": "http://127.0.0.1:5173/",
+    "codeCommit": "3ce5bbd",
+    "result": "COMPACT_MAIN_THREE_SOURCE_SHEETS_AND_EDITS_PASS"
   }
 }

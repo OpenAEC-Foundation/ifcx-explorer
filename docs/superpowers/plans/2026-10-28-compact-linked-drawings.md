@@ -33,4 +33,4 @@ Files existing sheet_curate/sheet_assemble optional profile configs; source_draw
 Files viewer/tests relevant source metadata expectations, README/docs/reference and compact verification JSON.
 - [x] Update historical/full-sheet assertions to original full seed/archive coverage; add compact-published package and source metadata tests. Maintain actual-import qualification and selection checks.
 - [x] Full Rust/Python/viewer suites and production build; actual OCS six-sheet imports and CAD↔model/room, native text/dimension edit, cached tabs. Visual review of texts at usable zoom.
-- [ ] Record bytes/timings/remaining limitations. One fresh final review and Important RED→GREEN fix pass. Commit/integrate/private push; update5173 under existing authorisation.
+- [x] Record bytes/timings/remaining limitations. One fresh final review and Important RED→GREEN fix pass. Commit/integrate/private push; update5173 under existing authorisation.
