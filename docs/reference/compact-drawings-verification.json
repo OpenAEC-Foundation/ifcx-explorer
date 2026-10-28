@@ -2790,6 +2790,59 @@
       "buildingPython": 6,
       "studioPython": 4,
       "review": "No actionable findings; native source drawing IDs/hashes and archive preservation independently checked."
+    },
+    "liveViewer": {
+      "codeCommit": "087cf1d",
+      "url": "http://127.0.0.1:5173/",
+      "result": "SIX_OCS_SHEETS_MAIN_PASS",
+      "options": [
+        {
+          "value": "/cad/d1",
+          "text": "Begane grond · BP-21 · Demo"
+        },
+        {
+          "value": "/cad/d2",
+          "text": "Eerste verdieping · BP-22 · Demo"
+        },
+        {
+          "value": "/cad/d3",
+          "text": "Dak · BP-23 · Demo"
+        },
+        {
+          "value": "/cad/d7",
+          "text": "Palenplan · PP-21 · Demo"
+        },
+        {
+          "value": "/cad/d8",
+          "text": "Constructieve plattegronden · CP-21 · Demo"
+        },
+        {
+          "value": "/cad/d9",
+          "text": "Doorsneden A–B–C · BDS-21 · Demo"
+        }
+      ],
+      "imports": [
+        {
+          "documentId": 2,
+          "sourceSha256": "3974d1006faa5cd230e3b54a15f9f7f055e5a6a6eea819a8eb779c8f771d6536",
+          "validation": {
+            "status": "valid",
+            "strictAvailable": true
+          },
+          "qualification": "actualStudioIfcxImport"
+        },
+        {
+          "documentId": 3,
+          "sourceSha256": "ea2ca5fe83d00a27884d8596fbdfd182eff08f3459fe16939b5a82b0e8d4d728",
+          "validation": {
+            "status": "valid",
+            "strictAvailable": true
+          },
+          "qualification": "actualStudioIfcxImport"
+        }
+      ],
+      "oneStudio": true,
+      "errors": []
     }
   },
   "nativeEvidencePackageSha256": "11930d370cb787bb3888becf95228f04d4648a7818ec083f12f1684efa6653c7"
