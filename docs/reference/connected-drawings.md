@@ -27,6 +27,16 @@ Alleen aantoonbare gedeelde authoring-identiteiten geven een fysieke modelkoppel
 
 PP-21 behoudt de gecontroleerde kracht-/nummerlabels van de 36 nieuwe palen en de status van 35 bestaande palen. De fictieve draagkrachtwaarden van de Pile Plan-demonstratie en de indicatieve CPT-registratie blijven expliciet testgegevens. Model, materiaal-/ruimteregister, hoeveelheden, begroting, planning en Pile Plan-invoer zijn byte voor byte gelijk aan het archief.
 
+## Vanuit een bouwdeel naar het gekoppelde gegeven
+
+**Tekening** in de selectie-inspecteur groepeert CAD-objecten per tekenblad. Bij meerdere bladen klap je de rij open en kies je het gewenste blad; bij één blad opent de knop het direct. Ook **Bladen bij selectie** in het tekenpaneel biedt deze keuze. De native import van het gekozen document bepaalt de selecteerbare objecten. De viewer markeert de gekoppelde geometrie samen in één CAD-ruimte en zoomt bij een expliciete bladkoppeling naar die selectie. Klikken op een afzonderlijk CAD-object behoudt de precieze selectie en de bestaande koppeling naar het gebouw.
+
+Een gewone hertekening van de viewer of terugkeer naar een geopend CAD-document forceert geen nieuwe zoom. De geladen Studio en geopende documenten blijven behouden. Een ontbrekende selecteerbare native koppeling geeft een melding.
+
+**Hoeveelheid** en **Kostenpost** openen de begrotingspagina waarop de bijbehorende regel staat, brengen die in beeld en geven de hoeveelheidscel respectievelijk kostenregel focus. Het fysieke bouwdeel blijft geselecteerd. Een hoeveelheid zonder kostenpost voor dat bouwdeel blijft afzonderlijk zichtbaar; een post voor een ander bouwdeel verbergt die hoeveelheid niet. De tarieven en totalen veranderen niet door deze navigatie.
+
+De [selectieverificatie](linked-selection-verification.json) registreert de native controle van dezelfde paal op PP-21 en CP-21, de begrotingsnavigatie en de drie Studio-overdrachten.
+
 ## Tekstopschoning en CAD-bewerkingen
 
 De selectie verwijdert 27 identieke, samenvallende teksten met gelijke opmaak en koppelingen. Twaalf losse annotaties zijn beperkt verplaatst om tekstbotsingen te vermijden; inhoud en modelverwijzing blijven gelijk. Verschillende gekoppelde nummers worden behouden. Zichtbare teksten in geneste blokken en maatbeelden tellen mee als obstakels; deze gedeelde definities worden niet voor één tekstverplaatsing aangepast. Alle verwijderingen/verplaatsingen staan met bronpad, oorspronkelijke plaatsing en reden in de rapporten. `demoEdit` markeert verplaatste annotaties in IFCX.

@@ -1,0 +1,254 @@
+{
+  "date": "2026-10-29",
+  "codeCommit": "7fbf366",
+  "viewer": "http://127.0.0.1:5173/",
+  "packageSha256": "c25ad88e17c9d9e53be9054f9087b933762c8c1054f5641de9a1bc023cf41a1f",
+  "packageDataChanged": false,
+  "linkedSelection": {
+    "evidence": [
+      {
+        "sheet": "/cad/d7",
+        "documentId": 2,
+        "selectedHandles": [
+          "191",
+          "19C",
+          "1A7",
+          "1E2",
+          "1E3",
+          "1E4",
+          "1E5",
+          "1E6",
+          "1E7",
+          "1E8",
+          "1EA",
+          "1EB",
+          "1EC",
+          "1ED",
+          "1EE",
+          "1EF",
+          "1F0",
+          "1F1",
+          "1F2",
+          "1F3",
+          "1F5",
+          "1F6",
+          "1F7",
+          "1F8",
+          "1F9",
+          "1FA",
+          "1FB",
+          "1FC",
+          "1FD",
+          "1FE",
+          "200",
+          "201",
+          "202",
+          "203",
+          "204",
+          "205",
+          "2DA",
+          "2DB"
+        ],
+        "camera": {
+          "distance": 2108.171142578125,
+          "fov_y": 0.4710899591445923,
+          "pitch": 1.5707963705062866,
+          "projection": "Orthographic",
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "target": [
+            39467.08984375,
+            -4889.667236328125,
+            0
+          ],
+          "yaw": 0
+        },
+        "sourceMapped": 38
+      },
+      {
+        "sheet": "/cad/d8",
+        "documentId": 3,
+        "selectedHandles": [
+          "8D1",
+          "8D2",
+          "8D3",
+          "8D5",
+          "8D6",
+          "8D7",
+          "8D8",
+          "8D9",
+          "8DA",
+          "1A68",
+          "1A6A",
+          "1A6B",
+          "1A6C",
+          "1A6D",
+          "1A6E",
+          "1A6F",
+          "1A70",
+          "1A71",
+          "1A72"
+        ],
+        "camera": {
+          "distance": 119301.515625,
+          "fov_y": 0.4710899591445923,
+          "pitch": 1.5707963705062866,
+          "projection": "Orthographic",
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "target": [
+            79054.71875,
+            -5170,
+            0
+          ],
+          "yaw": 0
+        },
+        "sourceMapped": 19
+      },
+      {
+        "sheet": "/cad/d7",
+        "documentId": 2,
+        "selectedHandles": [
+          "191",
+          "19C",
+          "1A7",
+          "1E2",
+          "1E3",
+          "1E4",
+          "1E5",
+          "1E6",
+          "1E7",
+          "1E8",
+          "1EA",
+          "1EB",
+          "1EC",
+          "1ED",
+          "1EE",
+          "1EF",
+          "1F0",
+          "1F1",
+          "1F2",
+          "1F3",
+          "1F5",
+          "1F6",
+          "1F7",
+          "1F8",
+          "1F9",
+          "1FA",
+          "1FB",
+          "1FC",
+          "1FD",
+          "1FE",
+          "200",
+          "201",
+          "202",
+          "203",
+          "204",
+          "205",
+          "2DA",
+          "2DB"
+        ],
+        "camera": {
+          "distance": 2108.171142578125,
+          "fov_y": 0.4710899591445923,
+          "pitch": 1.5707963705062866,
+          "projection": "Orthographic",
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "target": [
+            39467.08984375,
+            -4889.667236328125,
+            0
+          ],
+          "yaw": 0
+        },
+        "sourceMapped": 38
+      }
+    ],
+    "errors": [],
+    "cost": "/estimates/0b6a8202a695544eb8c93fe7f34d805f",
+    "quantity": "/quantities/0b6a8202a695544eb8c93fe7f34d805f",
+    "retainedStudio": true
+  },
+  "quantityCases": {
+    "requestedCellFocusedAndVisible": true,
+    "requestedCostRowFocusedAndVisible": true,
+    "selectedOnlyFilter": true,
+    "sharedQuantityWithoutOwnCostVisible": true,
+    "originalFaultReproduced": true,
+    "sharedQuantityReviewFaultReproducedAndFixed": true
+  },
+  "studioReadbacks": {
+    "planner": {
+      "tasks": 22,
+      "dependencies": 5,
+      "physicalReferences": 2703,
+      "roundtrip": true,
+      "banner": "IFCX · 22 IFCX activiteiten geladen · Illustratieve planning; bronvensters handmatig vastgezet, einddatum exclusief."
+    },
+    "calc": {
+      "rows": 2703,
+      "total": 397443.1200000017,
+      "roundtrip": true,
+      "banner": "IFCX · 2703 posten · € 397.443,12 · Voorbeeldbegroting met fictieve tarieven; uitsluitend directe kosten."
+    },
+    "pile": {
+      "loads": 36,
+      "cpts": 6,
+      "capacities": 108,
+      "chosenValid": 36,
+      "maxUC": 0.8235294117647058,
+      "minUC": 0.35422928295405753,
+      "roundtrip": true,
+      "banner": "IFCX · 36 belastingen · 6 sonderingen · TEST draagkracht · TESTPROJECT: draagkracht fictief; sonderingsplaatsing indicatief. Geen funderingsadvies."
+    }
+  },
+  "localStudioEndpoints": {
+    "planner": "http://127.0.0.1:5177/",
+    "pile": "http://127.0.0.1:5176/",
+    "calc": "http://127.0.0.1:5185/",
+    "note": "Calc local override only; the other user session on 5175 is preserved. Receiver origin remains exactly http://127.0.0.1:5173."
+  },
+  "review": {
+    "critical": 0,
+    "important": 1,
+    "importantResolution": "Selected-object quantity visibility was inconsistent when only another object had a cost using that quantity. Reproduced failing browser case, scoped visibility to selected-object costs, passed same browser case with and without selected-only filter.",
+    "minor": 0,
+    "unresolved": 0
+  },
+  "checks": {
+    "typescript": "passed",
+    "productionBuild": "passed; existing Vite chunk-size advisory",
+    "python": {
+      "drawing": 27,
+      "building": 6,
+      "studio": 4
+    },
+    "nativeBrowser": "LINKED_SELECTION_NATIVE_PASS",
+    "sharedQuantityBrowser": "SHARED_QUANTITY_BROWSER_PASS",
+    "studioReadbacks": "PASS all three native app readbacks",
+    "viewerTests": {
+      "passed": 84,
+      "failed": 0,
+      "scope": "Full suite on active main viewer"
+    },
+    "rustTests": {
+      "passed": 40,
+      "failed": 0,
+      "scope": "cargo test --offline --release --workspace -- --test-threads=1, including doc-tests"
+    },
+    "totalTests": 161
+  }
+}
