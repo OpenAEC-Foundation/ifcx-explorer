@@ -85,6 +85,14 @@ export function createStudioFrame(
       resolveReady(m.summary);
       send("theme", "theme", { theme: studioTheme(currentTheme) });
     }
+    if (m.type === "selected" && typeof m.summary === "string") {
+      const p = pending.get(m.id);
+      if (p) {
+        clearTimeout(p.timer);
+        pending.delete(m.id);
+        p.resolve(m.summary);
+      }
+    }
     if (m.type === "error") {
       const error = Error(String(m.message));
       if (!loaded) {
@@ -122,6 +130,19 @@ export function createStudioFrame(
       currentTheme = theme;
       if (loaded && !closed)
         send("theme", "theme", { theme: studioTheme(theme) });
+    },
+    async select(selection) {
+      await ready;
+      if (closed) throw Error("Studio gesloten");
+      return new Promise<string>((resolve, reject) => {
+        const id = String(++serial),
+          timer = setTimeout(() => {
+            pending.delete(id);
+            reject(Error("Studio selectie verlopen"));
+          }, 15000);
+        pending.set(id, { resolve, reject, timer });
+        send("select", id, { selection });
+      });
     },
     async exportFile() {
       await ready;
@@ -198,6 +219,11 @@ function createCalc(
   void ready.catch(() => {});
   return {
     ready,
+    async select(selection) {
+      await ready;
+      if (closed) throw Error("Studio gesloten");
+      return instance.selectItems(selection);
+    },
     async exportFile() {
       await ready;
       if (closed) throw Error("Studio gesloten");

@@ -10,3 +10,62 @@ index fc3273f..993f7ac 100644
      const stored = localStorage.getItem("ocs-start-sidebar-open");
      return stored === null ? true : stored === "true";
    });
+diff --git a/src/lib/frame.ts b/src/lib/frame.ts
+index 6cdd86b..690fa30 100644
+--- a/src/lib/frame.ts
++++ b/src/lib/frame.ts
+@@ -1,6 +1,7 @@
+ // Each document runs this entry in its own JavaScript realm.
+ import { mount, useOpenCalcStore, openImportResult } from './index';
+ import type { MountedOpenCalcStudio } from './index';
++import {getColumnsForView} from '../components/grid/gridConstants';
+ const protocol = 'open-calc-studio/v1';
+ let channel = '';
+ let parentOrigin = '';
+@@ -37,6 +38,26 @@ window.addEventListener('message', async (event) => {
+       const result = await importBudget(message.payload.data, message.payload.fileName);
+       openImportResult(result, message.payload.fileName);
+       send('reply', null, message.id);
++    } else if (message.type === 'select' && instance) {
++      const selection=message.payload;
++      if(!selection || !Array.isArray(selection.ids) || selection.ids.length!==1 || typeof selection.ids[0]!=="string" || selection.ids[0].length>1024 || ![undefined,"quantity","description"].includes(selection.column))throw Error('Invalid Calc selection');
++      const state=useOpenCalcStore.getState(), id=selection.ids[0];
++      const item=state.items.find(n=>n.id===id);
++      if(!item)throw Error('Linked budget item no longer exists');
++      const ancestors=new Set<string>();let parent=item.parentId;
++      while(parent && !ancestors.has(parent)){ancestors.add(parent);parent=state.items.find(n=>n.id===parent)?.parentId;}
++      useOpenCalcStore.setState({items:state.items.map(n=>ancestors.has(n.id)&&n.isCollapsed?{...n,isCollapsed:false}:n)});
++      state.setActiveContentTab('grid');
++      state.setGridView('st');
++      const column=selection.column ?? 'description';
++      state.setColumnHidden('st',column,false);
++      const row=useOpenCalcStore.getState().getGridRows().findIndex(n=>n.id===id);
++      if(row<0)throw Error('Linked budget item is hidden');
++      state.setActiveCell(row,getColumnsForView('st',!!state.schedule.branchesEnabled).findIndex(c=>c.key===column),id);
++      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
++      const cell=document.querySelector<HTMLElement>(`[data-row-index="${row}"] .grid-cell.active`);
++      cell?.scrollIntoView({block:'nearest',inline:'nearest'});
++      send('reply',item.description,message.id);
+     } else if (message.type === 'export' && instance) {
+       send('reply', instance.getProjectJson(), message.id);
+     }
+diff --git a/src/lib/isolated.ts b/src/lib/isolated.ts
+index f80f9e0..d5c5187 100644
+--- a/src/lib/isolated.ts
++++ b/src/lib/isolated.ts
+@@ -21,6 +21,7 @@ export interface IsolatedStudio {
+   readonly ready: Promise<void>;
+   update(props: IsolatedProps): Promise<void>;
+   getProjectJson(): Promise<string>;
++  selectItems(selection:{ids:string[];column?:"quantity"|"description"}):Promise<string>;
+   importBudget(data: ArrayBuffer, fileName: string): Promise<void>;
+   unmount(): void;
+ }
+@@ -91,6 +92,7 @@ export function mountIsolated(host: HTMLElement, options: IsolatedOptions): Isol
+     iframe, ready,
+     update: (next) => request<void>('update', next),
+     getProjectJson: () => request<string>('export'),
++    selectItems: selection => request<string>('select',selection),
+     importBudget: (data, fileName) => request<void>('import', { data, fileName }),
+     unmount() {
+       if (disposed) return;

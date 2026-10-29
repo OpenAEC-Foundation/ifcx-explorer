@@ -1,6 +1,6 @@
 import { ProjectLoader } from "./project-loader";
 import { studioFile, type Studio } from "./studios/adapters";
-import { openStudio, downloadStudio } from "./studios/opener";
+import { downloadStudio } from "./studios/opener";
 import "./style.css";
 import "./blueprint.css";
 import "./building.css";
@@ -9,6 +9,7 @@ import { themes, readTheme, saveTheme, type ThemeName } from "./theme";
 import { Scene } from "./scene";
 import { CadPanel } from "./cad-panel";
 import { StudioPanels } from "./studios/panel";
+import { studioSelection, type StudioDestination } from "./studios/selection";
 import {
   physicalObjects,
   relatedObjects,
@@ -70,22 +71,25 @@ let project: Project | undefined,
   loadSerial = 0;
 let revealCost: ReturnType<typeof costLinkTarget>;
 let focusCad = false;
-const studioStatus: Partial<Record<Studio, { text: string; error: boolean }>> =
-  {};
-let cancelStudio: (() => void) | undefined;
+let studioIntent: StudioDestination | undefined;
 const studioReference: Record<Studio, boolean> = {
   calc: false,
   planner: false,
   pile: false,
 };
 function studioToolbar(app: Studio): string {
-  const name = {
-    planner: "Open Planner Studio",
-    calc: "Open Calc Studio",
-    pile: "Open Pile Plan Studio",
-  }[app];
-  const status = studioStatus[app];
-  return `<div class="studio-launch"><button data-studio-view="studio" class="oa-button" aria-pressed="${!studioReference[app]}">Studio</button><button data-studio-view="reference" aria-pressed="${studioReference[app]}">Gekoppelde referentiegegevens</button><button id="studio-open" class="oa-button oa-button--primary" data-studio="${app}">Openen in ${name} ↗</button><button id="studio-download" data-studio="${app}">Projectbestand downloaden</button><span id="studio-status" role="status" class="${status?.error ? "warning" : "small muted"}">${esc(status?.text ?? "Losse webversie · nieuw tabblad")}</span></div>${app === "pile" ? '<p class="warning">TESTPROJECT · 36 bronbelastingen; draagkracht fictief, sonderingsplaatsing indicatief. Paalkopniveau −2 m NAP en kosten aangenomen. Geen funderingsadvies.</p>' : ""}`;
+  return `<div class="studio-launch"><button data-studio-view="studio" class="oa-button" aria-pressed="${!studioReference[app]}">Studio</button><button data-studio-view="reference" aria-pressed="${studioReference[app]}">Gekoppelde referentiegegevens</button><button id="studio-download" data-studio="${app}">Projectbestand downloaden</button><span id="studio-status" role="status" class="small muted"></span></div>${app === "pile" ? '<p class="warning">TESTPROJECT · 36 bronbelastingen; draagkracht fictief, sonderingsplaatsing indicatief. Paalkopniveau −2 m NAP en kosten aangenomen. Geen funderingsadvies.</p>' : ""}`;
+}
+function openLinkedStudio(relation: string) {
+  if (!project) return;
+  const target = studioSelection(project, selected, relation);
+  if (!target) return;
+  studioReference[target.app] = false;
+  studioIntent = target;
+  tab = { calc: "cost", planner: "planning", pile: "foundation" }[target.app];
+  if (relation === "quantifies" || relation === "costs")
+    detail = costLinkTarget(project, selected, relation)?.detail ?? selected;
+  render();
 }
 let activeLoader: ProjectLoader | undefined;
 let pendingLoader: ProjectLoader | undefined;
@@ -245,23 +249,7 @@ function openDrawing(target: string) {
   focusCad = true;
   render();
 }
-function openCost(relation: "quantifies" | "costs") {
-  studioReference.calc = true;
-  if (!project) return;
-  const target = costLinkTarget(project, selected, relation);
-  if (!target) return;
-  detail = target.detail;
-  const rows = costItems(project).filter(
-    (n) => !selectedCosts || physicalTarget(project!, n.path) === selected,
-  );
-  costPage = Math.max(
-    0,
-    Math.floor(rows.findIndex((n) => n.path === target.row) / 80),
-  );
-  revealCost = target;
-  tab = "cost";
-  render();
-}
+
 function render(skipCad = false) {
   if (!project) return;
   renderTree();
@@ -316,11 +304,11 @@ function render(skipCad = false) {
             return `<details class="connection-choices"><summary><span>${name}</span><b>${targets.length}</b><span>⌄</span></summary><div>${drawingChoices()}</div></details>`;
           return `<button data-drawing-sheet="${esc(targets[0]?.sheet ?? "")}" ${targets.length ? "" : "disabled"}><span>${name}</span><b>${targets.length}</b><span>↗</span></button>`;
         }
-        return `<button data-domain="${t}" ${r === "quantifies" || r === "costs" ? `data-cost-relation="${r}" ${count ? "" : "disabled"}` : ""}><span>${name}</span><b>${count}</b><span>↗</span></button>`;
+        return `<button data-domain="${t}" ${["quantifies", "costs", "schedules"].includes(r) ? `data-studio-relation="${r}" ${count ? "" : "disabled"}` : ""}><span>${name}</span><b>${count}</b><span>↗</span></button>`;
       })
       .join(
         "",
-      )}</div><h3>Herkomst</h3><p class="small muted">${esc(a["openaec::provenance"]?.note)}</p>${a["openaec::provenance"]?.source ? `<button data-select="${esc(a["openaec::provenance"].source)}" data-domain="data">Bronregistratie ↗</button>` : ""}${d.path !== n.path ? `<div class="detail"><h3>${esc(label(d))}</h3><code class="path">${esc(d.path)}</code><pre>${esc(jsonSummary(d))}</pre></div>` : ""}`;
+      )}${studioSelection(project!, selected, "pile") ? '<button data-studio-relation="pile"><span>Paal in Pile Plan</span><b>1</b><span>↗</span></button>' : ""}</div><h3>Herkomst</h3><p class="small muted">${esc(a["openaec::provenance"]?.note)}</p>${a["openaec::provenance"]?.source ? `<button data-select="${esc(a["openaec::provenance"].source)}" data-domain="data">Bronregistratie ↗</button>` : ""}${d.path !== n.path ? `<div class="detail"><h3>${esc(label(d))}</h3><code class="path">${esc(d.path)}</code><pre>${esc(jsonSummary(d))}</pre></div>` : ""}`;
   el("stats").innerHTML =
     `<div><strong>${physicalObjects(project).length}</strong> bouwdelen</div><div><strong>${project.documents.length}</strong> IFCX-documenten</div><div><strong>${project.links.length}</strong> relaties</div>`;
   document
@@ -608,9 +596,12 @@ function renderDomain(skipCad = false) {
   el("domain-content").innerHTML =
     (studio ? studioToolbar(studio) : "") +
     (studio && !studioReference[studio] ? "" : html);
-  if (studio && !studioReference[studio])
-    void studioPanels.show(studio, project);
-  else studioPanels.hide();
+  if (studio && !studioReference[studio]) {
+    const selection =
+      studioIntent?.app === studio ? studioIntent.selection : undefined;
+    studioIntent = undefined;
+    void studioPanels.show(studio, project, selection);
+  } else studioPanels.hide();
   document.querySelectorAll<HTMLButtonElement>("[data-studio-view]").forEach(
     (button) =>
       (button.onclick = () => {
@@ -620,34 +611,15 @@ function renderDomain(skipCad = false) {
         }
       }),
   );
-  const launch = el<HTMLButtonElement>("studio-open"),
-    download = el<HTMLButtonElement>("studio-download");
-  if (studio && launch && download) {
-    const report = (text: string, error = false) => {
-      studioStatus[studio] = { text, error };
-      const status = el("studio-status");
-      if (status && el("studio-open")?.dataset.studio === studio) {
-        status.textContent = text;
-        status.className = error ? "warning" : "small muted";
-      }
-    };
+  const download = el<HTMLButtonElement>("studio-download");
+  if (studio && download)
     download.onclick = () => {
       try {
         downloadStudio(studioFile(studio, project!));
       } catch (e) {
-        report(String(e), true);
+        el("studio-status").textContent = String(e);
       }
     };
-    launch.onclick = () => {
-      try {
-        const file = studioFile(studio, project!);
-        cancelStudio?.();
-        cancelStudio = openStudio(studio, file, report);
-      } catch (e) {
-        report(String(e), true);
-      }
-    };
-  }
   if (tab === "cost" && revealCost) {
     const target = revealCost;
     revealCost = undefined;
@@ -714,22 +686,20 @@ function renderDomain(skipCad = false) {
 }
 document.addEventListener("click", (event) => {
   const b = (event.target as Element).closest<HTMLElement>(
-    "[data-select],[data-domain],[data-tab],[data-tree-page],[data-cost-page],[data-drawing-sheet]",
+    "[data-studio-relation],[data-select],[data-domain],[data-tab],[data-tree-page],[data-cost-page],[data-drawing-sheet]",
   );
   if (!b) return;
   if (b.dataset.drawingSheet) {
     openDrawing(b.dataset.drawingSheet);
     return;
   }
-  if (b.dataset.costRelation) {
-    openCost(b.dataset.costRelation as "quantifies" | "costs");
+  if (b.dataset.studioRelation) {
+    openLinkedStudio(b.dataset.studioRelation);
     return;
   }
   if (b.dataset.select) select(b.dataset.select);
   if (b.dataset.domain || b.dataset.tab) {
     tab = b.dataset.domain ?? b.dataset.tab!;
-    if (b.closest(".connections") && tab === "planning")
-      studioReference.planner = true;
     render();
   }
   if (b.dataset.treePage) {
@@ -901,7 +871,6 @@ async function load(
   }
 }
 async function loadReference() {
-  cancelStudio?.();
   const serial = ++loadSerial;
   pendingLoader?.close();
   pendingLoader = undefined;
@@ -925,7 +894,6 @@ el<HTMLInputElement>("file").onchange = async () => {
     notice("Pakket niet geladen: maximaal 64 MB.", true);
     return;
   }
-  cancelStudio?.();
   const serial = ++loadSerial;
   pendingLoader?.close();
   pendingLoader = undefined;

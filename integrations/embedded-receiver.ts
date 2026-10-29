@@ -22,6 +22,10 @@ export function connectEmbedded(
     load(file: EmbeddedFile, guard: EmbeddedGuard): Promise<string>;
     exportFile(): Promise<string>;
     setTheme?(theme: string): void;
+    select?(selection: {
+      ids: string[];
+      column?: "quantity" | "description";
+    }): Promise<string>;
   },
 ) {
   const config = embeddedConfig(host);
@@ -87,6 +91,29 @@ export function connectEmbedded(
         send({ type: "loaded", id: m.id, summary });
       } else if (m.type === "theme") {
         if (["light", "dark"].includes(m.theme)) handlers.setTheme?.(m.theme);
+      } else if (m.type === "select") {
+        if (state !== "loaded" || !handlers.select)
+          throw Error("Native selection is unavailable");
+        const s = m.selection;
+        if (
+          !s ||
+          !Array.isArray(s.ids) ||
+          !s.ids.length ||
+          s.ids.length > 128 ||
+          s.ids.some(
+            (id: unknown) =>
+              typeof id !== "string" || !id.length || id.length > 1024,
+          ) ||
+          (s.column !== undefined &&
+            !["quantity", "description"].includes(s.column))
+        )
+          throw Error("Invalid native selection");
+        const summary = await handlers.select({
+          ids: [...new Set<string>(s.ids)],
+          ...(s.column ? { column: s.column } : {}),
+        });
+        guard.assertActive();
+        send({ type: "selected", id: m.id, summary });
       } else if (m.type === "export") {
         if (state !== "loaded")
           throw Error("Native Studio document is not loaded");

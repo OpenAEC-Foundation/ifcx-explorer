@@ -2,9 +2,11 @@
 
 Begroting, Planning en Fundering openen respectievelijk Calc, Planner en Pile Plan als echte applicatiepanelen. Elke Studio start bij het eerste gebruik en blijft daarna bestaan bij domeinwissels. **Vergroten** biedt ruimte voor het volledige lint, tabellen en native dialoogvensters. **Studiobestand opslaan** exporteert het actuele native document, inclusief sessiebewerkingen. Het IFCX-pakket wordt niet automatisch aangepast.
 
-**Gekoppelde referentiegegevens** toont de bestaande hoeveelheden, kostenregels, werkpakketten en sonderingen. Selectiegerichte hoeveelheid-/kostenknoppen openen deze weergave en brengen de juiste regel in beeld. De ingebouwde Studio blijft ondertussen bewaard. Automatische selectie in beide richtingen tussen alle drie native Studio-interfaces en het gebouw is een volgende uitbreiding; de IFCX-verwijzingen blijven in de native gegevens behouden. Open CAD Studio houdt zijn bestaande eigen selectiebrug.
+De knoppen **Hoeveelheid**, **Kostenpost** en **Activiteiten** bij een geselecteerd bouwdeel openen nu de juiste ingebouwde Studio en selecteren de gekoppelde begrotingsregel of activiteit. Hoeveelheid activeert de hoeveelheidcel; Kostenpost de omschrijving van dezelfde post. Een nieuwe paal heeft ook **Paal in Pile Plan**, met selectie van het PP-21-belastingspunt. De Studio brengt de selectie in beeld en houdt bestaande bewerkingen vast. Ontbreekt een gegeven na een native bewerking, dan verschijnt een melding in plaats van een andere regel te kiezen.
 
-Een geaccepteerd vervangend IFCX-project sluit de oude native sessies; een afgewezen pakket laat ze intact. Download het actuele Studiobestand om bewerkingen buiten de sessie te bewaren. Laadfouten tonen een knop om opnieuw te proberen. De oorspronkelijke native download en losse webappknop blijven beschikbaar.
+**Gekoppelde referentiegegevens** blijft de tweede weergave voor hoeveelheden, kostenregels, werkpakketten en sonderingen. Er is geen externe Studio-openknop meer. De selectiebrug werkt van gebouwkoppeling naar Studio; terugselectie vanuit deze drie Studio’s is nog geen onderdeel hiervan. Open CAD Studio houdt zijn bestaande selectiebrug.
+
+Een geaccepteerd vervangend IFCX-project sluit de oude native sessies; een afgewezen pakket laat ze intact. Download het actuele Studiobestand om bewerkingen buiten de sessie te bewaren. Laadfouten tonen een knop om opnieuw te proberen. De oorspronkelijke native download blijft beschikbaar naast de export van de bewerkte Studio-sessie.
 
 ## Native toepassingen
 
@@ -27,3 +29,5 @@ Calc verklaart MIT in zijn pakketmetadata, maar de vastgezette bron bevat geen L
 De browsercontrole gebruikt echte native imports, UI-bewerkingen en exports vanuit de statische productiebuild; geen ontwikkelmodule of vervangen Studio. Verwachte begininhoud: 2.703 begrotingsposten / EUR 397.443,12; 22 activiteiten / 5 afhankelijkheden / 2.703 bouwdeelverwijzingen; 36 belastingen / 6 CPT's / 108 draagkrachten / 36 gekozen configuraties. Controleer daarnaast het behoud van een echte bewerking en dezelfde iframe-instantie na tabwissels, en het verschil tussen afgewezen en geaccepteerde pakketvervanging.
 
 De uitgevoerde controles staan in [het verificatieregister](embedded-studios-verification.json). Herhalen: start de productiepreview en voer `integrations/verify-embedded-studios.mjs` uit met `PLAYWRIGHT_MODULE`, `STUDIO_BROWSER`, `IFCX_VIEWER_URL` en eventueel `STUDIO_TEST_OUTPUT`. De standaard testuitvoer staat onder het genegeerde `.studio-dev/embedded-verification/`.
+
+De selectie-uitbreiding is apart vastgelegd in [het selectieverificatieregister](native-linked-selection-verification.json), inclusief native begrotingstakken en terugkeren uit Planners IFC-weergave.

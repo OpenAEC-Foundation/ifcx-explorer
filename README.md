@@ -10,7 +10,7 @@ Dit is de zelfstandige private referentie-uitwerking van OpenAEC. De Rust-parser
 
 Deze repository beheert `ifcx-project` (het experimentele pakketprofiel), `ifcx-reference` (de generator), de kleine WASM-pakketbrug en de viewer. Algemene verbeteringen aan parsing, documentmodel en kernvalidatie horen in ifcx-rs; referentiegegevens, projectdomeinen en appkoppelingen horen hier. De meegeleverde codec/CAD-afhankelijkheden houden hun eigen herkomst en licenties; zie THIRD_PARTY_NOTICES.md.
 
-Begroting, Planning en Fundering openen nu ook echte ingebouwde Calc-, Planner- en Pile Plan-panelen met native geconverteerde projecten. De panelen laden bij eerste gebruik en behouden documenten en bewerkingen bij tabwissels. Zie [ingebouwde Studio’s](docs/reference/embedded-studios.md) en [losse webapps en testaannamen](integrations/README.md).
+Begroting, Planning en Fundering openen nu ook echte ingebouwde Calc-, Planner- en Pile Plan-panelen met native geconverteerde projecten. De panelen laden bij eerste gebruik en behouden documenten en bewerkingen bij tabwissels. Verbonden hoeveelheden, kostenposten, activiteiten en nieuwe palen selecteren nu het bijbehorende native gegeven in het paneel. Zie [ingebouwde Studio’s](docs/reference/embedded-studios.md) en [losse webapps en testaannamen](integrations/README.md).
 
 ## Bekijken
 

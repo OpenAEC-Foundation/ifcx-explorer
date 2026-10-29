@@ -34,7 +34,11 @@ export class StudioPanels {
   theme(theme: string) {
     this.workspace.theme(theme);
   }
-  async show(app: Studio, project: Project) {
+  async show(
+    app: Studio,
+    project: Project,
+    selection?: import("./selection").StudioSelection,
+  ) {
     if (this.project !== project) {
       this.reset();
       this.project = project;
@@ -52,6 +56,10 @@ export class StudioPanels {
     }
     const status = pane.querySelector<HTMLElement>(".embedded-status")!,
       retry = pane.querySelector<HTMLButtonElement>("[data-embedded-retry]")!;
+    if (selection) {
+      status.textContent = "Selectie laden…";
+      delete pane.dataset.selection;
+    }
     let session: StudioSession | undefined;
     try {
       const file = this.files.get(app) ?? studioFile(app, project);
@@ -82,13 +90,25 @@ export class StudioPanels {
       retry.onclick = () => {
         if (session) this.workspace.forget(app, session);
         pane!.querySelector(".studio-stage")!.replaceChildren();
-        void this.show(app, project);
+        void this.show(app, project, selection);
       };
       const summary = await session.ready;
       if (serial !== this.serial) return;
       status.textContent = `Project geladen · ${summary}`;
       pane.dataset.loaded = "true";
       retry.hidden = true;
+      if (selection) {
+        try {
+          const selected = await session.select(selection);
+          if (serial !== this.serial) return;
+          status.textContent = `Geselecteerd · ${selected}`;
+          pane.dataset.selection = JSON.stringify(selection);
+          pane.scrollIntoView({ block: "nearest" });
+        } catch (e) {
+          if (serial === this.serial)
+            status.textContent = `Selectie niet beschikbaar: ${String(e)}`;
+        }
+      }
     } catch (e) {
       if (serial !== this.serial) return;
       status.textContent = `Openen mislukt: ${String(e)}`;

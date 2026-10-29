@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import api from "../../integrations/embedded-receiver";
 const token = "2d997d9c-f6b8-4c44-b420-68330409bd61";
-function fixture(load?: any) {
+function fixture(load?: any, select?: any) {
   const parent = {},
     sent: any[] = [];
   let receive: any,
@@ -24,6 +24,7 @@ function fixture(load?: any) {
       return "22 activities";
     },
     exportFile: async () => "native edited IFC",
+    select,
   });
   const message = (type: string, extra: any = {}, event: any = {}) =>
     receive({
@@ -79,4 +80,48 @@ test("malformed payload and export before import fail without loading a sample",
   assert.equal(f.loads(), 0);
   assert.equal(f.sent.at(-1).type, "error");
   f.bridge.close();
+});
+
+test("selection is authenticated, bounded and acknowledged only after native load", async () => {
+  const calls: any[] = [];
+  const f = fixture(undefined, async (s: any) => {
+    calls.push(s);
+    return "selected task";
+  });
+  await f.message("select", { selection: { ids: ["/task"] } });
+  assert.equal(f.sent.at(-1).type, "error");
+  await f.message("init");
+  for (const ids of [[], [23], Array(129).fill("/task")]) {
+    await f.message("select", { selection: { ids } });
+    assert.equal(f.sent.at(-1).type, "error");
+  }
+  await f.message(
+    "select",
+    { selection: { ids: ["/task"] } },
+    { origin: "https://other.test" },
+  );
+  assert.equal(calls.length, 0);
+  await f.message("select", { selection: { ids: ["/task"] } });
+  assert.equal(calls.length, 1);
+  assert.equal(f.sent.at(-1).type, "selected");
+  assert.equal(f.sent.at(-1).summary, "selected task");
+  f.bridge.close();
+});
+
+test("disposed selection cannot acknowledge into a replaced project", async () => {
+  let release: any;
+  const f = fixture(
+    undefined,
+    async () =>
+      new Promise<string>((resolve) => {
+        release = resolve;
+      }),
+  );
+  await f.message("init");
+  const pending = f.message("select", { selection: { ids: ["/task"] } });
+  await Promise.resolve();
+  await f.message("dispose");
+  release("late selection");
+  await pending;
+  assert.equal(f.sent.filter((m) => m.type === "selected").length, 0);
 });

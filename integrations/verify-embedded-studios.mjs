@@ -29,6 +29,12 @@ try {
     console.log("PAGE_ERROR", String(e));
   });
   page.on("request", (r) => requests.push(r.url()));
+  await page.addInitScript(() => {
+    window.addEventListener("message", (event) => {
+      if (event.data?.protocol === "open-calc-studio/v1")
+        window.__calcChannel = event.data.channel;
+    });
+  });
   await page.goto(url);
   await page.waitForFunction(
     () =>
@@ -39,7 +45,7 @@ try {
     { timeout: 180000 },
   );
   assert.equal(
-    requests.some((u) => u.startsWith(new URL("studios/",url).href)),
+    requests.some((u) => u.startsWith(new URL("studios/", url).href)),
     false,
     "Studios must remain lazy",
   );
@@ -221,23 +227,133 @@ try {
       '#domain-content [data-select="/elements/0b6a8202a695544eb8c93fe7f34d805f"]',
     )
     .click();
-  await page.locator('.connections [data-cost-relation="quantifies"]').click();
-  const quantity = page.locator(
-    '[data-quantity-path="/quantities/0b6a8202a695544eb8c93fe7f34d805f"]',
-  );
-  assert.equal(
-    await quantity.evaluate((e) => e === document.activeElement),
-    true,
-  );
-  await page.locator('[data-studio-view="studio"]').click();
-  const retainedCalc = await page
-    .locator('iframe[data-studio="calc"]')
-    .elementHandle()
-    .then((e) => e.contentFrame());
-  assert.equal(
-    await retainedCalc.evaluate(() => window.__retained),
-    "retained",
-  );
+  assert.equal(await page.locator("#studio-open").count(), 0);
+  // Native user-imported branch-enabled budget: column indices must follow the rendered grid.
+  const branchBudget = structuredClone(calc);
+  branchBudget.schedule.branchesEnabled = true;
+  branchBudget.schedule.activeBranchId = null;
+  await page.evaluate(async (data) => {
+    const frame = document.querySelector('iframe[data-studio="calc"]');
+    await new Promise((resolve, reject) => {
+      const id = 9001,
+        timer = setTimeout(
+          () => reject(Error("Native budget import timed out")),
+          30000,
+        );
+      function reply(e) {
+        if (
+          e.source === frame.contentWindow &&
+          e.data?.id === id &&
+          e.data?.type === "reply"
+        ) {
+          clearTimeout(timer);
+          window.removeEventListener("message", reply);
+          e.data.error ? reject(Error(e.data.error)) : resolve(null);
+        }
+      }
+      window.addEventListener("message", reply);
+      frame.contentWindow.postMessage(
+        {
+          protocol: "open-calc-studio/v1",
+          channel: window.__calcChannel,
+          type: "import",
+          id,
+          payload: {
+            data: new TextEncoder().encode(JSON.stringify(data)).buffer,
+            fileName: "branches.ifcCalc",
+          },
+        },
+        location.origin,
+      );
+    });
+  }, branchBudget);
+  const plannerFrame = await (
+    await page.locator('iframe[data-studio="planner"]').elementHandle()
+  ).contentFrame();
+  await page.locator('[data-tab="planning"]').click();
+  await plannerFrame.getByText("IFC", { exact: true }).first().click();
+  // A model link must restore task workspace even when native IFC workspace was active.
+  const costId = "/estimates/0b6a8202a695544eb8c93fe7f34d805f";
+  const selectionFailures = [];
+  for (const [relation, app] of [
+    ["quantifies", "calc"],
+    ["costs", "calc"],
+    ["schedules", "planner"],
+    ["pile", "pile"],
+  ]) {
+    await page
+      .locator(`.connections [data-studio-relation="${relation}"]`)
+      .click();
+    await page.waitForFunction(
+      (app) =>
+        document
+          .querySelector(`[data-studio-pane="${app}"] .embedded-status`)
+          ?.textContent?.startsWith("Geselecteerd"),
+      app,
+      { timeout: 120000 },
+    );
+    const pane = page.locator(`[data-studio-pane="${app}"]`);
+    const frame = await (
+      await pane.locator("iframe").elementHandle()
+    ).contentFrame();
+    assert.equal(await frame.evaluate(() => window.__retained), "retained");
+    await pane.locator("[data-embedded-expand]").click();
+    if (app === "calc") {
+      const row = calc.items.find((n) => n.id === costId);
+      await frame.waitForFunction(
+        (description) => {
+          const active = document.querySelector(".grid-cell.active");
+          const rect = active?.getBoundingClientRect();
+          return (
+            active
+              ?.closest("[data-row-index]")
+              ?.textContent.includes(description) &&
+            rect.top >= 0 &&
+            rect.bottom <= innerHeight
+          );
+        },
+        row.description,
+        { timeout: 20000 },
+      );
+      const description = await frame
+        .locator(".grid-cell.active")
+        .evaluate((e) => e.classList.contains("col-description"));
+      if (description !== (relation === "costs"))
+        selectionFailures.push(`${relation}: wrong active Calc column`);
+    } else if (app === "planner") {
+      await frame
+        .waitForFunction(
+          () =>
+            document.querySelector(
+              '[data-grid-row-key="/planning/work-8"][data-grid-active="true"]',
+            ) ||
+            document.querySelector(
+              '[data-grid-row-key="/planning/work-8"][data-grid-selected="true"]',
+            ),
+          {},
+          { timeout: 20000 },
+        )
+        .catch(() =>
+          selectionFailures.push("Planner task workspace not revealed"),
+        );
+    } else {
+      await frame.waitForFunction(
+        () =>
+          document
+            .querySelector('[data-map-marker-key="load-point:10"]')
+            ?.className.includes("selected"),
+        {},
+        { timeout: 20000 },
+      );
+    }
+    fs.writeFileSync(
+      out + `/${relation}-selection.txt`,
+      await frame.locator("body").innerText(),
+    );
+    await page.screenshot({ path: out + `/${relation}-selection.png` });
+    await pane.locator("[data-embedded-expand]").click();
+  }
+  assert.deepEqual(selectionFailures, []);
   await page.locator("#file").setInputFiles({
     name: "invalid.ifcx.zip",
     mimeType: "application/zip",

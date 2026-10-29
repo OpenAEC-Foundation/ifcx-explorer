@@ -1,0 +1,72 @@
+{
+  "date": "2026-10-29",
+  "baseCommit": "eb6525c524cdccce8f51405183e300fc601fe465",
+  "viewerTests": {
+    "passed": 95,
+    "failed": 0
+  },
+  "pythonCurationTests": {
+    "passed": 6,
+    "failed": 0
+  },
+  "productionBuild": true,
+  "productionBrowser": {
+    "url": "http://127.0.0.1:5180/",
+    "errors": [],
+    "external": []
+  },
+  "selections": {
+    "physicalElement": "/elements/0b6a8202a695544eb8c93fe7f34d805f",
+    "calcCost": "/estimates/0b6a8202a695544eb8c93fe7f34d805f",
+    "quantityActiveColumn": "quantity",
+    "costActiveColumn": "description",
+    "plannerTask": "/planning/work-8",
+    "pileLoadNumber": 10,
+    "nativeSelectionsVisible": true,
+    "branchEnabledBudgetVerified": true,
+    "plannerReturnFromIfcWorkspaceVerified": true
+  },
+  "retainedChecks": [
+    "native UI edits and exports in all three Studios",
+    "same iframe across domain switches",
+    "invalid ZIP preserves sessions",
+    "accepted replacement resets sessions",
+    "Open CAD Studio still loads"
+  ],
+  "review": {
+    "critical": 0,
+    "important": 2,
+    "fixed": [
+      "Calc derives column index with native branch-enabled flag",
+      "Planner activates task workspace before following activity link"
+    ],
+    "browserRedThenGreen": true
+  },
+  "referencePackageUnchanged": true,
+  "referencePackageSha256": "c25ad88e17c9d9e53be9054f9087b933762c8c1054f5641de9a1bc023cf41a1f",
+  "nativeBuilds": {
+    "calc": {
+      "commit": "056526c81abfe0113918c4a284cf68c13848a7b1",
+      "patchSha256": "5b0f846ba8f9682237495d2b1c42329a4027135d99f196e5143c1d57635fdbf3",
+      "receiverSha256": null,
+      "packedSha256": "4214a1723cd5c900db88d65a07cf139ccb244e5d1b230602a109dc6cc5764e60"
+    },
+    "planner": {
+      "commit": "17759b9d87e8421b5ea09fe310942625c04c039e",
+      "patchSha256": "b5c0c5f47f15cbf482f24815a87f66f3dac49bcfe2f7aff7d5a5b34ca57cf725",
+      "receiverSha256": "24450e44f7833f9994a02b603578a28ee44a33afccd67c26e3149ec13527ba67",
+      "packedSha256": "e0bd1820f6cdabbddc5e97deb1365740f51a0a5f2e6b297b0151584f5f49e7c9"
+    },
+    "pile": {
+      "commit": "9bed1714a95df56ae84f296943fbcb7da0fd7671",
+      "patchSha256": "ea03fd1c3596f5cae5eef96735c18bb62770bf240f33bdb90c231c869d03dc6d",
+      "receiverSha256": "24450e44f7833f9994a02b603578a28ee44a33afccd67c26e3149ec13527ba67",
+      "packedSha256": "f33b52b2a16d68df7598bbb0bb3de7b67b2a02ed8994c6eca274d9e16e6d0e89"
+    }
+  },
+  "rustWorkspaceTests": {
+    "passed": 40,
+    "failed": 0,
+    "release": true
+  }
+}

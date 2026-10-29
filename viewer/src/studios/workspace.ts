@@ -1,6 +1,7 @@
 import type { Studio } from "./adapters";
 export type StudioSession = {
   ready: Promise<string>;
+  select(selection: import("./selection").StudioSelection): Promise<string>;
   close(): void;
   exportFile(): Promise<string>;
   updateTheme(theme: string): void;

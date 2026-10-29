@@ -16,10 +16,10 @@ index 1fb95fc..7192d64 100644
      recoveryChecked.current = true;
  
 diff --git a/src/main.tsx b/src/main.tsx
-index 98aece4..9a66278 100644
+index 98aece4..1962378 100644
 --- a/src/main.tsx
 +++ b/src/main.tsx
-@@ -51,3 +51,24 @@ initLocale()
+@@ -51,3 +51,35 @@ initLocale()
        </React.StrictMode>
      );
    });
@@ -41,6 +41,17 @@ index 98aece4..9a66278 100644
 +  embeddedStore.setState(s=>({ui:{...s.ui,showWelcomeDialog:false,showTourOverlay:false,showTutorialOffer:false}}));
 +  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));guard.assertActive();
 +  return `${embeddedStore.getState().tasks.length} activiteiten geladen`;
++ },
++ async select(selection){
++  const state=embeddedStore.getState();
++  if(selection.ids.some(id=>!state.tasks.some(t=>t.id===id)))throw Error('Linked activity no longer exists');
++  state.setUI({activeRibbonTab:'start',showResourcePanel:false,showPropertiesPanel:true});
++  state.setFilter(null);
++  selection.ids.forEach(id=>state.expandAncestorsOf(id));
++  state.focusOnTask(selection.ids[0]);
++  state.selectTasks(selection.ids,false,selection.ids[0]);
++  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
++  return selection.ids.map(id=>state.tasks.find(t=>t.id===id)!.name).join(' / ');
 + },
 + async exportFile(){return writeIFC(buildWriteIFCInput(embeddedStore.getState()));}
 +});
