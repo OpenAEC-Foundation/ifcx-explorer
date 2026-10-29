@@ -50,6 +50,10 @@ test("Pile Plan exports new source loads and explicitly synthetic complete matri
   const d = JSON.parse(studioFile("pile", project).contents);
   assert.equal(d.inputs.load_points.length, 36);
   assert.equal(d.inputs.cpts.length, 6);
+  assert.deepEqual(
+    d.inputs.cpts.map((c: any) => c.name),
+    ["1", "2", "3", "4", "5", "6"],
+  );
   assert.equal(d.inputs.bearing_capacities.length, 108);
   assert.equal(
     Object.keys(d.user_state.pile_plans[0].selected_piles).length,

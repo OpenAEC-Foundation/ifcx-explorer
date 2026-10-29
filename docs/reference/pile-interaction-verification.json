@@ -1,0 +1,82 @@
+{
+  "date": "2026-10-29",
+  "baseCommit": "f807cfe",
+  "cptLabels": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "6",
+    "5"
+  ],
+  "wheelCases": [
+    {
+      "expanded": false,
+      "before": {
+        "parent": 438,
+        "frame": 0,
+        "transform": "width: 274.142px; height: 639.436px; transform: translate(0px, 0px) scale(1); --viewer-symbol-scale: 0.75;"
+      },
+      "after": {
+        "parent": 438,
+        "frame": 0,
+        "transform": "width: 274.142px; height: 639.436px; transform: translate(-13.1471px, -30.6601px) scale(1.12); --viewer-symbol-scale: 0.75;"
+      },
+      "event": {
+        "trusted": true,
+        "cancelable": true,
+        "prevented": true
+      }
+    },
+    {
+      "expanded": true,
+      "before": {
+        "parent": 254,
+        "frame": 0,
+        "transform": "width: 274.142px; height: 639.436px; transform: translate(-13.1471px, -30.6601px) scale(1.12); --viewer-symbol-scale: 0.75;"
+      },
+      "after": {
+        "parent": 254,
+        "frame": 0,
+        "transform": "width: 274.142px; height: 639.436px; transform: translate(-19.9916px, -60.5663px) scale(1.25); --viewer-symbol-scale: 0.75;"
+      },
+      "event": {
+        "trusted": true,
+        "cancelable": true,
+        "prevented": true
+      }
+    },
+    {
+      "expanded": false,
+      "before": {
+        "parent": 438,
+        "frame": 0,
+        "transform": "width: 274.142px; height: 639.436px; transform: translate(-19.9916px, -60.5663px) scale(1.25); --viewer-symbol-scale: 0.75;"
+      },
+      "after": {
+        "parent": 438,
+        "frame": 0,
+        "transform": "width: 274.142px; height: 639.436px; transform: translate(-35.5377px, -98.4944px) scale(1.4); --viewer-symbol-scale: 0.75;"
+      },
+      "event": {
+        "trusted": true,
+        "cancelable": true,
+        "prevented": true
+      }
+    }
+  ],
+  "hostScrollOutside": 250,
+  "pageErrors": [],
+  "passiveErrors": [],
+  "nativePileTests": {
+    "release": 35,
+    "unit": 1202,
+    "ui": 103,
+    "failed": 0
+  },
+  "typesPassed": true,
+  "namesExportTestsPassed": 3,
+  "engineeringWasmUnchangedSha256": "2d65bef9c442fe6d3a6e0a907c473606e83d27d2e550272dc2881ea7309fd028",
+  "referencePackageUnchanged": true,
+  "scope": "IFCPP adapter names and native zoom event subscription only; viewport math unchanged."
+}

@@ -78,3 +78,65 @@ index d7b6092..c6041f2 100644
    const initialGroupSelectionRef = useRef({
      loadPoints: projectState.loadPoints,
      loadPointId: projectState.selectedLoadPointIds.length === 1
+diff --git a/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/PilePlanViewer.tsx b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/PilePlanViewer.tsx
+index 45bfcc7..d280d14 100644
+--- a/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/PilePlanViewer.tsx
++++ b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/PilePlanViewer.tsx
+@@ -1,4 +1,5 @@
+ import {
++  useEffect,
+   useMemo,
+   useRef,
+   type CSSProperties,
+@@ -223,6 +224,16 @@ export default function PilePlanViewer({
+     getVisibleLoadPointScreenPoints,
+   });
+ 
++  // React delegates wheel events passively. The zoom surface must cancel native
++  // scrolling so the browser cannot chain the gesture into an embedding page.
++  useEffect(() => {
++    const canvas = canvasRef.current;
++    if (!canvas) return;
++    const wheel = (event: globalThis.WheelEvent) => handleViewportWheel(event, clearHoverCandidates);
++    canvas.addEventListener("wheel", wheel, { passive: false });
++    return () => canvas.removeEventListener("wheel", wheel);
++  }, [canvasRef, handleViewportWheel, clearHoverCandidates]);
++
+   return (
+     <div className="pile-plan-viewer" aria-label="Pile plan viewer">
+       <div
+@@ -231,7 +242,6 @@ export default function PilePlanViewer({
+         onMouseMove={handleMouseMove}
+         onMouseUp={handleMouseUp}
+         onMouseLeave={clearHoverCandidates}
+-        onWheel={(event) => handleViewportWheel(event, clearHoverCandidates)}
+         ref={canvasRef}
+       >
+         {state.showGrid ? (
+diff --git a/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/useViewerViewport.ts b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/useViewerViewport.ts
+index abf466f..4943b5d 100644
+--- a/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/useViewerViewport.ts
++++ b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/useViewerViewport.ts
+@@ -4,7 +4,6 @@ import {
+   useRef,
+   useState,
+   type RefObject,
+-  type WheelEvent,
+ } from "react";
+ import type { ProjectState } from "../../../domain/project/projectState.ts";
+ import { elementLayoutScale } from "../../../domain/settings/uiBaseline.ts";
+@@ -264,10 +263,12 @@ export function useViewerViewport({
+     };
+   }
+ 
+-  function handleWheel(event: WheelEvent<HTMLDivElement>, clearHoverCandidates: () => void) {
++  function handleWheel(event: globalThis.WheelEvent, clearHoverCandidates: () => void) {
++    const canvas = canvasRef.current;
++    if (!canvas) return;
+     event.preventDefault();
+     clearHoverCandidates();
+-    const rect = getLocalCanvasRect(event.currentTarget);
++    const rect = getLocalCanvasRect(canvas);
+     const pointer = getProjectViewportPointer(event.clientX, event.clientY, rect);
+     const scaleStep = event.deltaY < 0 ? 1.12 : 1 / 1.12;
+     const currentViewport = viewportRef.current;

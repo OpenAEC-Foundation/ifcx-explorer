@@ -15,5 +15,5 @@ examples/archives/** -text whitespace=cr-at-eol
 
 viewer/vendor/studios/** -text whitespace=cr-at-eol
 
-integrations/embedded/*.patch -text whitespace=cr-at-eol
+integrations/embedded/*.patch -text -whitespace
 integrations/embedded-receiver.ts -text whitespace=cr-at-eol

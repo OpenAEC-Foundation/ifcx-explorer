@@ -190,7 +190,7 @@ function pile(p: Project) {
       throw Error("Sonderingsstatus ontbreekt");
     return {
       id: finite(c.number, "CPT"),
-      name: `CPT ${c.number} – indicatieve plaatsing`,
+      name: String(c.number),
       x_mm: finite(c.xMm, "CPT X"),
       y_mm: finite(c.yMm, "CPT Y"),
     };

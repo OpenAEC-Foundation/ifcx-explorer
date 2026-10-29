@@ -12,7 +12,7 @@ Een geaccepteerd vervangend IFCX-project sluit de oude native sessies; een afgew
 
 - Calc: upstream isolated loader en frame, met Nederlandse taal en thema. Het startpaneel is standaard dicht in de embedded build. Native import/export blijft de gewone `.ifcCalc` reader/writer.
 - Planner: bestaande platformbuild, aangevuld met de oudervensterbrug en native planning-IFC reader/writer. De ingebouwde host slaat het welkomstscherm over en start geen demo-/herstelproject of auto-save herstelopslag. Handmatig geopende native functies blijven beschikbaar binnen dit profiel.
-- Pile Plan: bestaande native IFCPP reader en echte AppSession. Export leest de actuele reducer-state en gebruikt de native writer. De 36 bronbelastingen, 6 indicatieve CPT-posities, 108 fictieve draagkrachten en alle 36 gekozen palen blijven behouden. De testmarkering blijft naast het paneel zichtbaar.
+- Pile Plan: bestaande native IFCPP reader en echte AppSession. Export leest de actuele reducer-state en gebruikt de native writer. De 36 bronbelastingen, 6 indicatieve CPT-posities, 108 fictieve draagkrachten en alle 36 gekozen palen blijven behouden. De testmarkering blijft naast het paneel zichtbaar. De CPT-namen in de IFCPP-overdracht bevatten uitsluitend het nummer; de toelichting over indicatieve plaatsing blijft in de metadata. Muiswielzoom op het native kaartvlak gebruikt een annuleerbare listener, zodat het bovenliggende IFCX-venster niet meescrolt.
 
 De panelen volgen licht/donker; Calc gebruikt voor Blueprint zijn blauwe thema en voor hoog contrast zijn eigen hoogcontrastthema. De andere twee gebruiken licht of donker passend bij het hostthema. Originele apprekenkernen zijn niet vervangen door eigen viewers.
 
