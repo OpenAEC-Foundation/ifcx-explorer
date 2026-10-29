@@ -46,3 +46,6 @@ tools/studio_import/__pycache__/
 
 # Isolated feature checkouts
 .worktrees/
+
+# Local Studio endpoints
+viewer/.env.local

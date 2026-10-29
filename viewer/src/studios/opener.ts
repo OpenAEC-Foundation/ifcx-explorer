@@ -1,9 +1,11 @@
 import { matchesHandoff, protocol } from "./protocol";
 import type { Studio, StudioFile } from "./adapters";
+const studioEnv = (import.meta as ImportMeta & { env?: Record<string, string> })
+  .env;
 export const studioTargets = {
-  planner: "http://127.0.0.1:5177/",
-  calc: "http://127.0.0.1:5175/",
-  pile: "http://127.0.0.1:5176/",
+  planner: studioEnv?.VITE_IFCX_PLANNER_URL || "http://127.0.0.1:5177/",
+  calc: studioEnv?.VITE_IFCX_CALC_URL || "http://127.0.0.1:5175/",
+  pile: studioEnv?.VITE_IFCX_PILE_URL || "http://127.0.0.1:5176/",
 };
 export function openStudio(
   app: Studio,

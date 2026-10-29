@@ -392,6 +392,49 @@ export function relatedObjects(
     ),
   ].map((k) => p.nodes[k]);
 }
+/** One destination per sheet; individual CAD entities remain attached to that destination. */
+export function drawingTargets(p: Project, selected: string) {
+  const sheets = new Map<string, string[]>();
+  for (const n of relatedObjects(p, selected, "depicts")) {
+    const sheet = n.attributes["openaec::drawingRef"] ?? n.path;
+    if (!p.nodes[sheet]?.attributes["openaec::drawing"]) continue;
+    const entities = sheets.get(sheet) ?? [];
+    entities.push(n.path);
+    sheets.set(sheet, entities);
+  }
+  return [...sheets].map(([sheet, entities]) => ({ sheet, entities }));
+}
+export function costItems(p: Project): Node[] {
+  const index = projectIndex(p).byAttribute;
+  return [
+    ...(index.get("openaec::cost") ?? []),
+    ...(index.get("openaec::estimate") ?? []),
+  ];
+}
+export function costLinkTarget(
+  p: Project,
+  selected: string,
+  relation: "quantifies" | "costs",
+) {
+  const node = relatedObjects(p, selected, relation)[0];
+  if (!node) return;
+  const cost =
+    node.attributes["openaec::cost"] ?? node.attributes["openaec::estimate"];
+  const quantity: string =
+    relation === "quantifies" ? node.path : cost?.quantity;
+  const row =
+    relation === "costs"
+      ? node
+      : costItems(p).find(
+          (n) =>
+            (n.attributes["openaec::cost"] ?? n.attributes["openaec::estimate"])
+              .quantity === quantity &&
+            (projectIndex(p).outgoing.get(n.path) ?? []).some(
+              (l) => l.relation === "costs" && l.target === selected,
+            ),
+        );
+  return { detail: node.path, ...(row ? { row: row.path } : {}), quantity };
+}
 export function costTotal(p: Project): number {
   return (
     Math.round(

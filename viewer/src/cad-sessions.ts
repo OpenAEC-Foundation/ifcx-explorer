@@ -1,12 +1,26 @@
 import type { CadDocument, Mapping } from "./cad-state";
-export type WorkspaceAck = {documentId: number; ifcxImport?: unknown};
+type Requested = Mapping | Mapping[];
+const signatureFor = (handles: readonly string[], layout?: string) =>
+  handles.length
+    ? JSON.stringify([
+        layout,
+        [...handles]
+          .map((h) => h.toUpperCase().replace(/^0+(?=[0-9A-F])/, ""))
+          .sort(),
+      ])
+    : "";
+export type WorkspaceAck = { documentId: number; ifcxImport?: unknown };
 type WorkspaceSession = {
   activateGenerated(
     key: string,
     data: string,
     name: string,
   ): Promise<WorkspaceAck>;
-  selectGenerated(handles: string[], layout?: string): Promise<unknown>;
+  selectGenerated(
+    handles: string[],
+    layout?: string,
+    focus?: boolean,
+  ): Promise<unknown>;
 };
 /** A single native runtime, with selection state scoped to each cached document. */
 export class CadWorkspaceController {
@@ -38,19 +52,15 @@ export class CadWorkspaceController {
   ) {
     this.invalidate();
     this.documents.set(key, documentId);
-    this.selections.set(
-      key,
-      handles.length === 1
-        ? layout + ":" + handles[0].toUpperCase().replace(/^0+(?=[0-9A-F])/, "")
-        : "",
-    );
+    this.selections.set(key, signatureFor(handles, layout));
     this.readyKey = key;
   }
   show(
     key: string,
     drawing: Pick<CadDocument, "data" | "sha256">,
     name: string,
-    requested?: Mapping | ((ack: WorkspaceAck) => Mapping | undefined),
+    requested?: Requested | ((ack: WorkspaceAck) => Requested | undefined),
+    focus = false,
   ): Promise<void> {
     const revision = ++this.revision;
     this.readyKey = "";
@@ -60,16 +70,27 @@ export class CadWorkspaceController {
       if (!Number.isSafeInteger(ack.documentId) || ack.documentId <= 0)
         throw Error("Native CAD document was not confirmed");
       if (revision !== this.revision) return;
-      const mapping = typeof requested === "function" ? requested(ack) : requested;
+      const mapping =
+        typeof requested === "function" ? requested(ack) : requested;
       if (this.documents.get(key) !== ack.documentId)
         this.selections.set(key, "");
       this.documents.set(key, ack.documentId);
       if (revision !== this.revision) return;
-      const signature = mapping ? mapping.layout + ":" + mapping.handle : "";
-      if (signature !== (this.selections.get(key) ?? "")) {
+      const mappings = !mapping
+        ? []
+        : Array.isArray(mapping)
+          ? mapping
+          : [mapping];
+      const layout = mappings[0]?.layout;
+      if (mappings.some((m) => m.layout !== layout))
+        throw Error("CAD selection spans multiple layouts");
+      const handles = [...new Set(mappings.map((m) => m.handle))];
+      const signature = signatureFor(handles, layout);
+      if (focus || signature !== (this.selections.get(key) ?? "")) {
         await this.session.selectGenerated(
-          mapping ? [mapping.handle] : [],
-          mapping?.layout,
+          handles,
+          layout,
+          ...(focus ? ([true] as const) : []),
         );
         if (revision !== this.revision) return;
         this.selections.set(key, signature);

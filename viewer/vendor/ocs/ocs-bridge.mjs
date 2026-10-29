@@ -37,7 +37,7 @@ export function connectOcsFrame(host,{waitForApi=waitForOcs,sessionFactory=api=>
   try{
    if(message.op==='select'){
     if(message.role!=='generated')return;
-    const documentId=await session.selectGenerated(message.handles,message.layout,message.documentId);
+    const documentId=await session.selectGenerated(message.handles,message.layout,message.documentId,message.focus===true);
     observer.expect(documentId,message.handles,message.layout);
     reply({id:message.id,role:'generated',status:'selected',documentId});return;
    }

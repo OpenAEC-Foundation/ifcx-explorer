@@ -22,6 +22,8 @@ Het script controleert de bronrevisies in `pins.json`, past de kleine app-patche
 
 De Pile Plan-revisie is op dit moment alleen in de lokale repository aanwezig. Geef zo nodig `-PileSource 'C:\pad\naar\Pile Plan Studio'` mee. Voor een nieuwe Pile Plan-kopie bouwt het script de Rust/WASM-kern; daarvoor zijn `wasm-pack` en het target `wasm32-unknown-unknown` nodig. De reeds geteste lokale kopie heeft die runtime beschikbaar. De viewer wordt met zijn bestaande ontwikkelcommando gestart. Publieke appwebsites hebben deze ontvanger nog niet; dit werk publiceert niets.
 
+Als een vaste poort door een andere werksessie wordt gebruikt, laat die server intact. Start de betreffende bestaande app op een vrije poort en stel in het genegeerde `viewer/.env.local` bijvoorbeeld `VITE_IFCX_CALC_URL=http://127.0.0.1:5185/` in. Ook `VITE_IFCX_PLANNER_URL` en `VITE_IFCX_PILE_URL` zijn beschikbaar. De viewer gebruikt die URL voor zowel het nieuwe tabblad als de exacte overdrachtsorigin. Zonder lokale instelling blijven de bovenstaande vaste poorten gelden. Herstart de viewer na het aanpassen van deze lokale instellingen.
+
 ## Gegevens en betekenis
 
 **Planner.** De activiteiten en datums zijn voorbeelden. Het IFC bevat uitsluitend planning: deze Planner-versie weigert gebouwproducten om gegevensverlies bij opslaan te voorkomen. De relatie met het gebouw blijft daarom in de native taakomschrijving staan, met projectidentiteit, IFCX-pad en fysieke objectpaden. Native taakidentiteiten blijven stabiel. De activiteiten zijn handmatig gepland op een kalender van kalenderdagen; start en eindgrens om 00:00 bewaren de exclusieve IFCX-einddatum. Afhankelijkheden blijven aanwezig, maar verschuiven deze vastgezette voorbeeldvensters niet vanzelf.

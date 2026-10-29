@@ -427,11 +427,11 @@
   "bridge": [
     {
       "path": "ocs-messages.mjs",
-      "sha256": "546fbaef7b464ea53ba65cf390ece8c80bc930d5fb0c54061e05fcc836284ac5"
+      "sha256": "4bcb78eeed645aae49a4369e6b585b1c831296115c2ae6823f617adae65ef76f"
     },
     {
       "path": "ocs-bridge.mjs",
-      "sha256": "86768d6b2e1605d71a85008e816d06cc4c98baa752bc0b0bc2da6f3ce045ba39"
+      "sha256": "9e727fea1fb5b6f93520d8cdf3e786a086295edb286a2779f72b6ffbb872b282"
     },
     {
       "path": "ocs-selection.mjs",

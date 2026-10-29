@@ -106,6 +106,36 @@ export function mappedSelection(
   if (p.nodes[detail]?.attributes["openaec::space"]) return;
   return v.mappings.find((m) => sources.has(m.entity));
 }
+/** Select the complete representation of a model object, within one native space. */
+export function mappedSelections(
+  v: CadDocument,
+  p: Project,
+  selected: string,
+  detail: string,
+): Mapping[] {
+  const exact = v.mappings.find((m) => m.entity === detail);
+  if (exact) return [exact];
+  const sourcesFor = (target: string) =>
+    new Set(
+      p.links
+        .filter(
+          (l) =>
+            l.target === target &&
+            ["depicts", "annotates"].includes(l.relation),
+        )
+        .map((l) => l.source),
+    );
+  const forTarget = (target: string) => {
+    const sources = sourcesFor(target);
+    return v.mappings.filter((m) => sources.has(m.entity));
+  };
+  let mappings = forTarget(detail);
+  if (!mappings.length && !p.nodes[detail]?.attributes["openaec::space"])
+    mappings = forTarget(selected);
+  const layout =
+    mappings.find((m) => m.layout === "Model")?.layout ?? mappings[0]?.layout;
+  return mappings.filter((m) => m.layout === layout);
+}
 export function nativeSelection(
   v: CadDocument,
   handles: readonly string[],

@@ -12,6 +12,9 @@ import {
   physicalObjects,
   relatedObjects,
   costTotal,
+  costItems,
+  costLinkTarget,
+  drawingTargets,
   label,
   physicalTarget,
   selectionFor,
@@ -64,6 +67,8 @@ let project: Project | undefined,
   costPage = 0,
   selectedCosts = false,
   loadSerial = 0;
+let revealCost: ReturnType<typeof costLinkTarget>;
+let focusCad = false;
 const studioStatus: Partial<Record<Studio, { text: string; error: boolean }>> =
   {};
 let cancelStudio: (() => void) | undefined;
@@ -209,6 +214,42 @@ function jsonSummary(n: Node) {
     2,
   );
 }
+function drawingChoices() {
+  return drawingTargets(project!, selected)
+    .map(
+      (target) =>
+        `<button data-drawing-sheet="${esc(target.sheet)}"><span>${esc(label(project!.nodes[target.sheet]))}</span><small>${target.entities.length} gekoppelde CAD-objecten</small></button>`,
+    )
+    .join("");
+}
+function openDrawing(target: string) {
+  if (
+    !project ||
+    !drawingTargets(project, selected).some((t) => t.sheet === target)
+  )
+    return;
+  sheet = target;
+  detail = selected;
+  tab = "drawing";
+  focusCad = true;
+  render();
+}
+function openCost(relation: "quantifies" | "costs") {
+  if (!project) return;
+  const target = costLinkTarget(project, selected, relation);
+  if (!target) return;
+  detail = target.detail;
+  const rows = costItems(project).filter(
+    (n) => !selectedCosts || physicalTarget(project!, n.path) === selected,
+  );
+  costPage = Math.max(
+    0,
+    Math.floor(rows.findIndex((n) => n.path === target.row) / 80),
+  );
+  revealCost = target;
+  tab = "cost";
+  render();
+}
 function render(skipCad = false) {
   if (!project) return;
   renderTree();
@@ -257,13 +298,13 @@ function render(skipCad = false) {
       .map(([r, name, t]) => {
         let count = related(r).length;
         if (r === "sourceCheck") count += related("checks").length;
-        if (r === "depicts")
-          count = new Set(
-            related(r).map(
-              (n) => n.attributes["openaec::drawingRef"] ?? n.path,
-            ),
-          ).size;
-        return `<button data-domain="${t}"><span>${name}</span><b>${count}</b><span>↗</span></button>`;
+        if (r === "depicts") {
+          const targets = drawingTargets(project!, selected);
+          if (targets.length > 1)
+            return `<details class="connection-choices"><summary><span>${name}</span><b>${targets.length}</b><span>⌄</span></summary><div>${drawingChoices()}</div></details>`;
+          return `<button data-drawing-sheet="${esc(targets[0]?.sheet ?? "")}" ${targets.length ? "" : "disabled"}><span>${name}</span><b>${targets.length}</b><span>↗</span></button>`;
+        }
+        return `<button data-domain="${t}" ${r === "quantifies" || r === "costs" ? `data-cost-relation="${r}" ${count ? "" : "disabled"}` : ""}><span>${name}</span><b>${count}</b><span>↗</span></button>`;
       })
       .join(
         "",
@@ -412,7 +453,7 @@ function renderDomain(skipCad = false) {
         rich ? "Brontekening · mm" : "Afgeleid · mm",
       ) +
       (sheets.length
-        ? `<div class="domain-tools"><label>Tekenblad<select id="sheet">${sheets.map((n) => `<option value="${esc(n.path)}" ${n.path === sheet ? "selected" : ""}>${esc(label(n))}</option>`).join("")}</select></label><button id="selection-sheet">Blad bij selectie</button></div>`
+        ? `<div class="domain-tools"><label>Tekenblad<select id="sheet">${sheets.map((n) => `<option value="${esc(n.path)}" ${n.path === sheet ? "selected" : ""}>${esc(label(n))}</option>`).join("")}</select></label>${drawingTargets(project, selected).length > 1 ? `<details class="drawing-choices"><summary>Bladen bij selectie (${drawingTargets(project, selected).length})</summary><div>${drawingChoices()}</div></details>` : `<button id="selection-sheet" ${drawingTargets(project, selected).length ? "" : "disabled"}>Blad bij selectie</button>`}</div>`
         : "") +
       (project.cadSources?.[sheet]?.rich ? "" : cadDiagram()) +
       `<p class="small muted">${rich ? esc(sourceDescription) : building ? "Werkelijke driehoeksdoorsneden uit het gebouwmodel. De horizontale snijhoogten zijn 1,20 / 4,52 / 7,10 / 8,76 m; verticale sneden X=15 m en Y=−30 m. Klik een lijn voor het bouwdeel." : "Lijnprojectie uit het geopende pakket."}</p>`;
@@ -447,13 +488,21 @@ function renderDomain(skipCad = false) {
       )}</div><p class="small muted">Eigengewichtformules gebruiken een aangenomen 25 kN/m³. Het bronraamwerk is een 2D-idealisatie met afwijkende lengten en richtingen: de objectkoppeling vraagt controle en bewijst geen geldige gebouwtoets.</p>`;
   }
   if (tab === "cost") {
-    const all = [...nodes("openaec::cost"), ...nodes("openaec::estimate")];
+    const all = costItems(project);
     const rows = selectedCosts
       ? all.filter((n) => physicalTarget(project!, n.path) === selected)
       : all;
     costPage = Math.min(costPage, Math.max(0, Math.ceil(rows.length / 80) - 1));
     html =
       heading("Hoeveelheden en voorbeeldbegroting", "Fictieve tarieven") +
+      (project.nodes[detail]?.attributes["openaec::quantity"] &&
+      !related("costs").some(
+        (n) =>
+          (n.attributes["openaec::cost"] ?? n.attributes["openaec::estimate"])
+            .quantity === detail,
+      )
+        ? `<div class="unpriced-quantity" data-quantity-path="${esc(detail)}" tabindex="-1"><strong>${esc(label(project.nodes[selected]))} · hoeveelheid</strong><p>${num(project.nodes[detail].attributes["openaec::quantity"].value)} ${esc(project.nodes[detail].attributes["openaec::quantity"].unit)}</p><p class="small muted">${esc(project.nodes[detail].attributes["openaec::quantity"].formula)} · Geen gekoppelde kostenpost.</p></div>`
+        : "") +
       `<div class="domain-tools"><label><input id="selected-costs" type="checkbox" ${selectedCosts ? "checked" : ""}> Alleen geselecteerd bouwdeel</label><span>${rows.length} posten · pagina ${costPage + 1}/${Math.max(1, Math.ceil(rows.length / 80))}</span><button data-cost-page="-1" ${costPage === 0 ? "disabled" : ""}>Vorige</button><button data-cost-page="1" ${(costPage + 1) * 80 >= rows.length ? "disabled" : ""}>Volgende</button></div><div class="table-wrap"><table><thead><tr><th>Bouwdeel</th><th>Hoeveelheid</th><th>Tarief</th><th>Bedrag</th></tr></thead><tbody>${rows
         .slice(costPage * 80, costPage * 80 + 80)
         .map((n) => {
@@ -462,7 +511,7 @@ function renderDomain(skipCad = false) {
               n.attributes["openaec::cost"],
             q = project!.nodes[c.quantity].attributes["openaec::quantity"],
             target = physicalTarget(project!, n.path)!;
-          return `<tr data-select="${esc(n.path)}" tabindex="0" class="${target === selected ? "selected-row" : ""}"><td><button data-select="${esc(n.path)}">${esc(label(project!.nodes[target]))} ↗</button></td><td>${num(q.value)} ${esc(q.unit)}</td><td>${euro(c.rate ?? c.rateEurPerKg)} / ${esc(q.unit)}</td><td>${euro(c.total ?? c.totalEur)}</td></tr>`;
+          return `<tr data-select="${esc(n.path)}" data-cost-path="${esc(n.path)}" tabindex="0" class="${target === selected ? "selected-row" : ""}"><td><button data-select="${esc(n.path)}">${esc(label(project!.nodes[target]))} ↗</button></td><td data-quantity-path="${esc(c.quantity)}" tabindex="-1" class="${detail === c.quantity ? "selected-quantity" : ""}">${num(q.value)} ${esc(q.unit)}</td><td>${euro(c.rate ?? c.rateEurPerKg)} / ${esc(q.unit)}</td><td>${euro(c.total ?? c.totalEur)}</td></tr>`;
         })
         .join(
           "",
@@ -573,8 +622,31 @@ function renderDomain(skipCad = false) {
       }
     };
   }
+  if (tab === "cost" && revealCost) {
+    const target = revealCost;
+    revealCost = undefined;
+    const selector =
+      target.detail === target.quantity
+        ? "[data-quantity-path]"
+        : "[data-cost-path]";
+    const element = [
+      ...el("domain-content").querySelectorAll<HTMLElement>(selector),
+    ].find((n) =>
+      target.detail === target.quantity
+        ? n.dataset.quantityPath === target.quantity
+        : n.dataset.costPath === target.row,
+    );
+    if (element) {
+      element.focus({ preventScroll: true });
+      element.scrollIntoView({ block: "center", inline: "nearest" });
+    }
+  }
   if (tab === "drawing") {
-    if (!skipCad) void cadPanel.show(project, sheet, selected, detail);
+    if (!skipCad) {
+      const focus = focusCad;
+      focusCad = false;
+      void cadPanel.show(project, sheet, selected, detail, focus);
+    }
   } else cadPanel.hide();
   const sheetSelect = el<HTMLSelectElement>("sheet");
   if (sheetSelect)
@@ -585,13 +657,8 @@ function renderDomain(skipCad = false) {
   const sheetButton = el("selection-sheet");
   if (sheetButton)
     sheetButton.onclick = () => {
-      const target = related("depicts").find(
-        (n) => n.attributes["openaec::drawingRef"],
-      );
-      if (target) {
-        sheet = target.attributes["openaec::drawingRef"];
-        renderDomain();
-      }
+      const targets = drawingTargets(project!, selected);
+      if (targets.length === 1) openDrawing(targets[0].sheet);
     };
   const costs = el<HTMLInputElement>("selected-costs");
   if (costs)
@@ -621,9 +688,17 @@ function renderDomain(skipCad = false) {
 }
 document.addEventListener("click", (event) => {
   const b = (event.target as Element).closest<HTMLElement>(
-    "[data-select],[data-domain],[data-tab],[data-tree-page],[data-cost-page]",
+    "[data-select],[data-domain],[data-tab],[data-tree-page],[data-cost-page],[data-drawing-sheet]",
   );
   if (!b) return;
+  if (b.dataset.drawingSheet) {
+    openDrawing(b.dataset.drawingSheet);
+    return;
+  }
+  if (b.dataset.costRelation) {
+    openCost(b.dataset.costRelation as "quantifies" | "costs");
+    return;
+  }
   if (b.dataset.select) select(b.dataset.select);
   if (b.dataset.domain || b.dataset.tab) {
     tab = b.dataset.domain ?? b.dataset.tab!;
@@ -689,11 +764,19 @@ el<HTMLSelectElement>("theme").onchange = () => {
 applyTheme(
   readTheme(preferences, matchMedia("(prefers-color-scheme: dark)").matches),
 );
-async function decode(bytes: ArrayBuffer): Promise<{project: Project; loader: ProjectLoader}> {
+async function decode(
+  bytes: ArrayBuffer,
+): Promise<{ project: Project; loader: ProjectLoader }> {
   pendingLoader?.close();
-  const loader = new ProjectLoader();pendingLoader = loader;
-  try {return {project:await loader.load(bytes),loader};}
-  catch (error) {loader.close();if (pendingLoader === loader) pendingLoader = undefined;throw error;}
+  const loader = new ProjectLoader();
+  pendingLoader = loader;
+  try {
+    return { project: await loader.load(bytes), loader };
+  } catch (error) {
+    loader.close();
+    if (pendingLoader === loader) pendingLoader = undefined;
+    throw error;
+  }
 }
 async function load(
   bytes: ArrayBuffer,
@@ -704,14 +787,19 @@ async function load(
   let candidate: ProjectLoader | undefined;
   try {
     notice(`${name} · lokaal controleren…`);
-    const loaded = await decode(bytes), next = loaded.project;
+    const loaded = await decode(bytes),
+      next = loaded.project;
     candidate = loaded.loader;
-    if (serial !== loadSerial) {candidate.close();return;}
+    if (serial !== loadSerial) {
+      candidate.close();
+      return;
+    }
     validateProjection(next);
     if (!physicalObjects(next).length)
       throw new Error("Geen ondersteunde fysieke objecten in pakket.");
     const errors = scene.load(next);
-    const previousLoader = activeLoader;activeLoader = candidate;
+    const previousLoader = activeLoader;
+    activeLoader = candidate;
     if (pendingLoader === candidate) pendingLoader = undefined;
     previousLoader?.close();
     cadPanel.reset();
@@ -729,6 +817,8 @@ async function load(
     costPage = 0;
     tab = "model";
     selectedCosts = false;
+    revealCost = undefined;
+    focusCad = false;
     el("isolate").setAttribute("aria-pressed", "false");
     el<HTMLInputElement>("piles").checked = false;
     el<HTMLInputElement>("search").value = "";
@@ -768,7 +858,10 @@ async function load(
       errors.length > 0,
     );
   } catch (error) {
-    if (candidate && candidate !== activeLoader) {candidate.close();if (pendingLoader === candidate) pendingLoader = undefined;}
+    if (candidate && candidate !== activeLoader) {
+      candidate.close();
+      if (pendingLoader === candidate) pendingLoader = undefined;
+    }
     if (serial === loadSerial) {
       notice(
         `Pakket niet geladen: ${String(error)}${project ? " · vorige project blijft zichtbaar" : ""}`,

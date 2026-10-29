@@ -225,3 +225,21 @@ test('an IFCX opening without a native import report cannot cache an unrelated a
  await assert.rejects(session.activateGenerated('p','YQ==','pp21.ifcx'),/import|report/i);
  assert.equal(await session.activateGenerated('p'),null);assert.equal(session.ids().generatedId,2);
 });
+
+test('linked multi-object selection is confirmed as a set and focused only on request',async()=>{
+ let selection=[],current=7;const commands=[];
+ const control=async req=>{
+  if(req.op==='state')return {ok:true,document_id:current,documents:[{id:7}],revision:0,layout:'Model',selection};
+  if(req.op==='open')return {ok:true};
+  if(req.op==='select'){selection=[...req.handles].reverse();return {ok:true};}
+  if(req.op==='start'){commands.push(req.cmd);return {ok:true};}
+  throw Error('Unexpected '+req.op);
+ };
+ const session=createDocumentSession(control);await session.replaceGenerated('YQ==','linked.ifcx');
+ await session.selectGenerated(['A','B'],'Model',7,true);
+ assert.deepEqual(selection,['B','A']);assert.deepEqual(commands,['ZOOM OBJECT']);
+ await session.selectGenerated(['A','B'],'Model',7);
+ await session.selectGenerated([],undefined,7,true);
+ assert.deepEqual(commands,['ZOOM OBJECT']);
+ await assert.rejects(session.selectGenerated(['A','A'],'Model',7),/selection/i);
+});

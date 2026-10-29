@@ -1,11 +1,21 @@
 import { projectCadSource } from "./project-loader";
-import { mappedSelection, nativeSelection } from "./cad-state";
+import { mappedSelections, nativeSelection } from "./cad-state";
 import { CadWorkspaceController } from "./cad-sessions";
-import { assertNativeCadSource, qualifyNativeCadImport, type NativeCadDocument, type NativeCadSource } from "./native-cad";
+import {
+  assertNativeCadSource,
+  qualifyNativeCadImport,
+  type NativeCadDocument,
+  type NativeCadSource,
+} from "./native-cad";
 import { label, type Project } from "./project";
 // @ts-expect-error local MPL-2.0 bridge has no TypeScript declarations
 import { createOcsSession } from "../vendor/ocs/ocs-messages.mjs";
-type Drawing = { key: string; sheet: string; drawing: NativeCadDocument; documentId: number };
+type Drawing = {
+  key: string;
+  sheet: string;
+  drawing: NativeCadDocument;
+  documentId: number;
+};
 type Workspace = {
   frame: HTMLIFrameElement;
   session: any;
@@ -183,6 +193,7 @@ export class CadPanel {
     sheet: string,
     selected: string,
     detail: string,
+    focus = false,
   ) {
     const source = project.cadSources?.[sheet];
     if (!source?.rich) {
@@ -221,19 +232,41 @@ export class CadPanel {
       if (serial !== this.serial) return;
       assertNativeCadSource(bytes, project, sheet);
       this.status.textContent = "Tekening in Studio openen…";
-      await workspace.controller.show(key, bytes, bytes.name, ack => {
-        if (serial !== this.serial) return;
-        let value = this.drawings.get(key);
-        if (!value || value.documentId !== ack.documentId) {
-          const drawing = qualifyNativeCadImport(bytes, project, sheet, ack.ifcxImport);
-          value = {key, sheet, drawing, documentId: ack.documentId};
-          this.drawings.set(key, value);
-        }
-        this.current = value;
-        return mappedSelection(value.drawing, project, selected, detail);
-      });
+      await workspace.controller.show(
+        key,
+        bytes,
+        bytes.name,
+        (ack) => {
+          if (serial !== this.serial) return;
+          let value = this.drawings.get(key);
+          if (!value || value.documentId !== ack.documentId) {
+            const drawing = qualifyNativeCadImport(
+              bytes,
+              project,
+              sheet,
+              ack.ifcxImport,
+            );
+            value = { key, sheet, drawing, documentId: ack.documentId };
+            this.drawings.set(key, value);
+          }
+          this.current = value;
+          const mappings = mappedSelections(
+            value.drawing,
+            project,
+            selected,
+            detail,
+          );
+          if (focus && !mappings.length)
+            throw Error(
+              "Geen selecteerbare CAD-objecten voor dit bouwdeel op dit blad.",
+            );
+          return mappings;
+        },
+        focus,
+      );
       if (serial !== this.serial) return;
-      if (this.current?.key !== key) throw Error("Studio-document is niet bevestigd.");
+      if (this.current?.key !== key)
+        throw Error("Studio-document is niet bevestigd.");
       this.display(this.current);
     } catch (error) {
       if (serial === this.serial)

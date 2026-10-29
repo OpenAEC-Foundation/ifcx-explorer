@@ -91,11 +91,66 @@ test("a native selection echo cannot reset a later user paper choice", async () 
   assert.equal(controller.accepts("g", 3), false);
 });
 
-test("selection uses the mapping of each actual opened document and rejected qualification cannot arm a document",async()=>{
- let id=2;const selections:string[][]=[];const qualified:number[]=[];
- const c=new CadWorkspaceController({activateGenerated:async()=>({documentId:id}),selectGenerated:async(handles)=>{selections.push(handles);}});
- const mapping=(ack:any)=>{qualified.push(ack.documentId);return {entity:"/cad/d1/e1",handle:ack.documentId===2?"B4":"D6",layout:"Model"};};
- await c.show("g",ground,"ground.ifcx",mapping as any);assert.deepEqual(selections,[["B4"]]);assert.equal(c.accepts("g",2),true);
- id=3;await c.show("g",ground,"ground.ifcx",mapping as any);assert.deepEqual(selections,[["B4"],["D6"]]);assert.deepEqual(qualified,[2,3]);
- id=4;await assert.rejects(c.show("g",ground,"ground.ifcx",(()=>{throw Error("invalid source");}) as any),/invalid source/);assert.equal(c.accepts("g",4),false);assert.equal(c.keyForDocument(4),undefined);
+test("selection uses the mapping of each actual opened document and rejected qualification cannot arm a document", async () => {
+  let id = 2;
+  const selections: string[][] = [];
+  const qualified: number[] = [];
+  const c = new CadWorkspaceController({
+    activateGenerated: async () => ({ documentId: id }),
+    selectGenerated: async (handles) => {
+      selections.push(handles);
+    },
+  });
+  const mapping = (ack: any) => {
+    qualified.push(ack.documentId);
+    return {
+      entity: "/cad/d1/e1",
+      handle: ack.documentId === 2 ? "B4" : "D6",
+      layout: "Model",
+    };
+  };
+  await c.show("g", ground, "ground.ifcx", mapping as any);
+  assert.deepEqual(selections, [["B4"]]);
+  assert.equal(c.accepts("g", 2), true);
+  id = 3;
+  await c.show("g", ground, "ground.ifcx", mapping as any);
+  assert.deepEqual(selections, [["B4"], ["D6"]]);
+  assert.deepEqual(qualified, [2, 3]);
+  id = 4;
+  await assert.rejects(
+    c.show("g", ground, "ground.ifcx", (() => {
+      throw Error("invalid source");
+    }) as any),
+    /invalid source/,
+  );
+  assert.equal(c.accepts("g", 4), false);
+  assert.equal(c.keyForDocument(4), undefined);
+});
+
+test("explicit linked navigation selects and focuses the complete native object set", async () => {
+  const calls: any[] = [];
+  const c = new CadWorkspaceController({
+    activateGenerated: async () => ({ documentId: 2 }),
+    selectGenerated: async (...args: any[]) => {
+      calls.push(args);
+    },
+  });
+  const mappings = [
+    wall,
+    { entity: "/cad/d1/e2", handle: "B", layout: "Model" },
+  ];
+  await c.show("g", ground, "ground.ifcx", mappings, true);
+  assert.deepEqual(calls, [[["A", "B"], "Model", true]]);
+  await c.show("g", ground, "ground.ifcx", mappings);
+  assert.equal(
+    calls.length,
+    1,
+    "ordinary re-render must preserve the user's camera",
+  );
+  await c.show("g", ground, "ground.ifcx", mappings, true);
+  assert.equal(
+    calls.length,
+    2,
+    "explicit link must reveal even an unchanged selection",
+  );
 });

@@ -46,7 +46,7 @@ export function createOcsSession(iframe,token,{host=window,origin=location.origi
   subscribeDocumentActivation(listener){documentListeners.add(listener);return()=>documentListeners.delete(listener);},
   openOriginal:(base64,name)=>send('open','original',{base64,name}),
   replaceGenerated:(base64,name)=>send('replace','generated',{base64,name}),
-  selectGenerated:(handles,layout)=>send('select','generated',{handles,layout,documentId:generatedDocumentId}),
+  selectGenerated:(handles,layout,focus=false)=>send('select','generated',{handles,layout,focus,documentId:generatedDocumentId}),
   subscribeSelection(listener){selectionListeners.add(listener);return()=>selectionListeners.delete(listener);},
   setVisible(value){const next=!!value;if(next===visible)return;visible=next;if(readyDone&&!closed)iframe.contentWindow.postMessage({channel:ocsChannel,token,op:'observe',visible},origin);},
   close(){if(closed)return;closed=true;iframe.contentWindow?.postMessage({channel:ocsChannel,token,op:'disconnect'},origin);selectionListeners.clear();documentListeners.clear();documentKeys.clear();clearTimeout(readyTimer);iframe.removeEventListener('load',onLoad);host.removeEventListener('message',onMessage);readyReject(Error('Viewer session closed'));for(const item of pending.values()){clearTimeout(item.timer);item.reject(Error('Viewer session closed'));}pending.clear();}
@@ -137,8 +137,8 @@ export function createDocumentSession(control){
   observeDocument(documentId){if(documentId===generatedId)return;for(const [key,id]of cachedDocuments)if(id===documentId){generatedId=id;return key;}},
   openOriginal:(base64,name)=>schedule(async()=>{if(originalId!==null)throw Error('Original drawing already open');originalId=await open(base64,name);return originalId;}),
   replaceGenerated:(base64,name)=>schedule(async()=>{await closeGenerated();generatedId=await open(base64,name);return generatedId;}),
-  selectGenerated(handles,layout,documentId=generatedId){return schedule(async()=>{
-   if(!Array.isArray(handles)||handles.length>1||handles.some(handle=>typeof handle!=='string'||!/^([0-9a-f]{1,16})$/i.test(handle)||BigInt('0x'+handle)===0n))throw Error('Invalid CAD selection handle');
+  selectGenerated(handles,layout,documentId=generatedId,focus=false){return schedule(async()=>{
+   if(!Array.isArray(handles)||handles.length>50000||new Set(handles).size!==handles.length||handles.some(handle=>typeof handle!=='string'||!/^([0-9a-f]{1,16})$/i.test(handle)||BigInt('0x'+handle)===0n))throw Error('Invalid CAD selection handle');
    if(layout!==undefined&&(typeof layout!=='string'||!layout||layout.trim()!==layout||/[\u0000-\u001f\u007f]/.test(layout)))throw Error('Invalid CAD layout name');
    if(generatedId===null||documentId!==generatedId)throw Error('Generated drawing changed');
    let state=await control({op:'state'});
@@ -157,7 +157,13 @@ export function createDocumentSession(control){
     if(!state.ok||state.document_id!==generatedId||state.layout!==layout)throw Error('Requested CAD layout was not activated');
    }
    const selected=await control({op:'select',document_id:generatedId,handles});if(!selected.ok)throw Error(selected.error||'CAD selection failed');
-   state=await control({op:'state'});if(!state.ok||state.document_id!==generatedId||layout!==undefined&&state.layout!==layout||JSON.stringify(state.selection)!==JSON.stringify(handles))throw Error('CAD selection was not confirmed');
+   state=await control({op:'state'});if(!state.ok||state.document_id!==generatedId||layout!==undefined&&state.layout!==layout||JSON.stringify([...state.selection].sort())!==JSON.stringify([...handles].sort()))throw Error('CAD selection was not confirmed');
+   if(focus&&handles.length){
+    const zoomed=await control({op:'start',document_id:generatedId,cmd:'ZOOM OBJECT'});
+    if(!zoomed.ok)throw Error(zoomed.error||'CAD selection could not be brought into view');
+    state=await control({op:'state'});
+    if(!state.ok||state.document_id!==generatedId||state.command||state.modal)throw Error('CAD selection focus was not confirmed');
+   }
    return generatedId;
   });},
   ids:()=>({originalId,generatedId})

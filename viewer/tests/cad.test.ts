@@ -152,3 +152,33 @@ test("clearing a selection absent from this sheet preserves its paper layout", a
   assert.deepEqual(handles, []);
   assert.equal(layout, "BG-01");
 });
+
+// One model object can be represented by several separate native CAD entities.
+test("model-to-CAD selection includes all linked geometry in the chosen space", async () => {
+  const api = await import("../src/cad-state");
+  const v: any = {
+    ...preview,
+    mappings: [
+      ...preview.mappings,
+      { entity: "/cad/d1/e2", handle: "ABD", layout: "Model" },
+      { entity: "/cad/d1/e3", handle: "ABE", layout: "Paper" },
+    ],
+  };
+  const p: any = {
+    ...project,
+    links: [
+      ...project.links,
+      { source: "/cad/d1/e2", target: "/elements/a", relation: "depicts" },
+      { source: "/cad/d1/e3", target: "/elements/a", relation: "depicts" },
+    ],
+  };
+  assert.deepEqual(
+    api.mappedSelections(v, p, "/elements/a", "/elements/a"),
+    v.mappings.slice(0, 2),
+  );
+  assert.deepEqual(api.mappedSelections(v, p, "/elements/a", "/cad/d1/e2"), [
+    v.mappings[1],
+  ]);
+  p.nodes["/room"] = { attributes: { "openaec::space": {} } };
+  assert.deepEqual(api.mappedSelections(v, p, "/elements/a", "/room"), []);
+});
