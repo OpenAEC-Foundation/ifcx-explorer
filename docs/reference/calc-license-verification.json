@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-29",
+  "baseCommit": "22b7b8f",
+  "sourceCommit": "056526c81abfe0113918c4a284cf68c13848a7b1",
+  "copyright": "Copyright (c) 2026 OpenAEC Foundation and contributors",
+  "copyrightWordingProvidedByUser": true,
+  "existingUpstreamDeclaration": "MIT",
+  "upstreamLicenseFileAbsentAtPin": true,
+  "noticeProvenance": "viewer/vendor/studios/calc-license-origin.json",
+  "noticeSha256": "cc3f1b096f12e71d6fbe053111b6e3615b52b5283b462db39ddd9178189b188c",
+  "runtimeArchivesAndInventoriesUnchanged": true,
+  "viewerTests": {
+    "passed": 105,
+    "failed": 0
+  },
+  "focusedLicenseTests": {
+    "passed": 10,
+    "failed": 0
+  },
+  "websiteArchiveVerified": true,
+  "publicLicenseLinkAndBytesVerified": true,
+  "remainingPublicationBlockers": [
+    "corresponding-source"
+  ],
+  "review": {
+    "critical": 0,
+    "important": 0,
+    "minorFixed": "Validate licence evidence before expensive native build and before any runtime archive writes."
+  },
+  "scope": "Complete, maintainer-confirmed distribution notice supplementing the pinned MIT declarations; no change to Calc runtime or third-party component licences."
+}

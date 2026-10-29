@@ -78,18 +78,38 @@ export async function publicationStatus(root) {
   )
     throw Error("Required publication gates missing or duplicated");
   const blockers = publicationBlockers(status);
-  const licence = await readFile(
-    path.join(root, "viewer/vendor/studios/calc-LICENSE"),
-    "utf8",
-  ).catch(() => "");
-  if (
-    ![
-      "Copyright",
-      "Permission is hereby granted",
-      "THE SOFTWARE IS PROVIDED",
-    ].every((s) => licence.includes(s)) &&
-    !blockers.includes("calc-license")
-  )
+  let validNotice = false;
+  try {
+    const vendor = path.join(root, "viewer/vendor/studios"),
+      manifest = JSON.parse(
+        await readFile(path.join(vendor, "calc.json"), "utf8"),
+      );
+    if (
+      manifest.license !== "calc-LICENSE" ||
+      manifest.licenseProvenance !== "calc-license-origin.json"
+    )
+      throw Error("Unrecorded Calc licence");
+    const bytes = await readFile(path.join(vendor, "calc-LICENSE")),
+      originBytes = await readFile(
+        path.join(vendor, manifest.licenseProvenance),
+      ),
+      origin = JSON.parse(originBytes.toString("utf8")),
+      text = bytes.toString("utf8");
+    validNotice =
+      manifest.licenseTextAvailable === true &&
+      manifest.licenseSha256 === sha256(bytes) &&
+      manifest.licenseProvenanceSha256 === sha256(originBytes) &&
+      origin.source?.commit === manifest.commit &&
+      origin.noticeSha256 === sha256(bytes) &&
+      origin.spdx === "MIT" &&
+      origin.copyrightConfirmedByMaintainer === true &&
+      typeof origin.copyright === "string" &&
+      text.includes(origin.copyright) &&
+      ["Permission is hereby granted", "THE SOFTWARE IS PROVIDED"].every((s) =>
+        text.includes(s),
+      );
+  } catch {}
+  if (!validNotice && !blockers.includes("calc-license"))
     blockers.push("calc-license");
   return { status, blockers };
 }

@@ -41,10 +41,9 @@ pnpm check:publication
 
 ## Open publicatiepunten
 
-`check:publication` blokkeert momenteel op twee punten in `release-gates.json`, af te handelen door OpenAEC/de appbeheerders:
+De Calc-licentievermelding is afgehandeld: de volledige MIT-tekst en bevestigde copyrightvermelding worden meegeleverd, met herkomst en checksums in `viewer/vendor/studios/calc-license-origin.json`. De controle heropent dit punt als tekst, herkomst of bronrevisie niet meer overeenkomen.
 
-1. **Calc-licentietekst:** juiste volledige tekst/bronvermelding toevoegen als `viewer/vendor/studios/calc-LICENSE`, met vastgelegde herkomst.
-2. **Bronlevering:** openbare beschikbaarheid van de benodigde exacte native broncode en bouwgegevens vastleggen. Het meegeleverde supplement bevat pins/patches; zie `SOURCE-DELIVERY.md`.
+`check:publication` blokkeert nog op **bronlevering** (`corresponding-source` in `release-gates.json`): openbare beschikbaarheid van de benodigde exacte native broncode en bouwgegevens vastleggen. Het supplement bevat pins/patches; zie `SOURCE-DELIVERY.md`.
 
 De workflow kan al kandidaten bouwen en bewaren. De publicatiestap wacht op afhandeling van deze punten.
 

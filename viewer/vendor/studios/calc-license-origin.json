@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "spdx": "MIT",
+  "source": {
+    "repository": "https://github.com/OpenAEC-Foundation/open-calc-studio",
+    "commit": "056526c81abfe0113918c4a284cf68c13848a7b1",
+    "upstreamLicenseFileAbsent": true,
+    "declarations": [
+      {
+        "path": "README.md",
+        "sha256": "a62a07454dc259099d46b077f719c0250cb330d51cad15183d6347f37e3eb38c",
+        "url": "https://github.com/OpenAEC-Foundation/open-calc-studio/blob/056526c81abfe0113918c4a284cf68c13848a7b1/README.md"
+      },
+      {
+        "path": "packages/embed/package.json",
+        "sha256": "42eecedffc7993b01c0c61d920b991edf67443cb60fe16f953d59b3fb9ed76a3",
+        "url": "https://github.com/OpenAEC-Foundation/open-calc-studio/blob/056526c81abfe0113918c4a284cf68c13848a7b1/packages/embed/package.json"
+      }
+    ]
+  },
+  "copyright": "Copyright (c) 2026 OpenAEC Foundation and contributors",
+  "copyrightConfirmedByMaintainer": true,
+  "confirmationDate": "2026-10-29",
+  "confirmation": "Copyright holder wording explicitly supplied by the project user in this session;2026 is the first year in the pinned source history.",
+  "noticeSha256": "cc3f1b096f12e71d6fbe053111b6e3615b52b5283b462db39ddd9178189b188c",
+  "standardText": "https://opensource.org/license/mit",
+  "basis": "Complete distribution notice supplied for the already-declared upstream MIT licence. This is not a verbatim upstream LICENSE file and does not change licences of third-party components."
+}

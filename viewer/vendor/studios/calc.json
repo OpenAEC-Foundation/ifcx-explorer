@@ -2188,6 +2188,9 @@
       "sha256": "a46ba9ad4327581b9d2fd588805779bef4b84ae980b0c49c5273acd1396b661b"
     }
   ],
-  "license": "calc-NOTICE.txt",
-  "licenseTextAvailable": false
+  "license": "calc-LICENSE",
+  "licenseTextAvailable": true,
+  "licenseSha256": "cc3f1b096f12e71d6fbe053111b6e3615b52b5283b462db39ddd9178189b188c",
+  "licenseProvenance": "calc-license-origin.json",
+  "licenseProvenanceSha256": "2e2953238480cf8f694ca9b031097320dc5fc7635eafb3bfce743d8c420c0ace"
 }

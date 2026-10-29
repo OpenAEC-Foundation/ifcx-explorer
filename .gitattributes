@@ -17,3 +17,6 @@ viewer/vendor/studios/** -text whitespace=cr-at-eol
 
 integrations/embedded/*.patch -text -whitespace
 integrations/embedded-receiver.ts -text whitespace=cr-at-eol
+
+# Confirmed licence text and provenance are hashed distribution inputs.
+integrations/licenses/** -text whitespace=cr-at-eol

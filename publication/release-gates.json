@@ -1,6 +1,16 @@
 {
   "gates": [
-    {"id":"calc-license","resolved":false,"evidence":"","action":"Obtain and include the full upstream MIT licence/copyright notice for pinned Calc056526c81abfe0113918c4a284cf68c13848a7b1. Store it as viewer/vendor/studios/calc-LICENSE and record its source; do not invent an attribution."},
-    {"id":"corresponding-source","resolved":false,"evidence":"","action":"Verify public availability of the exact corresponding source, build dependencies and local changes for distributed native apps. The generated legal/source-supplement contains pins/patches/build notes, not a verified complete corresponding-source archive. Record the public source delivery location or completed review."}
+    {
+      "id": "calc-license",
+      "resolved": true,
+      "evidence": "Complete MIT notice with Copyright (c) 2026 OpenAEC Foundation and contributors, wording supplied by the project user on2026-10-29. Pinned upstream README/embed package declare MIT; exact source hashes and notice provenance are recorded in viewer/vendor/studios/calc-license-origin.json.",
+      "action": "Keep the complete confirmed notice, its provenance and the active Calc revision/checksums aligned when rebuilding or repinning."
+    },
+    {
+      "id": "corresponding-source",
+      "resolved": false,
+      "evidence": "",
+      "action": "Verify public availability of the exact corresponding source, build dependencies and local changes for distributed native apps. The generated legal/source-supplement contains pins/patches/build notes, not a verified complete corresponding-source archive. Record the public source delivery location or completed review."
+    }
   ]
 }

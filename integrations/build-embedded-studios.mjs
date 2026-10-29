@@ -1,3 +1,4 @@
+import { calcLicenseNotice, writeCalcLicense } from "./calc-license.mjs";
 import { assertStudioSource } from "./studio-source-check.mjs";
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
@@ -34,6 +35,10 @@ for (const app of selected) {
     encoding: "utf8",
   }).trim();
   if (head !== pin.commit) throw Error("Unpinned source " + app);
+  const calcNotice =
+    app === "calc"
+      ? await calcLicenseNotice(root, source, pin.commit)
+      : undefined;
   {
     const patch = path.join(root, "integrations/embedded", app + ".patch");
     try {
@@ -148,9 +153,9 @@ for (const app of selected) {
     await writeFile(path.join(vendor, name), b);
     parts.push({ path: name, sha256: hash(b) });
   }
-  const licence = await readFile(path.join(source, "LICENSE")).catch(
-    () => null,
-  );
+  const licence =
+    calcNotice?.bytes ??
+    (await readFile(path.join(source, "LICENSE")).catch(() => null));
   const licenseName = app + (licence ? "-LICENSE" : "-NOTICE.txt");
   await writeFile(
     path.join(vendor, licenseName),
@@ -196,6 +201,7 @@ for (const app of selected) {
     })),
     license: licenseName,
     licenseTextAvailable: !!licence,
+    ...(calcNotice ? await writeCalcLicense(root, calcNotice) : {}),
   };
   await writeFile(
     path.join(vendor, app + ".json"),

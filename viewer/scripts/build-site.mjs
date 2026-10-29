@@ -78,6 +78,11 @@ async function extra(source, dest) {
   });
 }
 for (const [source, dest] of [
+  ["viewer/vendor/studios/calc-NOTICE.txt", "legal/licenses/calc-NOTICE.txt"],
+  [
+    "viewer/vendor/studios/calc-license-origin.json",
+    "legal/source-supplement/studios/calc-license-origin.json",
+  ],
   [
     "publication/assets/source.json",
     "legal/source-supplement/ocs/video-placeholder-source.json",
@@ -144,14 +149,17 @@ for (const app of ["calc", "planner", "pile"]) {
   );
 }
 const calcLicense = path.join(root, "viewer/vendor/studios/calc-LICENSE");
-if (await stat(calcLicense).catch(() => false))
+if (
+  (await stat(calcLicense).catch(() => false)) &&
+  !entries.some((e) => e.path === "legal/licenses/calc-LICENSE")
+)
   await extra(
     "viewer/vendor/studios/calc-LICENSE",
     "legal/licenses/calc-LICENSE",
   );
 await stageFiles(entries, path.join(release, "public"));
 const { blockers: blocked } = await publicationStatus(root);
-const legal = `<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bronnen en licenties · OpenAEC IFCX</title><style>body{font:16px system-ui;max-width:60rem;margin:3rem auto;padding:0 1rem;line-height:1.6}a{color:#a76100}</style><h1>Bronnen en licenties</h1><p>OpenAEC IFCX-referentie · experimenteel voorbeeld. Planning, tarieven en draagkracht bevatten fictieve testwaarden.</p><p><a href="THIRD_PARTY_NOTICES.md">Volledige bronvermelding</a> · <a href="source-supplement/README.md">Bronversies, wijzigingen en beschikbaarheid</a> · <a href="/">Terug naar het gebouw</a></p><ul><li><a href="/ocs/app/LICENSE">Open CAD Studio · GPL3</a></li><li><a href="/ocs/app/document/LICENSE">OpenCADDocument · MPL2</a></li><li><a href="licenses/planner-LICENSE">Planner · licentietekst</a></li><li><a href="licenses/pile-LICENSE">Pile Plan · licentietekst</a></li><li><a href="licenses/calc-NOTICE.txt">Calc · bronverklaring</a></li><li><a href="licenses/Three-MIT.txt">Three.js · MIT</a></li><li><a href="/blueprint/LICENSE-CC-BY-SA-4.0.txt">OpenAEC Blueprint · CC BY-SA4.0</a></li></ul><p>${blocked.length ? "Dit is een publicatiekandidaat. De open punten staan in " : "De vastgelegde publicatiepunten staan in "}<a href="release-gates.json">het uitgifteregister</a>.</p></html>`;
+const legal = `<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bronnen en licenties · OpenAEC IFCX</title><style>body{font:16px system-ui;max-width:60rem;margin:3rem auto;padding:0 1rem;line-height:1.6}a{color:#a76100}</style><h1>Bronnen en licenties</h1><p>OpenAEC IFCX-referentie · experimenteel voorbeeld. Planning, tarieven en draagkracht bevatten fictieve testwaarden.</p><p><a href="THIRD_PARTY_NOTICES.md">Volledige bronvermelding</a> · <a href="source-supplement/README.md">Bronversies, wijzigingen en beschikbaarheid</a> · <a href="/">Terug naar het gebouw</a></p><ul><li><a href="/ocs/app/LICENSE">Open CAD Studio · GPL3</a></li><li><a href="/ocs/app/document/LICENSE">OpenCADDocument · MPL2</a></li><li><a href="licenses/planner-LICENSE">Planner · licentietekst</a></li><li><a href="licenses/pile-LICENSE">Pile Plan · licentietekst</a></li><li><a href="licenses/calc-LICENSE">Calc · MIT</a> · <a href="source-supplement/studios/calc-license-origin.json">herkomst</a></li><li><a href="licenses/Three-MIT.txt">Three.js · MIT</a></li><li><a href="/blueprint/LICENSE-CC-BY-SA-4.0.txt">OpenAEC Blueprint · CC BY-SA4.0</a></li></ul><p>${blocked.length ? "Dit is een publicatiekandidaat. De open punten staan in " : "De vastgelegde publicatiepunten staan in "}<a href="release-gates.json">het uitgifteregister</a>.</p></html>`;
 await writeFile(path.join(release, "public/legal/index.html"), legal);
 await build({
   root: viewer,

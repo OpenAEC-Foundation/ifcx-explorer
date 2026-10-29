@@ -204,3 +204,60 @@ test("OCS tutorial entries get local placeholder files so native fallback never 
     /video/i,
   );
 });
+
+test("Calc publication requires the exact attributed notice, not just MIT keyword fragments", () =>
+  fixture(async (base) => {
+    const { publicationStatus } = await import("../scripts/site-files.mjs");
+    const vendor = path.join(base, "viewer/vendor/studios");
+    await mkdir(vendor, { recursive: true });
+    await mkdir(path.join(base, "publication"));
+    const text = await readFile(
+        new URL("../../integrations/licenses/calc/LICENSE", import.meta.url),
+      ),
+      origin = Buffer.from(
+        JSON.stringify({
+          spdx: "MIT",
+          copyright: "Copyright (c) 2026 OpenAEC Foundation and contributors",
+          copyrightConfirmedByMaintainer: true,
+          source: { commit: "a".repeat(40) },
+          noticeSha256: hash(text),
+        }),
+      );
+    await writeFile(path.join(vendor, "calc-LICENSE"), text);
+    await writeFile(path.join(vendor, "calc-license-origin.json"), origin);
+    await writeFile(
+      path.join(vendor, "calc.json"),
+      JSON.stringify({
+        commit: "a".repeat(40),
+        license: "calc-LICENSE",
+        licenseTextAvailable: true,
+        licenseSha256: hash(text),
+        licenseProvenance: "calc-license-origin.json",
+        licenseProvenanceSha256: hash(origin),
+      }),
+    );
+    await writeFile(
+      path.join(base, "publication/release-gates.json"),
+      JSON.stringify({
+        gates: [
+          {
+            id: "calc-license",
+            resolved: true,
+            evidence:
+              "Maintainer-confirmed copyright and existing MIT declaration",
+          },
+          { id: "corresponding-source", resolved: false, evidence: "" },
+        ],
+      }),
+    );
+    assert.deepEqual((await publicationStatus(base)).blockers, [
+      "corresponding-source",
+    ]);
+    await writeFile(
+      path.join(vendor, "calc-LICENSE"),
+      text.toString() + "tampered",
+    );
+    assert.ok(
+      (await publicationStatus(base)).blockers.includes("calc-license"),
+    );
+  }));
