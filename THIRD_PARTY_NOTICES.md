@@ -48,3 +48,7 @@ De referentie gebruikt `ifcx-core` als externe Cargo git-afhankelijkheid van `Op
 ## Ingebouwde Calc, Planner en Pile Plan
 
 De oorspronkelijke bronrevisies staan in `integrations/pins.json`. Gecontroleerde statische app-assets, licentieteksten/declaraties en bron-/patch-/bestandschecksums staan in `viewer/vendor/studios/`. Calc gebruikt zijn eigen geïsoleerde loader/frame met een kleine startpaneelaanpassing; Planner gebruikt zijn platformprofiel en een beperkte opstart/import/export-patch; Pile Plan krijgt een parent-frame-brug naar de native reader/writer en actuele AppSession. Patches en ontvanger staan onder `integrations/embedded/` en `integrations/embedded-receiver.ts`. Appberekeningen blijven upstream-code. Calc declareert MIT maar mist een volledige LICENSE-tekst op de vastgezette revisie; de publicatiegrens staat expliciet in `calc-NOTICE.txt` en de inbouwdocumentatie. Deze private uitwerking vormt geen openbare publicatie.
+
+## Hulpafbeeldingen in de website-uitgifte
+
+De publicatiebouw gebruikt het ongewijzigde OCS-appicoon `site/icon-192.png` van dezelfde vastgezette OCS-revisie als generieke lokale afbeelding voor tutorialkaarten. Herkomst en SHA-256 staan in `publication/assets/source.json`. Er worden geen YouTube-miniaturen gekopieerd of automatisch opgehaald. De native videokoppelingen blijven beschikbaar voor een bewuste klik.

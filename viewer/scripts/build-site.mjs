@@ -1,0 +1,228 @@
+import {
+  readFile,
+  writeFile,
+  mkdir,
+  rm,
+  readdir,
+  stat,
+  lstat,
+} from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+import { build } from "vite";
+import { siteInventory } from "./site-inventory.mjs";
+import {
+  stageFiles,
+  sha256,
+  publicationStatus,
+  assertOwnedOutput,
+} from "./site-files.mjs";
+const root = fileURLToPath(new URL("../../", import.meta.url)),
+  viewer = path.join(root, "viewer"),
+  release = path.join(viewer, "release");
+if (process.argv.length > 2)
+  throw Error(
+    "build:site takes no arguments; its WASM build and clean inventory are mandatory",
+  );
+function run(command, args, cwd = root) {
+  execFileSync(command, args, { cwd, stdio: "inherit", windowsHide: true });
+}
+async function removeOwned(name) {
+  const target = path.resolve(release, name);
+  if (
+    !target.startsWith(release + path.sep) ||
+    !["public", "site"].includes(name)
+  )
+    throw Error("Unsafe release cleanup");
+  await assertOwnedOutput(release, target);
+  return rm(target, { recursive: true, force: true });
+}
+const commit = execFileSync("git", ["rev-parse", "HEAD"], {
+  cwd: root,
+  encoding: "utf8",
+}).trim();
+const dirty = !!execFileSync(
+  "git",
+  ["status", "--porcelain", "--untracked-files=normal"],
+  { cwd: root, encoding: "utf8" },
+).trim();
+await assertOwnedOutput(viewer, release);
+run("wasm-pack", [
+  "build",
+  "crates/ifcx-wasm",
+  "--target",
+  "web",
+  "--release",
+  "--",
+  "--locked",
+]);
+run(process.execPath, [path.join(viewer, "scripts/prepare.mjs")]);
+run(
+  process.execPath,
+  [path.join(viewer, "node_modules/typescript/bin/tsc"), "--noEmit"],
+  viewer,
+);
+if ((await lstat(release).catch(() => null))?.isSymbolicLink())
+  throw Error("Release directory may not be a symlink");
+await mkdir(release, { recursive: true });
+await removeOwned("public");
+await removeOwned("site");
+const entries = await siteInventory(root);
+async function extra(source, dest) {
+  const bytes = await readFile(path.join(root, source));
+  entries.push({
+    source: path.join(root, source),
+    path: dest,
+    sha256: sha256(bytes),
+  });
+}
+for (const [source, dest] of [
+  [
+    "publication/assets/source.json",
+    "legal/source-supplement/ocs/video-placeholder-source.json",
+  ],
+  ["THIRD_PARTY_NOTICES.md", "legal/THIRD_PARTY_NOTICES.md"],
+  ["publication/release-gates.json", "legal/release-gates.json"],
+  [
+    "viewer/vendor/ocs/native-source/build.json",
+    "legal/source-supplement/ocs/build.json",
+  ],
+  [
+    "viewer/vendor/ocs/native-source/Cargo.lock",
+    "legal/source-supplement/ocs/Cargo.lock",
+  ],
+  [
+    "viewer/vendor/ocs/native-source/ocs.patch",
+    "legal/source-supplement/ocs/ocs.patch",
+  ],
+  [
+    "viewer/vendor/ocs/native-source/document.patch",
+    "legal/source-supplement/ocs/document.patch",
+  ],
+  ["integrations/pins.json", "legal/source-supplement/studios/pins.json"],
+  [
+    "integrations/embedded-receiver.ts",
+    "legal/source-supplement/studios/embedded-receiver.ts",
+  ],
+  [
+    "viewer/vendor/ocs/ocs-bridge.mjs",
+    "legal/source-supplement/ocs/ocs-bridge.mjs",
+  ],
+  [
+    "viewer/vendor/ocs/ocs-selection.mjs",
+    "legal/source-supplement/ocs/ocs-selection.mjs",
+  ],
+  [
+    "viewer/vendor/ocs/ocs-messages.mjs",
+    "legal/source-supplement/ocs/ocs-messages.mjs",
+  ],
+  ["publication/SOURCE-DELIVERY.md", "legal/source-supplement/README.md"],
+  ["viewer/node_modules/three/LICENSE", "legal/licenses/Three-MIT.txt"],
+])
+  await extra(source, dest);
+for (const name of await readdir(path.join(root, "licenses")))
+  await extra("licenses/" + name, "legal/licenses/" + name);
+for (const app of ["calc", "planner", "pile"]) {
+  await extra(
+    `integrations/embedded/${app}.patch`,
+    `legal/source-supplement/studios/${app}.patch`,
+  );
+  const m = JSON.parse(
+    await readFile(
+      path.join(root, `viewer/vendor/studios/${app}.json`),
+      "utf8",
+    ),
+  );
+  await extra(
+    `viewer/vendor/studios/${app}.json`,
+    `legal/source-supplement/studios/${app}.json`,
+  );
+  await extra(
+    `viewer/vendor/studios/${m.license}`,
+    `legal/licenses/${m.license}`,
+  );
+}
+const calcLicense = path.join(root, "viewer/vendor/studios/calc-LICENSE");
+if (await stat(calcLicense).catch(() => false))
+  await extra(
+    "viewer/vendor/studios/calc-LICENSE",
+    "legal/licenses/calc-LICENSE",
+  );
+await stageFiles(entries, path.join(release, "public"));
+const { blockers: blocked } = await publicationStatus(root);
+const legal = `<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bronnen en licenties · OpenAEC IFCX</title><style>body{font:16px system-ui;max-width:60rem;margin:3rem auto;padding:0 1rem;line-height:1.6}a{color:#a76100}</style><h1>Bronnen en licenties</h1><p>OpenAEC IFCX-referentie · experimenteel voorbeeld. Planning, tarieven en draagkracht bevatten fictieve testwaarden.</p><p><a href="THIRD_PARTY_NOTICES.md">Volledige bronvermelding</a> · <a href="source-supplement/README.md">Bronversies, wijzigingen en beschikbaarheid</a> · <a href="/">Terug naar het gebouw</a></p><ul><li><a href="/ocs/app/LICENSE">Open CAD Studio · GPL3</a></li><li><a href="/ocs/app/document/LICENSE">OpenCADDocument · MPL2</a></li><li><a href="licenses/planner-LICENSE">Planner · licentietekst</a></li><li><a href="licenses/pile-LICENSE">Pile Plan · licentietekst</a></li><li><a href="licenses/calc-NOTICE.txt">Calc · bronverklaring</a></li><li><a href="licenses/Three-MIT.txt">Three.js · MIT</a></li><li><a href="/blueprint/LICENSE-CC-BY-SA-4.0.txt">OpenAEC Blueprint · CC BY-SA4.0</a></li></ul><p>${blocked.length ? "Dit is een publicatiekandidaat. De open punten staan in " : "De vastgelegde publicatiepunten staan in "}<a href="release-gates.json">het uitgifteregister</a>.</p></html>`;
+await writeFile(path.join(release, "public/legal/index.html"), legal);
+await build({
+  root: viewer,
+  mode: "publication",
+  configFile: false,
+  envDir: false,
+  envPrefix: "IFCX_PUBLIC_",
+  base: "/",
+  publicDir: path.join(release, "public"),
+  build: { outDir: path.join(release, "site"), emptyOutDir: true },
+});
+const files = [];
+async function inventory(dir, prefix = "") {
+  for (const item of await readdir(dir, { withFileTypes: true })) {
+    const rel = prefix + item.name;
+    if (item.isSymbolicLink()) throw Error("Symlink in site output");
+    if (item.isDirectory())
+      await inventory(path.join(dir, item.name), rel + "/");
+    else {
+      const bytes = await readFile(path.join(dir, item.name));
+      files.push({ path: rel, bytes: bytes.length, sha256: sha256(bytes) });
+    }
+  }
+}
+await inventory(path.join(release, "site"));
+files.sort((a, b) => a.path.localeCompare(b.path, "en"));
+const manifest = {
+  version: 1,
+  commit,
+  dirty,
+  publicReleaseReady: blocked.length === 0 && !dirty,
+  blockers: blocked,
+  files,
+};
+const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 2) + "\n");
+await writeFile(
+  path.join(release, "site/release-manifest.json"),
+  manifestBytes,
+);
+run("tar", [
+  "-czf",
+  path.join(release, "ifcx-website.tar.gz"),
+  "-C",
+  path.join(release, "site"),
+  ".",
+]);
+const archive = await readFile(path.join(release, "ifcx-website.tar.gz"));
+const report = {
+  version: 1,
+  commit,
+  dirty,
+  publicReleaseReady: blocked.length === 0 && !dirty,
+  blockers: blocked,
+  hosting: { base: "/", sameOrigin: true, backendRequired: false },
+  fileCount: files.length + 1,
+  siteBytes: files.reduce((n, f) => n + f.bytes, 0) + manifestBytes.length,
+  archive: {
+    name: "ifcx-website.tar.gz",
+    bytes: archive.length,
+    sha256: sha256(archive),
+  },
+};
+await writeFile(
+  path.join(release, "release-report.json"),
+  JSON.stringify(report, null, 2) + "\n",
+);
+await writeFile(
+  path.join(release, "SHA256SUMS"),
+  sha256(archive) + "  ifcx-website.tar.gz\n",
+);
+console.log(JSON.stringify(report, null, 2));
+console.log(
+  "Prepared website candidate in viewer/release/site. No deployment performed. Run pnpm check:publication before public delivery.",
+);

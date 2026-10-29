@@ -34,6 +34,10 @@ Het pakket wordt één keer ingelezen en volledig gecontroleerd op integriteit, 
 
 De vormgeving is gebaseerd op het gedeelde webpakket van OpenAEC-Blueprint: Licht, Donker, Blueprint en twee hoogcontrastthema's. Kies rechtsboven een thema; die keuze wordt lokaal onthouden. Ook de 3D-achtergrond, raster en selectiekleur volgen de Blueprint-tokens. Gedeelde componenten en fonts zijn met bronvermelding lokaal meegeleverd.
 
+## Website-overdracht
+
+De hostingonafhankelijke bouwroute, workflowopdrachten, artifactpaden, HTTPS/cache-afspraken en TransIP-instructies staan in [publication/README.md](publication/README.md). `pnpm build:site` maakt een schone website en uploadarchief; `pnpm verify:site` controleert de uitgiftebestanden. `pnpm check:publication` houdt de nog open licentie-/bronleveringspunten zichtbaar. De bouw publiceert niets.
+
 ## Toekomstige publicatie: vooraf verwerkt voorbeeld
 
 Voorgenomen vervolgstap voor het publiceren van de website; deze route is nog niet geïmplementeerd. Doel is dat bezoekers het meegeleverde referentiegebouw snel kunnen bekijken, doordat het uitpakken, controleren en samenstellen van het IFCX-pakket al tijdens de websitebouw gebeurt.

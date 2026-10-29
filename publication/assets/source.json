@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/HakanSeven12/OpenCADStudio",
+  "commit": "aedf475c97463213bd654ae96da8454eb0d7aac9",
+  "source": "site/icon-192.png",
+  "path": "ocs-video-placeholder.png",
+  "sha256": "629089d87c4dba969b04f1e0b08619503c2655a0a1c56b0298949d8c054083a5",
+  "licence": "GPL-3.0, same as source application",
+  "usage": "Unchanged application icon used as local generic video-card placeholder. Copied at native video_thumbs/{id}.jpg URLs; native image reader detects PNG bytes. No YouTube thumbnail downloads are made."
+}

@@ -1,0 +1,6 @@
+{
+  "gates": [
+    {"id":"calc-license","resolved":false,"evidence":"","action":"Obtain and include the full upstream MIT licence/copyright notice for pinned Calc056526c81abfe0113918c4a284cf68c13848a7b1. Store it as viewer/vendor/studios/calc-LICENSE and record its source; do not invent an attribution."},
+    {"id":"corresponding-source","resolved":false,"evidence":"","action":"Verify public availability of the exact corresponding source, build dependencies and local changes for distributed native apps. The generated legal/source-supplement contains pins/patches/build notes, not a verified complete corresponding-source archive. Record the public source delivery location or completed review."}
+  ]
+}

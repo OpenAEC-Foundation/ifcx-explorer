@@ -51,3 +51,6 @@ tools/studio_import/__pycache__/
 viewer/.env.local
 
 viewer/public/studios/
+
+# Hosting handoff artifacts (curated website only)
+viewer/release/

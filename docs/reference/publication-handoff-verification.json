@@ -1,0 +1,55 @@
+{
+  "date": "2026-10-29",
+  "baseCommit": "9c44fd51fdc4982da5a3a73433caff523cee2c09",
+  "viewerTests": {
+    "passed": 102,
+    "failed": 0
+  },
+  "rustTests": {
+    "passed": 40,
+    "failed": 0
+  },
+  "pythonTests": {
+    "passed": 6,
+    "failed": 0
+  },
+  "candidateBuild": {
+    "wasmRebuiltLocked": true,
+    "localEnvExcluded": true,
+    "fileCount": 2998,
+    "siteBytes": 256582637,
+    "archiveBytes": 105890414,
+    "allSiteAndExtractedArchiveHashesVerified": true,
+    "retired248MBRuntimeOmitted": true
+  },
+  "nativeBrowser": {
+    "url": "http://127.0.0.1:5182/",
+    "errors": [],
+    "external": []
+  },
+  "publicationFooterAndNotices": true,
+  "review": {
+    "critical": 0,
+    "important": 2,
+    "fixed": [
+      "publicationStatus helper import",
+      "build before tests for a fresh checkout"
+    ],
+    "additionalFixes": [
+      "bounded cleanup with junction regression",
+      "exact archive content/SHA256SUMS/readiness verification",
+      "local OCS icon placeholders prevent tutorial thumbnail CDN fallback"
+    ]
+  },
+  "publicReleaseReady": false,
+  "remaining": [
+    "calc-license",
+    "corresponding-source"
+  ],
+  "noDeploymentOrDnsChanges": true,
+  "limits": [
+    "Not tested on a fresh hosted CI runner with organisation credentials",
+    "No real HTTPS hosting or TransIP DNS configured; colleague acceptance required",
+    "Source supplement is not yet a reviewed complete corresponding-source delivery"
+  ]
+}
