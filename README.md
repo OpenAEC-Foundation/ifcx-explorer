@@ -36,7 +36,7 @@ De vormgeving is gebaseerd op het gedeelde webpakket van OpenAEC-Blueprint: Lich
 
 ## Website-overdracht
 
-De hostingonafhankelijke bouwroute, workflowopdrachten, artifactpaden, HTTPS/cache-afspraken en TransIP-instructies staan in [publication/README.md](publication/README.md). `pnpm build:site` maakt een schone website en uploadarchief; `pnpm verify:site` controleert de uitgiftebestanden. `pnpm check:publication` houdt de nog open licentie-/bronleveringspunten zichtbaar. De bouw publiceert niets.
+De repo-specifieke bouwcommando’s, uitvoermappen, hostingvereisten en open publicatiepunten staan in [publication/README.md](publication/README.md). `pnpm build:site` maakt een schone website en uploadarchief; `pnpm verify:site` controleert de uitgiftebestanden. `pnpm check:publication` houdt de nog open licentie-/bronleveringspunten zichtbaar. De bouw publiceert niets.
 
 ## Toekomstige publicatie: vooraf verwerkt voorbeeld
 
