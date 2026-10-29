@@ -1,0 +1,216 @@
+import type { Studio, StudioFile } from "./adapters";
+import type { StudioSession } from "./workspace";
+const protocol = "openaec-ifcx-embedded";
+const studioTheme = (theme: string) =>
+  ["dark", "blueprint", "high-contrast-dark"].includes(theme)
+    ? "dark"
+    : "light";
+const calcTheme = (theme: string) =>
+  theme.includes("contrast")
+    ? "highContrast"
+    : theme === "blueprint"
+      ? "blue"
+      : theme;
+export function createStudioFrame(
+  host: HTMLElement,
+  app: Studio,
+  file: StudioFile,
+  theme: string,
+): StudioSession {
+  if (app === "calc") return createCalc(host, file, theme);
+  const frame = document.createElement("iframe"),
+    token = crypto.randomUUID();
+  frame.className = "studio-frame";
+  frame.dataset.studio = app;
+  frame.title =
+    app === "planner" ? "Open Planner Studio" : "Open Pile Plan Studio";
+  const url = new URL(`studios/${app}/index.html`, document.baseURI);
+  url.hash = new URLSearchParams({
+    "ifcx-embed": token,
+    origin: location.origin,
+  }).toString();
+  let currentTheme = theme;
+  let closed = false,
+    loaded = false,
+    serial = 0,
+    resolveReady!: (s: string) => void,
+    rejectReady!: (e: Error) => void;
+  const pending = new Map<
+    string,
+    {
+      resolve: (s: string) => void;
+      reject: (e: Error) => void;
+      timer: ReturnType<typeof setTimeout>;
+    }
+  >();
+  const ready = new Promise<string>((resolve, reject) => {
+    resolveReady = resolve;
+    rejectReady = reject;
+  });
+  void ready.catch(() => {});
+  const send = (type: string, id: string, extra = {}) =>
+    frame.contentWindow?.postMessage(
+      { protocol, version: 1, token, app, type, id, ...extra },
+      url.origin,
+    );
+  const initialize = () => {
+    if (!closed && !loaded)
+      send("init", "init", { file, theme: studioTheme(currentTheme) });
+  };
+  const retry = setInterval(initialize, 250),
+    timer = setTimeout(
+      () => rejectReady(Error("Studio gaf geen laadbevestiging.")),
+      120000,
+    );
+  function receive(event: MessageEvent) {
+    const m = event.data;
+    if (
+      closed ||
+      event.source !== frame.contentWindow ||
+      event.origin !== url.origin ||
+      m?.protocol !== protocol ||
+      m.version !== 1 ||
+      m.token !== token ||
+      m.app !== app
+    )
+      return;
+    if (
+      m.type === "loaded" &&
+      m.id === "init" &&
+      typeof m.summary === "string"
+    ) {
+      loaded = true;
+      clearInterval(retry);
+      clearTimeout(timer);
+      resolveReady(m.summary);
+      send("theme", "theme", { theme: studioTheme(currentTheme) });
+    }
+    if (m.type === "error") {
+      const error = Error(String(m.message));
+      if (!loaded) {
+        clearInterval(retry);
+        clearTimeout(timer);
+        rejectReady(error);
+      }
+      const p = pending.get(m.id);
+      if (p) {
+        clearTimeout(p.timer);
+        pending.delete(m.id);
+        p.reject(error);
+      }
+    }
+    if (
+      m.type === "exported" &&
+      typeof m.contents === "string" &&
+      m.contents.length <= 32000000
+    ) {
+      const p = pending.get(m.id);
+      if (p) {
+        clearTimeout(p.timer);
+        pending.delete(m.id);
+        p.resolve(m.contents);
+      }
+    }
+  }
+  window.addEventListener("message", receive);
+  frame.addEventListener("load", initialize);
+  frame.src = url.href;
+  host.append(frame);
+  return {
+    ready,
+    updateTheme(theme) {
+      currentTheme = theme;
+      if (loaded && !closed)
+        send("theme", "theme", { theme: studioTheme(theme) });
+    },
+    async exportFile() {
+      await ready;
+      if (closed) throw Error("Studio gesloten");
+      return new Promise<string>((resolve, reject) => {
+        const id = String(++serial),
+          timer = setTimeout(() => {
+            pending.delete(id);
+            reject(Error("Studio export verlopen"));
+          }, 60000);
+        pending.set(id, { resolve, reject, timer });
+        send("export", id);
+      });
+    },
+    close() {
+      if (closed) return;
+      send("dispose", "dispose");
+      closed = true;
+      clearInterval(retry);
+      clearTimeout(timer);
+      rejectReady(Error("Studio gesloten"));
+      for (const p of pending.values()) {
+        clearTimeout(p.timer);
+        p.reject(Error("Studio gesloten"));
+      }
+      pending.clear();
+      window.removeEventListener("message", receive);
+      frame.removeEventListener("load", initialize);
+      frame.remove();
+    },
+  };
+}
+function createCalc(
+  host: HTMLElement,
+  file: StudioFile,
+  theme: string,
+): StudioSession {
+  let closed = false,
+    instance: any;
+  let currentTheme = theme;
+  const ready = (async () => {
+    const url = new URL("studios/calc/isolated.js", document.baseURI);
+    const api = await import(/* @vite-ignore */ url.href);
+    if (closed) throw Error("Studio gesloten");
+    instance = api.mountIsolated(host, {
+      src: new URL("studios/calc/index.html", document.baseURI).href,
+      project: file.contents,
+      fileName: file.name,
+      lang: "nl",
+      theme: calcTheme(currentTheme),
+      sample: false,
+      timeout: 120000,
+    });
+    instance.iframe.className = "studio-frame";
+    instance.iframe.dataset.studio = "calc";
+    await instance.ready;
+    if (closed) throw Error("Studio gesloten");
+    const read = JSON.parse(await instance.getProjectJson()),
+      rows = read.items.filter((n: any) => n.rowType === "begrotingspost");
+    const source = JSON.parse(file.contents),
+      expected = source.items.filter(
+        (n: any) => n.rowType === "begrotingspost",
+      );
+    if (
+      rows.length !== expected.length ||
+      rows.some(
+        (n: any) =>
+          !expected.some((s: any) => s.id === n.id && s.notes === n.notes),
+      )
+    )
+      throw Error("Calc bevestigde niet het verwachte project");
+    return `${rows.length} posten geladen`;
+  })();
+  void ready.catch(() => {});
+  return {
+    ready,
+    async exportFile() {
+      await ready;
+      if (closed) throw Error("Studio gesloten");
+      return instance.getProjectJson();
+    },
+    updateTheme(theme) {
+      currentTheme = theme;
+      if (instance && !closed)
+        void instance.update({ theme: calcTheme(theme) }).catch(() => {});
+    },
+    close() {
+      closed = true;
+      instance?.unmount();
+    },
+  };
+}

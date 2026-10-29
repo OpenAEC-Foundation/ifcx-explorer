@@ -8,6 +8,7 @@ import { readPackageResponse } from "./package-response";
 import { themes, readTheme, saveTheme, type ThemeName } from "./theme";
 import { Scene } from "./scene";
 import { CadPanel } from "./cad-panel";
+import { StudioPanels } from "./studios/panel";
 import {
   physicalObjects,
   relatedObjects,
@@ -72,6 +73,11 @@ let focusCad = false;
 const studioStatus: Partial<Record<Studio, { text: string; error: boolean }>> =
   {};
 let cancelStudio: (() => void) | undefined;
+const studioReference: Record<Studio, boolean> = {
+  calc: false,
+  planner: false,
+  pile: false,
+};
 function studioToolbar(app: Studio): string {
   const name = {
     planner: "Open Planner Studio",
@@ -79,7 +85,7 @@ function studioToolbar(app: Studio): string {
     pile: "Open Pile Plan Studio",
   }[app];
   const status = studioStatus[app];
-  return `<div class="studio-launch"><button id="studio-open" class="oa-button oa-button--primary" data-studio="${app}">Openen in ${name} ↗</button><button id="studio-download" data-studio="${app}">Projectbestand downloaden</button><span id="studio-status" role="status" class="${status?.error ? "warning" : "small muted"}">${esc(status?.text ?? "Lokale webversie · nieuw tabblad")}</span></div>${app === "pile" ? '<p class="warning">TESTPROJECT · 36 bronbelastingen; draagkracht fictief, sonderingsplaatsing indicatief. Paalkopniveau −2 m NAP en kosten aangenomen. Geen funderingsadvies.</p>' : ""}`;
+  return `<div class="studio-launch"><button data-studio-view="studio" class="oa-button" aria-pressed="${!studioReference[app]}">Studio</button><button data-studio-view="reference" aria-pressed="${studioReference[app]}">Gekoppelde referentiegegevens</button><button id="studio-open" class="oa-button oa-button--primary" data-studio="${app}">Openen in ${name} ↗</button><button id="studio-download" data-studio="${app}">Projectbestand downloaden</button><span id="studio-status" role="status" class="${status?.error ? "warning" : "small muted"}">${esc(status?.text ?? "Losse webversie · nieuw tabblad")}</span></div>${app === "pile" ? '<p class="warning">TESTPROJECT · 36 bronbelastingen; draagkracht fictief, sonderingsplaatsing indicatief. Paalkopniveau −2 m NAP en kosten aangenomen. Geen funderingsadvies.</p>' : ""}`;
 }
 let activeLoader: ProjectLoader | undefined;
 let pendingLoader: ProjectLoader | undefined;
@@ -92,6 +98,11 @@ const cadPanel = new CadPanel(cadHost, select, (nextSheet) => {
   sheet = nextSheet;
   renderDomain(true);
 });
+const studioHost = document.createElement("div");
+studioHost.id = "studio-panels";
+studioHost.hidden = true;
+cadHost.after(studioHost);
+const studioPanels = new StudioPanels(studioHost);
 document
   .querySelectorAll(".view-actions button")
   .forEach((b) => b.classList.add("oa-button", "oa-button--compact"));
@@ -235,6 +246,7 @@ function openDrawing(target: string) {
   render();
 }
 function openCost(relation: "quantifies" | "costs") {
+  studioReference.calc = true;
   if (!project) return;
   const target = costLinkTarget(project, selected, relation);
   if (!target) return;
@@ -593,7 +605,21 @@ function renderDomain(skipCad = false) {
         : tab === "foundation"
           ? "pile"
           : undefined;
-  el("domain-content").innerHTML = (studio ? studioToolbar(studio) : "") + html;
+  el("domain-content").innerHTML =
+    (studio ? studioToolbar(studio) : "") +
+    (studio && !studioReference[studio] ? "" : html);
+  if (studio && !studioReference[studio])
+    void studioPanels.show(studio, project);
+  else studioPanels.hide();
+  document.querySelectorAll<HTMLButtonElement>("[data-studio-view]").forEach(
+    (button) =>
+      (button.onclick = () => {
+        if (studio) {
+          studioReference[studio] = button.dataset.studioView === "reference";
+          renderDomain();
+        }
+      }),
+  );
   const launch = el<HTMLButtonElement>("studio-open"),
     download = el<HTMLButtonElement>("studio-download");
   if (studio && launch && download) {
@@ -702,6 +728,8 @@ document.addEventListener("click", (event) => {
   if (b.dataset.select) select(b.dataset.select);
   if (b.dataset.domain || b.dataset.tab) {
     tab = b.dataset.domain ?? b.dataset.tab!;
+    if (b.closest(".connections") && tab === "planning")
+      studioReference.planner = true;
     render();
   }
   if (b.dataset.treePage) {
@@ -742,6 +770,7 @@ const preferences = {
   setItem: (key: string, value: string) => localStorage.setItem(key, value),
 };
 function applyTheme(theme: ThemeName) {
+  studioPanels.theme(theme);
   document.documentElement.dataset.oaTheme = theme;
   document.documentElement.dataset.oaWorkspace = "theme";
   document.documentElement.dataset.oaStatusbar = "theme";
@@ -803,6 +832,7 @@ async function load(
     if (pendingLoader === candidate) pendingLoader = undefined;
     previousLoader?.close();
     cadPanel.reset();
+    studioPanels.reset();
     project = next;
     selected =
       physicalObjects(next).find(

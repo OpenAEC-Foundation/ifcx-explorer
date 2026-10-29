@@ -44,3 +44,7 @@ Gecureerde feitelijke gegevens zijn gebaseerd op de privé aangeleverde construc
 ## Externe IFCX-kern
 
 De referentie gebruikt `ifcx-core` als externe Cargo git-afhankelijkheid van `OpenAEC-Foundation/ifcx-rs`, commit `35df7389708b8ef7671b38be208118291f8a81fd` op de private compatibiliteitsbranch `ifcx-reference-compat` (MIT OR LGPL-3.0-or-later volgens de upstream crate). De parser-/documentkern is niet in deze repository gekopieerd. De lockfile legt de exacte bron vast.
+
+## Ingebouwde Calc, Planner en Pile Plan
+
+De oorspronkelijke bronrevisies staan in `integrations/pins.json`. Gecontroleerde statische app-assets, licentieteksten/declaraties en bron-/patch-/bestandschecksums staan in `viewer/vendor/studios/`. Calc gebruikt zijn eigen geïsoleerde loader/frame met een kleine startpaneelaanpassing; Planner gebruikt zijn platformprofiel en een beperkte opstart/import/export-patch; Pile Plan krijgt een parent-frame-brug naar de native reader/writer en actuele AppSession. Patches en ontvanger staan onder `integrations/embedded/` en `integrations/embedded-receiver.ts`. Appberekeningen blijven upstream-code. Calc declareert MIT maar mist een volledige LICENSE-tekst op de vastgezette revisie; de publicatiegrens staat expliciet in `calc-NOTICE.txt` en de inbouwdocumentatie. Deze private uitwerking vormt geen openbare publicatie.

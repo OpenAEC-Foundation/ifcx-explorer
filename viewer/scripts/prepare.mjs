@@ -24,3 +24,5 @@ await copyFile(
 );
 
 await import('./prepare-ocs.mjs');
+
+await import('./prepare-studios.mjs');

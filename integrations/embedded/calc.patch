@@ -1,0 +1,12 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index fc3273f..993f7ac 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -402,6 +402,7 @@ function App() {
+ 
+   // Start sidebar state — persistent welcome/start screen on the far left
+   const [startSidebarOpen, setStartSidebarOpen] = useState<boolean>(() => {
++    if (isEmbedded()) return false;
+     const stored = localStorage.getItem("ocs-start-sidebar-open");
+     return stored === null ? true : stored === "true";
+   });

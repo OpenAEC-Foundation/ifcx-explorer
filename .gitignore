@@ -49,3 +49,5 @@ tools/studio_import/__pycache__/
 
 # Local Studio endpoints
 viewer/.env.local
+
+viewer/public/studios/

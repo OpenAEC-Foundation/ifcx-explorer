@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
-    "test": "node --import tsx --test tests/*.test.ts tests/ocs*.test.mjs",
+    "test": "node --import tsx --test tests/*.test.ts tests/*.test.mjs",
     "prepare:assets": "node scripts/prepare.mjs"
   },
   "dependencies": {

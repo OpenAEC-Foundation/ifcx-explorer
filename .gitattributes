@@ -12,3 +12,5 @@ viewer/vendor/ocs/native-source/*.patch -text -whitespace
 
 # Immutable archived source bytes and recorded hashes must survive every checkout.
 examples/archives/** -text whitespace=cr-at-eol
+
+viewer/vendor/studios/** -text whitespace=cr-at-eol

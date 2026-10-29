@@ -1,0 +1,29 @@
+# Ingebouwde project-Studio's
+
+Begroting, Planning en Fundering openen respectievelijk Calc, Planner en Pile Plan als echte applicatiepanelen. Elke Studio start bij het eerste gebruik en blijft daarna bestaan bij domeinwissels. **Vergroten** biedt ruimte voor het volledige lint, tabellen en native dialoogvensters. **Studiobestand opslaan** exporteert het actuele native document, inclusief sessiebewerkingen. Het IFCX-pakket wordt niet automatisch aangepast.
+
+**Gekoppelde referentiegegevens** toont de bestaande hoeveelheden, kostenregels, werkpakketten en sonderingen. Selectiegerichte hoeveelheid-/kostenknoppen openen deze weergave en brengen de juiste regel in beeld. De ingebouwde Studio blijft ondertussen bewaard. Automatische selectie in beide richtingen tussen alle drie native Studio-interfaces en het gebouw is een volgende uitbreiding; de IFCX-verwijzingen blijven in de native gegevens behouden. Open CAD Studio houdt zijn bestaande eigen selectiebrug.
+
+Een geaccepteerd vervangend IFCX-project sluit de oude native sessies; een afgewezen pakket laat ze intact. Download het actuele Studiobestand om bewerkingen buiten de sessie te bewaren. Laadfouten tonen een knop om opnieuw te proberen. De oorspronkelijke native download en losse webappknop blijven beschikbaar.
+
+## Native toepassingen
+
+- Calc: upstream isolated loader en frame, met Nederlandse taal en thema. Het startpaneel is standaard dicht in de embedded build. Native import/export blijft de gewone `.ifcCalc` reader/writer.
+- Planner: bestaande platformbuild, aangevuld met de oudervensterbrug en native planning-IFC reader/writer. De ingebouwde host slaat het welkomstscherm over en start geen demo-/herstelproject of auto-save herstelopslag. Handmatig geopende native functies blijven beschikbaar binnen dit profiel.
+- Pile Plan: bestaande native IFCPP reader en echte AppSession. Export leest de actuele reducer-state en gebruikt de native writer. De 36 bronbelastingen, 6 indicatieve CPT-posities, 108 fictieve draagkrachten en alle 36 gekozen palen blijven behouden. De testmarkering blijft naast het paneel zichtbaar.
+
+De panelen volgen licht/donker; Calc gebruikt voor Blueprint zijn blauwe thema en voor hoog contrast zijn eigen hoogcontrastthema. De andere twee gebruiken licht of donker passend bij het hostthema. Originele apprekenkernen zijn niet vervangen door eigen viewers.
+
+## Vastgezette assets
+
+`viewer/vendor/studios/{calc,planner,pile}.json` registreert bronrepository, commit, integratiepatch, checksums van patches/ontvanger/lockfiles en alle verpakte bestanden. De gzipdelen worden vóór uitpakken en elk bestand vóór plaatsing gecontroleerd. `viewer/scripts/prepare-studios.mjs` schrijft uitsluitend de gecontroleerde inventaris naar het genegeerde `viewer/public/studios/` en verwijdert oude bestanden binnen die appmap. De normale `prepare:assets` voert dit mee uit. Er zijn geen lokale Studio-servers nodig voor de ingebouwde route; de statische productiebuild bevat dezelfde frames.
+
+Bronrevisies staan in `integrations/pins.json`; inbouwpatches staan in `integrations/embedded/`. Gebruik voor herbouwen afzonderlijke checkouts onder `.studio-dev/embedded-sources/{calc,planner,pile}` op de exacte revisies, installeer hun vastgezette Node-afhankelijkheden en zorg dat de meegeleverde Pile Plan WASM beschikbaar is. Voer daarna `node integrations/build-embedded-studios.mjs` uit. Voor een reeds voorbereide geïsoleerde bronmap kan `IFCX_STUDIO_SOURCE_ROOT` worden ingesteld; gebruik de gewone lokale appservers niet als bouwkopie. De bouwhelper weigert een afwijkende revisie of conflicterende patch en reset geen bronwerk. Bronprofiel/lockfiles en gemaakte assets worden gecontroleerd, niet de herhaalbaarheid op iedere willekeurige Node/toolchain.
+
+Calc verklaart MIT in zijn pakketmetadata, maar de vastgezette bron bevat geen LICENSE-bestand. `calc-NOTICE.txt` registreert dit expliciet. De volledige toeschrijving/licentietekst moet vóór openbare distributie worden opgelost. Deze stap publiceert geen website en wijzigt geen andere Studio-repository.
+
+## Verificatie
+
+De browsercontrole gebruikt echte native imports, UI-bewerkingen en exports vanuit de statische productiebuild; geen ontwikkelmodule of vervangen Studio. Verwachte begininhoud: 2.703 begrotingsposten / EUR 397.443,12; 22 activiteiten / 5 afhankelijkheden / 2.703 bouwdeelverwijzingen; 36 belastingen / 6 CPT's / 108 draagkrachten / 36 gekozen configuraties. Controleer daarnaast het behoud van een echte bewerking en dezelfde iframe-instantie na tabwissels, en het verschil tussen afgewezen en geaccepteerde pakketvervanging.
+
+De uitgevoerde controles staan in [het verificatieregister](embedded-studios-verification.json). Herhalen: start de productiepreview en voer `integrations/verify-embedded-studios.mjs` uit met `PLAYWRIGHT_MODULE`, `STUDIO_BROWSER`, `IFCX_VIEWER_URL` en eventueel `STUDIO_TEST_OUTPUT`. De standaard testuitvoer staat onder het genegeerde `.studio-dev/embedded-verification/`.

@@ -1,0 +1,106 @@
+{
+  "date": "2026-10-29",
+  "baseCommit": "4aba05090ed188f267e83a51656413eb63cddab1",
+  "viewerTests": {
+    "passed": 91,
+    "failed": 0
+  },
+  "productionBrowser": {
+    "url": "http://127.0.0.1:5180/",
+    "errors": [],
+    "external": []
+  },
+  "nativeReadbacks": {
+    "calc": {
+      "rows": 2703,
+      "totalEur": 397443.12,
+      "nativeDescriptionEditRetained": true
+    },
+    "planner": {
+      "tasks": 22,
+      "dependencies": 5,
+      "physicalReferences": 2703,
+      "nativeTaskNameEditRetained": true
+    },
+    "pile": {
+      "loads": 36,
+      "cpts": 6,
+      "capacities": 108,
+      "choices": 36,
+      "modelReferences": 36,
+      "syntheticDescriptionRetained": true,
+      "nativeProjectNameEditRetained": true,
+      "wasmSha256": "2d65bef9c442fe6d3a6e0a907c473606e83d27d2e550272dc2881ea7309fd028"
+    }
+  },
+  "lifecycle": {
+    "lazyFrames": true,
+    "sameFramesAcrossTabs": true,
+    "liveNativeExports": true,
+    "invalidPackagePreservesSessions": true,
+    "acceptedReplacementClearsSessions": true,
+    "replacementCalcRows": 2,
+    "cadPanelStillLoads": true,
+    "quantityFocusStillWorks": true
+  },
+  "review": {
+    "critical": 0,
+    "important": 1,
+    "importantFixed": "Reject undeclared tracked and untracked native source changes, including WASM, before building; two RED->GREEN tests and all three checked native builds passed.",
+    "minor": 1,
+    "minorFixed": "Record Pile application package-lock.json as well as Cargo.lock.",
+    "unresolvedRuntimeItems": 0,
+    "declinedToJudge": [
+      "Upstream algorithms",
+      "Legal sufficiency of licensing",
+      "Byte-for-byte builds across arbitrary toolchains"
+    ]
+  },
+  "apps": {
+    "calc": {
+      "commit": "056526c81abfe0113918c4a284cf68c13848a7b1",
+      "packedSha256": "a452ef75bf559706c7083a1a26a04fc41def6cf715be319fe93da331e4f4b88d",
+      "files": 432,
+      "patchSha256": "84520461794aa3e555413a897b8d9d36406ef2eb56717f7e2405f08d9f71249e",
+      "receiverSha256": null,
+      "locks": [
+        {
+          "path": "package-lock.json",
+          "sha256": "67f371737208d5ee6c810d533453e7bc2c2ea460c55749548f1f26f32f84a8ed"
+        }
+      ]
+    },
+    "planner": {
+      "commit": "17759b9d87e8421b5ea09fe310942625c04c039e",
+      "packedSha256": "6ae1f418b2a2d7d13b6ec235b3fee1edc7bf2a8b7302e8c02cd71839bf8b1b5a",
+      "files": 2435,
+      "patchSha256": "41456fff25c6f9e4033c4628a4ea98d55e8b86c44468181b3d0a51e6027ac0c6",
+      "receiverSha256": "99247af40c5b2089833f32035a124a07f580e0b173986602bbe21abf2137e24e",
+      "locks": [
+        {
+          "path": "package-lock.json",
+          "sha256": "48920350257edbea65c5065b4e07e0f1d95daedf23375b883498ef4ddc2a44c7"
+        }
+      ]
+    },
+    "pile": {
+      "commit": "9bed1714a95df56ae84f296943fbcb7da0fd7671",
+      "packedSha256": "f19790ba3804cdfa2ea14de5fe9c5520cca16df65584d76ece5c199ec4e39639",
+      "files": 19,
+      "patchSha256": "b73dc367dde2ce3576cd10759d3884d1acbae3d1a36ae9de9216c1b0e2c20562",
+      "receiverSha256": "99247af40c5b2089833f32035a124a07f580e0b173986602bbe21abf2137e24e",
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "sha256": "09a161e3f2c0e8b09858557b226cf4e2456fc2b34b55a996427c12f1e8778a64"
+        },
+        {
+          "path": "apps/pile-plan-studio/package-lock.json",
+          "sha256": "a120f732f29a96eeb776b0e43aad60585919f9df8c36eee4821f8c13df2ea5b1"
+        }
+      ]
+    }
+  },
+  "publicDeploymentPerformed": false,
+  "publicationItem": "Calc pinned source declares MIT but lacks complete LICENSE attribution; explicitly recorded for resolution before public distribution."
+}

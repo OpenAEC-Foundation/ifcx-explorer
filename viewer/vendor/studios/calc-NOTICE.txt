@@ -1,0 +1,1 @@
+Upstream package declares MIT. No LICENSE file is present at pinned source https://github.com/OpenAEC-Foundation/open-calc-studio.git@056526c81abfe0113918c4a284cf68c13848a7b1. Resolve full licence attribution before public distribution.

@@ -1,0 +1,128 @@
+{
+  "node": "v24.19.0",
+  "patchSha256": "b73dc367dde2ce3576cd10759d3884d1acbae3d1a36ae9de9216c1b0e2c20562",
+  "receiverSha256": "99247af40c5b2089833f32035a124a07f580e0b173986602bbe21abf2137e24e",
+  "locks": [
+    {
+      "path": "Cargo.lock",
+      "sha256": "09a161e3f2c0e8b09858557b226cf4e2456fc2b34b55a996427c12f1e8778a64"
+    },
+    {
+      "path": "apps/pile-plan-studio/package-lock.json",
+      "sha256": "a120f732f29a96eeb776b0e43aad60585919f9df8c36eee4821f8c13df2ea5b1"
+    }
+  ],
+  "repository": "https://github.com/OpenAEC-Foundation/pile-plan-studio.git",
+  "commit": "9bed1714a95df56ae84f296943fbcb7da0fd7671",
+  "patch": "integrations/embedded/pile.patch",
+  "packedSha256": "f19790ba3804cdfa2ea14de5fe9c5520cca16df65584d76ece5c199ec4e39639",
+  "parts": [
+    {
+      "path": "pile.part000.gz",
+      "sha256": "e04c4d65af4087c0f84d4a89b4e66391532ae27babd55a3004e18cdf13c8388a"
+    },
+    {
+      "path": "pile.part001.gz",
+      "sha256": "38d8867328b0a3d3e9057c31944d57b4b2037c60def14e82e4310b337ed770de"
+    }
+  ],
+  "files": [
+    {
+      "path": "assets/app-CD5nW4WQ.js",
+      "bytes": 255,
+      "sha256": "a85a74abdbac3a503a4094bcbb703e6543f8743b33ae5a6e193c5554612efea1"
+    },
+    {
+      "path": "assets/dist-js-CGuACl3i.js",
+      "bytes": 132,
+      "sha256": "eaad2777eccad29091030d169e0bd53515a2cf5017366cd25db568e591b70742"
+    },
+    {
+      "path": "assets/dist-js-D4rjBB9w.js",
+      "bytes": 724,
+      "sha256": "8faaef7ac07fbb921047d794f866570e17438c8b62475d1906b0c8b79301d66d"
+    },
+    {
+      "path": "assets/dist-js-DWSc_FH9.js",
+      "bytes": 286,
+      "sha256": "a964208d51b71ebec6b73c0b5c021a064fac9a9d96b7cb54d01abd73d256ea69"
+    },
+    {
+      "path": "assets/highs-B_nfHoE0.wasm",
+      "bytes": 3531385,
+      "sha256": "528be4365bea1d4188988646b244263f50320df55782e14d6af5bce7cd45c840"
+    },
+    {
+      "path": "assets/ilpOptimization.worker-DmJrupnd.js",
+      "bytes": 112145,
+      "sha256": "e8c2fa90131b99314113ce03cb9893de01e34c214b9d96171a6e0fec8dadb4f5"
+    },
+    {
+      "path": "assets/image-BGFF-Ggt.js",
+      "bytes": 613,
+      "sha256": "da86e00a7151d236605b46e3e602884eb2aee8ba8bd991c53542c43aca161708"
+    },
+    {
+      "path": "assets/index-CMge2Co0.js",
+      "bytes": 1524788,
+      "sha256": "fecdd4b6f422afb33caa79aaab8f3013cf326e2a8e3d18792c6cb9c8b0877668"
+    },
+    {
+      "path": "assets/index-DPu_n8-Q.css",
+      "bytes": 139062,
+      "sha256": "4eeb5c21cf3a3bcd84dd9f81f76245313ae22402550e705773a382fcb63cd21c"
+    },
+    {
+      "path": "assets/pile_plan_wasm_bg-C6cnkhIq.wasm",
+      "bytes": 3229828,
+      "sha256": "2d65bef9c442fe6d3a6e0a907c473606e83d27d2e550272dc2881ea7309fd028"
+    },
+    {
+      "path": "assets/webview-6ViEaYIQ.js",
+      "bytes": 3244,
+      "sha256": "97726674918ff382e815e0de37e86e1a47bde67c4d0d8a20fe9af468fe70cdf4"
+    },
+    {
+      "path": "assets/window-DIjX2TDL.js",
+      "bytes": 12453,
+      "sha256": "f9f11ef79a36b1fbb2b4470b30c64c2d107febde45b8f86673e0cc8a51c90ec3"
+    },
+    {
+      "path": "fonts/Inter-Medium.ttf",
+      "bytes": 417300,
+      "sha256": "97ad806f526e41546d46365bb3a393145f75b7b1568913db74549ad8b8dba872"
+    },
+    {
+      "path": "fonts/Inter-Regular.ttf",
+      "bytes": 411640,
+      "sha256": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82"
+    },
+    {
+      "path": "fonts/Inter-SemiBold.ttf",
+      "bytes": 419744,
+      "sha256": "78a843fade9d4612a5567302fb595b56976eb5fcebf4fea5a5912d638bafcde3"
+    },
+    {
+      "path": "fonts/SpaceGrotesk-Bold.ttf",
+      "bytes": 116056,
+      "sha256": "7209bbb75fc0f5c546a5f5773b0db74ffc6abf04c2148c1105cace5765a96bdb"
+    },
+    {
+      "path": "fonts/SpaceGrotesk-Medium.ttf",
+      "bytes": 116664,
+      "sha256": "3183b7eb0b4241476360e2cd8e527868616cc16d3ce332c4376505989b772b44"
+    },
+    {
+      "path": "index.html",
+      "bytes": 503,
+      "sha256": "0df2df6edac98ecd120570f20fa283cea80ef0a2e5652cd4d530120b9b33128f"
+    },
+    {
+      "path": "pile-plan-studio-icon.svg",
+      "bytes": 735,
+      "sha256": "745a2210bba0e698ddb3016a3b67e3b01a05db4aa7b46c81243889a15583ca8a"
+    }
+  ],
+  "license": "pile-LICENSE",
+  "licenseTextAvailable": true
+}
