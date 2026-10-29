@@ -24,26 +24,26 @@
 ### Task 1: Pinned native frames and bridge
 Files: integrations/embedded-receiver.ts; integrations/build-embedded-studios.mjs; integrations/embedded/*.patch; viewer/vendor/studios/manifest.json, packed assets; viewer/scripts/prepare-studios.mjs; viewer/tests/embedded-protocol.test.ts.
 Interfaces: parent bridge receives init/export with exact source/origin/channel and returns loaded native summary/readback; Calc uses upstream mountIsolated/getProjectJson.
-- [ ] Write and observe failing bridge tests for authentication, duplicate init, cancellation and native acknowledgement.
-- [ ] Build Calc's official frame and isolated loader from pinned source. Build Planner/Pile with native reader/writer adapters in isolated integration copies.
-- [ ] Add deterministic packed asset manifest, source patches and preparation with hash verification.
-- [ ] Pass bridge tests and real native import/readback for all frames.
-- [ ] Commit task.
+- [x] Write and observe failing bridge tests for authentication, duplicate init, cancellation and native acknowledgement.
+- [x] Build Calc's official frame and isolated loader from pinned source. Build Planner/Pile with native reader/writer adapters in isolated integration copies.
+- [x] Add deterministic packed asset manifest, source patches and preparation with hash verification.
+- [x] Pass bridge tests and real native import/readback for all frames.
+- [x] Commit task.
 
 ### Task 2: Persistent explorer panels
 Files: viewer/src/studios/panel.ts, session.ts; viewer/src/building.ts, building.css; viewer/tests/studio-panel.test.ts.
 Interfaces: StudioPanels.show(app,project), hide(), reset(); original studioFile(app,project) converts exactly once per instance; export reads live state.
-- [ ] Write/observe failing tests for lazy creation, retained instances, queued replacement, retry and stale reply fencing.
-- [ ] Add Calc, Planner, Pile native panels and expand/download actions. Retain existing reference data/navigation and external-open actions.
-- [ ] Reset only on accepted project replacement; preserve state on hide and errors.
-- [ ] Pass focused tests and typecheck/build.
-- [ ] Commit task.
+- [x] Write/observe failing tests for lazy creation, retained instances, queued replacement, retry and stale reply fencing.
+- [x] Add Calc, Planner, Pile native panels and expand/download actions. Retain existing reference data/navigation and external-open actions.
+- [x] Reset only on accepted project replacement; preserve state on hide and errors.
+- [x] Pass focused tests and typecheck/build.
+- [x] Commit task.
 
 ### Task 3: Production qualification
 Files: integrations/verify-embedded-studios.mjs; docs/reference/embedded-studios.md and verification JSON; README, third-party notices.
-- [ ] Verify exact native imports (2703 Calc rows/397443.12 EUR,22 tasks/5 dependencies,36 valid piles/6 CPT/108 capacities), identity preservation and source flags.
-- [ ] Change a native value per app, switch among all panels, export/read back; prove the same instances retain edits.
-- [ ] Test selection-aware reference navigation, rejected/accepted package lifecycle, wrong-message fencing and lazy fetching.
-- [ ] Run viewer full suite/build, appropriate reference checks and static production browser test.
-- [ ] Fresh read-only whole-branch review; fix Important/Critical findings once with RED->GREEN proof.
-- [ ] Commit, integrate into active viewer and push private remote under standing authorization. Preserve borrowed worktree.
+- [x] Verify exact native imports (2703 Calc rows/397443.12 EUR,22 tasks/5 dependencies,36 valid piles/6 CPT/108 capacities), identity preservation and source flags.
+- [x] Change a native value per app, switch among all panels, export/read back; prove the same instances retain edits.
+- [x] Test selection-aware reference navigation, rejected/accepted package lifecycle, wrong-message fencing and lazy fetching.
+- [x] Run viewer full suite/build, appropriate reference checks and static production browser test.
+- [x] Fresh read-only whole-branch review; fix Important/Critical findings once with RED->GREEN proof.
+- [x] Commit, integrate into active viewer and push private remote under standing authorization. Preserve borrowed worktree.

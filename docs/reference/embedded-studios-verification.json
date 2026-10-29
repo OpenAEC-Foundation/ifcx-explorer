@@ -102,5 +102,13 @@
     }
   },
   "publicDeploymentPerformed": false,
-  "publicationItem": "Calc pinned source declares MIT but lacks complete LICENSE attribution; explicitly recorded for resolution before public distribution."
+  "publicationItem": "Calc pinned source declares MIT but lacks complete LICENSE attribution; explicitly recorded for resolution before public distribution.",
+  "codeCommit": "5dae813",
+  "activeViewerBrowser": {
+    "url": "http://127.0.0.1:5173/",
+    "errors": [],
+    "external": []
+  },
+  "sourceChecksumsAfterMainCheckout": "Exact patch and receiver hashes verified after Windows checkout; raw bytes preserved by .gitattributes.",
+  "ifcxPackageSha256": "c25ad88e17c9d9e53be9054f9087b933762c8c1054f5641de9a1bc023cf41a1f"
 }
