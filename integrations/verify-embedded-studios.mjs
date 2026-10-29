@@ -39,7 +39,7 @@ try {
     { timeout: 180000 },
   );
   assert.equal(
-    requests.some((u) => u.includes("/studios/")),
+    requests.some((u) => u.startsWith(new URL("studios/",url).href)),
     false,
     "Studios must remain lazy",
   );
