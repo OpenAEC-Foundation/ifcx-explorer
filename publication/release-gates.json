@@ -9,7 +9,7 @@
     {
       "id": "corresponding-source",
       "resolved": true,
-      "evidence": "The website build includes /legal/ifcx-source.tar.gz and its SHA-256 report on the same origin. Source inventory, exact native version/patch/receiver/lock coupling and offline Cargo resolution with an empty Cargo home verified. OCS app and parserworker compile offline from bundled source. Native payload SHA-256 a35e708f9216fb45152e5fa6eca360b2a50349e6f33025a5ec0780ce6a491026. Evidence: docs/reference/source-delivery-verification.json.",
+      "evidence": "The website build includes /legal/ifcx-source.tar.gz and its SHA-256 report on the same origin. Source inventory, exact native version/patch/receiver/lock coupling and offline Cargo resolution with an empty Cargo home verified. OCS app and parserworker compile offline from bundled source. Native payload SHA-256 a35e708f9216fb45152e5fa6eca360b2a50349e6f33025a5ec0780ce6a491026. Evidence: docs/reference/source-delivery-verification.json. Public upstream availability was also reviewed in publication/source-review.json.",
       "action": "Publish the entire generated webroot including legal/ifcx-source.tar.gz; keep source/runtime fingerprints and verification current when repinning. Source availability is delivered together with the website; no public deployment has been performed."
     }
   ]

@@ -52,6 +52,14 @@ De Calc-licentievermelding is afgehandeld: de volledige MIT-tekst en bevestigde 
 
 De workflow kan de volledige gecontroleerde webroot publiceren zodra de build schoon is (`dirty:false`) en de uitgiftecontroles slagen. De bron-download hoort bij diezelfde uitgifte.
 
+## Hosting en automatische deployment
+
+De website draait op <https://ifcx-explorer.open-aec.com/>. Een push naar `main` of een handmatige start van `.github/workflows/deploy.yml` bouwt en test de website en publiceert het gecontroleerde archief. De workflow gebruikt de huidige repositorycontext van `OpenAEC-Foundation/ifcx-explorer`. Domein en webroot zijn expliciet vastgelegd en worden niet uit een oude repositorynaam afgeleid.
+
+Deze repository heeft een eigen bouw-/deployworkflow omdat de gedeelde `deploy-site.yml` geen aparte sleutel voor private Cargo-dependencies en geen overdracht van een gecontroleerd bouwarchief ondersteunt. De bouw gebruikt `IFCX_SOURCE_SSH_KEY`, een alleen-lezen deploy key van `ifcx-rs`. Alleen de deployjob ontvangt de bestaande organisatie-secret `DEPLOY_SSH_KEY`. Host, poort, gebruiker en vastgelegde SSH-hostsleutels staan in repositoryvariabelen.
+
+`deploy/nginx.conf` gebruikt het bestaande wildcardcertificaat van `open-aec.com`, correcte WASM/MJS-typen, herbevestiging van vaste assetnamen en echte 404-antwoorden. De workflow uploadt naar een nieuwe commitmap, wisselt daarna de webroot-symlink en verwijdert de vorige uitgifte na een geslaagde HTTP-controle. De server bewaart geen repository, brondossiers of bouwsleutels in de webroot.
+
 ## Repo-specifieke acceptatie
 
 Voer `integrations/verify-embedded-studios.mjs` vanuit de checkout uit met `IFCX_VIEWER_URL` naar de uiteindelijke testwebsite. `PLAYWRIGHT_MODULE`, `STUDIO_BROWSER` en eventueel `STUDIO_TEST_OUTPUT` staan beschreven in [de inbouwdocumentatie](../docs/reference/embedded-studios.md). Deze controle test echte native imports, bewerkingen/exports, gebouwselecties, behoud van Studio-sessies, OCS en pakketvervanging.

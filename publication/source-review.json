@@ -1,0 +1,132 @@
+{
+  "reviewedOn": "2026-10-30",
+  "method": "Unauthenticated retrieval of pinned upstream files, patch application and build lockfile checksums. Windows checkout CRLF bytes reproduced for Studio lockfiles. No native runtime rebuild.",
+  "components": [
+    {
+      "name": "ocs",
+      "repository": "https://github.com/HakanSeven12/OpenCADStudio",
+      "commit": "aedf475c97463213bd654ae96da8454eb0d7aac9",
+      "patch": "viewer/vendor/ocs/native-source/ocs.patch",
+      "patchSha256": "dc00e51aab388b28d7560bba44996abe9b7ba0569a79884cb45d1bd33041e08d",
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "sha256": "11e685af0fabe5b6d74f87c513d5195dd9d3465a167714954effdceebd686f8d"
+        }
+      ],
+      "lineEndings": "LF",
+      "publicSource": "https://github.com/HakanSeven12/OpenCADStudio/tree/aedf475c97463213bd654ae96da8454eb0d7aac9",
+      "patchApplies": true,
+      "lockfilesMatch": true
+    },
+    {
+      "name": "document",
+      "repository": "https://github.com/HakanSeven12/opencaddocument",
+      "commit": "8e2d60952880066365caba6597762f89999400dd",
+      "patch": "viewer/vendor/ocs/native-source/document.patch",
+      "patchSha256": "defb6985a97fd5920189f0f539321abdc830e8b6d889b7420dc1017f97921084",
+      "locks": [],
+      "lineEndings": "LF",
+      "publicSource": "https://github.com/HakanSeven12/opencaddocument/tree/8e2d60952880066365caba6597762f89999400dd",
+      "patchApplies": true,
+      "lockfilesMatch": true
+    },
+    {
+      "name": "calc",
+      "repository": "https://github.com/OpenAEC-Foundation/open-calc-studio.git",
+      "commit": "056526c81abfe0113918c4a284cf68c13848a7b1",
+      "patch": "integrations/embedded/calc.patch",
+      "patchSha256": "5b0f846ba8f9682237495d2b1c42329a4027135d99f196e5143c1d57635fdbf3",
+      "locks": [
+        {
+          "path": "package-lock.json",
+          "sha256": "67f371737208d5ee6c810d533453e7bc2c2ea460c55749548f1f26f32f84a8ed"
+        }
+      ],
+      "lineEndings": "CRLF",
+      "publicSource": "https://github.com/OpenAEC-Foundation/open-calc-studio/tree/056526c81abfe0113918c4a284cf68c13848a7b1",
+      "patchApplies": true,
+      "lockfilesMatch": true
+    },
+    {
+      "name": "planner",
+      "repository": "https://github.com/OpenAEC-Foundation/open-planner-studio.git",
+      "commit": "17759b9d87e8421b5ea09fe310942625c04c039e",
+      "patch": "integrations/embedded/planner.patch",
+      "patchSha256": "b5c0c5f47f15cbf482f24815a87f66f3dac49bcfe2f7aff7d5a5b34ca57cf725",
+      "locks": [
+        {
+          "path": "package-lock.json",
+          "sha256": "48920350257edbea65c5065b4e07e0f1d95daedf23375b883498ef4ddc2a44c7"
+        }
+      ],
+      "lineEndings": "CRLF",
+      "publicSource": "https://github.com/OpenAEC-Foundation/open-planner-studio/tree/17759b9d87e8421b5ea09fe310942625c04c039e",
+      "patchApplies": true,
+      "lockfilesMatch": true
+    },
+    {
+      "name": "pile",
+      "repository": "https://github.com/OpenAEC-Foundation/pile-plan-studio.git",
+      "commit": "9bed1714a95df56ae84f296943fbcb7da0fd7671",
+      "patch": "integrations/embedded/pile.patch",
+      "patchSha256": "730b669547cedc27fa49142169bed9ee3383802dab3a50d6fb7d742241afd103",
+      "locks": [
+        {
+          "path": "Cargo.lock",
+          "sha256": "09a161e3f2c0e8b09858557b226cf4e2456fc2b34b55a996427c12f1e8778a64"
+        },
+        {
+          "path": "apps/pile-plan-studio/package-lock.json",
+          "sha256": "a120f732f29a96eeb776b0e43aad60585919f9df8c36eee4821f8c13df2ea5b1"
+        }
+      ],
+      "lineEndings": "CRLF",
+      "publicSource": "https://github.com/OpenAEC-Foundation/pile-plan-studio/tree/9bed1714a95df56ae84f296943fbcb7da0fd7671",
+      "patchApplies": true,
+      "lockfilesMatch": true
+    }
+  ],
+  "gitDependencies": [
+    {
+      "repository": "HakanSeven12/acadrust",
+      "commit": "68530d95562f106db1cbaa351a4606d37ed658f1",
+      "public": true
+    },
+    {
+      "repository": "HakanSeven12/iced_aw",
+      "commit": "9bff59df71c215abe91710870634886967fc9f1c",
+      "public": true
+    },
+    {
+      "repository": "HakanSeven12/opencadgraph",
+      "commit": "0011b63b194fae261b16aba260e92c9fd54352ca",
+      "public": true
+    },
+    {
+      "repository": "HakanSeven12/opencadkernel",
+      "commit": "456212d287293d69b5e52c43c50e982dbdd32349",
+      "public": true
+    },
+    {
+      "repository": "OpenAEC-Foundation/ifccad",
+      "commit": "14e656204498864f3846406a8002aed296a123d5",
+      "public": true
+    },
+    {
+      "repository": "iced-rs/cryoglyph",
+      "commit": "53ba3e879539d19ed8162942126a977ec896cc3b",
+      "public": true
+    },
+    {
+      "repository": "iced-rs/iced",
+      "commit": "23604ff22ab0aad9e00b9327cb7b8546ed84db39",
+      "public": true
+    },
+    {
+      "repository": "iced-rs/winit",
+      "commit": "05b8ff17a06562f0a10bb46e6eaacbe2a95cb5ed",
+      "public": true
+    }
+  ]
+}

@@ -133,6 +133,7 @@ for (const [source, dest] of [
     "legal/source-supplement/ocs/ocs-messages.mjs",
   ],
   ["publication/SOURCE-DELIVERY.md", "legal/source-supplement/README.md"],
+  ["publication/source-review.json", "legal/source-supplement/source-review.json"],
   ["viewer/node_modules/three/LICENSE", "legal/licenses/Three-MIT.txt"],
 ])
   await extra(source, dest);
