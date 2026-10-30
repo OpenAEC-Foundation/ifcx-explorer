@@ -1,6 +1,6 @@
-# OpenAEC IFCX reference
+# IFCX Explorer
 
-Een experimentele uitwerking van één verbonden bouwproject in IFCX: modelobjecten, tekeningen, rekenstaven, controles, hoeveelheden, kosten en planning delen dezelfde identiteit.
+IFCX Explorer van OpenAEC is een experimentele uitwerking van één verbonden bouwproject in IFCX: modelobjecten, tekeningen, rekenstaven, controles, hoeveelheden, kosten en planning delen dezelfde identiteit.
 
 De viewer opent het **volledige referentiegebouw**: 2.848 bouwdelen op vier niveaus, met 37 bronruimten, installaties, materiaalopbouwen, fundering en zes sonderingen. Zes IFCCAD-bronbladen, hoeveelheden, voorbeeldbegroting, werkpakketten en berekeningen verwijzen naar diezelfde bouwdelen.
 

@@ -1,4 +1,6 @@
-# Website-overdracht: repo-specifiek
+# Website-overdracht: IFCX Explorer
+
+Repository: `OpenAEC-Foundation/ifcx-explorer`. Beoogde website: https://ifcx-explorer.open-aec.com/.
 
 ## Bouwcommando's
 
