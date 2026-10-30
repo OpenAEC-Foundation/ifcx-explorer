@@ -5,9 +5,11 @@
   gap: 8px;
   flex: none;
 }
-.app-mark {
-  width: 30px;
-  height: 30px;
+.brand img.app-mark {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex: none;
 }
 .brand-wordmark {
   font: 700 20px/1 var(--oa-font-heading);
@@ -378,4 +380,8 @@ footer {
   nav button {
     font-size: 11px;
   }
+}
+
+@media (max-width: 580px) {
+  .brand img.app-mark { width: 32px; height: 32px; }
 }

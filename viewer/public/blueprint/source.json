@@ -156,6 +156,11 @@
       "source": "web/fonts/SpaceGrotesk-OFL.txt",
       "path": "fonts/SpaceGrotesk-OFL.txt",
       "sha256": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+    },
+    {
+      "source": "style-book/brandbook/assets/logo/png/openaec-symbol-transparent-3x.png",
+      "path": "openaec-symbol-transparent-3x.png",
+      "sha256": "b8f085cee42f6b831cca5359d471db5ee8c8f5b45c8825a23fed3a343d8a174e"
     }
   ]
 }
