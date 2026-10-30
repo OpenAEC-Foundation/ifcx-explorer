@@ -1,3 +1,4 @@
+import { existingPiles } from "./pile-context";
 import { label, physicalTarget, type Project, type Node } from "../project";
 export type Studio = "planner" | "calc" | "pile";
 export type StudioFile = {
@@ -160,6 +161,7 @@ function pile(p: Project) {
     !Array.isArray(a.capacities)
   )
     throw Error("Gecontroleerde paalinvoer ontbreekt");
+  const existing = existingPiles(p);
   const refs = (id: string, description: string) => ({
     source_file: "IFCX project.ifcx",
     global_id: id,
@@ -224,6 +226,12 @@ function pile(p: Project) {
         a.warning +
         " PP-21 belastingen bronafgeleid. CPT-modelregistratie indicatief. Paalkopniveau -2 m NAP aangenomen; kosten fictief.",
       external_references: [
+        ...existing.map((e) =>
+          refs(
+            e.id,
+            JSON.stringify({ schema: "openaec:existing-pile:1", ...e }),
+          ),
+        ),
         {
           source_file: "IFCX project.ifcx",
           global_id: "/ground/pile-plan-integration",
@@ -232,7 +240,7 @@ function pile(p: Project) {
             status: a.status,
             cpts: a.cpts,
             capacitySource: "OpenAEC synthetic-integration-test fixture",
-            excludedExisting: 35,
+            existingContext: existing.length,
           }),
         },
       ],

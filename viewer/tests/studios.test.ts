@@ -49,6 +49,19 @@ test("Planner exports native planning IFC with source windows and stable task id
 test("Pile Plan exports new source loads and explicitly synthetic complete matrix only", () => {
   const d = JSON.parse(studioFile("pile", project).contents);
   assert.equal(d.inputs.load_points.length, 36);
+  const existing = d.metadata.external_references.filter(
+    (r: any) => r.entity === "IfcPile",
+  );
+  assert.equal(existing.length, 35);
+  assert.equal(new Set(existing.map((r: any) => r.global_id)).size, 35);
+  for (const ref of existing) {
+    const e = JSON.parse(ref.description);
+    assert.equal(e.id, ref.global_id);
+    assert.equal(e.status, "existing");
+    assert.equal(e.design_load_kn, null);
+    assert.equal(e.bearing_capacity_kn, null);
+    assert.ok(Number.isFinite(e.x_mm) && Number.isFinite(e.y_mm));
+  }
   assert.equal(d.inputs.cpts.length, 6);
   assert.deepEqual(
     d.inputs.cpts.map((c: any) => c.name),

@@ -1,3 +1,4 @@
+import { existingPiles } from "./pile-context";
 import { costLinkTarget, relatedObjects, type Project } from "../project";
 import type { Studio } from "./adapters";
 export type StudioSelection = {
@@ -30,5 +31,10 @@ export function studioSelection(
       ]?.loads;
     const load = loads?.find((n: any) => n.element === element);
     if (load) return { app: "pile", selection: { ids: [String(load.number)] } };
+    if (
+      p.nodes[element]?.attributes["openaec::pile"]?.status === "existing" &&
+      existingPiles(p).some((e) => e.id === element)
+    )
+      return { app: "pile", selection: { ids: [element] } };
   }
 }

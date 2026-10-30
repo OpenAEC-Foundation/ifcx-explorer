@@ -6,7 +6,7 @@ De viewer opent drie zelfstandige lokale webapps met een native projectbestand. 
 |---|---|---|---|
 | Open Planner Studio | http://127.0.0.1:5177/ | `.ifc`, IFC4X3_ADD2 | 22 activiteiten, 5 afhankelijkheden, 2.703 bouwdeelverwijzingen |
 | Open Calc Studio | http://127.0.0.1:5175/ | `.ifcCalc` 2.2.0 | 2.703 posten, € 397.443,12 directe voorbeeldkosten |
-| Open Pile Plan Studio | http://127.0.0.1:5176/ | `.ifcpp`, schema 5 | 36 nieuwe palen/belastingen, 6 indicatieve CPT-posities, 108 fictieve draagkrachten |
+| Open Pile Plan Studio | http://127.0.0.1:5176/ | `.ifcpp`, schema 5 | 36 nieuwe palen/belastingen, 35 bestaande contextpalen, 6 indicatieve CPT-posities, 108 fictieve draagkrachten |
 
 Poort 5174 is gereserveerd voor een al actieve, afzonderlijke Pile Plan-werkmap. Deze integratie laat die server intact.
 
@@ -30,7 +30,7 @@ Als een vaste poort door een andere werksessie wordt gebruikt, laat die server i
 
 **Calc.** De hoeveelheden blijven gelijk, elke prijsbare fysieke bladcomponent komt eenmaal mee. Alle tarieven zijn fictief. De native prijs staat in `normUnitPrice`. IFCX rondt bedragen per post op centen af, terwijl Calc verder rekent met ongeronde producten. Daarom is de effectieve native prijs het afgeronde IFCX-postbedrag gedeeld door de ongewijzigde hoeveelheid. De oorspronkelijke nominale prijs, hoeveelheid, afgerond bedrag en afrondingsregel blijven in `notes` bewaard. Daardoor blijven elke post en het totaal gelijk na native herberekening en opslaan/heropenen. `directCostsOnly` voorkomt onbedoelde opslagen en btw. Een eventueel door de reader toegevoegde lege lage-btw-regel verandert het totaal niet. De kostenpost heeft een eigen IFC GUID; het bouwdeel staat afzonderlijk in de IFCX-verwijzing.
 
-**Pile Plan.** PP-21 levert 36 belastingen van 132–378 kN. De DWG-paalobjecten zijn via gedeelde auteursidentiteiten aan de fysieke IFCX-palen gekoppeld. Belastingslabels worden alleen aanvaard wanneer één constante labelverschuiving alle 36 objecten uniek paart. Alle 36 bron-/modelposities bevestigen dezelfde rotatie en translatie binnen 0,01 mm. De 35 bestaande palen zijn uitgesloten van de nieuwe belastinglocaties.
+**Pile Plan.** PP-21 levert 36 belastingen van 132–378 kN. De DWG-paalobjecten zijn via gedeelde auteursidentiteiten aan de fysieke IFCX-palen gekoppeld. Belastingslabels worden alleen aanvaard wanneer één constante labelverschuiving alle 36 objecten uniek paart. Alle 36 bron-/modelposities bevestigen dezelfde rotatie en translatie binnen 0,01 mm. De 35 bestaande palen blijven buiten de nieuwe belastinglocaties, maar komen als gekoppelde contextlaag mee: status bestaand, belasting onbekend en draagkracht onbekend.
 
 De zes CPT-posities zijn gedigitaliseerd uit de relatieve opzet van ST-2, met een indicatieve schaal en een **aangenomen modelanker**. Ze zijn geen ingemeten model- of RD-coördinaten. De oorspronkelijke GEF-profielen blijven in IFCX behouden; de IFCPP-route gebruikt de locaties en draagkrachttabel, geen nieuw uit de GEF afgeleid funderingsadvies. De definitieve geotechnische draagkrachttabel is niet teruggevonden.
 

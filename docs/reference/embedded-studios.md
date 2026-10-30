@@ -2,7 +2,7 @@
 
 Begroting, Planning en Fundering openen respectievelijk Calc, Planner en Pile Plan als echte applicatiepanelen. Elke Studio start bij het eerste gebruik en blijft daarna bestaan bij domeinwissels. **Vergroten** biedt ruimte voor het volledige lint, tabellen en native dialoogvensters. **Studiobestand opslaan** exporteert het actuele native document, inclusief sessiebewerkingen. Het IFCX-pakket wordt niet automatisch aangepast.
 
-De knoppen **Hoeveelheid**, **Kostenpost** en **Activiteiten** bij een geselecteerd bouwdeel openen nu de juiste ingebouwde Studio en selecteren de gekoppelde begrotingsregel of activiteit. Hoeveelheid activeert de hoeveelheidcel; Kostenpost de omschrijving van dezelfde post. Een nieuwe paal heeft ook **Paal in Pile Plan**, met selectie van het PP-21-belastingspunt. De Studio brengt de selectie in beeld en houdt bestaande bewerkingen vast. Ontbreekt een gegeven na een native bewerking, dan verschijnt een melding in plaats van een andere regel te kiezen.
+De knoppen **Hoeveelheid**, **Kostenpost** en **Activiteiten** bij een geselecteerd bouwdeel openen nu de juiste ingebouwde Studio en selecteren de gekoppelde begrotingsregel of activiteit. Hoeveelheid activeert de hoeveelheidcel; Kostenpost de omschrijving van dezelfde post. Nieuwe en bestaande palen hebben ook **Paal in Pile Plan**. Nieuwe palen selecteren het PP-21-belastingspunt; bestaande palen selecteren hun afzonderlijke contextobject, met status **Bestaand**, belasting **Onbekend** en draagkracht **Onbekend**. De Studio brengt de selectie in beeld en houdt bestaande bewerkingen vast. Ontbreekt een gegeven na een native bewerking, dan verschijnt een melding in plaats van een andere regel te kiezen.
 
 **Gekoppelde referentiegegevens** blijft de tweede weergave voor hoeveelheden, kostenregels, werkpakketten en sonderingen. Er is geen externe Studio-openknop meer. De selectiebrug werkt van gebouwkoppeling naar Studio; terugselectie vanuit deze drie Studio’s is nog geen onderdeel hiervan. Open CAD Studio houdt zijn bestaande selectiebrug.
 
@@ -31,3 +31,11 @@ De browsercontrole gebruikt echte native imports, UI-bewerkingen en exports vanu
 De uitgevoerde controles staan in [het verificatieregister](embedded-studios-verification.json). Herhalen: start de productiepreview en voer `integrations/verify-embedded-studios.mjs` uit met `PLAYWRIGHT_MODULE`, `STUDIO_BROWSER`, `IFCX_VIEWER_URL` en eventueel `STUDIO_TEST_OUTPUT`. De standaard testuitvoer staat onder het genegeerde `.studio-dev/embedded-verification/`.
 
 De selectie-uitbreiding is apart vastgelegd in [het selectieverificatieregister](native-linked-selection-verification.json), inclusief native begrotingstakken en terugkeren uit Planners IFC-weergave.
+
+## Bestaande palen
+
+De 35 bestaande modelpalen worden als contextlaag binnen de native Pile Plan-viewer getoond en blijven buiten berekeningen en optimalisatie. De 36 nieuwe belastingspunten, 108 fictieve draagkrachten en hun paalkeuzes blijven behouden. B-01..B-35 zijn afgeleide weergavenamen; de oorspronkelijke IFCX-objectpaden blijven de gekoppelde identiteit. XY is het midden van de bronmeshbegrenzing in wereldcoördinaten, omgezet van m naar mm.
+
+De bestaande IFCPP5-structuur bewaart deze objecten in `metadata.external_references` met `entity: IfcPile` en een JSON-omschrijving met namespace `openaec:existing-pile:1`. Belasting en draagkracht zijn expliciet `null`. De Rust-reader/writer bewaart die verwijzingen bij export/heropenen. De aangepaste native interface tekent/selecteert ze als context, zonder extra belastingspunten of nulwaarden te introduceren. Tijdens actieve sonderings- of vergrendelingsbewerkingen is contextselectie geblokkeerd. De selectie is tijdelijke sessiestatus; de contextgegevens zijn projectinhoud.
+
+Verificatie: `integrations/verify-existing-piles.mjs` controleert alle 35 markers, modelselectie, onbekende waarden, wisselen naar een nieuwe paal, lichte/donkere weergave en export/heropenen in een tweede echte Studio-instantie. Resultaten staan in `docs/reference/existing-piles-verification.json`.

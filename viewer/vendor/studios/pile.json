@@ -1,6 +1,6 @@
 {
   "node": "v24.19.0",
-  "patchSha256": "730b669547cedc27fa49142169bed9ee3383802dab3a50d6fb7d742241afd103",
+  "patchSha256": "58df3b5350230d83f285d7113c6c7689d981f32b97ac2aac4d9ae76cdba0bfa9",
   "receiverSha256": "24450e44f7833f9994a02b603578a28ee44a33afccd67c26e3149ec13527ba67",
   "locks": [
     {
@@ -15,37 +15,37 @@
   "repository": "https://github.com/OpenAEC-Foundation/pile-plan-studio.git",
   "commit": "9bed1714a95df56ae84f296943fbcb7da0fd7671",
   "patch": "integrations/embedded/pile.patch",
-  "packedSha256": "44d73b205a2e1b9f16db408ae2ff3eccbc531257fcf635eb5c418756f775deba",
+  "packedSha256": "6aa2ca051b0d38c9491b3e939ffaeef8160a4c8b9de796c21d1eb84cc7066d7b",
   "parts": [
     {
       "path": "pile.part000.gz",
-      "sha256": "ea70bea18f15777b6b986b0b4fe498da98257dc976682a93f49fc830eeab65ed"
+      "sha256": "5ea1fabcede6a979358530d174a9ac268a346f2852474725edd99d5119cde726"
     },
     {
       "path": "pile.part001.gz",
-      "sha256": "5004408f2c761ef87de2bde8ae356207b4eb32c89efbf6ba15c8987c324374a3"
+      "sha256": "c9c0f35572dcb8df6d70d94eb827eaaac97ccc6b89ad2a4e04356cc5f0e06343"
     }
   ],
   "files": [
     {
-      "path": "assets/app-B5bSKL_-.js",
+      "path": "assets/app-Boo78Q45.js",
       "bytes": 255,
-      "sha256": "7ef33a229b2d98751d7afb7d5aaf55423f3ff2851a9081a5e49c1cd7e57e4eb4"
+      "sha256": "a34250fafd5efd06357f0803beccf47d47815595dde1edc66a729da9aec9bf60"
     },
     {
-      "path": "assets/dist-js-CUDyTbue.js",
+      "path": "assets/dist-js-BGbPMyX9.js",
       "bytes": 286,
-      "sha256": "e8c582cc4d36d585215437de664b32b57557a6e78851a1dab3cbb40bebd6093b"
+      "sha256": "9d9703892f4b8a127ba2d51a6e2d75d077f05d2a5e5d9c7c6538f5e4ac2ab2de"
     },
     {
-      "path": "assets/dist-js-CVWrxt-U.js",
+      "path": "assets/dist-js-C_Fi_B6p.js",
       "bytes": 132,
-      "sha256": "1065fb47f24518d579df6fa10839b58edd1c9b2fe197dff751887805e544b49d"
+      "sha256": "525383a780d1f842f89c19fc20e000e00ea486f7743f2fa2db2c948f5dbd451f"
     },
     {
-      "path": "assets/dist-js-Ji2jD6a8.js",
+      "path": "assets/dist-js-DT9aeq2B.js",
       "bytes": 724,
-      "sha256": "3e57ba79aec5943598df8eca64a69db284aa62dc3f033024894d6f7f999d3744"
+      "sha256": "12d496a13021629ceb5fbde76472cc3eab513219735f85f13f0839b78e6681a1"
     },
     {
       "path": "assets/highs-B_nfHoE0.wasm",
@@ -58,19 +58,19 @@
       "sha256": "e8c2fa90131b99314113ce03cb9893de01e34c214b9d96171a6e0fec8dadb4f5"
     },
     {
-      "path": "assets/image-k3DcKUA9.js",
+      "path": "assets/image-CusgHqyy.js",
       "bytes": 613,
-      "sha256": "ccea14ed4683a5e36c808c873dad10312b3e317a451bd80e1638e3f4101d3f5b"
+      "sha256": "4efde88f296ed7e4988ebdd8d982486ddb08001e925b95d2ea5fce791fccb844"
     },
     {
-      "path": "assets/index-C_8GVxUT.js",
-      "bytes": 1526042,
-      "sha256": "bc26273b0ac0dd9162961a459d184f3a3268e34f9788c4766ebc1525f6811cc4"
+      "path": "assets/index-ClHze_tx.css",
+      "bytes": 139810,
+      "sha256": "f2b3169fe94af946dab0f6d5a46947b6d38a9d36bfc6fb6a2ec6cd9811606f03"
     },
     {
-      "path": "assets/index-DPu_n8-Q.css",
-      "bytes": 139062,
-      "sha256": "4eeb5c21cf3a3bcd84dd9f81f76245313ae22402550e705773a382fcb63cd21c"
+      "path": "assets/index-DEa39VIc.js",
+      "bytes": 1530940,
+      "sha256": "d00c8e58bf0867310877d8707c2c2c579fb08ed95137f7d4f2f37fb0fb825cf7"
     },
     {
       "path": "assets/pile_plan_wasm_bg-C6cnkhIq.wasm",
@@ -78,14 +78,14 @@
       "sha256": "2d65bef9c442fe6d3a6e0a907c473606e83d27d2e550272dc2881ea7309fd028"
     },
     {
-      "path": "assets/webview-DFKV2qcC.js",
+      "path": "assets/webview-BSDKdBfs.js",
       "bytes": 3244,
-      "sha256": "608c6e837e65255f05ec51049c2e7d8304040d3c9c9aab51f7edfde66028cc4e"
+      "sha256": "5427553d0f2db38fa2cbae984e0902f3d1bf170a974d78a0ce2337c08b92f25b"
     },
     {
-      "path": "assets/window-Dj6-Blx6.js",
+      "path": "assets/window-BKkyynNY.js",
       "bytes": 12453,
-      "sha256": "4fe5947e3b1af533da44e38f164326a8a3936ae872d82046d9f6cfae94faa935"
+      "sha256": "073e6e19544a95ff0c5c6bbb430fc1482a8f24820bf1a1dba7324c0ef148877a"
     },
     {
       "path": "fonts/Inter-Medium.ttf",
@@ -115,7 +115,7 @@
     {
       "path": "index.html",
       "bytes": 503,
-      "sha256": "0fa09c3019f564ed39fb8fa5fc20052e322fae8860d4f30d5e77a7a8688b96a7"
+      "sha256": "647995006cb81ee146b63dabe79b5e7796241aa7bf6dd555cea7bfa02da987b6"
     },
     {
       "path": "pile-plan-studio-icon.svg",

@@ -34,10 +34,15 @@ index df55697..2d5a483 100644
      const start = async () => {
        const loadSampleProject = async () => (
 diff --git a/apps/pile-plan-studio/src/app/session/AppSession.tsx b/apps/pile-plan-studio/src/app/session/AppSession.tsx
-index d7b6092..c6041f2 100644
+index d7b6092..46d0199 100644
 --- a/apps/pile-plan-studio/src/app/session/AppSession.tsx
 +++ b/apps/pile-plan-studio/src/app/session/AppSession.tsx
-@@ -171,6 +171,7 @@ function requireValidProjectDocument(
+@@ -1,3 +1,4 @@
++import {readExistingPileContext,canSelectExistingPile} from "../../domain/source-data/existingPiles.ts";
+ import { applyProjectRefresh } from "../import/projectImportApply.ts";
+ import { previewProjectImportCore } from "../../core/projectCoreClient.ts";
+ import { useManualCptSelectionEdit } from "../project/useManualCptSelectionEdit.ts";
+@@ -171,6 +172,7 @@ function requireValidProjectDocument(
  export type AppSessionProps = {
    initialProject: Extract<ProjectDocumentOutcome, { status: "valid" }>;
    initializeDefaultPiles: boolean;
@@ -45,7 +50,7 @@ index d7b6092..c6041f2 100644
    initialSavedProjectSignature?: string;
    initialWasDirty?: boolean;
    initialStatusKey?: string;
-@@ -186,6 +187,7 @@ type ActionNoticeValue = {
+@@ -186,6 +188,7 @@ type ActionNoticeValue = {
  export default function AppSession({
    initialProject,
    initializeDefaultPiles,
@@ -53,7 +58,7 @@ index d7b6092..c6041f2 100644
    initialSavedProjectSignature,
    initialWasDirty = false,
    initialStatusKey,
-@@ -205,6 +207,24 @@ export default function AppSession({
+@@ -205,6 +208,32 @@ export default function AppSession({
      )),
    );
    const projectState = managedProject.present;
@@ -64,7 +69,15 @@ index d7b6092..c6041f2 100644
 +      read:()=>writeProjectDocumentCore(projectDraftFromState(embeddedState.current)),
 +      async select(selection){
 +        const state=embeddedState.current;
-+        if(state.loadPointLockDraft!==null || state.cptSelectionEditDraft)throw Error('Finish the active pile edit before following a link');
++        if(!canSelectExistingPile(state))throw Error('Finish the active pile edit before following a link');
++        const context=readExistingPileContext(state.metadata);
++        const existing=selection.ids.map(id=>context.piles.find(p=>p.id===id));
++        if(existing.some(Boolean)){
++          if(selection.ids.length!==1||existing.some(p=>!p))throw Error('Existing pile selection must identify one contextual pile');
++          dispatchProject({type:'runtime',update:current=>({...current,...setReactViewerLoadPoints(current,[]),selectedExistingPileId:selection.ids[0],viewport:{scale:1,offsetX:0,offsetY:0}})});
++          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
++          return existing.map(p=>p!.name).join(' / ');
++        }
 +        const ids=selection.ids.map(Number);
 +        const loads=ids.map(id=>state.loadPoints.find(p=>p.id===id));
 +        if(loads.some(p=>!p))throw Error('Linked load point no longer exists');
@@ -78,17 +91,53 @@ index d7b6092..c6041f2 100644
    const initialGroupSelectionRef = useRef({
      loadPoints: projectState.loadPoints,
      loadPointId: projectState.selectedLoadPointIds.length === 1
+diff --git a/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/ExistingPileLayer.tsx b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/ExistingPileLayer.tsx
+new file mode 100644
+index 0000000..9f797fc
+--- /dev/null
++++ b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/ExistingPileLayer.tsx
+@@ -0,0 +1,8 @@
++import {useTranslation} from "react-i18next";
++import type {ExistingPileContext} from "../../../domain/source-data/existingPiles.ts";
++import {projectPointPixels,type ProjectViewTransform} from "../../../viewer/viewerGeometry.ts";
++import "./existingPiles.css";
++type Props={disabled?:boolean;piles:readonly ExistingPileContext[];transform:ProjectViewTransform;selected?:string|null;onSelect?:(id:string)=>void};
++export function ExistingPileGraphics({piles,transform,selected}:Props){return <g className="viewer-existing-piles">{piles.map(p=>{const xy=projectPointPixels(p,transform);return <g key={p.id} data-existing-pile-symbol={p.id} transform={`translate(${xy.x} ${xy.y})`}><circle r={selected===p.id?13:9} fill="#ffffff" stroke={selected===p.id?"#d97706":"#52606d"} strokeWidth={selected===p.id?3:1.5} strokeDasharray="3 2"/><path d="M-4 -4L4 4M-4 4L4 -4" stroke="#52606d" strokeWidth="1.5"/><text x="13" y="-10" fill="#52606d" fontSize="10">{p.name}</text></g>;})}</g>;}
++export function ExistingPileHitTargets({piles,transform,selected,onSelect,disabled}:Props){const {t}=useTranslation("common");return <>{piles.map(p=>{const xy=projectPointPixels(p,transform);return <button key={p.id} type="button" className="viewer-marker-hit-target viewer-existing-pile-hit" data-existing-pile={p.id} disabled={disabled} aria-pressed={selected===p.id} aria-label={`${p.name} · ${t("existingPiles.status")} · ${t("existingPiles.unknown")}`} title={disabled?t("existingPiles.finishEditing"):`${p.name} · ${t("existingPiles.status")} · ${t("existingPiles.load")}: ${t("existingPiles.unknown")} · ${t("existingPiles.capacity")}: ${t("existingPiles.unknown")}`} style={{left:xy.x,top:xy.y,width:26,height:26}} onMouseDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onSelect?.(p.id);}}/>;})}</>;}
++export function ExistingPileInfo({piles,selected,errors}:{piles:readonly ExistingPileContext[];selected:string|null;errors:number}){const {t}=useTranslation("common");const p=piles.find(p=>p.id===selected);return piles.length||errors?<section className="viewer-existing-pile-info" aria-label={t("existingPiles.title")}><strong>⊗ {t("existingPiles.title")} · {piles.length}</strong>{p?<><div>{p.name} · {t("existingPiles.status")}</div><dl><dt>{t("existingPiles.load")}</dt><dd>{t("existingPiles.unknown")}</dd><dt>{t("existingPiles.capacity")}</dt><dd>{t("existingPiles.unknown")}</dd></dl><small>{t("existingPiles.notAssessed")}</small><code>{p.id}</code></>:<small>{t("existingPiles.hint")}</small>}{errors?<div role="alert">{t("existingPiles.invalid",{count:errors})}</div>:null}</section>:null;}
 diff --git a/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/PilePlanViewer.tsx b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/PilePlanViewer.tsx
-index 45bfcc7..d280d14 100644
+index 45bfcc7..0405ebc 100644
 --- a/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/PilePlanViewer.tsx
 +++ b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/PilePlanViewer.tsx
-@@ -1,4 +1,5 @@
+@@ -1,4 +1,8 @@
++import {readExistingPileContext,existingPileBounds,canSelectExistingPile} from "../../../domain/source-data/existingPiles.ts";
++import {ExistingPileInfo} from "./ExistingPileLayer.tsx";
++import {setReactViewerLoadPoints} from "../../../domain/workspace/viewerInteractions.ts";
  import {
 +  useEffect,
    useMemo,
    useRef,
    type CSSProperties,
-@@ -223,6 +224,16 @@ export default function PilePlanViewer({
+@@ -84,6 +88,9 @@ export default function PilePlanViewer({
+   onSelectionChange,
+ }: PilePlanViewerProps) {
+   const { t, i18n } = useTranslation("common");
++  const context=useMemo(()=>readExistingPileContext(state.metadata),[state.metadata]);
++  const existingId=state.selectedLoadPointIds.length ? null : state.selectedExistingPileId??null;
++  const bounds=useMemo(()=>existingPileBounds(state.bounds,context.piles),[state.bounds,context.piles]);
+   const legend = state.pileLegend;
+   const selectedLoadPointIds = new Set(state.selectedLoadPointIds);
+   const selectionContextLoadPointIds = new Set(getLoadPointSelectionContext(state, loadPointGroups));
+@@ -129,7 +136,7 @@ export default function PilePlanViewer({
+     getProjectViewportPointer,
+     getVisibleLoadPointScreenPoints,
+     handleWheel: handleViewportWheel,
+-  } = useViewerViewport({ state, onStateChange, interactionRef });
++  } = useViewerViewport({ state, displayBounds:bounds, onStateChange, interactionRef });
+   const tipLevelRegionPoints = useMemo(
+     () => projectTipLevelRegionPoints(state.loadPoints, projectTransform),
+     [projectTransform, state.loadPoints],
+@@ -223,6 +230,16 @@ export default function PilePlanViewer({
      getVisibleLoadPointScreenPoints,
    });
  
@@ -105,7 +154,7 @@ index 45bfcc7..d280d14 100644
    return (
      <div className="pile-plan-viewer" aria-label="Pile plan viewer">
        <div
-@@ -231,7 +242,6 @@ export default function PilePlanViewer({
+@@ -231,7 +248,6 @@ export default function PilePlanViewer({
          onMouseMove={handleMouseMove}
          onMouseUp={handleMouseUp}
          onMouseLeave={clearHoverCandidates}
@@ -113,8 +162,81 @@ index 45bfcc7..d280d14 100644
          ref={canvasRef}
        >
          {state.showGrid ? (
+@@ -243,6 +259,10 @@ export default function PilePlanViewer({
+         ) : null}
+         <div className="viewer-layout-anchor" ref={layoutAnchorRef}>
+           <ViewerStage
++            existingPiles={context.piles}
++            existingSelectionDisabled={!canSelectExistingPile(state)}
++            selectedExistingId={existingId}
++            onExistingSelect={id=>onSelectionChange?.({...state,...setReactViewerLoadPoints(state,[]),selectedExistingPileId:id})}
+             state={state}
+             technicalAssignment={technicalAssignment}
+             projectTransform={projectTransform}
+@@ -268,6 +288,7 @@ export default function PilePlanViewer({
+         {hoverCandidates ? renderHoverInspector(hoverCandidates) : null}
+         {lasso ? <div className="viewer-lasso" style={getLassoStyle(lasso)} /> : null}
+       </div>
++      <ExistingPileInfo piles={context.piles} selected={existingId} errors={context.errors}/>
+     </div>
+   );
+ 
+diff --git a/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/ViewerStage.tsx b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/ViewerStage.tsx
+index 379dd56..d0936dd 100644
+--- a/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/ViewerStage.tsx
++++ b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/ViewerStage.tsx
+@@ -1,3 +1,5 @@
++import {ExistingPileGraphics,ExistingPileHitTargets} from "./ExistingPileLayer.tsx";
++import type {ExistingPileContext} from "../../../domain/source-data/existingPiles.ts";
+ import type { CSSProperties, MouseEvent, RefObject } from "react";
+ import { useTranslation } from "react-i18next";
+ import type { TechnicalAssignmentSnapshot } from "../../../app/derived-state/technicalAssignmentController.ts";
+@@ -15,6 +17,10 @@ import ViewerMarkerGraphics from "./ViewerMarkerGraphics.tsx";
+ import { buildViewerMarkerPresentation } from "./viewerMarkerPresentation.ts";
+ 
+ type ViewerStageProps = {
++  existingPiles?:readonly ExistingPileContext[];
++  existingSelectionDisabled?:boolean;
++  selectedExistingId?:string|null;
++  onExistingSelect?:(id:string)=>void;
+   state: ProjectState;
+   technicalAssignment: TechnicalAssignmentSnapshot;
+   projectTransform: ReturnType<typeof createProjectViewTransform>;
+@@ -38,6 +44,7 @@ type ViewerStageProps = {
+ };
+ 
+ export default function ViewerStage({
++  existingPiles=[],selectedExistingId,onExistingSelect,existingSelectionDisabled=false,
+   state,
+   technicalAssignment,
+   projectTransform,
+@@ -92,8 +99,10 @@ export default function ViewerStage({
+         conflictLabel={t("viewer.loadPointGroups.assignmentConflict")}
+         width={projectTransform.canvasSize.width}
+       >
++        <ExistingPileGraphics piles={existingPiles} transform={projectTransform} selected={selectedExistingId}/>
+         <ViewerMarkerGraphics graphics={markerPresentation.graphics} />
+       </ViewerDrawingSvg>
++      <ExistingPileHitTargets disabled={existingSelectionDisabled} piles={existingPiles} transform={projectTransform} selected={selectedExistingId} onSelect={onExistingSelect}/>
+       {markerPresentation.hitTargets.map((target) => (
+         <button
+           aria-label={target.ariaLabel}
+diff --git a/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/existingPiles.css b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/existingPiles.css
+new file mode 100644
+index 0000000..11a6fe9
+--- /dev/null
++++ b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/existingPiles.css
+@@ -0,0 +1,8 @@
++.viewer-existing-pile-info {box-sizing:border-box;height:128px;min-height:0;max-width:100%;overflow:auto;background:var(--theme-surface,#fff);color:var(--theme-text,#222);border:1px solid var(--theme-border,#bbb);border-radius:6px;padding:10px 12px;display:grid;gap:4px;font-size:11px;box-shadow:0 2px 8px #0002;}
++.viewer-existing-pile-info dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0;}
++.viewer-existing-pile-info dd{margin:0;font-weight:600;}
++.viewer-existing-pile-info code{font-size:10px;overflow-wrap:anywhere;}
++.viewer-existing-pile-hit{z-index:4;}
++.viewer-existing-pile-hit[aria-pressed="true"]{outline:2px solid transparent;}
++
++.pile-plan-viewer:has(> .viewer-existing-pile-info){display:grid;grid-template-rows:minmax(0,1fr) 128px;gap:6px;}
 diff --git a/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/useViewerViewport.ts b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/useViewerViewport.ts
-index abf466f..4943b5d 100644
+index abf466f..1b35cb8 100644
 --- a/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/useViewerViewport.ts
 +++ b/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/useViewerViewport.ts
 @@ -4,7 +4,6 @@ import {
@@ -125,7 +247,46 @@ index abf466f..4943b5d 100644
  } from "react";
  import type { ProjectState } from "../../../domain/project/projectState.ts";
  import { elementLayoutScale } from "../../../domain/settings/uiBaseline.ts";
-@@ -264,10 +263,12 @@ export function useViewerViewport({
+@@ -36,17 +35,19 @@ import {
+ 
+ type UseViewerViewportOptions = {
+   state: ProjectState;
++  displayBounds?: ProjectState["bounds"];
+   onStateChange: (nextState: ProjectState) => void;
+   interactionRef: RefObject<unknown | null>;
+ };
+ 
+ export function useViewerViewport({
+   state,
++  displayBounds = state.bounds,
+   onStateChange,
+   interactionRef,
+ }: UseViewerViewportOptions) {
+   const [projectTransform, setProjectTransform] = useState(
+-    () => createProjectViewTransform(state.bounds, { width: 1, height: 1 }),
++    () => createProjectViewTransform(displayBounds, { width: 1, height: 1 }),
+   );
+   const projectTransformRef = useRef(projectTransform);
+   const canvasRef = useRef<HTMLDivElement | null>(null);
+@@ -118,7 +119,7 @@ export function useViewerViewport({
+     }
+ 
+     const initialRect = getLocalCanvasRect(canvas);
+-    const initialTransform = createProjectViewTransform(state.bounds, {
++    const initialTransform = createProjectViewTransform(displayBounds, {
+       width: initialRect.width,
+       height: initialRect.height,
+     });
+@@ -165,7 +166,7 @@ export function useViewerViewport({
+       }
+       pendingGlobalResizeRef.current = false;
+     };
+-  }, [state.bounds.minX, state.bounds.maxX, state.bounds.minY, state.bounds.maxY]);
++  }, [displayBounds.minX, displayBounds.maxX, displayBounds.minY, displayBounds.maxY]);
+ 
+   useLayoutEffect(updateCanvasRect);
+ 
+@@ -264,10 +265,12 @@ export function useViewerViewport({
      };
    }
  
@@ -140,3 +301,141 @@ index abf466f..4943b5d 100644
      const pointer = getProjectViewportPointer(event.clientX, event.clientY, rect);
      const scaleStep = event.deltaY < 0 ? 1.12 : 1 / 1.12;
      const currentViewport = viewportRef.current;
+diff --git a/apps/pile-plan-studio/src/domain/project/projectState.ts b/apps/pile-plan-studio/src/domain/project/projectState.ts
+index 641197a..d4a7221 100644
+--- a/apps/pile-plan-studio/src/domain/project/projectState.ts
++++ b/apps/pile-plan-studio/src/domain/project/projectState.ts
+@@ -61,6 +61,7 @@ export type AnalysisRequest = {
+ };
+ 
+ export type ProjectState = LoadedProjectData & {
++  selectedExistingPileId?: string | null;
+   bounds: ProjectBounds;
+   inputSources: InputSource[];
+   selectedLoadPointId: number | null;
+diff --git a/apps/pile-plan-studio/src/domain/source-data/existingPiles.test.ts b/apps/pile-plan-studio/src/domain/source-data/existingPiles.test.ts
+new file mode 100644
+index 0000000..d2dc0bf
+--- /dev/null
++++ b/apps/pile-plan-studio/src/domain/source-data/existingPiles.test.ts
+@@ -0,0 +1,19 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readExistingPileContext,existingPileBounds,canSelectExistingPile} from "./existingPiles.ts";
++const pile={schema:"openaec:existing-pile:1",id:"/elements/a",name:"B-01",source_label:"Bestaand",status:"existing",x_mm:1200,y_mm:2300,design_load_kn:null,bearing_capacity_kn:null,position_source:"ifc-mesh-bounds-centre"};
++const ref={entity:"IfcPile",global_id:pile.id,description:JSON.stringify(pile)};
++test("context preserves unknown values and contributes only presentation bounds",()=>{
++ const result=readExistingPileContext({external_references:[ref]});assert.equal(result.errors,0);assert.deepEqual(result.piles,[pile]);
++ assert.deepEqual(existingPileBounds({minX:0,maxX:100,minY:0,maxY:100},result.piles),{minX:0,maxX:1200,minY:0,maxY:2300});
++});
++test("invalid identity, duplicate context or numeric fake loads cannot be accepted as unknown",()=>{
++ for(const description of [JSON.stringify({...pile,design_load_kn:0}),JSON.stringify({...pile,id:"other"}),JSON.stringify({...pile,x_mm:"bad"})]){const r=readExistingPileContext({external_references:[{...ref,description}]});assert.equal(r.piles.length,0);assert.equal(r.errors,1);}
++ const duplicate=readExistingPileContext({external_references:[ref,ref]});assert.equal(duplicate.errors,1);assert.equal(duplicate.piles.length,1);
++});
++
++test("context selection is unavailable during manual CPT or pile-lock editing",()=>{
++ assert.equal(canSelectExistingPile({cptSelectionEditDraft:null,loadPointLockDraft:null}),true);
++ assert.equal(canSelectExistingPile({cptSelectionEditDraft:{},loadPointLockDraft:null}),false);
++ assert.equal(canSelectExistingPile({cptSelectionEditDraft:null,loadPointLockDraft:[]}),false);
++});
+diff --git a/apps/pile-plan-studio/src/domain/source-data/existingPiles.ts b/apps/pile-plan-studio/src/domain/source-data/existingPiles.ts
+new file mode 100644
+index 0000000..b89c5c7
+--- /dev/null
++++ b/apps/pile-plan-studio/src/domain/source-data/existingPiles.ts
+@@ -0,0 +1,19 @@
++export type ExistingPileContext={schema:"openaec:existing-pile:1";id:string;name:string;source_label:string;status:"existing";x_mm:number;y_mm:number;design_load_kn:null;bearing_capacity_kn:null;position_source:string};
++/** IFCPP external references are context only: never append these to engineering inputs. */
++export function readExistingPileContext(metadata:{external_references?:unknown[]}):{piles:ExistingPileContext[];errors:number}{
++ const piles:ExistingPileContext[]=[];const ids=new Set<string>();let errors=0;
++ for(const raw of metadata.external_references??[]){
++  if(!raw||typeof raw!=="object")continue;const ref=raw as Record<string,unknown>;
++  if(ref.entity!=="IfcPile"||typeof ref.description!=="string")continue;
++  let value:any;try{value=JSON.parse(ref.description);}catch{if(ref.description.includes("openaec:existing-pile:"))errors++;continue;}
++  if(value?.schema!=="openaec:existing-pile:1")continue;
++  if(typeof value.id!=="string"||!value.id.startsWith("/elements/")||value.id!==ref.global_id||ids.has(value.id)||typeof value.name!=="string"||!value.name||typeof value.source_label!=="string"||value.status!=="existing"||!Number.isFinite(value.x_mm)||!Number.isFinite(value.y_mm)||value.design_load_kn!==null||value.bearing_capacity_kn!==null||typeof value.position_source!=="string"){errors++;continue;}
++  ids.add(value.id);piles.push(value);
++ }
++ return {piles,errors};
++}
++export function existingPileBounds<T extends {minX:number;maxX:number;minY:number;maxY:number}>(bounds:T,piles:readonly ExistingPileContext[]):T {
++ const result={...bounds};for(const p of piles){result.minX=Math.min(result.minX,p.x_mm);result.maxX=Math.max(result.maxX,p.x_mm);result.minY=Math.min(result.minY,p.y_mm);result.maxY=Math.max(result.maxY,p.y_mm);}return result;
++}
++
++export function canSelectExistingPile(state:{cptSelectionEditDraft:unknown;loadPointLockDraft:unknown}):boolean{return state.cptSelectionEditDraft==null&&state.loadPointLockDraft==null;}
+diff --git a/apps/pile-plan-studio/src/domain/workspace/viewerInteractions.test.ts b/apps/pile-plan-studio/src/domain/workspace/viewerInteractions.test.ts
+index 20f4c71..ad17d93 100644
+--- a/apps/pile-plan-studio/src/domain/workspace/viewerInteractions.test.ts
++++ b/apps/pile-plan-studio/src/domain/workspace/viewerInteractions.test.ts
+@@ -293,3 +293,8 @@ describe("React viewer interactions", () => {
+     assert.equal(shouldRaiseCptMarker(false, true), true);
+   });
+ });
++
++it("planned selection clears transient existing-pile context without adding an engineering input",()=>{
++ const state={selectedExistingPileId:"/elements/existing",selectedLoadPointId:null,selectedLoadPointIds:[],selectedCptId:null,rightPanelMode:"load-point" as const,cptSettingsScope:"all" as const,legendSelectionFilter:{pileSizes:[],pileTipLevels:[]}};
++ const selected=setReactViewerLoadPoints(state,[1]);assert.equal(selected.selectedExistingPileId,null);assert.deepEqual(selected.selectedLoadPointIds,[1]);
++});
+diff --git a/apps/pile-plan-studio/src/domain/workspace/viewerInteractions.ts b/apps/pile-plan-studio/src/domain/workspace/viewerInteractions.ts
+index ac0aaa4..9397c26 100644
+--- a/apps/pile-plan-studio/src/domain/workspace/viewerInteractions.ts
++++ b/apps/pile-plan-studio/src/domain/workspace/viewerInteractions.ts
+@@ -17,7 +17,7 @@ import {
+ } from "../project/projectState.ts";
+ import { getLoadPointSelectionContext } from "./loadPointSelectionList.ts";
+ 
+-type ReactViewerSelectionState = SelectionState & Pick<ProjectState, "cptSettingsScope"> & Partial<Pick<ProjectState, "loadPoints">> & {
++type ReactViewerSelectionState = SelectionState & Pick<ProjectState, "cptSettingsScope"> & Partial<Pick<ProjectState, "loadPoints" | "selectedExistingPileId">> & {
+   legendSelectionFilter: LegendSelectionFilter;
+ };
+ 
+@@ -194,6 +194,7 @@ function applySelectionTransition(
+   return {
+     ...state,
+     ...selection,
++    ...(state.selectedExistingPileId !== undefined ? {selectedExistingPileId:null} : {}),
+     cptSettingsScope: transitionCptSettingsScope(
+       state.cptSettingsScope,
+       state.selectedLoadPointIds,
+diff --git a/apps/pile-plan-studio/src/i18n/locales/en/common.json b/apps/pile-plan-studio/src/i18n/locales/en/common.json
+index 85655ae..2563e74 100644
+--- a/apps/pile-plan-studio/src/i18n/locales/en/common.json
++++ b/apps/pile-plan-studio/src/i18n/locales/en/common.json
+@@ -495,5 +495,16 @@
+     "erpUrl": "ERPNext URL",
+     "erpSearch": "Search Project",
+     "erpSearchPlaceholder": "Search by project name or number..."
++  },
++  "existingPiles": {
++    "title": "Existing piles",
++    "status": "Existing",
++    "unknown": "Unknown",
++    "load": "Design load",
++    "capacity": "Bearing capacity",
++    "notAssessed": "Not assessed · excluded from calculation and optimization",
++    "hint": "Select a pile to view its linked data.",
++    "invalid": "Could not read {{count}} contextual piles",
++    "finishEditing": "Finish the active edit first"
+   }
+ }
+diff --git a/apps/pile-plan-studio/src/i18n/locales/nl/common.json b/apps/pile-plan-studio/src/i18n/locales/nl/common.json
+index 8eca602..a055b95 100644
+--- a/apps/pile-plan-studio/src/i18n/locales/nl/common.json
++++ b/apps/pile-plan-studio/src/i18n/locales/nl/common.json
+@@ -495,5 +495,16 @@
+     "erpUrl": "ERPNext URL",
+     "erpSearch": "Project Zoeken",
+     "erpSearchPlaceholder": "Zoek op projectnaam of nummer..."
++  },
++  "existingPiles": {
++    "title": "Bestaande palen",
++    "status": "Bestaand",
++    "unknown": "Onbekend",
++    "load": "Belasting",
++    "capacity": "Draagkracht",
++    "notAssessed": "Niet beoordeeld · buiten de berekening en optimalisatie",
++    "hint": "Klik een paal voor de gekoppelde gegevens.",
++    "invalid": "{{count}} contextpalen konden niet worden ingelezen",
++    "finishEditing": "Rond eerst de actieve bewerking af"
+   }
+ }

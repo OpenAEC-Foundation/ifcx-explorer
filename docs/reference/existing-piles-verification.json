@@ -1,0 +1,44 @@
+{
+  "contextCount": 35,
+  "plannedCount": 36,
+  "modelSelection": true,
+  "unknownValues": true,
+  "nativeRoundtrip": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "errors": [],
+  "plannedSelection": true,
+  "date": "2026-10-30",
+  "representation": "IFCPP5 metadata.external_references, IfcPile, description schema openaec:existing-pile:1; native reader/writer preserves context; engineering load_points remain36.",
+  "positions": "Centres of curated IFC mesh bounds in world metres, converted to mm; display names B-01..B-35 are derived labels, not source pile numbers.",
+  "unknowns": {
+    "design_load_kn": null,
+    "bearing_capacity_kn": null
+  },
+  "nativeFocusedTests": 22,
+  "sourceDelivery": {
+    "baseArchiveSha256": "a8871ac4568d48c176e5f8ed3cbafc82940b91408ea337c86f742ea9e23a0652",
+    "archiveSha256": "4d7efb960ae97536be02b7acbb36af3df7e19fdfb32a33ea3346fb8065b95251",
+    "files": 60503,
+    "changedSourceFiles": [
+      "sources/pile/apps/pile-plan-studio/src/app/session/AppSession.tsx",
+      "sources/pile/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/ExistingPileLayer.tsx",
+      "sources/pile/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/PilePlanViewer.tsx",
+      "sources/pile/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/ViewerStage.tsx",
+      "sources/pile/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/existingPiles.css",
+      "sources/pile/apps/pile-plan-studio/src/domain/source-data/existingPiles.test.ts",
+      "sources/pile/apps/pile-plan-studio/src/domain/source-data/existingPiles.ts",
+      "sources/pile/apps/pile-plan-studio/src/i18n/locales/en/common.json",
+      "sources/pile/apps/pile-plan-studio/src/i18n/locales/nl/common.json"
+    ],
+    "nativeRustAndDependencies": "Byte-for-byte unchanged against previously verified archive, proven by complete old/new source record comparison; prior offline Cargo proof retained.",
+    "inventory": "Freshly decompressed and hashed every source member; SOURCE-MANIFEST matched.",
+    "nativeTrees": "Same pinned HEAD and exact reviewed git diff; reverse patch check passes.",
+    "runtime": "Native WASM and package lock hashes unchanged; new UI built by declared patch."
+  },
+  "review": "Edit-state guard added consistently to native UI and embedded selection; context info moved below canvas after pointer interception regression.",
+  "viewerFocusedTests": 17,
+  "publicationGate": "passed"
+}
