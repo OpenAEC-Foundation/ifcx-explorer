@@ -1,4 +1,6 @@
 export const english: Readonly<Record<string, string>> = {
+  Instellingen: "Settings",
+  Sluiten: "Close",
   Automatisch: "Automatic",
   Taal: "Language",
   Thema: "Theme",

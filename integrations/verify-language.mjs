@@ -28,6 +28,13 @@ try {
       viewport: { width: 1480, height: 1000 },
     }),
     page = await context.newPage();
+  async function choosePreference(id, value) {
+    await page.locator("#settings-open").click();
+    await page.locator("#settings").waitFor({ state: "visible" });
+    await page.locator("#" + id).selectOption(value);
+    await page.locator("#settings-close").click();
+    await page.locator("#settings").waitFor({ state: "hidden" });
+  }
   let packages = 0;
   page.on("pageerror", (e) => {
     report.errors.push(String(e));
@@ -51,13 +58,17 @@ try {
     {},
     { timeout: 120000 },
   );
-  const title = await page.locator("#project-title").innerText(),
-    canvas = await page.locator("#viewport canvas").elementHandle();
+  assert.equal(
+    await page.locator("#project-title").innerText(),
+    "OpenAEC Reference School",
+  );
+  const canvas = await page.locator("#viewport canvas").elementHandle();
   assert.match(
     await page.locator('[data-domain="cost"] strong').innerText(),
     /397,443\.12/,
   );
   report.automatic.push({ browser: "en-GB", language: "en" });
+  console.log("Automatic language and reference title verified");
   await page.locator("#search").fill("IfcWall");
   await page.locator("#objects .object").first().click();
   const selected = await page
@@ -65,11 +76,14 @@ try {
     .first()
     .innerText();
   const before = packages;
-  await page.locator("#language").selectOption("nl");
+  await choosePreference("language", "nl");
   await page.waitForFunction(() => document.documentElement.lang === "nl");
   assert.equal(await page.locator("#open").innerText(), "Pakket openen");
   assert.equal(await page.locator("#search").inputValue(), "IfcWall");
-  assert.equal(await page.locator("#project-title").innerText(), title);
+  assert.equal(
+    await page.locator("#project-title").innerText(),
+    "OpenAEC Referentieschool",
+  );
   assert.equal(
     await page.locator("#inspector code.path").first().innerText(),
     selected,
@@ -83,7 +97,31 @@ try {
   assert.equal(await page.locator("#language").inputValue(), "nl");
   assert.equal(await page.locator("#open").innerText(), "Pakket openen");
   report.preferencePersists = true;
-  await page.locator("#language").selectOption("auto");
+  await choosePreference("theme", "blueprint");
+  assert.equal(
+    await page.locator("html").getAttribute("data-oa-theme"),
+    "blueprint",
+  );
+  await page.locator("#settings-open").click();
+  assert.equal(
+    await page.locator("#settings-title").innerText(),
+    "Instellingen",
+  );
+  const sizes = await page
+    .locator(".setting-control select")
+    .evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().width));
+  assert.equal(sizes[0], sizes[1]);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#settings").isVisible(), false);
+  assert.equal(
+    await page
+      .locator("#settings-open")
+      .evaluate((n) => n === document.activeElement),
+    true,
+  );
+  report.settingsPanel = true;
+  console.log("Settings, theme and language persistence verified");
+  await choosePreference("language", "auto");
   await page.waitForFunction(() => document.documentElement.lang === "en");
   await page.waitForFunction(
     () =>
@@ -102,9 +140,9 @@ try {
     await route.continue();
   });
   await page.locator('#inspector [data-studio-relation="costs"]').click();
-  await calcStarted;
+  await Promise.race([calcStarted, new Promise((_, reject) => setTimeout(() => reject(new Error("Calc frame request did not start")), 30000))]);
   const calc = await page.locator('iframe[data-studio="calc"]').elementHandle();
-  await page.locator("#language").selectOption("nl");
+  await choosePreference("language", "nl");
   await page.waitForFunction(() => document.documentElement.lang === "nl");
   releaseCalc();
   await page
@@ -122,6 +160,7 @@ try {
   assert.ok(await calc.evaluate((f) => f.isConnected));
   assert.equal(await page.locator('iframe[data-studio="calc"]').count(), 1);
   report.calcRetained = true;
+  console.log("Calc selection retained through language switch");
   await page.locator('[data-tab="drawing"]').click();
   await page.waitForFunction(
     () =>
@@ -134,7 +173,7 @@ try {
   const cad = await page.locator("iframe.cad-frame").elementHandle();
   const sheet = await page.locator("#sheet").inputValue();
   const pages = packages;
-  await page.locator("#language").selectOption("en");
+  await choosePreference("language", "en");
   await page.waitForFunction(() =>
     document.querySelector(".cad-status")?.textContent?.includes("IFCX opened"),
   );
@@ -142,7 +181,32 @@ try {
   assert.equal(await page.locator("#sheet").inputValue(), sheet);
   assert.equal(await page.locator("iframe.cad-frame").count(), 1);
   assert.equal(packages, pages);
+  assert.match(
+    await page.locator("#sheet option:checked").innerText(),
+    /Ground floor|First floor|Roof|Pile plan|Structural plans|Sections/,
+  );
+  assert.match(
+    await page.locator("iframe.cad-frame").getAttribute("title"),
+    /Ground floor|First floor|Roof|Pile plan|Structural plans|Sections/,
+  );
+  report.referenceTitles = true;
   report.cadRetained = true;
+  console.log("CAD title translated and document retained");
+  await page.locator("#settings-open").click();
+  assert.equal(await page.locator("#settings-title").innerText(), "Settings");
+  await page
+    .locator("#settings")
+    .screenshot({ path: path.join(out, "settings-en.png") });
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("#settings-open").click();
+  const panel = await page.locator("#settings").boundingBox();
+  assert.ok(panel.x >= 0 && panel.x + panel.width <= 391);
+  await page
+    .locator("#settings")
+    .screenshot({ path: path.join(out, "settings-mobile.png") });
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1480, height: 1000 });
   await page
     .locator("header")
     .screenshot({ path: path.join(out, "header-en.png") });

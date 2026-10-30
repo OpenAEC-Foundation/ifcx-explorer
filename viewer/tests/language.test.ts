@@ -11,6 +11,7 @@ import {
   ui,
   uiText,
   tr,
+  referenceTitle,
 } from "../src/i18n/index";
 test("automatic language uses first supported browser language, with English fallback", () => {
   assert.equal(detectLanguage(["nl-BE", "en"]), "nl");
@@ -96,4 +97,29 @@ test("native loading counts use translated host labels", () => {
   assert.equal(uiText("22 activiteiten geladen"), "22 activities loaded");
   assert.equal(uiText("36 belastingen geladen"), "36 loads loaded");
   setLanguagePreference("nl", []);
+});
+
+test("known reference titles translate while other names and source strings remain intact", () => {
+  setLanguagePreference("en", []);
+  const names = {
+    "OpenAEC Referentieschool": "OpenAEC Reference School",
+    "Begane grond · BP-21 · Demo": "Ground floor · BP-21 · Demo",
+    "Eerste verdieping · BP-22 · Demo": "First floor · BP-22 · Demo",
+    "Dak · BP-23 · Demo": "Roof · BP-23 · Demo",
+    "Palenplan · PP-21 · Demo": "Pile plan · PP-21 · Demo",
+    "Constructieve plattegronden · CP-21 · Demo":
+      "Structural plans · CP-21 · Demo",
+    "Doorsneden A–B–C · BDS-21 · Demo": "Sections A–B–C · BDS-21 · Demo",
+  };
+  for (const [source, expected] of Object.entries(names))
+    assert.equal(referenceTitle(source), expected);
+  assert.equal(
+    referenceTitle("Begane grond privéproject"),
+    "Begane grond privéproject",
+  );
+  assert.equal(referenceTitle("constructor"), "constructor");
+  assert.equal(referenceTitle("toString"), "toString");
+  setLanguagePreference("nl", []);
+  for (const source of Object.keys(names))
+    assert.equal(referenceTitle(source), source);
 });

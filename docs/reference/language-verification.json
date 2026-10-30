@@ -22,9 +22,12 @@
   "pendingSelectionRetained": true,
   "date": "2026-10-30",
   "viewerTests": 119,
-  "sourceData": "Project title, selected path, filters and native document identities retained; only static viewer UI is translated.",
+  "sourceData": "Curated school and six drawing names have display-only English aliases; original IFCX names, selected paths, filters and native document identities remain intact.",
   "calc": "Official isolated language API; same frame and native document retained.",
   "otherStudios": "Native applications retain their own language settings.",
   "review": "Pending linked selection regression reproduced with delayed native readiness, then fixed; same native select completes after language switch.",
-  "focusedLanguageAndSessionTests": 10
+  "focusedLanguageAndSessionTests": 15,
+  "settingsPanel": true,
+  "referenceTitles": true,
+  "settings": "Shared Blueprint controls for language/theme; immediate changes, persisted choices, Escape/focus return and 390px layout verified."
 }

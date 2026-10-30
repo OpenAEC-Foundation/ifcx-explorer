@@ -2,6 +2,7 @@ import {
   ui,
   uiText,
   tr,
+  referenceTitle,
   getLanguage,
   getLanguagePreference,
   getLocale,
@@ -78,7 +79,7 @@ const tabs = [
   ["data", "IFCX-gegevens"],
 ];
 el("app").innerHTML =
-  ui`<header><div class="brand"><span class="app-brand" aria-label="OpenAEC"><img class="app-mark" src="/blueprint/openaec-symbol-transparent-3x.png" alt="" width="36" height="36" /><span class="brand-wordmark">Open<span>AEC</span></span></span><span class="divider"></span><strong>IFCX Explorer</strong><span class="badge">ALPHA</span></div><div class="header-actions"><label class="language-control"><span id="language-label">Taal</span><select id="language" aria-label="Taal"><option value="auto">Automatisch</option><option value="nl">Nederlands</option><option value="en">English</option></select></label><label class="theme-control"><span id="theme-label">Thema</span><select id="theme" aria-label="Thema">${themes.map(([v, n]) => ui`<option value="${v}">${tr(n)}</option>`).join("")}</select></label><button id="open" class="oa-button oa-button--primary">Pakket openen</button><input id="file" type="file" accept=".zip" hidden></div></header>
+  ui`<header><div class="brand"><span class="app-brand" aria-label="OpenAEC"><img class="app-mark" src="/blueprint/openaec-symbol-transparent-3x.png" alt="" width="36" height="36" /><span class="brand-wordmark">Open<span>AEC</span></span></span><span class="divider"></span><strong>IFCX Explorer</strong><span class="badge">ALPHA</span></div><div class="header-actions"><button id="settings-open" class="oa-button" aria-haspopup="dialog" aria-controls="settings">Instellingen</button><button id="open" class="oa-button oa-button--primary">Pakket openen</button><input id="file" type="file" accept=".zip" hidden></div></header><dialog id="settings" class="settings-panel" aria-labelledby="settings-title"><div class="settings-heading"><h2 id="settings-title">Instellingen</h2><button id="settings-close" type="button">Sluiten</button></div><div class="settings-fields"><label class="setting-control"><span id="language-label">Taal</span><select id="language" aria-label="Taal"><option value="auto">Automatisch</option><option value="nl">Nederlands</option><option value="en">English</option></select></label><label class="setting-control"><span id="theme-label">Thema</span><select id="theme" aria-label="Thema">${themes.map(([v, n]) => ui`<option value="${v}">${tr(n)}</option>`).join("")}</select></label></div></dialog>
 <div id="message" role="status">Gebouw laden en controleren…</div><main><aside class="tree"><div class="eyebrow">PROJECT</div><h1 id="project-title">Referentieschool</h1><button id="reference" class="project-switch">Referentiegebouw laden</button><div class="filters"><label><span id="search-label">Zoeken</span><input id="search" placeholder="Naam of IFC-klasse" type="search"></label><label><span id="level-label">Verdieping</span><select id="level"><option value="">Alle verdiepingen</option></select></label><label><span id="category-label">Categorie</span><select id="category"><option value="">Alle categorieën</option></select></label><label><input id="piles" type="checkbox"><span id="piles-label"> Palen zichtbaar</span></label><label><span id="cut-field-label">Horizontale snede</span> <output id="cut-label">uit</output><input id="cut" type="range" min="-2" max="10" step="0.1" value="10" aria-label="Hoogte horizontale snede"></label></div><div id="object-count" class="object-count"></div><div id="objects"></div><div id="tree-pager" class="pager"></div><div class="tree-info"><span class="dot"></span> Eén verbonden project<p>Alle domeinen verwijzen naar dezelfde bouwdelen.</p></div><div id="stats"></div><a id="download" class="download" href="/reference-school.ifcx.zip" download>↓ Voorbeeldpakket downloaden</a></aside>
 <section class="workspace"><div class="viewport-wrap"><div class="view-heading"><div><span class="eyebrow">MODEL CENTRAAL</span><h2 id="view-title">OpenAEC Referentieschool</h2></div><div class="view-actions"><button id="frame">Alles in beeld</button><button id="focus">Focus</button><button id="isolate" aria-pressed="false">Isoleren</button></div></div><div id="viewport"></div><div class="viewport-note">Slepen: draaien · scrollen: zoomen · klik: selecteren</div><span class="axis">Z ↑ &nbsp; X → &nbsp; m</span></div><section class="domain"><nav id="tabs" aria-label="Projectdomeinen">${tabs.map(([id, name]) => ui`<button data-tab="${id}" aria-selected="${id === "model"}">${tr(name)}</button>`).join("")}</nav><div id="domain-content"></div></section></section><aside class="inspector"><div class="eyebrow">SELECTIE</div><div id="inspector"></div></aside></main><footer><span id="footer-status">Rust / WASM · lokaal laden</span><span>OpenAEC IFCX-referentie · experimenteel</span>${
     (
@@ -89,6 +90,7 @@ el("app").innerHTML =
       ? uiText('<a href="/legal/">Bronnen en licenties</a>')
       : ""
   }</footer>`;
+let projectTitle = "OpenAEC Referentieschool";
 let project: Project | undefined,
   selected = "",
   detail = "",
@@ -265,7 +267,7 @@ function drawingChoices() {
   return drawingTargets(project!, selected)
     .map(
       (target) =>
-        ui`<button data-drawing-sheet="${esc(target.sheet)}"><span>${esc(label(project!.nodes[target.sheet]))}</span><small>${target.entities.length} gekoppelde CAD-objecten</small></button>`,
+        ui`<button data-drawing-sheet="${esc(target.sheet)}"><span>${esc(referenceTitle(label(project!.nodes[target.sheet])))}</span><small>${target.entities.length} gekoppelde CAD-objecten</small></button>`,
     )
     .join("");
 }
@@ -474,19 +476,19 @@ function renderDomain(skipCad = false, refreshStudio = true) {
       report?.distinctModelObjects,
     ].every((value) => Number.isSafeInteger(value) && value >= 0);
     const sourceDescription = hasSheetCounts
-      ? ui`${label(project.nodes[sheet])}: ${report.technicalViewports} oorspronkelijke tekenvensters, ${report.inventory.linearDimensions} lineaire en ${report.inventory.angularDimensions} hoekmaten; ${report.distinctModelObjects} gekoppelde modelobjecten. Oorspronkelijke technische broninhoud met eigen OpenAEC-bladopmaak. Broncoördinaten in mm; vensters behouden hun eigen schaal. Klik een CAD-object voor brongegevens en bewezen modelkoppelingen.`
+      ? ui`${referenceTitle(label(project.nodes[sheet]))}: ${report.technicalViewports} oorspronkelijke tekenvensters, ${report.inventory.linearDimensions} lineaire en ${report.inventory.angularDimensions} hoekmaten; ${report.distinctModelObjects} gekoppelde modelobjecten. Oorspronkelijke technische broninhoud met eigen OpenAEC-bladopmaak. Broncoördinaten in mm; vensters behouden hun eigen schaal. Klik een CAD-object voor brongegevens en bewezen modelkoppelingen.`
       : sheet === "/cad/d1" && report?.inventory?.sourceDimensions === 116
         ? tr(
             "BP-21: oorspronkelijke maatvoering, stramienen, ruimteteksten en symbolen. Tekening in broncoördinaten (mm), gecontroleerd gekoppeld aan het IFC-model. Papierweergave BG-01 op 1:50. Klik een CAD-object voor brongegevens en beschikbare modelkoppelingen.",
           )
-        : ui`${label(project.nodes[sheet])}: native IFCX-tekening in broncoördinaten. Klik een CAD-object voor beschikbare modelkoppelingen.`;
+        : ui`${referenceTitle(label(project.nodes[sheet]))}: native IFCX-tekening in broncoördinaten. Klik een CAD-object voor beschikbare modelkoppelingen.`;
     html =
       heading(
         tr("Tekeningen · dezelfde bouwdelen"),
         rich ? tr("Brontekening · mm") : tr("Afgeleid · mm"),
       ) +
       (sheets.length
-        ? ui`<div class="domain-tools"><label>Tekenblad<select id="sheet">${sheets.map((n) => ui`<option value="${esc(n.path)}" ${n.path === sheet ? "selected" : ""}>${esc(label(n))}</option>`).join("")}</select></label>${drawingTargets(project, selected).length > 1 ? ui`<details class="drawing-choices"><summary>Bladen bij selectie (${drawingTargets(project, selected).length})</summary><div>${drawingChoices()}</div></details>` : ui`<button id="selection-sheet" ${drawingTargets(project, selected).length ? "" : "disabled"}>Blad bij selectie</button>`}</div>`
+        ? ui`<div class="domain-tools"><label>Tekenblad<select id="sheet">${sheets.map((n) => ui`<option value="${esc(n.path)}" ${n.path === sheet ? "selected" : ""}>${esc(referenceTitle(label(n)))}</option>`).join("")}</select></label>${drawingTargets(project, selected).length > 1 ? ui`<details class="drawing-choices"><summary>Bladen bij selectie (${drawingTargets(project, selected).length})</summary><div>${drawingChoices()}</div></details>` : ui`<button id="selection-sheet" ${drawingTargets(project, selected).length ? "" : "disabled"}>Blad bij selectie</button>`}</div>`
         : "") +
       (project.cadSources?.[sheet]?.rich ? "" : cadDiagram()) +
       ui`<p class="small muted">${rich ? esc(sourceDescription) : building ? tr("Werkelijke driehoeksdoorsneden uit het gebouwmodel. De horizontale snijhoogten zijn 1,20 / 4,52 / 7,10 / 8,76 m; verticale sneden X=15 m en Y=−30 m. Klik een lijn voor het bouwdeel.") : tr("Lijnprojectie uit het geopende pakket.")}</p>`;
@@ -608,7 +610,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
     }
     html =
       heading(tr("Fundering en ondergrond"), tr("Bronvormen en GEF-metingen")) +
-      ui`<div class="domain-tools"><button id="show-foundation">Toon palen in 3D</button>${profiles.length ? ui`<label>Sondering<select id="sounding">${profiles.map((n) => ui`<option value="${esc(n.path)}" ${n.path === (sounding || profiles[0].path) ? "selected" : ""}>${esc(label(n))}</option>`).join("")}</select></label>` : ""}</div><p class="small">${piles.filter((n) => n.attributes["openaec::pile"].status === "planned").length} nieuwe en ${piles.filter((n) => n.attributes["openaec::pile"].status === "existing").length} bestaande palen · ${profiles.length} sonderingen</p>${graph}${s ? ui`<p class="small muted">${esc(s.name)} · bronmaaiveld ${num(s.groundElevationM)} m · ${s.samples.length} meetregels. Conusweerstand en wrijving in MPa; diepte in m. ${s.xy ? tr("XY uit bron beschikbaar.") : tr("Geen XY-coördinaten in deze GEF: geen ruimtelijke koppeling met individuele palen aangenomen.")}</p>` : ""}<p class="warning">Sondering 4 bevat bronhoogte +1,94 m, afwijkend van de andere profielen rond −2 m. Dit teken is behouden en vraagt controle. Paalpuntwaarden in NAP en IFC-hoogten worden niet zonder bevestigde datumtransformatie gelijkgesteld.</p><div class="register-grid">${cards(
+      ui`<div class="domain-tools"><button id="show-foundation">Toon palen in 3D</button>${profiles.length ? ui`<label>Sondering<select id="sounding">${profiles.map((n) => ui`<option value="${esc(n.path)}" ${n.path === (sounding || profiles[0].path) ? "selected" : ""}>${esc(referenceTitle(label(n)))}</option>`).join("")}</select></label>` : ""}</div><p class="small">${piles.filter((n) => n.attributes["openaec::pile"].status === "planned").length} nieuwe en ${piles.filter((n) => n.attributes["openaec::pile"].status === "existing").length} bestaande palen · ${profiles.length} sonderingen</p>${graph}${s ? ui`<p class="small muted">${esc(s.name)} · bronmaaiveld ${num(s.groundElevationM)} m · ${s.samples.length} meetregels. Conusweerstand en wrijving in MPa; diepte in m. ${s.xy ? tr("XY uit bron beschikbaar.") : tr("Geen XY-coördinaten in deze GEF: geen ruimtelijke koppeling met individuele palen aangenomen.")}</p>` : ""}<p class="warning">Sondering 4 bevat bronhoogte +1,94 m, afwijkend van de andere profielen rond −2 m. Dit teken is behouden en vraagt controle. Paalpuntwaarden in NAP en IFC-hoogten worden niet zonder bevestigde datumtransformatie gelijkgesteld.</p><div class="register-grid">${cards(
         piles,
         (n) => {
           const p = n.attributes["openaec::pile"];
@@ -878,7 +880,8 @@ async function load(
             b.attributes["openaec::spatial"].elevationM,
         )
         .map(
-          (n) => ui`<option value="${esc(n.path)}">${esc(label(n))}</option>`,
+          (n) =>
+            ui`<option value="${esc(n.path)}">${esc(referenceTitle(label(n)))}</option>`,
         )
         .join("");
     el<HTMLSelectElement>("category").innerHTML =
@@ -894,8 +897,9 @@ async function load(
         .map((c) => ui`<option>${esc(c)}</option>`)
         .join("");
     const title = next.nodes["/project"] ? label(next.nodes["/project"]) : name;
-    el("project-title").textContent = title;
-    el("view-title").textContent = title;
+    projectTitle = title;
+    el("project-title").textContent = referenceTitle(title);
+    el("view-title").textContent = referenceTitle(title);
     el("download").hidden = !reference;
     applyFilters(true);
     scene.select(selected);
@@ -952,6 +956,9 @@ el<HTMLInputElement>("file").onchange = async () => {
 function refreshLanguage() {
   document.documentElement.lang = getLanguage();
   const text: Record<string, string> = {
+    "settings-open": tr("Instellingen"),
+    "settings-title": tr("Instellingen"),
+    "settings-close": tr("Sluiten"),
     "language-label": tr("Taal"),
     "theme-label": tr("Thema"),
     open: tr("Pakket openen"),
@@ -1001,11 +1008,16 @@ function refreshLanguage() {
   )!.textContent = tr("OpenAEC IFCX-referentie · experimenteel");
   const legal = document.querySelector<HTMLElement>('footer a[href="/legal/"]');
   if (legal) legal.textContent = tr("Bronnen en licenties");
+  el("project-title").textContent = referenceTitle(projectTitle);
+  el("view-title").textContent = referenceTitle(projectTitle);
   if (project) render(true, false);
   cadPanel.refreshLanguage();
   studioPanels.refreshLanguage();
   el("message").textContent = lastNotice();
 }
+el("settings-open").onclick = () =>
+  el<HTMLDialogElement>("settings").showModal();
+el("settings-close").onclick = () => el<HTMLDialogElement>("settings").close();
 el<HTMLSelectElement>("language").onchange = () =>
   setLanguagePreference(
     el<HTMLSelectElement>("language").value as LanguagePreference,

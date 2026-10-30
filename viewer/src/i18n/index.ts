@@ -39,3 +39,20 @@ export function ui(
     .map((part, i) => part + (i < values.length ? String(values[i]) : ""))
     .join("");
 }
+
+/** Display aliases for the curated reference only; IFCX attributes and IDs stay untouched. */
+export function referenceTitle(source: string): string {
+  if (getLanguage() !== "en") return source;
+  const titles: Record<string, string> = {
+    Referentieschool: "Reference School",
+    "OpenAEC Referentieschool": "OpenAEC Reference School",
+    "Begane grond · BP-21 · Demo": "Ground floor · BP-21 · Demo",
+    "Eerste verdieping · BP-22 · Demo": "First floor · BP-22 · Demo",
+    "Dak · BP-23 · Demo": "Roof · BP-23 · Demo",
+    "Palenplan · PP-21 · Demo": "Pile plan · PP-21 · Demo",
+    "Constructieve plattegronden · CP-21 · Demo":
+      "Structural plans · CP-21 · Demo",
+    "Doorsneden A–B–C · BDS-21 · Demo": "Sections A–B–C · BDS-21 · Demo",
+  };
+  return Object.hasOwn(titles, source) ? titles[source] : source;
+}

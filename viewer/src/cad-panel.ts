@@ -1,4 +1,4 @@
-import { ui, uiText, tr } from "./i18n";
+import { ui, uiText, tr, referenceTitle } from "./i18n";
 import { projectCadSource } from "./project-loader";
 import { mappedSelections, nativeSelection } from "./cad-state";
 import { CadWorkspaceController } from "./cad-sessions";
@@ -52,6 +52,10 @@ export class CadPanel {
       "Eén blijvende Studio-werkruimte met meerdere tekenbladen. Documenten, zoomstand en bewerkingen blijven bij het wisselen behouden. Bewerkingen worden niet teruggeschreven naar het IFCX-pakket.",
     );
     this.status.textContent = this.statusMessage();
+    if (this.current && this.workspace && this.project)
+      this.workspace.frame.title =
+        "Open CAD Studio · " +
+        referenceTitle(label(this.project.nodes[this.current.sheet]));
   }
   constructor(
     private host: HTMLElement,
@@ -99,7 +103,8 @@ export class CadPanel {
     const { drawing, sheet } = value,
       frame = this.workspace!.frame;
     frame.dataset.drawing = sheet;
-    frame.title = "Open CAD Studio · " + label(this.project!.nodes[sheet]);
+    frame.title =
+      "Open CAD Studio · " + referenceTitle(label(this.project!.nodes[sheet]));
     const losses = drawing.diagnostics.filter(
       (d) => d.action === "loss",
     ).length;
