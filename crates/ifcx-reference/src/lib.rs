@@ -202,12 +202,13 @@ fn beam_mesh() -> Value {
 fn column_mesh() -> Value {
     let mut points = vec![];
     let mut faces = vec![];
+    // Fixed reviewed 32-facet rings. Platform libm sin/cos differ in their last bits,
+    // which changes the mesh fingerprint and all downstream derivation hashes.
+    let section: Vec<[f64; 2]> =
+        serde_json::from_str(include_str!("entrance-column-section.json")).expect("column section");
     for z in [0.0, 2.7] {
-        for radius in [0.038, 0.034] {
-            for i in 0..32 {
-                let a = i as f64 * std::f64::consts::TAU / 32.0;
-                points.push(json!([5.2 + radius * a.cos(), radius * a.sin(), z]));
-            }
+        for [x, y] in &section {
+            points.push(json!([x, y, z]));
         }
     }
     for i in 0..32 {
