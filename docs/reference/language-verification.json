@@ -1,0 +1,30 @@
+{
+  "automatic": [
+    {
+      "browser": "en-GB",
+      "language": "en"
+    },
+    {
+      "browser": "nl-BE",
+      "language": "nl"
+    },
+    {
+      "browser": "fr-FR",
+      "language": "en"
+    }
+  ],
+  "liveSwitch": true,
+  "preferencePersists": true,
+  "modelRetained": true,
+  "calcRetained": true,
+  "cadRetained": true,
+  "errors": [],
+  "pendingSelectionRetained": true,
+  "date": "2026-10-30",
+  "viewerTests": 119,
+  "sourceData": "Project title, selected path, filters and native document identities retained; only static viewer UI is translated.",
+  "calc": "Official isolated language API; same frame and native document retained.",
+  "otherStudios": "Native applications retain their own language settings.",
+  "review": "Pending linked selection regression reproduced with delayed native readiness, then fixed; same native select completes after language switch.",
+  "focusedLanguageAndSessionTests": 10
+}

@@ -1,3 +1,4 @@
+import { ui, uiText, tr } from "./i18n";
 import { projectCadSource } from "./project-loader";
 import { mappedSelections, nativeSelection } from "./cad-state";
 import { CadWorkspaceController } from "./cad-sessions";
@@ -36,19 +37,36 @@ export class CadPanel {
   >();
   private status: HTMLElement;
   private stage: HTMLElement;
+  private statusMessage: () => string = () => "";
+  private setStatus(make: () => string) {
+    this.statusMessage = make;
+    this.status.textContent = make();
+  }
+  refreshLanguage() {
+    this.host.querySelector<HTMLButtonElement>(".cad-expand")!.textContent = tr(
+      this.host.classList.contains("cad-expanded")
+        ? tr("Verkleinen")
+        : tr("Vergroten"),
+    );
+    this.host.querySelector<HTMLElement>("p.small.muted")!.textContent = tr(
+      "Eén blijvende Studio-werkruimte met meerdere tekenbladen. Documenten, zoomstand en bewerkingen blijven bij het wisselen behouden. Bewerkingen worden niet teruggeschreven naar het IFCX-pakket.",
+    );
+    this.status.textContent = this.statusMessage();
+  }
   constructor(
     private host: HTMLElement,
     private select: (path: string, fromCad?: boolean) => void,
     private activateSheet: (sheet: string) => void = () => {},
   ) {
-    host.innerHTML =
-      '<div class="cad-toolbar"><strong>Open CAD Studio</strong><span class="cad-status" role="status"></span><button type="button" class="cad-expand" aria-pressed="false">Vergroten</button></div><div class="cad-stage"></div><p class="small muted">Eén blijvende Studio-werkruimte met meerdere tekenbladen. Documenten, zoomstand en bewerkingen blijven bij het wisselen behouden. Bewerkingen worden niet teruggeschreven naar het IFCX-pakket.</p>';
+    host.innerHTML = uiText(
+      '<div class="cad-toolbar"><strong>Open CAD Studio</strong><span class="cad-status" role="status"></span><button type="button" class="cad-expand" aria-pressed="false">Vergroten</button></div><div class="cad-stage"></div><p class="small muted">Eén blijvende Studio-werkruimte met meerdere tekenbladen. Documenten, zoomstand en bewerkingen blijven bij het wisselen behouden. Bewerkingen worden niet teruggeschreven naar het IFCX-pakket.</p>',
+    );
     this.status = host.querySelector(".cad-status")!;
     this.stage = host.querySelector(".cad-stage")!;
     const button = host.querySelector<HTMLButtonElement>(".cad-expand")!;
     button.onclick = () => {
       const expanded = host.classList.toggle("cad-expanded");
-      button.textContent = expanded ? "Verkleinen" : "Vergroten";
+      button.textContent = expanded ? tr("Verkleinen") : tr("Vergroten");
       button.setAttribute("aria-pressed", String(expanded));
     };
   }
@@ -74,7 +92,7 @@ export class CadPanel {
     this.host.hidden = true;
     this.host.classList.remove("cad-expanded");
     const b = this.host.querySelector<HTMLButtonElement>(".cad-expand")!;
-    b.textContent = "Vergroten";
+    b.textContent = tr("Vergroten");
     b.setAttribute("aria-pressed", "false");
   }
   private display(value: Drawing) {
@@ -85,7 +103,10 @@ export class CadPanel {
     const losses = drawing.diagnostics.filter(
       (d) => d.action === "loss",
     ).length;
-    this.status.textContent = `IFCX geopend · ${drawing.mappings.length} koppelingen${losses ? " · " + losses + " importmeldingen" : ""}`;
+    this.setStatus(
+      () =>
+        ui`IFCX geopend · ${drawing.mappings.length} koppelingen${losses ? " · " + losses + uiText(" importmeldingen") : ""}`,
+    );
     this.status.title = drawing.diagnostics.map((d) => d.message).join("\n");
   }
   private adoptDrawing(
@@ -208,7 +229,7 @@ export class CadPanel {
     if (this.active !== key) {
       this.workspace?.controller.invalidate();
       this.active = key;
-      this.status.textContent = "IFCX-tekening openen…";
+      this.setStatus(() => tr("IFCX-tekening openen…"));
     }
     const serial = ++this.serial;
     this.opening = true;
@@ -223,7 +244,7 @@ export class CadPanel {
       }
       let preparing = cache.get(key);
       if (!preparing) {
-        this.status.textContent = "Tekenbestand ophalen…";
+        this.setStatus(() => tr("Tekenbestand ophalen…"));
         preparing = projectCadSource(project, sheet);
         cache.set(key, preparing);
         preparing.catch(() => cache!.delete(key));
@@ -231,7 +252,7 @@ export class CadPanel {
       const bytes = await preparing;
       if (serial !== this.serial) return;
       assertNativeCadSource(bytes, project, sheet);
-      this.status.textContent = "Tekening in Studio openen…";
+      this.setStatus(() => tr("Tekening in Studio openen…"));
       await workspace.controller.show(
         key,
         bytes,
@@ -258,7 +279,9 @@ export class CadPanel {
           );
           if (focus && !mappings.length)
             throw Error(
-              "Geen selecteerbare CAD-objecten voor dit bouwdeel op dit blad.",
+              tr(
+                "Geen selecteerbare CAD-objecten voor dit bouwdeel op dit blad.",
+              ),
             );
           return mappings;
         },
@@ -266,11 +289,14 @@ export class CadPanel {
       );
       if (serial !== this.serial) return;
       if (this.current?.key !== key)
-        throw Error("Studio-document is niet bevestigd.");
+        throw Error(tr("Studio-document is niet bevestigd."));
       this.display(this.current);
     } catch (error) {
       if (serial === this.serial)
-        this.status.textContent = `IFCX-paneel: ${error instanceof Error ? error.message : String(error)}`;
+        this.setStatus(
+          () =>
+            ui`IFCX-paneel: ${error instanceof Error ? error.message : String(error)}`,
+        );
     } finally {
       if (serial === this.serial) this.opening = false;
     }

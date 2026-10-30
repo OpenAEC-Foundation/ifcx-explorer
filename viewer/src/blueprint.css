@@ -383,5 +383,33 @@ footer {
 }
 
 @media (max-width: 580px) {
-  .brand img.app-mark { width: 32px; height: 32px; }
+  .brand img.app-mark {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.language-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--oa-text-secondary);
+  font-size: var(--oa-size-label);
+}
+.language-control select {
+  width: 122px;
+  min-height: 32px;
+}
+#piles-label {
+  margin-inline-start: 0.3rem;
+}
+@media (max-width: 860px) {
+  .header-actions {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 580px) {
+  .language-control select {
+    width: 112px;
+  }
 }

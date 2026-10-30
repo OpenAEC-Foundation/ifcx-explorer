@@ -1,3 +1,4 @@
+import type { Language } from "../i18n/language";
 import type { Studio } from "./adapters";
 export type StudioSession = {
   ready: Promise<string>;
@@ -5,6 +6,7 @@ export type StudioSession = {
   close(): void;
   exportFile(): Promise<string>;
   updateTheme(theme: string): void;
+  updateLanguage?(language: Language): void;
 };
 /** Instances own live native documents. Hiding a pane never destroys them. */
 export class StudioWorkspace {
@@ -36,6 +38,10 @@ export class StudioWorkspace {
     for (const session of this.sessions.values()) session.close();
     this.sessions.clear();
     this.project = undefined;
+  }
+  language(language: Language) {
+    for (const session of this.sessions.values())
+      session.updateLanguage?.(language);
   }
   theme(theme: string) {
     for (const session of this.sessions.values()) session.updateTheme(theme);

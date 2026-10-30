@@ -56,3 +56,37 @@ test("failed initialization can be removed and retried without destroying other 
   assert.equal(closed, 1);
   w.reset();
 });
+
+test("language updates retain native sessions and never reimport the project", () => {
+  const workspace = new StudioWorkspace(),
+    project = {},
+    languages: string[] = [];
+  let created = 0,
+    closed = 0;
+  const session = workspace.get(project, "calc", () => {
+    created++;
+    return {
+      ready: Promise.resolve("loaded"),
+      select: async () => "selected",
+      close() {
+        closed++;
+      },
+      exportFile: async () => "edited project",
+      updateTheme() {},
+      updateLanguage(language) {
+        languages.push(language);
+      },
+    };
+  });
+  workspace.language("en");
+  workspace.language("nl");
+  assert.deepEqual(languages, ["en", "nl"]);
+  assert.equal(
+    workspace.get(project, "calc", () => {
+      throw Error("reimport");
+    }),
+    session,
+  );
+  assert.equal(created, 1);
+  assert.equal(closed, 0);
+});

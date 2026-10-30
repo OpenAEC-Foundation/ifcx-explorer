@@ -4,6 +4,8 @@ IFCX Explorer van OpenAEC is een experimentele uitwerking van één verbonden bo
 
 De viewer opent het **volledige referentiegebouw**: 2.848 bouwdelen op vier niveaus, met 37 bronruimten, installaties, materiaalopbouwen, fundering en zes sonderingen. Zes IFCCAD-bronbladen, hoeveelheden, voorbeeldbegroting, werkpakketten en berekeningen verwijzen naar diezelfde bouwdelen.
 
+De bediening ondersteunt Nederlands en Engels. Standaard volgt de viewer de eerste ondersteunde browsertaal (anders Engels). **Taal** in de header biedt Automatisch, Nederlands en English; een handmatige keuze wordt lokaal onthouden. Taalwissels behouden model, filters, selectie en Studio-frames. Originele projectnamen en gegevens blijven behouden. Calc volgt de keuze via zijn bestaande taal-API; de andere ingebouwde Studio’s hebben hun eigen taalinstellingen.
+
 ## Relatie met ifcx-rs
 
 Dit is de zelfstandige private referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [ifcx-rs](https://github.com/OpenAEC-Foundation/ifcx-rs), vastgezet op commit `35df7389708b8ef7671b38be208118291f8a81fd` (branch `ifcx-reference-compat`). Die algemene kernuitbreiding bewaart onbekende IFCX-velden en nullable relaties. De kern wordt hier niet gekopieerd. Toegang tot die private dependency is nodig om opnieuw te bouwen.

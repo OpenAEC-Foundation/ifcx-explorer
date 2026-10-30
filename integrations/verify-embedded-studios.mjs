@@ -19,6 +19,7 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({
+      locale: "nl-NL",
       viewport: { width: 1620, height: 1120 },
       acceptDownloads: true,
     }),

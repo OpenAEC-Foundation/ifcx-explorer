@@ -1,3 +1,4 @@
+import { ui, uiText, tr, getLanguage } from "../i18n";
 import type { Project } from "../project";
 import { studioFile, type Studio, type StudioFile } from "./adapters";
 import { StudioWorkspace, type StudioSession } from "./workspace";
@@ -14,6 +15,36 @@ export class StudioPanels {
   private files = new Map<Studio, StudioFile>();
   private serial = 0;
   private panes = new Map<Studio, HTMLElement>();
+  private messages = new Map<HTMLElement, () => string>();
+  private setStatus(element: HTMLElement, make: () => string) {
+    this.messages.set(element, make);
+    element.textContent = make();
+  }
+  refreshLanguage() {
+    this.workspace.language(getLanguage());
+    for (const [element, make] of this.messages) element.textContent = make();
+    for (const [app, pane] of this.panes) {
+      pane.querySelector<HTMLElement>("[data-embedded-export]")!.textContent =
+        tr("Studiobestand opslaan");
+      pane.querySelector<HTMLElement>("[data-embedded-retry]")!.textContent =
+        tr("Opnieuw proberen");
+      pane.querySelector<HTMLElement>("[data-embedded-expand]")!.textContent =
+        tr(
+          this.host.classList.contains("studio-expanded")
+            ? tr("Verkleinen")
+            : tr("Vergroten"),
+        );
+      pane.querySelector<HTMLElement>("p.small.muted")!.textContent =
+        (app === "pile"
+          ? tr(
+              "TESTPROJECT · draagkracht fictief; sonderingsplaatsing indicatief.",
+            ) + " "
+          : "") +
+        tr(
+          "Bewerkingen blijven in deze Studio-sessie. Het IFCX-pakket wordt niet automatisch aangepast.",
+        );
+    }
+  }
   constructor(private host: HTMLElement) {}
   hide() {
     this.serial++;
@@ -21,12 +52,13 @@ export class StudioPanels {
     this.host.classList.remove("studio-expanded");
     this.host
       .querySelectorAll<HTMLButtonElement>("[data-embedded-expand]")
-      .forEach((b) => (b.textContent = "Vergroten"));
+      .forEach((b) => (b.textContent = tr("Vergroten")));
   }
   reset() {
     this.hide();
     this.workspace.reset();
     this.panes.clear();
+    this.messages.clear();
     this.files.clear();
     this.project = undefined;
     this.host.replaceChildren();
@@ -50,14 +82,17 @@ export class StudioPanels {
     if (!pane) {
       pane = document.createElement("section");
       pane.dataset.studioPane = app;
-      pane.innerHTML = `<div class="studio-panel-toolbar"><strong>${names[app]}</strong><span class="embedded-status" role="status">Project laden…</span><button data-embedded-export>Studiobestand opslaan</button><button data-embedded-retry hidden>Opnieuw proberen</button><button data-embedded-expand>Vergroten</button></div><div class="studio-stage"></div><p class="small muted">${app === "pile" ? "TESTPROJECT · draagkracht fictief; sonderingsplaatsing indicatief. " : ""}Bewerkingen blijven in deze Studio-sessie. Het IFCX-pakket wordt niet automatisch aangepast.</p>`;
+      pane.innerHTML = ui`<div class="studio-panel-toolbar"><strong>${names[app]}</strong><span class="embedded-status" role="status">Project laden…</span><button data-embedded-export>Studiobestand opslaan</button><button data-embedded-retry hidden>Opnieuw proberen</button><button data-embedded-expand>Vergroten</button></div><div class="studio-stage"></div><p class="small muted">${app === "pile" ? uiText("TESTPROJECT · draagkracht fictief; sonderingsplaatsing indicatief. ") : ""}Bewerkingen blijven in deze Studio-sessie. Het IFCX-pakket wordt niet automatisch aangepast.</p>`;
       this.panes.set(app, pane);
       this.host.append(pane);
+      this.setStatus(pane.querySelector<HTMLElement>(".embedded-status")!, () =>
+        tr("Project laden…"),
+      );
     }
     const status = pane.querySelector<HTMLElement>(".embedded-status")!,
       retry = pane.querySelector<HTMLButtonElement>("[data-embedded-retry]")!;
     if (selection) {
-      status.textContent = "Selectie laden…";
+      this.setStatus(status, () => tr("Selectie laden…"));
       delete pane.dataset.selection;
     }
     let session: StudioSession | undefined;
@@ -77,14 +112,14 @@ export class StudioPanels {
           const expanded = this.host.classList.toggle("studio-expanded");
           pane!.querySelector<HTMLButtonElement>(
             "[data-embedded-expand]",
-          )!.textContent = expanded ? "Verkleinen" : "Vergroten";
+          )!.textContent = expanded ? tr("Verkleinen") : tr("Vergroten");
         };
       pane.querySelector<HTMLButtonElement>("[data-embedded-export]")!.onclick =
         async () => {
           try {
             downloadStudio({ ...file, contents: await session!.exportFile() });
           } catch (e) {
-            status.textContent = String(e);
+            this.setStatus(status, () => String(e));
           }
         };
       retry.onclick = () => {
@@ -94,24 +129,27 @@ export class StudioPanels {
       };
       const summary = await session.ready;
       if (serial !== this.serial) return;
-      status.textContent = `Project geladen · ${summary}`;
+      this.setStatus(status, () => ui`Project geladen · ${uiText(summary)}`);
       pane.dataset.loaded = "true";
       retry.hidden = true;
       if (selection) {
         try {
           const selected = await session.select(selection);
           if (serial !== this.serial) return;
-          status.textContent = `Geselecteerd · ${selected}`;
+          this.setStatus(status, () => ui`Geselecteerd · ${selected}`);
           pane.dataset.selection = JSON.stringify(selection);
           pane.scrollIntoView({ block: "nearest" });
         } catch (e) {
           if (serial === this.serial)
-            status.textContent = `Selectie niet beschikbaar: ${String(e)}`;
+            this.setStatus(
+              status,
+              () => ui`Selectie niet beschikbaar: ${String(e)}`,
+            );
         }
       }
     } catch (e) {
       if (serial !== this.serial) return;
-      status.textContent = `Openen mislukt: ${String(e)}`;
+      this.setStatus(status, () => ui`Openen mislukt: ${String(e)}`);
       retry.hidden = false;
       if (session) this.workspace.forget(app, session);
     }

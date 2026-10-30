@@ -20,6 +20,7 @@ const results = {
 };
 try {
   const page = await browser.newPage({
+    locale: "nl-NL",
     viewport: { width: 1480, height: 1050 },
     acceptDownloads: true,
   });
@@ -47,22 +48,20 @@ try {
   results.labels = await frame.locator(".viewer-cpt-label").allTextContents();
   await frame.evaluate(() => {
     window.__ifcxWheels = [];
-    document
-      .querySelector(".viewer-canvas")
-      .addEventListener(
-        "wheel",
-        (event) =>
-          setTimeout(
-            () =>
-              window.__ifcxWheels.push({
-                trusted: event.isTrusted,
-                cancelable: event.cancelable,
-                prevented: event.defaultPrevented,
-              }),
-            0,
-          ),
-        { passive: true },
-      );
+    document.querySelector(".viewer-canvas").addEventListener(
+      "wheel",
+      (event) =>
+        setTimeout(
+          () =>
+            window.__ifcxWheels.push({
+              trusted: event.isTrusted,
+              cancelable: event.cancelable,
+              prevented: event.defaultPrevented,
+            }),
+          0,
+        ),
+      { passive: true },
+    );
   });
   for (const expanded of [false, true, false]) {
     if (expanded || results.wheel.length === 2)

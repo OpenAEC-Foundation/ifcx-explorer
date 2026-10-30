@@ -1,3 +1,4 @@
+import { getLanguage } from "../i18n/language";
 import type { Studio, StudioFile } from "./adapters";
 import type { StudioSession } from "./workspace";
 const protocol = "openaec-ifcx-embedded";
@@ -183,6 +184,7 @@ function createCalc(
   let closed = false,
     instance: any;
   let currentTheme = theme;
+  let currentLanguage = getLanguage();
   const ready = (async () => {
     const url = new URL("studios/calc/isolated.js", document.baseURI);
     const api = await import(/* @vite-ignore */ url.href);
@@ -191,7 +193,7 @@ function createCalc(
       src: new URL("studios/calc/index.html", document.baseURI).href,
       project: file.contents,
       fileName: file.name,
-      lang: "nl",
+      lang: currentLanguage,
       theme: calcTheme(currentTheme),
       sample: false,
       timeout: 120000,
@@ -228,6 +230,11 @@ function createCalc(
       await ready;
       if (closed) throw Error("Studio gesloten");
       return instance.getProjectJson();
+    },
+    updateLanguage(language) {
+      currentLanguage = language;
+      if (instance && !closed)
+        void instance.update({ lang: language }).catch(() => {});
     },
     updateTheme(theme) {
       currentTheme = theme;
