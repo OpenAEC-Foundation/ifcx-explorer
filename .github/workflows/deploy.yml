@@ -1,0 +1,105 @@
+name: Deploy IFCX Explorer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ifcx-explorer
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "11.25.0"
+      - name: Read the pinned private IFCX dependency
+        uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.IFCX_SOURCE_SSH_KEY }}
+      - name: Trust GitHub
+        env:
+          SOURCE_KNOWN_HOSTS: ${{ vars.SOURCE_KNOWN_HOSTS }}
+        run: |
+          test -n "$SOURCE_KNOWN_HOSTS"
+          printf '%s\n' "$SOURCE_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+      - name: Install WASM build tools
+        run: |
+          rustup target add wasm32-unknown-unknown
+          mkdir -p "$RUNNER_TEMP/wasm-pack"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/wasm-pack.tar.gz" \
+            https://github.com/wasm-bindgen/wasm-pack/releases/download/v0.15.0/wasm-pack-v0.15.0-x86_64-unknown-linux-musl.tar.gz
+          printf '%s  %s\n' c09f971ecaed9a2efc80fdcea7a00ef6b53c7fadc8c57d1f61b53a6aa66b668a "$RUNNER_TEMP/wasm-pack.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/wasm-pack.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/wasm-pack"
+          echo "$RUNNER_TEMP/wasm-pack" >> "$GITHUB_PATH"
+      - run: pnpm install --frozen-lockfile
+        working-directory: viewer
+      - run: pnpm build:site
+        working-directory: viewer
+      - run: pnpm test && pnpm verify:site
+        working-directory: viewer
+      - run: cargo test --locked --workspace
+      - run: python3 -m unittest discover -s tools/building_import -v
+      - name: Retain the verified website candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: ifcx-website
+          path: |
+            viewer/release/ifcx-website.tar.gz
+            viewer/release/SHA256SUMS
+            viewer/release/release-report.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Require a clean, publishable release
+        working-directory: viewer
+        run: |
+          pnpm check:publication
+          node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; const r=JSON.parse(fs.readFileSync("release/release-report.json")); assert.equal(r.publicReleaseReady,true); assert.equal(r.dirty,false); assert.equal(r.commit,process.env.GITHUB_SHA);'
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://ifcx-explorer.open-aec.com
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: deploy
+      - uses: actions/download-artifact@v4
+        with:
+          name: ifcx-website
+          path: release
+      - name: Extract the verified archive
+        working-directory: release
+        run: |
+          sha256sum --check SHA256SUMS
+          mkdir site
+          tar -xzf ifcx-website.tar.gz -C site
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
+      - name: Trust the deployment server
+        env:
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -n "$DEPLOY_KNOWN_HOSTS"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+      - name: Publish the complete release
+        run: bash deploy/publish.sh

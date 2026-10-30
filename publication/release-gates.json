@@ -8,8 +8,8 @@
     },
     {
       "id": "corresponding-source",
-      "resolved": false,
-      "evidence": "",
+      "resolved": true,
+      "evidence": "Reviewed 2026-10-30 in publication/source-review.json: exact Open CAD Studio, OpenCADDocument, Calc, Planner and Pile Plan revisions fetched without authentication; distributed patches apply and recorded build lockfile hashes match (Studio builds used CRLF checkouts). All eight pinned native Cargo git dependency revisions are publicly accessible. The published legal/source-supplement delivers the patches, receiver, source/build manifests, source links and build instructions in SOURCE-DELIVERY.md. This is a source-availability review, not a new native runtime rebuild.",
       "action": "Verify public availability of the exact corresponding source, build dependencies and local changes for distributed native apps. The generated legal/source-supplement contains pins/patches/build notes, not a verified complete corresponding-source archive. Record the public source delivery location or completed review."
     }
   ]

@@ -41,13 +41,21 @@ pnpm check:publication
 - `build:site` negeert lokale `.env.local` en selecteert alleen de gecontroleerde assetinventarissen. `/legal/` bevat de bronvermelding en het bron-/patchsupplement.
 - Het gebouw wordt bij openen nog in de browser gecontroleerd. Vooraf verwerkte modeldata voor een snellere eerste weergave zijn een latere uitbreiding.
 
-## Open publicatiepunten
+## Publicatiecontrole
 
 De Calc-licentievermelding is afgehandeld: de volledige MIT-tekst en bevestigde copyrightvermelding worden meegeleverd, met herkomst en checksums in `viewer/vendor/studios/calc-license-origin.json`. De controle heropent dit punt als tekst, herkomst of bronrevisie niet meer overeenkomen.
 
-`check:publication` blokkeert nog op **bronlevering** (`corresponding-source` in `release-gates.json`): openbare beschikbaarheid van de benodigde exacte native broncode en bouwgegevens vastleggen. Het supplement bevat pins/patches; zie `SOURCE-DELIVERY.md`.
+De bronlevering is op 30 oktober 2026 gecontroleerd: de exacte native bronrevisies en Git-dependencies zijn openbaar bereikbaar, de patches passen en de lockfilechecksums komen overeen. De bevindingen staan in `source-review.json`; de website levert die controle, patches en bouwinstructies mee onder `/legal/source-supplement/`. Zie `SOURCE-DELIVERY.md`. Bij nieuwe runtimeversies moet de controle worden herhaald.
 
-De workflow kan al kandidaten bouwen en bewaren. De publicatiestap wacht op afhandeling van deze punten.
+De workflow bewaart gecontroleerde kandidaten en publiceert uitsluitend een schone commit waarvoor `check:publication` slaagt.
+
+## Hosting en automatische deployment
+
+De website draait op <https://ifcx-explorer.open-aec.com/>. Een push naar `main` of een handmatige start van `.github/workflows/deploy.yml` bouwt en test de website en publiceert het gecontroleerde archief. De workflow gebruikt de huidige repositorycontext van `OpenAEC-Foundation/ifcx-explorer`. Domein en webroot zijn expliciet vastgelegd en worden niet uit een oude repositorynaam afgeleid.
+
+Deze repository heeft een eigen bouw-/deployworkflow omdat de gedeelde `deploy-site.yml` geen aparte sleutel voor private Cargo-dependencies en geen overdracht van een gecontroleerd bouwarchief ondersteunt. De bouw gebruikt `IFCX_SOURCE_SSH_KEY`, een alleen-lezen deploy key van `ifcx-rs`. Alleen de deployjob ontvangt de bestaande organisatie-secret `DEPLOY_SSH_KEY`. Host, poort, gebruiker en vastgelegde SSH-hostsleutels staan in repositoryvariabelen.
+
+`deploy/nginx.conf` gebruikt het bestaande wildcardcertificaat van `open-aec.com`, correcte WASM/MJS-typen, herbevestiging van vaste assetnamen en echte 404-antwoorden. De workflow uploadt naar een nieuwe commitmap, wisselt daarna de webroot-symlink en verwijdert de vorige uitgifte na een geslaagde HTTP-controle. De server bewaart geen repository, brondossiers of bouwsleutels in de webroot.
 
 ## Repo-specifieke acceptatie
 
