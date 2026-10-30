@@ -4,7 +4,7 @@ Repository: `OpenAEC-Foundation/ifcx-explorer`. Beoogde website: https://ifcx-ex
 
 ## Bouwcommando's
 
-Tooling: Node24, pnpm11.25.0, Rust met target `wasm32-unknown-unknown`, wasm-pack0.15.0 en `tar`. CI heeft leestoegang nodig tot de gepinde private `ifcx-rs`-dependency; zie `Cargo.lock`.
+Tooling: Node24, pnpm11.25.0, Python3.12+, Rust met target `wasm32-unknown-unknown`, wasm-pack0.15.0 en `tar`. CI heeft leestoegang nodig tot de gepinde private `ifcx-rs`-dependency; zie `Cargo.lock`.
 
 Vanuit de repositoryroot:
 
@@ -15,6 +15,7 @@ pnpm install --frozen-lockfile
 pnpm build:site
 pnpm test
 pnpm verify:site
+pnpm verify:source
 pnpm check:publication
 ```
 
@@ -27,7 +28,9 @@ pnpm check:publication
 | `viewer/release/site/` | Te publiceren webroot; dit is de publicatie-uitvoer, niet `viewer/dist/`. |
 | `viewer/release/ifcx-website.tar.gz` | Dezelfde website als uploadarchief. |
 | `viewer/release/release-report.json` | Commit, dirty-status, omvang, archivehash en open publicatiepunten. |
-| `viewer/release/SHA256SUMS` | Archivechecksum. |
+| `viewer/release/ifcx-source.tar.gz` | Bronpakket; staat ook in de webroot als `/legal/ifcx-source.tar.gz`. |
+| `viewer/release/source-report.json` | Omvang en checksum van die bron-download. |
+| `viewer/release/SHA256SUMS` | Checksums van website- en bronarchief. |
 
 `verify:site` controleert de webmap én de uitgepakte archiefinhoud. De deploy gebruikt een schone commit (`dirty:false`) en een geslaagde `check:publication`. Het voorbeeldgebouw wordt meegebouwd; het oorspronkelijke Beatrixdossier is niet nodig.
 
@@ -35,19 +38,19 @@ pnpm check:publication
 
 - Publiceren op **de root van een hostname**: pakket- en CAD-URL's gebruiken rootpaden. Een subpad zoals `/ifcx/` is momenteel niet ondersteund.
 - Statische website met frames en workers op dezelfde origin. De Studio-runtimes staan onder `/ocs/` en `/studios/`.
-- Grootste losse bestand: circa83MB (OCS-WASM); totale website circa257MB, archief circa106MB. Actuele bestandsgroottes staan in `/release-manifest.json`.
+- De bron-download is circa417MB en wordt alleen bij een bewuste download opgehaald. Grootste runtimebestand: circa83MB (OCS-WASM). Actuele webroot- en archiefgroottes staan in `release-report.json`; bestanden in `/release-manifest.json`.
 - `.wasm` moet `application/wasm` krijgen en `.js`/`.mjs` JavaScript. Ontbrekende assets moeten404 opleveren, geen HTML-fallback. Eigen headers moeten frames, workers en de gebruikte blob-URL's toelaten.
 - Vaste pakket-/loader-/brugpaden moeten herbevestigd worden. Cache niet heel `/ocs/` of `/studios/` als immutable: die bevatten ook vaste bestandsnamen.
 - `build:site` negeert lokale `.env.local` en selecteert alleen de gecontroleerde assetinventarissen. `/legal/` bevat de bronvermelding en het bron-/patchsupplement.
 - Het gebouw wordt bij openen nog in de browser gecontroleerd. Vooraf verwerkte modeldata voor een snellere eerste weergave zijn een latere uitbreiding.
 
-## Open publicatiepunten
+## Publicatiecontrole
 
 De Calc-licentievermelding is afgehandeld: de volledige MIT-tekst en bevestigde copyrightvermelding worden meegeleverd, met herkomst en checksums in `viewer/vendor/studios/calc-license-origin.json`. De controle heropent dit punt als tekst, herkomst of bronrevisie niet meer overeenkomen.
 
-`check:publication` blokkeert nog op **bronlevering** (`corresponding-source` in `release-gates.json`): openbare beschikbaarheid van de benodigde exacte native broncode en bouwgegevens vastleggen. Het supplement bevat pins/patches; zie `SOURCE-DELIVERY.md`.
+**Bronlevering is afgehandeld:** het gecontroleerde bronpakket wordt samen met de website gepubliceerd. `check:publication` controleert de bron-/runtimefingerprints en archiefdelen en heropent dit punt bij wijzigingen of ontbrekende bestanden. Inhoud en bouwgegevens staan in `SOURCE-DELIVERY.md`; verificatie in `docs/reference/source-delivery-verification.json`.
 
-De workflow kan al kandidaten bouwen en bewaren. De publicatiestap wacht op afhandeling van deze punten.
+De workflow kan de volledige gecontroleerde webroot publiceren zodra de build schoon is (`dirty:false`) en de uitgiftecontroles slagen. De bron-download hoort bij diezelfde uitgifte.
 
 ## Repo-specifieke acceptatie
 

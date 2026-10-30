@@ -1,0 +1,28 @@
+{
+  "date": "2026-10-30",
+  "nativeSourceArchiveSha256": "a35e708f9216fb45152e5fa6eca360b2a50349e6f33025a5ec0780ce6a491026",
+  "nativeSourceBytes": 372010492,
+  "nativeParts": 89,
+  "verifiedSourceFiles": 61285,
+  "offlineCargoPackages": [
+    {
+      "source": "sources/native-source",
+      "packages": 524
+    },
+    {
+      "source": "sources/pile",
+      "packages": 54
+    },
+    {
+      "source": "reference",
+      "packages": 168
+    }
+  ],
+  "sourceInventory": "all unpacked source bytes matched SHA-256 inventory; original dossier and prebuilt compatibility runtime excluded",
+  "nativeCompilation": "cargo check --locked --offline --target wasm32-unknown-unknown --package OpenCADStudio --package ocs_web_worker: exit0, rustc1.98.0",
+  "npm": "172 browser dependency archives verified using lockfile SRI; general compilers and optional native platform binaries excluded",
+  "sevenZip": "7z-wasm521d2cf; WASM matches npm1.2.0 exact SHA; official7zip24.09 source plus matching patch supplied; replacement Docker ES6 environment/unit test provided; Docker compile itself not executed",
+  "regressions": "6 Python source/archive tests; 18 focused Node source/site/Calc tests; reviewer Important findings fixed",
+  "delivery": "same-origin /legal/ifcx-source.tar.gz, included in ifcx-website.tar.gz; full current source checksum generated outside this document to avoid a self-referential hash",
+  "deploymentPerformed": false
+}

@@ -1,3 +1,4 @@
+import { sourceDeliveryStatus } from "./source-delivery.mjs";
 import { readFile, lstat, mkdir, writeFile, realpath } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -111,6 +112,11 @@ export async function publicationStatus(root) {
   } catch {}
   if (!validNotice && !blockers.includes("calc-license"))
     blockers.push("calc-license");
+  if (
+    !(await sourceDeliveryStatus(root)).valid &&
+    !blockers.includes("corresponding-source")
+  )
+    blockers.push("corresponding-source");
   return { status, blockers };
 }
 

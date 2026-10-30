@@ -52,6 +52,8 @@ for (const name of [
   "index.html",
   "reference-school.ifcx.zip",
   "legal/index.html",
+  "legal/ifcx-source.tar.gz",
+  "legal/source-report.json",
   "studios/calc/index.html",
   "studios/calc/isolated.js",
   "studios/planner/index.html",
@@ -92,7 +94,10 @@ assert.equal(
 );
 assert.equal(
   (await readFile(path.join(release, "SHA256SUMS"), "utf8")).trim(),
-  sha256(bytes) + "  ifcx-website.tar.gz",
+  sha256(bytes) +
+    "  ifcx-website.tar.gz\n" +
+    report.source.sha256 +
+    "  ifcx-source.tar.gz",
 );
 // Verify promoted archive bytes, not merely names or the separately built site directory.
 const verbose = execFileSync(
@@ -135,3 +140,17 @@ try {
   await rm(extracted, { recursive: true, force: true });
 }
 console.log("ARCHIVE_CONTENTS_VERIFIED");
+
+const sourceBytes = await readFile(path.join(site, "legal/ifcx-source.tar.gz"));
+assert.equal(sourceBytes.length, report.source.bytes);
+assert.equal(sha256(sourceBytes), report.source.sha256);
+assert.equal(
+  sha256(await readFile(path.join(release, "ifcx-source.tar.gz"))),
+  report.source.sha256,
+);
+assert.ok(
+  (await readFile(path.join(site, "legal/index.html"), "utf8")).includes(
+    'href="ifcx-source.tar.gz"',
+  ),
+);
+console.log("SOURCE_DOWNLOAD_VERIFIED");

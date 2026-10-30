@@ -21,7 +21,9 @@ export async function siteInventory(root) {
     sha256(await readFile(path.join(blueprint, "source.json"))),
   );
   const ocs = await json(path.join(root, "viewer/vendor/ocs/manifest.json"));
-  for (const f of [...ocs.files, ...ocs.bridge])
+  for (const f of [...ocs.files, ...ocs.bridge].filter(
+    (f) => !f.path.startsWith("document/") || f.path === "document/LICENSE",
+  ))
     add(
       path.join(root, "viewer/public/ocs/app", safeSitePath(f.path)),
       "ocs/app/" + f.path,

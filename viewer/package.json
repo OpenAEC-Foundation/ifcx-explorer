@@ -11,7 +11,8 @@
     "prepare:assets": "node scripts/prepare.mjs",
     "build:site": "node scripts/build-site.mjs",
     "check:publication": "node scripts/check-publication.mjs",
-    "verify:site": "node scripts/verify-site.mjs"
+    "verify:site": "node scripts/verify-site.mjs",
+    "verify:source": "python ../publication/source-release.py verify"
   },
   "dependencies": {
     "three": "0.180.0"

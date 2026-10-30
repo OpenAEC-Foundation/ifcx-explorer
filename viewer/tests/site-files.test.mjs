@@ -115,7 +115,7 @@ test("production inventory omits undeclared runtimes and private archive files",
     );
     await put(
       "viewer/vendor/ocs/manifest.json",
-      JSON.stringify({ files: [native], bridge: [] }),
+      JSON.stringify({ files: [native, { path: "document/browser_bg.wasm", sha256: hash("legacy") }], bridge: [] }),
     );
     await put("viewer/public/ocs/app/app.js", "native");
     await put("viewer/public/ocs/app/retired248MB.wasm", "retired");
@@ -169,6 +169,7 @@ test("an existing but incomplete Calc licence cannot make release ready", () =>
     );
     assert.deepEqual((await publicationStatus(base)).blockers, [
       "calc-license",
+      "corresponding-source",
     ]);
   }));
 

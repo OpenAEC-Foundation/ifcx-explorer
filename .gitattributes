@@ -20,3 +20,10 @@ integrations/embedded-receiver.ts -text whitespace=cr-at-eol
 
 # Confirmed licence text and provenance are hashed distribution inputs.
 integrations/licenses/** -text whitespace=cr-at-eol
+
+publication/source-delivery/*.gz -text
+publication/source-delivery/manifest.json -text
+
+# Additional source fingerprints are identical in Windows and Linux checkouts.
+Cargo.lock -text whitespace=cr-at-eol
+integrations/pins.json -text whitespace=cr-at-eol

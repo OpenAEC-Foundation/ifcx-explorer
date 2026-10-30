@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { build } from "vite";
+import { sourceDeliveryStatus } from "./source-delivery.mjs";
 import { siteInventory } from "./site-inventory.mjs";
 import {
   stageFiles,
@@ -68,6 +69,9 @@ if ((await lstat(release).catch(() => null))?.isSymbolicLink())
 await mkdir(release, { recursive: true });
 await removeOwned("public");
 await removeOwned("site");
+const sourceStatus = await sourceDeliveryStatus(root);
+if (!sourceStatus.valid) throw Error("Source delivery: " + sourceStatus.reason);
+run(process.env.PYTHON ?? "python", ["publication/source-release.py", "build"]);
 const entries = await siteInventory(root);
 async function extra(source, dest) {
   const bytes = await readFile(path.join(root, source));
@@ -78,6 +82,12 @@ async function extra(source, dest) {
   });
 }
 for (const [source, dest] of [
+  ["viewer/release/ifcx-source.tar.gz", "legal/ifcx-source.tar.gz"],
+  ["viewer/release/source-report.json", "legal/source-report.json"],
+  [
+    "publication/source-delivery/manifest.json",
+    "legal/source-supplement/source-delivery.json",
+  ],
   ["viewer/vendor/studios/calc-NOTICE.txt", "legal/licenses/calc-NOTICE.txt"],
   [
     "viewer/vendor/studios/calc-license-origin.json",
@@ -159,7 +169,7 @@ if (
   );
 await stageFiles(entries, path.join(release, "public"));
 const { blockers: blocked } = await publicationStatus(root);
-const legal = `<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bronnen en licenties · OpenAEC IFCX</title><style>body{font:16px system-ui;max-width:60rem;margin:3rem auto;padding:0 1rem;line-height:1.6}a{color:#a76100}</style><h1>Bronnen en licenties</h1><p>OpenAEC IFCX-referentie · experimenteel voorbeeld. Planning, tarieven en draagkracht bevatten fictieve testwaarden.</p><p><a href="THIRD_PARTY_NOTICES.md">Volledige bronvermelding</a> · <a href="source-supplement/README.md">Bronversies, wijzigingen en beschikbaarheid</a> · <a href="/">Terug naar het gebouw</a></p><ul><li><a href="/ocs/app/LICENSE">Open CAD Studio · GPL3</a></li><li><a href="/ocs/app/document/LICENSE">OpenCADDocument · MPL2</a></li><li><a href="licenses/planner-LICENSE">Planner · licentietekst</a></li><li><a href="licenses/pile-LICENSE">Pile Plan · licentietekst</a></li><li><a href="licenses/calc-LICENSE">Calc · MIT</a> · <a href="source-supplement/studios/calc-license-origin.json">herkomst</a></li><li><a href="licenses/Three-MIT.txt">Three.js · MIT</a></li><li><a href="/blueprint/LICENSE-CC-BY-SA-4.0.txt">OpenAEC Blueprint · CC BY-SA4.0</a></li></ul><p>${blocked.length ? "Dit is een publicatiekandidaat. De open punten staan in " : "De vastgelegde publicatiepunten staan in "}<a href="release-gates.json">het uitgifteregister</a>.</p></html>`;
+const legal = `<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bronnen en licenties · IFCX Explorer</title><style>body{font:16px system-ui;max-width:60rem;margin:3rem auto;padding:0 1rem;line-height:1.6}a{color:#a76100}</style><h1>Bronnen en licenties</h1><p>OpenAEC IFCX-referentie · experimenteel voorbeeld. Planning, tarieven en draagkracht bevatten fictieve testwaarden.</p><p><a href="ifcx-source.tar.gz">Bronpakket downloaden</a> · <a href="source-report.json">Omvang en SHA-256</a> · <a href="THIRD_PARTY_NOTICES.md">Volledige bronvermelding</a> · <a href="source-supplement/README.md">Bronversies, wijzigingen en beschikbaarheid</a> · <a href="/">Terug naar het gebouw</a></p><ul><li><a href="/ocs/app/LICENSE">Open CAD Studio · GPL3</a></li><li><a href="/ocs/app/document/LICENSE">OpenCADDocument · MPL2</a></li><li><a href="licenses/planner-LICENSE">Planner · licentietekst</a></li><li><a href="licenses/pile-LICENSE">Pile Plan · licentietekst</a></li><li><a href="licenses/calc-LICENSE">Calc · MIT</a> · <a href="source-supplement/studios/calc-license-origin.json">herkomst</a></li><li><a href="licenses/Three-MIT.txt">Three.js · MIT</a></li><li><a href="/blueprint/LICENSE-CC-BY-SA-4.0.txt">OpenAEC Blueprint · CC BY-SA4.0</a></li></ul><p>${blocked.length ? "Dit is een publicatiekandidaat. De open punten staan in " : "De vastgelegde publicatiepunten staan in "}<a href="release-gates.json">het uitgifteregister</a>.</p></html>`;
 await writeFile(path.join(release, "public/legal/index.html"), legal);
 await build({
   root: viewer,
@@ -208,6 +218,9 @@ run("tar", [
 ]);
 const archive = await readFile(path.join(release, "ifcx-website.tar.gz"));
 const report = {
+  source: JSON.parse(
+    await readFile(path.join(release, "source-report.json"), "utf8"),
+  ),
   version: 1,
   commit,
   dirty,
@@ -228,7 +241,10 @@ await writeFile(
 );
 await writeFile(
   path.join(release, "SHA256SUMS"),
-  sha256(archive) + "  ifcx-website.tar.gz\n",
+  sha256(archive) +
+    "  ifcx-website.tar.gz\n" +
+    report.source.sha256 +
+    "  ifcx-source.tar.gz\n",
 );
 console.log(JSON.stringify(report, null, 2));
 console.log(
