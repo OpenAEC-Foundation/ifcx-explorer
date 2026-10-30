@@ -27,7 +27,7 @@ def unpack(archive,dest):
 def reference_source(name):
  # Checked source and curated public example; no compatibility runtime, private originals, archive, caches or recursive source chunks.
  prefixes=('crates/','vendor/','viewer/src/','viewer/scripts/','viewer/tests/','viewer/vendor/','viewer/public/blueprint/','integrations/','tools/','licenses/','publication/','docs/reference/')
- exact=('Cargo.toml','Cargo.lock','README.md','THIRD_PARTY_NOTICES.md','AGENTS.md','.gitignore','.gitattributes','viewer/package.json','viewer/pnpm-lock.yaml','viewer/index.html','viewer/tsconfig.json','examples/reference-school.ifcx.zip')
+ exact=('Cargo.toml','Cargo.lock','README.md','THIRD_PARTY_NOTICES.md','AGENTS.md','.gitignore','.gitattributes','viewer/package.json','viewer/pnpm-lock.yaml','viewer/index.html','viewer/tsconfig.json','viewer/vite.config.ts','examples/reference-school.ifcx.zip')
  return (name in exact or name.startswith(prefixes)) and not name.startswith(('publication/source-delivery/','viewer/vendor/ocs/document/')) and not (name.startswith('viewer/vendor/') and name.endswith(('.gz','.wasm','.png','.woff','.woff2','.ttf')))
 
 class HashReader:
@@ -94,6 +94,8 @@ def build():
 def verify(archive,target):
  actual=unpack(archive,target);m=load(target/'SOURCE-MANIFEST.json')
  if actual!=m['files']:raise ValueError('Source inventory mismatch')
+ for required in ['viewer/vite.config.ts','viewer/scripts/prepare-reference.mjs','viewer/src/prepared-reference.ts']:
+  if not (target/'reference'/required).is_file():raise ValueError('Missing prepared startup source '+required)
  import importlib.util
  spec=importlib.util.spec_from_file_location('source_collector',R/'publication/build-source-bundle.py');collector=importlib.util.module_from_spec(spec);spec.loader.exec_module(collector)
  components=json.loads(json.dumps(m['components']));collector.bind_components(target,components,root=target/'reference')

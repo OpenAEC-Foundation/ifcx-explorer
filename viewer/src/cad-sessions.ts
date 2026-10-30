@@ -55,6 +55,26 @@ export class CadWorkspaceController {
     this.selections.set(key, signatureFor(handles, layout));
     this.readyKey = key;
   }
+  preload(
+    key: string,
+    drawing: Pick<CadDocument, "data" | "sha256">,
+    name: string,
+    allowed: () => boolean,
+    qualify: (ack: WorkspaceAck) => void,
+  ): Promise<boolean> {
+    const revision = this.revision;
+    const operation = this.queue.then(async () => {
+      if (revision !== this.revision || !allowed()) return false;
+      const ack = await this.session.activateGenerated(key, drawing.data, name);
+      if (!Number.isSafeInteger(ack.documentId) || ack.documentId <= 0)
+        throw Error("Native CAD document was not confirmed");
+      qualify(ack);
+      this.documents.set(key, ack.documentId);
+      return true;
+    });
+    this.queue = operation.catch(() => {});
+    return operation;
+  }
   show(
     key: string,
     drawing: Pick<CadDocument, "data" | "sha256">,

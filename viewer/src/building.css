@@ -433,3 +433,14 @@
   height: auto;
   min-height: 0;
 }
+
+/* Native OCS needs a real canvas size while warming, without taking focus. */
+#cad-panel[hidden][data-preloading] {
+  display: block;
+  position: fixed;
+  left: -12000px;
+  top: 0;
+  width: 1000px;
+  height: 740px;
+  pointer-events: none;
+}

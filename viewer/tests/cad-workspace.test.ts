@@ -154,3 +154,44 @@ test("explicit linked navigation selects and focuses the complete native object 
     "explicit link must reveal even an unchanged selection",
   );
 });
+
+test("background import does not arm selection and foreground wins queued background work", async () => {
+  let release: any;
+  const calls: string[] = [];
+  const c = new CadWorkspaceController({
+    activateGenerated: async (key) => {
+      calls.push(key);
+      if (key === "bg") return await new Promise((r) => (release = r));
+      return { documentId: 3 };
+    },
+    selectGenerated: async () => {},
+  });
+  let visible = false;
+  const preload = c.preload(
+    "bg",
+    ground,
+    "ground.ifcx",
+    () => !visible,
+    () => {},
+  );
+  await new Promise((r) => setTimeout(r, 0));
+  visible = true;
+  const show = c.show("fg", piles, "pp21.ifcx");
+  release({ documentId: 2 });
+  assert.equal(await preload, true);
+  await show;
+  assert.equal(c.accepts("bg"), false);
+  assert.equal(c.accepts("fg"), true);
+  assert.equal(c.keyForDocument(2), "bg");
+  assert.equal(
+    await c.preload(
+      "next",
+      ground,
+      "next.ifcx",
+      () => !visible,
+      () => {},
+    ),
+    false,
+  );
+  assert.deepEqual(calls, ["bg", "fg"]);
+});

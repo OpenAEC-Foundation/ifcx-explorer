@@ -36,5 +36,6 @@ class SourceSafetyTests(unittest.TestCase):
   self.assertFalse(m.reference_source('viewer/vendor/ocs/document/browser_bg.wasm.part000.gz'))
   self.assertFalse(m.reference_source('publication/source-delivery/source.part000.gz'))
   self.assertTrue(m.reference_source('viewer/src/building.ts'))
+  self.assertTrue(m.reference_source('viewer/vite.config.ts'))
   self.assertTrue(m.reference_source('examples/reference-school.ifcx.zip'))
 if __name__=='__main__':unittest.main()

@@ -12,7 +12,8 @@
     "build:site": "node scripts/build-site.mjs",
     "check:publication": "node scripts/check-publication.mjs",
     "verify:site": "node scripts/verify-site.mjs",
-    "verify:source": "python ../publication/source-release.py verify"
+    "verify:source": "python ../publication/source-release.py verify",
+    "prepare:reference": "node scripts/prepare-reference.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

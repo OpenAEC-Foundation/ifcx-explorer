@@ -54,3 +54,6 @@ viewer/public/studios/
 
 # Hosting handoff artifacts (curated website only)
 viewer/release/
+
+viewer/public/reference/
+viewer/public/reference-startup.json

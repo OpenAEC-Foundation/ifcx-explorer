@@ -81,7 +81,7 @@ const tabs = [
 el("app").innerHTML =
   ui`<header><div class="brand"><span class="app-brand" aria-label="OpenAEC"><img class="app-mark" src="/blueprint/openaec-symbol-transparent-3x.png" alt="" width="36" height="36" /><span class="brand-wordmark">Open<span>AEC</span></span></span><span class="divider"></span><strong>IFCX Explorer</strong><span class="badge">ALPHA</span></div><div class="header-actions"><button id="settings-open" class="oa-button" aria-haspopup="dialog" aria-controls="settings">Instellingen</button><button id="open" class="oa-button oa-button--primary">Pakket openen</button><input id="file" type="file" accept=".zip" hidden></div></header><dialog id="settings" class="settings-panel" aria-labelledby="settings-title"><div class="settings-heading"><h2 id="settings-title">Instellingen</h2><button id="settings-close" type="button">Sluiten</button></div><div class="settings-fields"><label class="setting-control"><span id="language-label">Taal</span><select id="language" aria-label="Taal"><option value="auto">Automatisch</option><option value="nl">Nederlands</option><option value="en">English</option></select></label><label class="setting-control"><span id="theme-label">Thema</span><select id="theme" aria-label="Thema">${themes.map(([v, n]) => ui`<option value="${v}">${tr(n)}</option>`).join("")}</select></label></div></dialog>
 <div id="message" role="status">Gebouw laden en controleren…</div><main><aside class="tree"><div class="eyebrow">PROJECT</div><h1 id="project-title">Referentieschool</h1><button id="reference" class="project-switch">Referentiegebouw laden</button><div class="filters"><label><span id="search-label">Zoeken</span><input id="search" placeholder="Naam of IFC-klasse" type="search"></label><label><span id="level-label">Verdieping</span><select id="level"><option value="">Alle verdiepingen</option></select></label><label><span id="category-label">Categorie</span><select id="category"><option value="">Alle categorieën</option></select></label><label><input id="piles" type="checkbox"><span id="piles-label"> Palen zichtbaar</span></label><label><span id="cut-field-label">Horizontale snede</span> <output id="cut-label">uit</output><input id="cut" type="range" min="-2" max="10" step="0.1" value="10" aria-label="Hoogte horizontale snede"></label></div><div id="object-count" class="object-count"></div><div id="objects"></div><div id="tree-pager" class="pager"></div><div class="tree-info"><span class="dot"></span> Eén verbonden project<p>Alle domeinen verwijzen naar dezelfde bouwdelen.</p></div><div id="stats"></div><a id="download" class="download" href="/reference-school.ifcx.zip" download>↓ Voorbeeldpakket downloaden</a></aside>
-<section class="workspace"><div class="viewport-wrap"><div class="view-heading"><div><span class="eyebrow">MODEL CENTRAAL</span><h2 id="view-title">OpenAEC Referentieschool</h2></div><div class="view-actions"><button id="frame">Alles in beeld</button><button id="focus">Focus</button><button id="isolate" aria-pressed="false">Isoleren</button></div></div><div id="viewport"></div><div class="viewport-note">Slepen: draaien · scrollen: zoomen · klik: selecteren</div><span class="axis">Z ↑ &nbsp; X → &nbsp; m</span></div><section class="domain"><nav id="tabs" aria-label="Projectdomeinen">${tabs.map(([id, name]) => ui`<button data-tab="${id}" aria-selected="${id === "model"}">${tr(name)}</button>`).join("")}</nav><div id="domain-content"></div></section></section><aside class="inspector"><div class="eyebrow">SELECTIE</div><div id="inspector"></div></aside></main><footer><span id="footer-status">Rust / WASM · lokaal laden</span><span>OpenAEC IFCX-referentie · experimenteel</span>${
+<section class="workspace"><div class="viewport-wrap"><div class="view-heading"><div><span class="eyebrow">MODEL CENTRAAL</span><h2 id="view-title">OpenAEC Referentieschool</h2></div><div class="view-actions"><button id="frame">Alles in beeld</button><button id="focus">Focus</button><button id="isolate" aria-pressed="false">Isoleren</button></div></div><div id="viewport"></div><div class="viewport-note">Slepen: draaien · scrollen: zoomen · klik: selecteren</div><span class="axis">Z ↑ &nbsp; X → &nbsp; m</span></div><section class="domain"><nav id="tabs" aria-label="Projectdomeinen">${tabs.map(([id, name]) => ui`<button data-tab="${id}" aria-selected="${id === "model"}">${tr(name)}</button>`).join("")}</nav><div id="domain-content"></div></section></section><aside class="inspector"><div class="eyebrow">SELECTIE</div><div id="inspector"></div></aside></main><footer><span id="cad-preload-status" role="status" aria-live="polite"></span><span id="footer-status">Rust / WASM · lokaal laden</span><span id="footer-reference">OpenAEC IFCX-referentie · experimenteel</span>${
     (
       import.meta as ImportMeta & {
         env?: Record<string, string>;
@@ -806,7 +806,7 @@ el<HTMLSelectElement>("theme").onchange = () => {
 applyTheme(
   readTheme(preferences, matchMedia("(prefers-color-scheme: dark)").matches),
 );
-async function decode(bytes: ArrayBuffer): Promise<{
+async function decode(bytes: ArrayBuffer | null): Promise<{
   project: Project;
   loader: ProjectLoader;
 }> {
@@ -814,7 +814,11 @@ async function decode(bytes: ArrayBuffer): Promise<{
   const loader = new ProjectLoader();
   pendingLoader = loader;
   try {
-    return { project: await loader.load(bytes), loader };
+    return {
+      project:
+        bytes === null ? await loader.loadPrepared() : await loader.load(bytes),
+      loader,
+    };
   } catch (error) {
     loader.close();
     if (pendingLoader === loader) pendingLoader = undefined;
@@ -822,7 +826,7 @@ async function decode(bytes: ArrayBuffer): Promise<{
   }
 }
 async function load(
-  bytes: ArrayBuffer,
+  bytes: ArrayBuffer | null,
   name: string,
   serial: number,
   reference = false,
@@ -838,7 +842,7 @@ async function load(
     candidate = loaded.loader;
     if (serial !== loadSerial) {
       candidate.close();
-      return;
+      return false;
     }
     validateProjection(next);
     if (!physicalObjects(next).length)
@@ -909,18 +913,43 @@ async function load(
         ui`${reference ? tr("Volledig referentiegebouw") : name} · ${next.documents.length} documenten · ${physicalObjects(next).length} bouwdelen gecontroleerd${errors.length ? " · " + errors.length + uiText(" geometrieën niet ondersteund") : ""}${next.warnings.length ? " · " + next.warnings.length + uiText(" meldingen") : ""}`,
       errors.length > 0,
     );
+    performance.mark("ifcx:model-ready");
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (serial !== loadSerial) return;
+        performance.mark("ifcx:model-painted");
+        if (
+          reference &&
+          new URLSearchParams(location.search).get("cad-preload") !== "off"
+        ) {
+          const start = () => {
+            if (serial === loadSerial) void cadPanel.preload(next);
+          };
+          if ("requestIdleCallback" in window)
+            window.requestIdleCallback(start, { timeout: 3000 });
+          else setTimeout(start, 1000);
+        }
+      }),
+    );
+    return true;
   } catch (error) {
     if (candidate && candidate !== activeLoader) {
       candidate.close();
       if (pendingLoader === candidate) pendingLoader = undefined;
     }
-    if (serial === loadSerial) {
+    if (bytes === null)
+      console.warn(
+        "Prepared reference unavailable; falling back to ZIP",
+        error,
+      );
+    if (serial === loadSerial && bytes !== null) {
       notice(
         () =>
           ui`Pakket niet geladen: ${String(error)}${project ? uiText(" · vorige project blijft zichtbaar") : ""}`,
         true,
       );
     }
+    return false;
   }
 }
 async function loadReference() {
@@ -929,6 +958,16 @@ async function loadReference() {
   pendingLoader = undefined;
   notice(() => tr("Referentiegebouw ophalen…"));
   try {
+    if (new URLSearchParams(location.search).get("startup") !== "legacy") {
+      const loaded = await load(
+        null,
+        tr("Volledig referentiegebouw"),
+        serial,
+        true,
+      );
+      if (loaded || serial !== loadSerial) return;
+      performance.mark("ifcx:prepared-fallback");
+    }
     const response = await fetch("/reference-school.ifcx.zip");
     const bytes = await readPackageResponse(response);
     if (serial === loadSerial)
@@ -1003,9 +1042,9 @@ function refreshLanguage() {
   );
   document.querySelector<HTMLElement>(".tree-info")!.innerHTML =
     ui`<span class="dot"></span> Eén verbonden project<p>Alle domeinen verwijzen naar dezelfde bouwdelen.</p>`;
-  document.querySelector<HTMLElement>(
-    "footer > span:nth-of-type(2)",
-  )!.textContent = tr("OpenAEC IFCX-referentie · experimenteel");
+  el("footer-reference").textContent = tr(
+    "OpenAEC IFCX-referentie · experimenteel",
+  );
   const legal = document.querySelector<HTMLElement>('footer a[href="/legal/"]');
   if (legal) legal.textContent = tr("Bronnen en licenties");
   el("project-title").textContent = referenceTitle(projectTitle);

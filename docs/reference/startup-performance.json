@@ -1,0 +1,163 @@
+{
+  "legacy": {
+    "runs": 2,
+    "meanModelMs": 20741,
+    "meanPrivateBytes": 3492802560
+  },
+  "prepared": {
+    "runs": 2,
+    "meanModelMs": 2578,
+    "meanPrivateBytes": 2087585792
+  },
+  "native": [
+    {
+      "mode": "legacy-cad",
+      "browser": "156.0.4314.50",
+      "marks": {
+        "ifcx:model-ready": 31414.199999928474,
+        "ifcx:model-painted": 32075.699999928474,
+        "ifcx:ocs-ready": 51723.299999952316
+      },
+      "memory": [
+        {
+          "stage": "model",
+          "processes": 9,
+          "workingSetBytes": 3588751360,
+          "privateBytes": 3551592448,
+          "jsHeapBytes": 553103788
+        },
+        {
+          "stage": "opened-six",
+          "processes": 7,
+          "workingSetBytes": 5439225856,
+          "privateBytes": 5799972864,
+          "jsHeapBytes": 464542972
+        }
+      ],
+      "drawings": [
+        {
+          "sheet": "/cad/d1",
+          "switchMs": 31538
+        },
+        {
+          "sheet": "/cad/d2",
+          "switchMs": 12964
+        },
+        {
+          "sheet": "/cad/d3",
+          "switchMs": 2308
+        },
+        {
+          "sheet": "/cad/d7",
+          "switchMs": 2677
+        },
+        {
+          "sheet": "/cad/d8",
+          "switchMs": 5747
+        },
+        {
+          "sheet": "/cad/d9",
+          "switchMs": 12332
+        }
+      ],
+      "errors": [],
+      "modelMs": 32075.699999928474,
+      "cachedSwitchMs": 585
+    },
+    {
+      "mode": "prepared-cad",
+      "browser": "156.0.4314.50",
+      "marks": {
+        "ifcx:model-ready": 2476.100000023842,
+        "ifcx:model-painted": 2841.7000000476837,
+        "ifcx:ocs-ready": 5951.700000047684,
+        "ifcx:cad-preloaded:/cad/d1": 17176,
+        "ifcx:cad-preloaded:/cad/d2": 27198.399999976158,
+        "ifcx:cad-preloaded:/cad/d3": 29159.200000047684,
+        "ifcx:cad-preloaded:/cad/d7": 31532.700000047684,
+        "ifcx:cad-preloaded:/cad/d8": 36325,
+        "ifcx:cad-preloaded:/cad/d9": 46890.200000047684,
+        "ifcx:cad-preload-complete": 47099.5
+      },
+      "memory": [
+        {
+          "stage": "model",
+          "processes": 9,
+          "workingSetBytes": 2345951232,
+          "privateBytes": 2071715840,
+          "jsHeapBytes": 539698676
+        },
+        {
+          "stage": "preloaded-six",
+          "processes": 7,
+          "workingSetBytes": 4135116800,
+          "privateBytes": 3898736640,
+          "jsHeapBytes": 369294676
+        },
+        {
+          "stage": "opened-six",
+          "processes": 7,
+          "workingSetBytes": 4645003264,
+          "privateBytes": 4399939584,
+          "jsHeapBytes": 374960872
+        }
+      ],
+      "drawings": [
+        {
+          "sheet": "/cad/d1",
+          "switchMs": 440
+        },
+        {
+          "sheet": "/cad/d2",
+          "switchMs": 1090
+        },
+        {
+          "sheet": "/cad/d3",
+          "switchMs": 291
+        },
+        {
+          "sheet": "/cad/d7",
+          "switchMs": 412
+        },
+        {
+          "sheet": "/cad/d8",
+          "switchMs": 560
+        },
+        {
+          "sheet": "/cad/d9",
+          "switchMs": 793
+        }
+      ],
+      "errors": [],
+      "modelMs": 2841.7000000476837,
+      "cachedSwitchMs": 540
+    }
+  ],
+  "method": "Fresh Edge process/context per run; localhost production build; SwiftShader; total process private/working-set bytes include descendants, JS heap excludes WASM/GPU; no forced GC.",
+  "date": "2026-10-30T14:42:20.972Z",
+  "limitations": "Two fresh-process model trials per route, one six-sheet trial per route, localhost without network throttling, software rendering. Process private bytes are sampled stages, not guaranteed peaks; working-set sums may double-count shared pages. JavaScript heap excludes WASM/GPU. Timings vary with machine load.",
+  "assets": {
+    "projectionGzipBytes": 19697116,
+    "cadSourcesGzipBytes": 6554298,
+    "manifestBytes": 2444,
+    "referenceZipBytes": 16902034
+  },
+  "browserRegressions": {
+    "modelFallback": true,
+    "lazySourceFallback": true,
+    "foregroundPriority": true,
+    "pauseWhileVisible": true,
+    "resume": true,
+    "packageReplacement": true,
+    "errors": []
+  },
+  "review": "Independent narrow review found lazy source fallback, hidden-tab dispatch and source-config delivery gaps; all three fixed and relevant tests pass.",
+  "verification": {
+    "viewerTests": 127,
+    "sourceArchiveTests": 6,
+    "typescript": "passed",
+    "productionBuild": "passed",
+    "nativeCadSheets": 6,
+    "browserRegressions": "passed"
+  }
+}

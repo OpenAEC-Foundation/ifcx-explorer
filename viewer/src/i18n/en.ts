@@ -1,4 +1,6 @@
 export const english: Readonly<Record<string, string>> = {
+  "Tekeningen voorbereid:": "Drawings prepared:",
+  "niet voorbereid": "not prepared",
   Instellingen: "Settings",
   Sluiten: "Close",
   Automatisch: "Automatic",

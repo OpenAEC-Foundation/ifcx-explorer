@@ -35,6 +35,102 @@ export class CadPanel {
     Project,
     Map<string, Promise<NativeCadSource>>
   >();
+  private backgroundGeneration = 0;
+  private backgroundRunning = false;
+  private warming = false;
+  private warmProgress = { done: 0, total: 0, failed: 0 };
+  private updateProgress() {
+    const { done, total, failed } = this.warmProgress;
+    this.host.dataset.preloaded = String(done);
+    this.host.dataset.preloadTotal = String(total);
+    this.host.dataset.preloadState = this.backgroundRunning
+      ? "loading"
+      : done === total && total > 0
+        ? "ready"
+        : "idle";
+    const status = document.getElementById("cad-preload-status");
+    if (status)
+      status.textContent = total
+        ? ui`Tekeningen voorbereid: ${done}/${total}${failed ? ui` · ${failed} niet voorbereid` : ""}`
+        : "";
+  }
+  async preload(project: Project) {
+    if (this.project && this.project !== project) this.reset();
+    if (this.backgroundRunning) return;
+    this.project = project;
+    const generation = ++this.backgroundGeneration;
+    const sheets = Object.keys(project.cadSources ?? {})
+      .filter((s) => project.cadSources![s].rich)
+      .sort((a, b) =>
+        a === "/cad/d1" ? -1 : b === "/cad/d1" ? 1 : a.localeCompare(b),
+      );
+    this.backgroundRunning = true;
+    this.warmProgress = { done: 0, total: sheets.length, failed: 0 };
+    this.updateProgress();
+    const valid = () =>
+      generation === this.backgroundGeneration && this.project === project;
+    for (const sheet of sheets) {
+      while (valid() && (this.visible || this.opening || document.hidden))
+        await new Promise((r) => setTimeout(r, 250));
+      if (!valid()) return;
+      const key = sheet + ":" + project.cadSources![sheet].sha256;
+      try {
+        if (!this.drawings.has(key)) {
+          const bytes = await projectCadSource(project, sheet);
+          if (!valid()) return;
+          assertNativeCadSource(bytes, project, sheet);
+          const workspace = this.getWorkspace(project);
+          this.host.dataset.preloading = "true";
+          this.host.inert = !this.visible;
+          this.warming = true;
+          const opened = await workspace.controller.preload(
+            key,
+            bytes,
+            bytes.name,
+            () => valid() && !this.visible && !this.opening && !document.hidden,
+            (ack) => {
+              if (!valid()) return;
+              const drawing = qualifyNativeCadImport(
+                bytes,
+                project,
+                sheet,
+                ack.ifcxImport,
+              );
+              this.drawings.set(key, {
+                key,
+                sheet,
+                drawing,
+                documentId: ack.documentId,
+              });
+              performance.mark("ifcx:cad-preloaded:" + sheet);
+            },
+          );
+          if (!valid()) return;
+          if (!opened) {
+            sheets.push(sheet);
+            continue;
+          }
+        }
+        this.warmProgress.done++;
+      } catch (error) {
+        if (!valid()) return;
+        this.warmProgress.failed++;
+        console.warn("CAD background import", sheet, error);
+      } finally {
+        if (valid()) {
+          this.warming = false;
+          delete this.host.dataset.preloading;
+          this.host.inert = false;
+          this.updateProgress();
+        }
+      }
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    if (!valid()) return;
+    this.backgroundRunning = false;
+    this.updateProgress();
+    performance.mark("ifcx:cad-preload-complete");
+  }
   private status: HTMLElement;
   private stage: HTMLElement;
   private statusMessage: () => string = () => "";
@@ -43,6 +139,7 @@ export class CadPanel {
     this.status.textContent = make();
   }
   refreshLanguage() {
+    this.updateProgress();
     this.host.querySelector<HTMLButtonElement>(".cad-expand")!.textContent = tr(
       this.host.classList.contains("cad-expanded")
         ? tr("Verkleinen")
@@ -75,6 +172,13 @@ export class CadPanel {
     };
   }
   reset() {
+    this.backgroundGeneration++;
+    this.backgroundRunning = false;
+    this.warming = false;
+    this.warmProgress = { done: 0, total: 0, failed: 0 };
+    this.updateProgress();
+    delete this.host.dataset.preloading;
+    this.host.inert = false;
     this.serial++;
     this.opening = false;
     this.workspace?.controller.invalidate();
@@ -154,7 +258,7 @@ export class CadPanel {
       )
         return;
       if (!workspace.controller.accepts(current.key, message.documentId)) {
-        if (this.opening) return;
+        if (this.opening || this.warming) return;
         const key = workspace.controller.keyForDocument(message.documentId);
         const known = key ? this.drawings.get(key) : undefined;
         if (!known || known.documentId !== message.documentId) return;
@@ -189,7 +293,8 @@ export class CadPanel {
         !this.visible ||
         this.project !== project ||
         !previous ||
-        this.opening
+        this.opening ||
+        this.warming
       )
         return;
       const next = this.drawings.get(message.key);
@@ -212,6 +317,9 @@ export class CadPanel {
     });
     frame.src = "/ocs/app/index.html";
     this.stage.append(frame);
+    void session.ready
+      .then(() => performance.mark("ifcx:ocs-ready"))
+      .catch(() => {});
     return workspace;
   }
   async show(
@@ -229,6 +337,7 @@ export class CadPanel {
     if (this.project && this.project !== project) this.reset();
     this.project = project;
     this.visible = true;
+    this.host.inert = false;
     this.host.hidden = false;
     const key = sheet + ":" + source.sha256;
     if (this.active !== key) {

@@ -1,5 +1,6 @@
 import { readFile, readdir, mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
+import { gunzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
@@ -154,3 +155,41 @@ assert.ok(
   ),
 );
 console.log("SOURCE_DOWNLOAD_VERIFIED");
+
+// Prepared startup is built from the same exact downloadable IFCX reference.
+const startup = JSON.parse(
+  await readFile(path.join(site, "reference-startup.json"), "utf8"),
+);
+assert.equal(startup.version, 1);
+assert.equal(
+  startup.packageSha256,
+  sha256(await readFile(path.join(site, "reference-school.ifcx.zip"))),
+);
+async function preparedBlob(b) {
+  assert.equal(
+    b.path,
+    "/reference/" + startup.packageSha256 + "/" + b.sha256 + ".bin",
+  );
+  const bytes = await readFile(path.join(site, safeSitePath(b.path.slice(1))));
+  assert.equal(bytes.length, b.bytes);
+  assert.equal(sha256(bytes), b.sha256);
+  const raw = gunzipSync(bytes, { maxOutputLength: b.rawBytes });
+  assert.equal(raw.length, b.rawBytes);
+  return JSON.parse(raw.toString("utf8"));
+}
+const preparedProject = await preparedBlob(startup.projection);
+assert.deepEqual(
+  Object.keys(startup.drawings).sort(),
+  Object.keys(preparedProject.cadSources).sort(),
+);
+for (const [sheet, blob] of Object.entries(startup.drawings)) {
+  const source = await preparedBlob(blob);
+  const descriptor = preparedProject.cadSources[sheet];
+  assert.equal(source.name, descriptor.name);
+  assert.equal(source.sha256, descriptor.sha256);
+  assert.equal(sha256(Buffer.from(source.data, "base64")), descriptor.sha256);
+}
+console.log(
+  "PREPARED_REFERENCE_VERIFIED",
+  Object.keys(startup.drawings).length,
+);
