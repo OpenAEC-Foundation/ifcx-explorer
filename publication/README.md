@@ -54,7 +54,9 @@ De workflow kan de volledige gecontroleerde webroot publiceren zodra de build sc
 
 ## Hosting en automatische deployment
 
-De website draait op <https://ifcx-explorer.open-aec.com/>. Een push naar `main` of een handmatige start van `.github/workflows/deploy.yml` bouwt en test de website en publiceert het gecontroleerde archief. De workflow gebruikt de huidige repositorycontext van `OpenAEC-Foundation/ifcx-explorer`. Domein en webroot zijn expliciet vastgelegd en worden niet uit een oude repositorynaam afgeleid.
+De hosting is ingericht op <https://ifcx-explorer.open-aec.com/>. Een push naar `main` of een handmatige start van `.github/workflows/deploy.yml` bouwt en test de website en publiceert het gecontroleerde archief. De workflow gebruikt de huidige repositorycontext van `OpenAEC-Foundation/ifcx-explorer`. Domein en webroot zijn expliciet vastgelegd en worden niet uit een oude repositorynaam afgeleid.
+
+DNS verwijst naar `167.235.54.105`; HTTP verwijst permanent door naar HTTPS. Tot de eerste geslaagde deployment geeft de server een tijdelijke HTTP503-melding. De deployjob vervangt die serverconfiguratie automatisch door `deploy/nginx.conf` en activeert de gebouwde website. Bij falende tests wordt niets gepubliceerd. Zodra de applicatiefixes op `main` staan en alle controles slagen, is geen verdere DNS- of serveraanpassing nodig.
 
 Deze repository heeft een eigen bouw-/deployworkflow omdat de gedeelde `deploy-site.yml` geen aparte sleutel voor private Cargo-dependencies en geen overdracht van een gecontroleerd bouwarchief ondersteunt. De bouw gebruikt `IFCX_SOURCE_SSH_KEY`, een alleen-lezen deploy key van `ifcx-rs`. Alleen de deployjob ontvangt de bestaande organisatie-secret `DEPLOY_SSH_KEY`. Host, poort, gebruiker en vastgelegde SSH-hostsleutels staan in repositoryvariabelen.
 
