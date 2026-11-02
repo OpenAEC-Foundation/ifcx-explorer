@@ -1,3 +1,4 @@
+import { validateDisplayRegion, type DisplayRegion } from "./room-region";
 import type { Project, Node } from "./project";
 export type RoomMember = {
   element: string;
@@ -19,6 +20,7 @@ export type SpaceContext = {
   radiusM: number;
   method: string;
   members: RoomMember[];
+  displayRegion?: DisplayRegion;
 };
 const roles = new Set([
   "wall",
@@ -153,6 +155,23 @@ export function validateSpaceContext(
     c.method.length > 4000
   )
     bad();
+  if (c.displayRegion !== undefined) {
+    validateDisplayRegion(c.displayRegion);
+    if (
+      typeof c.displayRegion.partition !== "string" ||
+      p.nodes[c.displayRegion.partition]?.attributes["openaec::annotation"]
+        ?.kind !== "room-display-partition" ||
+      !p.links.some(
+        (l) =>
+          l.source === path &&
+          l.target === c.displayRegion.partition &&
+          l.relation === "usesPartition",
+      )
+    )
+      bad();
+    if (Math.abs(c.displayRegion.origin[2] - c.anchor[2] - 0.035) > 0.001)
+      bad();
+  }
   vector(c.anchor, 3);
   vector(c.sourcePositionMm, 2);
   finite(c.radiusM, 0.5, 30);
@@ -357,4 +376,27 @@ export function roomDisplayPaths(
     for (const id of selectionPaths(p, selected))
       if (p.nodes[id]?.attributes["openaec::element"]) result.add(id);
   return result;
+}
+
+/** Semantic membership stays intact; whole shared slabs must not masquerade as a room area. */
+export function roomHighlightPaths(
+  p: Project | undefined,
+  path: string,
+): Set<string> {
+  const all = selectionPaths(p, path);
+  if (!p) return all;
+  const c = roomContext(p, path);
+  if (!c) return all;
+  for (const m of c.members)
+    if (m.role === "floor" || m.role === "ceiling")
+      for (const id of selectionPaths(p, m.element)) all.delete(id);
+  return all;
+}
+export function activeDisplayRegion(
+  p: Project,
+  path: string,
+): DisplayRegion | undefined {
+  // The display partition depends on neighboring rooms as well as this room's members.
+  if (p.warnings.some((w) => w.code === "STALE_DERIVATION")) return undefined;
+  return roomContext(p, path)?.displayRegion;
 }

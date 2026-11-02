@@ -359,7 +359,7 @@ function render(skipCad = false, refreshStudio = true) {
       [tr("Ruimte"), a["openaec::space"].number],
       [tr("Verdieping"), label(project.nodes[a["openaec::space"].storey])],
       [
-        getLanguage() === "nl" ? "Oppervlakte" : "Area",
+        getLanguage() === "nl" ? "Bronoppervlakte" : "Source area",
         `${num(a["openaec::space"].areaM2)} m²`,
       ],
     );

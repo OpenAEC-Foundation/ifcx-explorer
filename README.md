@@ -10,7 +10,7 @@ De constructieve voorbeeldweergave gebruikt nu funderingsbalken 1, 14, 16 en 19 
 
 De berekeningenweergave bevat daarnaast **11 daglichttoetsen en 23 ventilatieregels**, gekoppeld aan ruimten en de bestaande OCS-tekeningen. Broninvoer en resultaten blijven alleen-lezen; kleine projectverschillen staan de demonstratie niet in de weg. Zie [daglicht, ventilatie en ruimtekoppelingen](docs/reference/daylight-ventilation.md).
 
-Alle **37 ruimten** zijn bovendien met afgeleide relaties verbonden aan bestaande 3D-onderdelen. Ruimteselectie laat de gekoppelde onderdelen oplichten; Focus en Isoleren werken op dezelfde groep. Vanuit een onderdeel kun je de verbonden ruimten en berekeningen openen. Zie [ruimten en gebouwonderdelen](docs/reference/room-components.md).
+Alle **37 ruimten** zijn bovendien met afgeleide relaties verbonden aan bestaande 3D-onderdelen. Ruimteselectie markeert een afgeleid ruimtevlak en de omringende onderdelen; gedeelde vloeren blijven neutraal en houden hun relaties. De getoonde oppervlakte blijft een bronwaarde; Focus en Isoleren werken op dezelfde groep. Vanuit een onderdeel kun je de verbonden ruimten en berekeningen openen. Zie [ruimten en gebouwonderdelen](docs/reference/room-components.md).
 
 ## Relatie met ifcx-rs
 

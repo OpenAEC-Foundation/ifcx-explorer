@@ -1,0 +1,281 @@
+{
+  "date": "2026-11-02",
+  "status": "verified-local",
+  "package": {
+    "bytes": 17177584,
+    "sha256": "f4240b5e563bc767f12af4d978e84d3becd4d37e288dc8441ea6bef47f88fcba",
+    "nodes": 85601,
+    "links": 342119,
+    "documents": 25,
+    "warnings": 0,
+    "physicalObjects": 2848
+  },
+  "regions": 37,
+  "gridCellSizeM": 0.12,
+  "sourceArea": {
+    "corridor0.03": 137.23,
+    "corridor0.20": 30.54,
+    "status": "source CAD annotations, not measured from display regions"
+  },
+  "partitionProofInputs": 2924,
+  "browser": {
+    "rooms": [
+      {
+        "room": "/spaces/0.03",
+        "associated": 47,
+        "visibleHighlighted": 45
+      },
+      {
+        "room": "/spaces/0.04",
+        "associated": 21,
+        "visibleHighlighted": 19
+      },
+      {
+        "room": "/spaces/0.05",
+        "associated": 8,
+        "visibleHighlighted": 6
+      },
+      {
+        "room": "/spaces/0.06",
+        "associated": 12,
+        "visibleHighlighted": 9
+      },
+      {
+        "room": "/spaces/0.07",
+        "associated": 15,
+        "visibleHighlighted": 12
+      },
+      {
+        "room": "/spaces/0.08",
+        "associated": 10,
+        "visibleHighlighted": 7
+      },
+      {
+        "room": "/spaces/0.09",
+        "associated": 55,
+        "visibleHighlighted": 52
+      },
+      {
+        "room": "/spaces/0.10",
+        "associated": 36,
+        "visibleHighlighted": 32
+      },
+      {
+        "room": "/spaces/0.11",
+        "associated": 55,
+        "visibleHighlighted": 51
+      },
+      {
+        "room": "/spaces/0.12",
+        "associated": 41,
+        "visibleHighlighted": 36
+      },
+      {
+        "room": "/spaces/0.13",
+        "associated": 12,
+        "visibleHighlighted": 8
+      },
+      {
+        "room": "/spaces/0.14",
+        "associated": 27,
+        "visibleHighlighted": 23
+      },
+      {
+        "room": "/spaces/0.15",
+        "associated": 21,
+        "visibleHighlighted": 17
+      },
+      {
+        "room": "/spaces/0.16",
+        "associated": 40,
+        "visibleHighlighted": 35
+      },
+      {
+        "room": "/spaces/0.17",
+        "associated": 44,
+        "visibleHighlighted": 40
+      },
+      {
+        "room": "/spaces/0.18",
+        "associated": 82,
+        "visibleHighlighted": 78
+      },
+      {
+        "room": "/spaces/0.19",
+        "associated": 24,
+        "visibleHighlighted": 20
+      },
+      {
+        "room": "/spaces/0.20",
+        "associated": 67,
+        "visibleHighlighted": 63
+      },
+      {
+        "room": "/spaces/0.21",
+        "associated": 32,
+        "visibleHighlighted": 30
+      },
+      {
+        "room": "/spaces/0.22",
+        "associated": 9,
+        "visibleHighlighted": 7
+      },
+      {
+        "room": "/spaces/1.02",
+        "associated": 24,
+        "visibleHighlighted": 22
+      },
+      {
+        "room": "/spaces/1.03",
+        "associated": 18,
+        "visibleHighlighted": 16
+      },
+      {
+        "room": "/spaces/1.04",
+        "associated": 33,
+        "visibleHighlighted": 31
+      },
+      {
+        "room": "/spaces/1.05",
+        "associated": 32,
+        "visibleHighlighted": 28
+      },
+      {
+        "room": "/spaces/1.06",
+        "associated": 17,
+        "visibleHighlighted": 13
+      },
+      {
+        "room": "/spaces/1.07",
+        "associated": 42,
+        "visibleHighlighted": 38
+      },
+      {
+        "room": "/spaces/1.08",
+        "associated": 43,
+        "visibleHighlighted": 37
+      },
+      {
+        "room": "/spaces/1.09",
+        "associated": 15,
+        "visibleHighlighted": 10
+      },
+      {
+        "room": "/spaces/1.10",
+        "associated": 32,
+        "visibleHighlighted": 27
+      },
+      {
+        "room": "/spaces/1.12",
+        "associated": 19,
+        "visibleHighlighted": 14
+      },
+      {
+        "room": "/spaces/1.13",
+        "associated": 15,
+        "visibleHighlighted": 9
+      },
+      {
+        "room": "/spaces/1.14",
+        "associated": 46,
+        "visibleHighlighted": 40
+      },
+      {
+        "room": "/spaces/1.15",
+        "associated": 48,
+        "visibleHighlighted": 43
+      },
+      {
+        "room": "/spaces/1.16",
+        "associated": 80,
+        "visibleHighlighted": 75
+      },
+      {
+        "room": "/spaces/1.18",
+        "associated": 30,
+        "visibleHighlighted": 28
+      },
+      {
+        "room": "/spaces/1.19",
+        "associated": 8,
+        "visibleHighlighted": 6
+      },
+      {
+        "room": "/spaces/1.20",
+        "associated": 26,
+        "visibleHighlighted": 24
+      }
+    ],
+    "reverseSharedComponent": {
+      "element": "/elements/a1c3131f82a15974867c93c186f64c06",
+      "rooms": [
+        "/spaces/0.03",
+        "/spaces/0.11",
+        "/spaces/0.18",
+        "/spaces/0.19",
+        "/spaces/0.20"
+      ],
+      "destination": "/spaces/0.03"
+    },
+    "calculation3D": true,
+    "isolation": true,
+    "filterRecovery": true,
+    "nativeDrawings": [
+      {
+        "room": "/spaces/0.19",
+        "sheet": "/cad/d1",
+        "selectionAcknowledged": true
+      },
+      {
+        "room": "/spaces/1.14",
+        "sheet": "/cad/d2",
+        "selectionAcknowledged": true
+      }
+    ],
+    "languages": [
+      "nl",
+      "en"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "errors": [],
+    "roomMarkers": true,
+    "markerFilters": true,
+    "corridorSourceAreaM2": 137.23,
+    "crossStoreySurfaces": true,
+    "nativeAcks": [
+      {
+        "status": "opened",
+        "documentId": 2
+      },
+      {
+        "status": "selected",
+        "documentId": 2
+      },
+      {
+        "status": "opened",
+        "documentId": 3
+      },
+      {
+        "status": "selected",
+        "documentId": 3
+      }
+    ]
+  },
+  "verification": {
+    "rustReleaseTests": 46,
+    "viewerTests": 154,
+    "pythonCurationTests": 14,
+    "typeCheck": "passed",
+    "productionBuild": "passed",
+    "independentReview": "no important residual issues"
+  },
+  "limits": [
+    "Indicative display partition, not a surveyed room boundary or quantity",
+    "Shared floor geometry is retained; physical floor selection still selects the complete element",
+    "Source area values are not replaced by diagnostic viewAreaM2"
+  ],
+  "pushed": false
+}

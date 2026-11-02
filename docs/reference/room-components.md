@@ -25,3 +25,16 @@ De generator weigert een gewijzigd gebouw- of tekenzaad zonder opnieuw beoordeel
 Herhaal: Python-unittests onder `tools/room_import`, de bestaande gebouwcuratietests, Rust-releasewerkruimte en viewer tests/build. `integrations/verify-room-links.mjs` doorloopt alle37 ruimten, twee verdiepingen, focus/isolatie, filters/snede, berekening->3D, gedeelde wand->ruimte en native BP-21/BP-22-selectiebevestiging. Dezelfde omgevingsvariabelen als de bestaande Studio-browserproeven. De lokale geometriecontrole gebruikt `tools/room_import/inspect.py` en schrijft uitsluitend naar de genegeerde `.studio-dev/room-inspection`.
 
 Zie [vastgelegde verificatie](room-components-verification.json). De bestaande daglicht-/ventilatie- en constructieve verificaties blijven historische controlepunten; de nieuwe verificatie beschrijft het actuele uitgebreide pakket. Geen push of publicatie uitgevoerd.
+
+
+## Ruimtemarkering en gedeelde vloeren
+
+Na de eerste implementatie bleek dat hele gedeelde vloeren de ruimteweergave vertroebelden. Alle37 ruimten hebben daarom een optioneel `displayRegion` in hetzelfde IFCX-contextrecord. De gedeelde vloeren/bovenzijden blijven als normale bronobjecten zichtbaar en verbonden, maar worden bij ruimteselectie niet meer helemaal ingekleurd. Wie een fysiek vloerelement kiest, ziet nog steeds de volledige elementselectie en de verbonden ruimten.
+
+`tools/room_import/regions.py` rastert de bronvloeren op0,12m, sluit muren en deurzones af en verdeelt bereikbare vloercellen vanaf de geregistreerde ruimtelabels. Compacte rij-intervallen vormen uitsluitend een afgeleide weergavemarkering, zonder fysiek vloerobject op te splitsen of een exact IfcSpace-volume te claimen. Onbekende/open grenzen en verschillen tussen model- en tekenversies beïnvloeden de markering. De diagnostische `viewAreaM2` is geen bronhoeveelheid en wordt niet als officiële oppervlakte in de UI getoond.
+
+Gang0.03 heeft in de werkelijk gekoppelde brontekst137,23m²; gang0.20 heeft30,54m². Deze bronwaarden blijven behouden en heten in de inspector Bronoppervlakte/Source area. De marker is geen onafhankelijke verificatie daarvan.
+
+Een apart partition-proof-record legt conservatief alle fysieke bronobjecten, alle bronruimten, de gebruikte ruimtenummerteksten en beide registraties als fingerprint-invoer vast. Daardoor maken ook gewijzigde barrières buiten de oude ledenlijsten de markeringen ongeldig. Verouderde afleidingen onderdrukken de markers. Markeringen volgen bronfilters, sneden, thema en projectwissels; cachegeometrie wordt bij een projectwissel vrijgegeven.
+
+Bij ruimteselectie gebruikt de camera een hoger standpunt, zodat het ruimtevlak achter hogere wanden zichtbaar wordt. Handmatig draaien/zoomen blijft beschikbaar; gewone bouwdeelselectie behoudt het bestaande cameragedrag.

@@ -59,6 +59,10 @@ async function checkRoom(room) {
   assert.ok(highlighted > 0, room + " has no visible associated geometry");
   assert.equal(await page.locator("#isolate").isDisabled(), false);
   assert.ok(
+    Number(await canvas.getAttribute("data-room-region-cells")) > 0,
+    room + " has no active display region",
+  );
+  assert.ok(
     (await page.locator("#inspector").innerText()).includes(
       "Afgeleide koppelingen",
     ),
@@ -81,6 +85,22 @@ try {
       visibleHighlighted: highlighted,
     });
   }
+  await checkRoom("/spaces/0.03");
+  assert.match(await page.locator("#inspector").innerText(), /137,23/);
+  assert.match(await page.locator("#inspector").innerText(), /Bronoppervlakte/);
+  await page
+    .locator(".viewport-wrap")
+    .screenshot({ path: `${out}/corridor-0.03-region.png` });
+  await page.locator("#search").fill("__no_matching_room_member__");
+  assert.equal(await canvas.getAttribute("data-room-region-cells"), "0");
+  await page.locator("#search").fill("");
+  assert.ok(Number(await canvas.getAttribute("data-room-region-cells")) > 0);
+  await page.locator("#level").selectOption("/storeys/first");
+  assert.equal(await canvas.getAttribute("data-room-region-cells"), "0");
+  await page.locator("#level").selectOption("/storeys/ground");
+  report.roomMarkers = true;
+  report.markerFilters = true;
+  report.corridorSourceAreaM2 = 137.23;
   for (const room of ["/spaces/0.19", "/spaces/1.14"]) {
     await checkRoom(room);
     await page.locator("#isolate").click();
@@ -104,7 +124,7 @@ try {
   });
   await page.locator("#isolate").click();
   assert.ok(
-    Number(await canvas.getAttribute("data-highlighted-count")) >=
+    Number(await canvas.getAttribute("data-associated-visible-count")) >=
       contexts.find((c) => c.room === "/spaces/1.06").members.length,
   );
   report.crossStoreySurfaces = true;

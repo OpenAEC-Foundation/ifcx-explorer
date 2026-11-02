@@ -17,10 +17,22 @@ pub(super) fn add(files:&mut Files,elements:&BTreeMap<String,Value>) -> Result<(
  for (floor,registration) in curated["registrations"].as_object().unwrap() {
   data.push(node(&format!("/space-registration/{floor}"),&format!("Room-label registration · {floor}"),json!({"openaec::spaceRegistration":registration}),vec![]));
  }
+ // A partition depends on barriers and neighboring labels, including objects not in a room's local association list.
+ let mut annotations=Vec::new();
+ let wanted:Vec<&str>=curated["contexts"].as_array().unwrap().iter().map(|c|c["annotation"].as_str().unwrap()).collect();
+ for name in ["drawings/ground.ifcx","drawings/first.ifcx"] {
+  let drawing:Value=serde_json::from_slice(&files[name]).unwrap();
+  annotations.extend(drawing["data"].as_array().unwrap().iter().filter(|n|wanted.contains(&n["path"].as_str().unwrap())).cloned());
+ }
+ let registrations=data.clone();
+ let mut dependencies:Vec<&Value>=elements.values().collect();dependencies.extend(annotations.iter());dependencies.extend(registrations.iter());
+ let proof=super::super::derivation(&dependencies,"Conservative full source-model, source-room-label and registration closure for the shared floor display partition. Not a measured room boundary or quantity.");
+ data.push(node("/space-context/display-partition","Ruimtemarkeringen · bronafhankelijkheden",json!({"openaec::annotation":{"kind":"room-display-partition","status":"derived-display-region"},"openaec::provenance":provenance("derived-display-region","/sources/building-ifc","Full source geometry and room/label/registration dependencies; recompute the display partition after any source change."),"openaec::derivation":proof}),vec![]));
  for context in curated["contexts"].as_array().unwrap() {
   let room=context["room"].as_str().unwrap();
   let mut inputs=vec![elements.get(room).ok_or_else(||ProjectError::new("SPACE_CONTEXT_SOURCE_REVISION",format!("Missing room {room}")))?];
   let mut links=vec![link("contextFor",room)];
+  if context.get("displayRegion").is_some(){links.push(link("usesPartition","/space-context/display-partition"));}
   for member in context["members"].as_array().unwrap() {
    let id=member["element"].as_str().unwrap();inputs.push(elements.get(id).ok_or_else(||ProjectError::new("SPACE_CONTEXT_SOURCE_REVISION",format!("Missing linked member {id}")))?);links.push(link("associates",id));
   }
@@ -46,5 +58,9 @@ mod tests {
    for member in c["members"].as_array().unwrap(){let id=member["element"].as_str().unwrap();assert!(p.nodes[id].attributes.contains_key("openaec::element"));*counts.entry(id.to_owned()).or_insert(0)+=1;}
   }
   assert!(counts.values().any(|n|*n>1));
+  let proof=&p.nodes["/space-context/display-partition"].attributes["openaec::derivation"]["inputs"];
+  assert!(proof.as_array().unwrap().len()>=2924);
+  assert!(proof.as_array().unwrap().iter().any(|v|v["target"]=="/elements/cce628fb2bde556c828aaec7b85b9e25"));
+  assert!(proof.as_array().unwrap().iter().any(|v|v["target"]=="/cad/d1/e15483"));
  }
 }

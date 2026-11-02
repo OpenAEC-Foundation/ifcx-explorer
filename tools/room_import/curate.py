@@ -67,6 +67,8 @@ def main():
   context={'version':1,'status':'derived-spatial-context','room':path,'drawing':a['drawing'],'annotation':a['annotation'],'registration':'/space-registration/'+floor,'anchor':a['anchor'],'sourcePositionMm':a['sourcePositionMm'],'focusBounds':[[round(origin[0]-extent,6),round(origin[1]-extent,6),round(z-.25,6)],[round(origin[0]+extent,6),round(origin[1]+extent,6),round(z+3.0,6)]],'radiusM':round(radius,6),'method':'Registered source room-number label; 2-degree horizontal visibility samples at +1.2/+2.2m, nearest surface plus0.18m layer cluster; projected shared floors/ceilings. Indicative spatial context, not exact space boundaries or exclusive containment.','members':[{**v,'minDistanceM':round(v['minDistanceM'],6)} for _,v in sorted(members.items())]}
   contexts.append(context)
  output={'version':1,'buildingSeedSha256':digest(seed_path),'drawingSeedSha256':drawing_files,'registrations':registrations,'contexts':contexts}
+ from regions import enrich
+ enrich(seed,output)
  destination=ROOT/'crates/ifcx-reference/data/room-contexts.json';destination.write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
  print(json.dumps({'rooms':len(contexts),'associations':sum(len(c['members']) for c in contexts),'uniqueComponents':len({m['element'] for c in contexts for m in c['members']}),'controls':{k:v['controlCount'] for k,v in registrations.items()},'byRoom':{c['room']:dict(collections.Counter(m['role'] for m in c['members'])) for c in contexts}},ensure_ascii=False))
 if __name__=='__main__':main()

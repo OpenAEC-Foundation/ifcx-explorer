@@ -1,5 +1,11 @@
 import * as THREE from "three";
-import { roomContext, selectionPaths } from "./room-links";
+import {
+  roomContext,
+  selectionPaths,
+  roomHighlightPaths,
+  activeDisplayRegion,
+} from "./room-links";
+import { regionGeometry, regionBounds } from "./room-region";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { physicalObjects, triangles, type Project } from "./project";
 type SceneColors = {
@@ -21,6 +27,10 @@ export class Scene {
   private project?: Project;
   private cut = new THREE.Plane(new THREE.Vector3(0, 0, -1), 100);
   private grid?: THREE.GridHelper;
+  private roomMarkers = new Map<
+    string,
+    THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>
+  >();
   private colors: SceneColors = {
     background: "#FFFFFF",
     grid: "#EAEAEA",
@@ -134,6 +144,12 @@ export class Scene {
       m.geometry.dispose();
       (m.material as THREE.Material).dispose();
     }
+    for (const marker of this.roomMarkers.values()) {
+      this.scene.remove(marker);
+      marker.geometry.dispose();
+      marker.material.dispose();
+    }
+    this.roomMarkers.clear();
     this.meshes = next;
     for (const m of next.values()) this.scene.add(m);
     this.project = p;
@@ -146,8 +162,9 @@ export class Scene {
   select(path: string) {
     this.selected = path;
     const keys = selectionPaths(this.project, path);
+    const highlights = roomHighlightPaths(this.project, path);
     for (const [key, m] of this.meshes) {
-      const selected = keys.has(key);
+      const selected = highlights.has(key);
       (m.material as THREE.MeshStandardMaterial).color.set(
         selected
           ? this.colors.accent
@@ -155,11 +172,53 @@ export class Scene {
       );
       m.visible =
         (!this.allowed || this.allowed.has(key)) &&
-        (!this.isolated || selected);
+        (!this.isolated || keys.has(key));
     }
     this.renderer.domElement.dataset.selectedPath = path;
     this.renderer.domElement.dataset.highlightedCount = String(
+      [...this.meshes].filter(([key, m]) => highlights.has(key) && m.visible)
+        .length,
+    );
+    this.renderer.domElement.dataset.associatedVisibleCount = String(
       [...this.meshes].filter(([key, m]) => keys.has(key) && m.visible).length,
+    );
+    for (const marker of this.roomMarkers.values()) marker.visible = false;
+    const region = this.project
+      ? activeDisplayRegion(this.project, path)
+      : undefined;
+    if (region) {
+      let marker = this.roomMarkers.get(path);
+      if (!marker) {
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute(
+          "position",
+          new THREE.Float32BufferAttribute(regionGeometry(region), 3),
+        );
+        marker = new THREE.Mesh(
+          geometry,
+          new THREE.MeshBasicMaterial({
+            color: this.colors.accent,
+            transparent: true,
+            opacity: 0.5,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            polygonOffset: true,
+            polygonOffsetFactor: -2,
+            polygonOffsetUnits: -2,
+            clippingPlanes: [this.cut],
+          }),
+        );
+        marker.renderOrder = 2;
+        this.roomMarkers.set(path, marker);
+        this.scene.add(marker);
+      }
+      marker.material.color.set(this.colors.accent);
+      marker.visible =
+        region.origin[2] <= this.cut.constant &&
+        [...this.meshes].some(([id, m]) => highlights.has(id) && m.visible);
+    }
+    this.renderer.domElement.dataset.roomRegionCells = String(
+      region && this.roomMarkers.get(path)?.visible ? region.cellCount : 0,
     );
   }
   frame(path?: string) {
@@ -168,15 +227,26 @@ export class Scene {
     const context =
       path && this.project ? roomContext(this.project, path) : undefined;
     if (context) {
-      box.min.fromArray(context.focusBounds[0]);
-      box.max.fromArray(context.focusBounds[1]);
+      const region =
+        this.project && path
+          ? activeDisplayRegion(this.project, path)
+          : undefined;
+      const bounds = region
+        ? regionBounds(region, context.anchor)
+        : context.focusBounds;
+      box.min.fromArray(bounds[0]);
+      box.max.fromArray(bounds[1]);
     }
     for (const [key, m] of this.meshes) {
       if (!context && (keys ? keys.has(key) : m.visible)) box.expandByObject(m);
     }
     if (box.isEmpty()) return;
     const target = box.getCenter(new THREE.Vector3());
-    const direction = new THREE.Vector3(0.8, -1.3, 0.8).normalize();
+    const direction = new THREE.Vector3(
+      context ? 0.5 : 0.8,
+      context ? -0.7 : -1.3,
+      context ? 2.4 : 0.8,
+    ).normalize();
     const right = new THREE.Vector3()
       .crossVectors(new THREE.Vector3(0, 0, 1), direction)
       .normalize();
