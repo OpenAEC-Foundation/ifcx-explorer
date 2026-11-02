@@ -1,0 +1,53 @@
+.calculation-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.calculation-categories [aria-selected="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.environmental-report {
+  max-width: 1120px;
+}
+.environmental-report .domain-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.environmental-index td {
+  vertical-align: middle;
+}
+.environmental-index button {
+  text-align: left;
+  width: 100%;
+}
+.environmental-index .selected-row {
+  background: var(--bg);
+}
+.environmental-index [aria-current="true"] {
+  border-color: var(--accent);
+}
+.environmental-detail {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.environmental-detail details {
+  margin: 16px 0;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.environmental-detail summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.environmental-note {
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px;
+  background: var(--bg);
+}

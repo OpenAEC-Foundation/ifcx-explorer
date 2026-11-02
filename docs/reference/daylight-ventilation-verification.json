@@ -1,0 +1,87 @@
+{
+  "date": "2026-11-02",
+  "status": "verified-local",
+  "package": {
+    "bytes": 16909243,
+    "sha256": "efdcb6b65c3ea63f11d9d02da3d40b9425f1a5ed2243afa6838f12fb94ae0f63",
+    "documents": 24,
+    "physicalObjects": 2848,
+    "nodes": 85561,
+    "links": 335338
+  },
+  "coverage": {
+    "daylightReports": 11,
+    "windowGroups": 21,
+    "ventilationReports": 23,
+    "linkedReports": 30,
+    "linkedRooms": 19,
+    "unlinkedVentilationReports": 4
+  },
+  "prepared": {
+    "projectionBytes": 19708119,
+    "drawingCount": 6,
+    "drawingBytes": 6554298
+  },
+  "browser": {
+    "daylightRecords": 11,
+    "ventilationRecords": 23,
+    "rooms": [
+      "0.19",
+      "1.14"
+    ],
+    "nativeDrawings": [
+      {
+        "room": "0.19",
+        "sheet": "/cad/d1",
+        "selectionAcknowledged": true
+      },
+      {
+        "room": "1.14",
+        "sheet": "/cad/d2",
+        "selectionAcknowledged": true
+      }
+    ],
+    "languages": [
+      "nl",
+      "en"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "errors": [],
+    "nativeAcks": [
+      {
+        "status": "opened",
+        "documentId": 2
+      },
+      {
+        "status": "selected",
+        "documentId": 2
+      },
+      {
+        "status": "opened",
+        "documentId": 3
+      },
+      {
+        "status": "selected",
+        "documentId": 3
+      }
+    ]
+  },
+  "verification": {
+    "rustWorkspace": 44,
+    "viewerTests": 143,
+    "pythonCuration": 6,
+    "typeCheck": "passed",
+    "productionBuild": "passed",
+    "independentReview": "no important remaining issues"
+  },
+  "scope": {
+    "originalDocumentsPublished": false,
+    "newSolver": false,
+    "geotechnicalCapacity": "parked",
+    "structuralStudioExport": "parked",
+    "pushed": false
+  }
+}

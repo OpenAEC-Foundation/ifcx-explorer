@@ -129,28 +129,53 @@ test("real resealed package with null system cannot replace the valid model", ()
 });
 
 test("complete published six-sheet OCS session transfers metadata once and supplies exact CAD bytes lazily", () => {
-  const session = new wasm.ProjectSession(readFileSync(
-    new URL("../../examples/reference-school.ifcx.zip", import.meta.url),
-  ));
+  const session = new wasm.ProjectSession(
+    readFileSync(
+      new URL("../../examples/reference-school.ifcx.zip", import.meta.url),
+    ),
+  );
   try {
     const full = JSON.parse(session.browser_project());
     assert.equal(Object.keys(full.cadSources).length, 6);
-    assert.deepEqual(Object.keys(full.cadSources).sort(), ["/cad/d1", "/cad/d2", "/cad/d3", "/cad/d7", "/cad/d8", "/cad/d9"]);
-    assert.ok(Object.values(full.cadSources).every((source: any) => source.rich));
+    assert.deepEqual(Object.keys(full.cadSources).sort(), [
+      "/cad/d1",
+      "/cad/d2",
+      "/cad/d3",
+      "/cad/d7",
+      "/cad/d8",
+      "/cad/d9",
+    ]);
+    assert.ok(
+      Object.values(full.cadSources).every((source: any) => source.rich),
+    );
     for (const descriptor of Object.values(full.cadSources))
       assert.equal(Object.hasOwn(descriptor as object, "data"), false);
     assert.doesNotThrow(() => validateProjection(full));
     assert.equal(physicalObjects(full).length, 2848);
-    assert.equal(Object.keys(full.nodes).length, 85525);
+    assert.equal(Object.keys(full.nodes).length, 85561);
+    assert.equal(
+      Object.values(full.nodes).filter(
+        (n: any) => n.attributes["openaec::environmentalReport"],
+      ).length,
+      34,
+    );
     assert.ok(full.nodes["/structural/foundation-b1"]);
     assert.equal(full.nodes["/analysis/m1"], undefined);
-    assert.equal(full.links.length, 335175);
+    assert.equal(full.links.length, 335338);
     assert.equal(full.warnings.length, 0);
     const source = JSON.parse(session.cad_source("/cad/d1"));
     assert.equal(source.sha256, full.cadSources["/cad/d1"].sha256);
-    assert.deepEqual(Buffer.from(source.data, "base64"), readFileSync(
-      new URL("../../examples/reference-school/drawings/ground.ifcx", import.meta.url),
-    ));
+    assert.deepEqual(
+      Buffer.from(source.data, "base64"),
+      readFileSync(
+        new URL(
+          "../../examples/reference-school/drawings/ground.ifcx",
+          import.meta.url,
+        ),
+      ),
+    );
     assert.throws(() => session.browser_project());
-  } finally { session.free(); }
+  } finally {
+    session.free();
+  }
 });

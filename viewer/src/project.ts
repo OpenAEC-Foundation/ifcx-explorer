@@ -1,3 +1,7 @@
+import {
+  validateEnvironmentalReport,
+  validateVentilationBalance,
+} from "./environmental-report";
 import { validateStructuralReport } from "./structural-report";
 import { validateCadPreview } from "./cad-state";
 export type Node = {
@@ -110,6 +114,14 @@ export function validateProjection(project: Project): void {
   for (const node of Object.values(project.nodes)) {
     const attrs = node.attributes,
       where = node.path;
+    if (Object.hasOwn(attrs, "openaec::environmentalReport"))
+      validateEnvironmentalReport(
+        project,
+        where,
+        attrs["openaec::environmentalReport"],
+      );
+    if (Object.hasOwn(attrs, "openaec::ventilationBalance"))
+      validateVentilationBalance(project, attrs["openaec::ventilationBalance"]);
     if (Object.hasOwn(attrs, "openaec::structuralReport"))
       validateStructuralReport(project, attrs["openaec::structuralReport"]);
     // Rich drawings never enter the host's limited SVG renderer. Their CAD
@@ -399,7 +411,13 @@ export function relatedObjects(
 /** One destination per sheet; individual CAD entities remain attached to that destination. */
 export function drawingTargets(p: Project, selected: string) {
   const sheets = new Map<string, string[]>();
-  for (const n of relatedObjects(p, selected, "depicts")) {
+  const representations = new Map(
+    relatedObjects(p, selected, "depicts").map((n) => [n.path, n]),
+  );
+  if (p.nodes[selected]?.attributes["openaec::space"])
+    for (const n of relatedObjects(p, selected, "annotates"))
+      representations.set(n.path, n);
+  for (const n of representations.values()) {
     const sheet = n.attributes["openaec::drawingRef"] ?? n.path;
     if (!p.nodes[sheet]?.attributes["openaec::drawing"]) continue;
     const entities = sheets.get(sheet) ?? [];
@@ -498,12 +516,21 @@ export function selectionFor(
   path: string,
   current: string,
 ): string {
+  if (p.nodes[path]?.attributes["openaec::space"]) return path;
   if (
     !isPhysical(p.nodes[path]) &&
     (projectIndex(p).outgoing.get(path) ?? []).some((l) => l.target === current)
   )
     return current;
-  return physicalTarget(p, path) ?? current;
+  return (
+    physicalTarget(p, path) ??
+    (projectIndex(p).outgoing.get(path) ?? []).find(
+      (l) =>
+        ["annotates", "depicts", "reports"].includes(l.relation) &&
+        p.nodes[l.target]?.attributes["openaec::space"],
+    )?.target ??
+    current
+  );
 }
 export const isPhysical = (n: Node | undefined): boolean =>
   !!(n?.attributes["openaec::member"] || n?.attributes["openaec::element"]);

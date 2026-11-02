@@ -7,6 +7,8 @@ use std::{collections::BTreeMap, io::Read};
 mod domains;
 #[path = "structural.rs"]
 mod structural;
+#[path = "environmental.rs"]
+mod environmental;
 #[path = "ground_drawing.rs"]
 mod ground_drawing;
 #[path="source_drawings.rs"]
@@ -125,6 +127,8 @@ fn schemas() -> Value {
         ("measurement", o()),
         ("cadPreview", o()),
         ("analysisContext", o()),
+        ("environmentalReport", object(&[("version",desc("Integer")),("status",s()),("kind",s()),("date",s()),("source",r()),("page",desc("Integer")),("sourceNumber",s()),("sourceName",s()),("areaM2",n()),("storey",r()),("mappingStatus",s()),("noteNl",s()),("noteEn",s()),("room",optional(r())),("sourceUse",optional(s())),("minPersons",optional(n())),("persons",optional(n())),("requiredFlowDm3S",optional(n())),("requiredM2",optional(n())),("equivalentM2",optional(n())),("sourceVerdict",optional(s())),("windows",optional(array(o())))])),
+        ("ventilationBalance", object(&[("version",desc("Integer")),("source",r()),("date",s()),("floors",array(o()))])),
         ("structuralReport", object(&[("beamNumber",optional(desc("Integer"))),("sourceMemberNumber",optional(desc("Integer"))),("outputPages",optional(o())),("element",r()),("member",r()),("drawing",r()),("source",r()),("supports",array(o())),("version",desc("Integer")),("status",s()),("program",s()),("date",s()),("sourceSection",s()),("pages",array(desc("Integer"))),("lengthMm",n()),("modelExtentMm",n()),("widthMm",n()),("heightMm",n()),("material",s()),("reinforcement",s()),("effectiveEMpa",n()),("mapping",o()),("loads",array(o())),("combinations",array(o())),("forces",array(o())),("displacements",array(o())),("bending",array(o())),("coverage",o())])),
         ("assessment", o()),
     ] {
@@ -310,6 +314,7 @@ pub fn building_files() -> Result<Files> {
         );
     }
     let sources = vec![
+        node("/sources/building-physics", "Bouwfysisch bronrapport", json!({"openaec::source":{"document":"ABB-21 building-regulations report; daylight and ventilation; 27 October 2023","pages":[6,7,8,9,10,11],"embedded":false}}), vec![]),
         node(
             "/sources/building-ifc",
             "Gecureerd IFC-bronmodel",
@@ -376,6 +381,7 @@ pub fn building_files() -> Result<Files> {
     ground_drawing::enrich(&mut files, &seed, &element_nodes)?;
     source_drawings::enrich(&mut files, &element_nodes)?;
     structural::add(&mut files, &element_nodes)?;
+    environmental::add(&mut files, &element_nodes)?;
     let mut root = doc(
         "urn:openaec:school:project",
         &[],

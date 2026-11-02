@@ -1,3 +1,9 @@
+import {
+  environmentalReports,
+  renderEnvironmentalReports,
+  type EnvironmentalKind,
+} from "./environmental-report";
+import "./environmental-report.css";
 import { renderStructuralReport } from "./structural-report";
 import "./structural-report.css";
 import {
@@ -105,6 +111,8 @@ let project: Project | undefined,
 let revealCost: ReturnType<typeof costLinkTarget>;
 let focusCad = false;
 let structuralReportPath: string | undefined;
+let calculationView: "structure" | EnvironmentalKind = "structure";
+let environmentalReportPath: string | undefined;
 let studioIntent: StudioDestination | undefined;
 const studioReference: Record<Studio, boolean> = {
   calc: false,
@@ -179,6 +187,7 @@ function applyFilters(frame = false) {
 }
 function select(path: string, skipCad = false) {
   if (!project || !project.nodes[path]) return;
+  environmentalReportPath = undefined;
   selected = selectionFor(project, path, selected);
   detail = path;
   const cut = Number(el<HTMLInputElement>("cut").value);
@@ -209,8 +218,11 @@ function select(path: string, skipCad = false) {
       project.nodes[roomLink.target].attributes["openaec::space"].storey;
     applyFilters(true);
   }
-  if (n.attributes["openaec::space"]) {
-    const level = n.attributes["openaec::space"].storey;
+  if (project.nodes[selected]?.attributes["openaec::space"]) {
+    // Source room identities have no mesh; isolate would hide the entire floor.
+    scene.isolated = false;
+    el("isolate").setAttribute("aria-pressed", "false");
+    const level = project.nodes[selected].attributes["openaec::space"].storey;
     el<HTMLSelectElement>("level").value = level;
     applyFilters(true);
   }
@@ -287,6 +299,8 @@ function openDrawing(target: string) {
 }
 function render(skipCad = false, refreshStudio = true) {
   if (!project) return;
+  el<HTMLButtonElement>("isolate").disabled =
+    !!project.nodes[selected]?.attributes["openaec::space"];
   renderTree();
   const n = project.nodes[selected],
     d = project.nodes[detail] ?? n;
@@ -316,6 +330,15 @@ function render(skipCad = false, refreshStudio = true) {
         (e.materials ?? [])
           .map((r: string) => label(project!.nodes[r]))
           .join(", ") || tr("Niet beschikbaar"),
+      ],
+    );
+  if (a["openaec::space"])
+    rows.push(
+      [tr("Ruimte"), a["openaec::space"].number],
+      [tr("Verdieping"), label(project.nodes[a["openaec::space"].storey])],
+      [
+        getLanguage() === "nl" ? "Oppervlakte" : "Area",
+        `${num(a["openaec::space"].areaM2)} m²`,
       ],
     );
   const qty = related("quantifies")[0]?.attributes["openaec::quantity"];
@@ -505,7 +528,37 @@ function renderDomain(skipCad = false, refreshStudio = true) {
   if (tab === "checks" && nodes("openaec::structuralReport").length) {
     html = renderStructuralReport(project, selected, structuralReportPath);
     if (tab === "checks" && related("calculates").length)
-      html += `<h3>${tr("Illustratief eigengewicht")}</h3><div class="cards">${cards(related("calculates"), n => {const f=n.attributes["openaec::formula"];return `<strong>${num(f.value)} ${esc(f.unit)}</strong><span>${esc(f.expression)}</span><span>${esc(f.assumption)}</span>`;})}</div>`;
+      html += `<h3>${tr("Illustratief eigengewicht")}</h3><div class="cards">${cards(
+        related("calculates"),
+        (n) => {
+          const f = n.attributes["openaec::formula"];
+          return `<strong>${num(f.value)} ${esc(f.unit)}</strong><span>${esc(f.expression)}</span><span>${esc(f.assumption)}</span>`;
+        },
+      )}</div>`;
+  }
+  if (tab === "checks" && environmentalReports(project).length) {
+    const categories = `<nav class="calculation-categories" aria-label="${getLanguage() === "nl" ? "Soort berekening" : "Calculation type"}">${(
+      [
+        ["structure", getLanguage() === "nl" ? "Constructie" : "Structure"],
+        ["daylight", getLanguage() === "nl" ? "Daglicht" : "Daylight"],
+        ["ventilation", getLanguage() === "nl" ? "Ventilatie" : "Ventilation"],
+      ] as const
+    )
+      .map(
+        ([kind, title]) =>
+          `<button data-calculation-view="${kind}" aria-selected="${calculationView === kind}">${title}</button>`,
+      )
+      .join("")}</nav>`;
+    html =
+      categories +
+      (calculationView === "structure"
+        ? html
+        : renderEnvironmentalReports(
+            project,
+            calculationView,
+            selected,
+            environmentalReportPath,
+          ));
   }
   if (tab === "cost") {
     const all = costItems(project);
@@ -718,15 +771,46 @@ function renderDomain(skipCad = false, refreshStudio = true) {
 }
 document.addEventListener("click", (event) => {
   const b = (event.target as Element).closest<HTMLElement>(
-    "[data-structural-report],[data-studio-relation],[data-select],[data-domain],[data-tab],[data-tree-page],[data-cost-page],[data-drawing-sheet]",
+    "[data-calculation-view],[data-environmental-report],[data-structural-report],[data-studio-relation],[data-select],[data-domain],[data-tab],[data-tree-page],[data-cost-page],[data-drawing-sheet]",
   );
   if (!b) return;
-  if(b.dataset.structuralReport){
-    const node=project?.nodes[b.dataset.structuralReport];const report=node?.attributes["openaec::structuralReport"];
-    if(report){structuralReportPath=node!.path;if(selected!==report.element&&!report.supports.some((s:any)=>s.element===selected))select(report.element);else renderDomain();}
+  if (b.dataset.calculationView) {
+    calculationView = b.dataset.calculationView as typeof calculationView;
+    environmentalReportPath = undefined;
+    renderDomain();
     return;
   }
-  if(b.dataset.structuralContext)structuralReportPath=b.dataset.structuralContext;
+  if (b.dataset.environmentalReport) {
+    const n = project?.nodes[b.dataset.environmentalReport],
+      r = n?.attributes["openaec::environmentalReport"];
+    if (r) {
+      environmentalReportPath = n!.path;
+      calculationView = r.kind;
+      tab = "checks";
+      if (r.room) select(r.room);
+      else renderDomain();
+      el("domain-content")
+        .querySelector("[data-environmental-detail]")
+        ?.scrollIntoView({ block: "nearest" });
+    }
+    return;
+  }
+  if (b.dataset.structuralReport) {
+    const node = project?.nodes[b.dataset.structuralReport];
+    const report = node?.attributes["openaec::structuralReport"];
+    if (report) {
+      structuralReportPath = node!.path;
+      if (
+        selected !== report.element &&
+        !report.supports.some((s: any) => s.element === selected)
+      )
+        select(report.element);
+      else renderDomain();
+    }
+    return;
+  }
+  if (b.dataset.structuralContext)
+    structuralReportPath = b.dataset.structuralContext;
   if (b.dataset.drawingSheet) {
     openDrawing(b.dataset.drawingSheet);
     return;
@@ -738,6 +822,24 @@ document.addEventListener("click", (event) => {
   if (b.dataset.select) select(b.dataset.select);
   if (b.dataset.domain || b.dataset.tab) {
     tab = b.dataset.domain ?? b.dataset.tab!;
+    if (
+      tab === "checks" &&
+      project?.nodes[selected]?.attributes["openaec::space"]
+    ) {
+      const available = environmentalReports(project).filter(
+        (n) => n.attributes["openaec::environmentalReport"].room === selected,
+      );
+      if (
+        !available.some(
+          (n) =>
+            n.attributes["openaec::environmentalReport"].kind ===
+            calculationView,
+        )
+      )
+        calculationView =
+          available[0]?.attributes["openaec::environmentalReport"].kind ??
+          "daylight";
+    }
     render();
   }
   if (b.dataset.treePage) {
@@ -755,7 +857,8 @@ document.addEventListener("keydown", (event) => {
   );
   if (b && (event.key === "Enter" || event.key === " ")) {
     event.preventDefault();
-    if(b.dataset.structuralContext)structuralReportPath=b.dataset.structuralContext;
+    if (b.dataset.structuralContext)
+      structuralReportPath = b.dataset.structuralContext;
     select(b.dataset.select!);
   }
 });
@@ -847,7 +950,9 @@ async function load(
     cadPanel.reset();
     studioPanels.reset();
     project = next;
-    structuralReportPath=undefined;
+    structuralReportPath = undefined;
+    environmentalReportPath = undefined;
+    calculationView = "structure";
     selected =
       physicalObjects(next).find(
         (n) =>

@@ -8,6 +8,8 @@ De bediening ondersteunt Nederlands en Engels. Standaard volgt de viewer de eers
 
 De constructieve voorbeeldweergave gebruikt nu funderingsbalken 1, 14, 16 en 19 uit het Beatrixdossier: bronbelastingen per traject, gekoppelde palen, krachten, verplaatsingen en 45 buigontwerprijen. [Herkomst, inventarisatie en grenzen](docs/reference/structural-output.md). De oude entreeberekening is uit het actuele pakket verwijderd.
 
+De berekeningenweergave bevat daarnaast **11 daglichttoetsen en 23 ventilatieregels**, gekoppeld aan ruimten en de bestaande OCS-tekeningen. Broninvoer en resultaten blijven alleen-lezen; kleine projectverschillen staan de demonstratie niet in de weg. Zie [daglicht, ventilatie en ruimtekoppelingen](docs/reference/daylight-ventilation.md).
+
 ## Relatie met ifcx-rs
 
 Dit is de zelfstandige private referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [ifcx-rs](https://github.com/OpenAEC-Foundation/ifcx-rs), vastgezet op commit `35df7389708b8ef7671b38be208118291f8a81fd` (branch `ifcx-reference-compat`). Die algemene kernuitbreiding bewaart onbekende IFCX-velden en nullable relaties. De kern wordt hier niet gekopieerd. Toegang tot die private dependency is nodig om opnieuw te bouwen.

@@ -2,6 +2,12 @@
   "entrypoint": "urn:openaec:school:project",
   "files": [
     {
+      "id": "urn:openaec:school:building-physics",
+      "path": "analysis/building-physics.ifcx",
+      "profile": "openaec-building:0.1",
+      "sha256": "09fe04a880f8c80f165a8933a52115360912578f0892abeec21b08acc2ce7572"
+    },
+    {
       "id": "urn:openaec:school:analysis",
       "path": "analysis/foundation.ifcx",
       "profile": "openaec-building:0.1",
@@ -95,7 +101,7 @@
       "id": "urn:openaec:school:project",
       "path": "project.ifcx",
       "profile": "openaec-reference:0.1",
-      "sha256": "429d897a31168980d89d82d4d14ef63c1e512eaab776b7e8a7b50890289f4ba7"
+      "sha256": "e6d29bad7ce4f4e7255a728a90dda08d52b2da7bc5df4d9a364e138713ee7519"
     },
     {
       "id": "urn:openaec:school:quantities",
@@ -119,7 +125,7 @@
       "id": "urn:openaec:school:schema",
       "path": "schemas/openaec-building.ifcx",
       "profile": "openaec-reference:0.1",
-      "sha256": "e2ffef4346cac4a1360e14305ddfc6d81aa80a5682d3299eedb9045aa4110cbe"
+      "sha256": "9f441eb214b06375540d2c1c0f7c4dbb9393184f90711a2e7fa8f382c9e7c7c1"
     },
     {
       "id": "urn:openaec:reference:schema",
@@ -137,7 +143,7 @@
       "id": "urn:openaec:school:sources",
       "path": "sources/register.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "00e80b60b1b2809e7c122278fdc4ad0623fce05c1cd953b2c0d185e0c9b6532e"
+      "sha256": "30c3be037b8937b35922d1197d1eec0bcad84d6ea7182d7de6cc3c7006a1c37a"
     }
   ],
   "format": "openaec-ifcx-project",
