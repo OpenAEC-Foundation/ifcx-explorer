@@ -1,0 +1,285 @@
+{
+  "date": "2026-11-02",
+  "status": "verified-local",
+  "package": {
+    "bytes": 16993310,
+    "sha256": "e2f72905c366961c4bb6d4ed504f5c4e1cf6a4fab72372b7e319d9f55d8a117d",
+    "documents": 25,
+    "nodes": 85600,
+    "links": 339157,
+    "warnings": 0,
+    "physicalObjects": 2848
+  },
+  "coverage": {
+    "rooms": 37,
+    "associations": 1186,
+    "uniqueComponents": 741,
+    "registrationControls": {
+      "ground": 17,
+      "first": 26
+    }
+  },
+  "prepared": {
+    "projectionBytes": 19814804,
+    "drawings": 6,
+    "drawingBytes": 6554298
+  },
+  "browser": {
+    "rooms": [
+      {
+        "room": "/spaces/0.03",
+        "associated": 47,
+        "visibleHighlighted": 47
+      },
+      {
+        "room": "/spaces/0.04",
+        "associated": 21,
+        "visibleHighlighted": 21
+      },
+      {
+        "room": "/spaces/0.05",
+        "associated": 8,
+        "visibleHighlighted": 8
+      },
+      {
+        "room": "/spaces/0.06",
+        "associated": 12,
+        "visibleHighlighted": 12
+      },
+      {
+        "room": "/spaces/0.07",
+        "associated": 15,
+        "visibleHighlighted": 15
+      },
+      {
+        "room": "/spaces/0.08",
+        "associated": 10,
+        "visibleHighlighted": 10
+      },
+      {
+        "room": "/spaces/0.09",
+        "associated": 55,
+        "visibleHighlighted": 55
+      },
+      {
+        "room": "/spaces/0.10",
+        "associated": 36,
+        "visibleHighlighted": 36
+      },
+      {
+        "room": "/spaces/0.11",
+        "associated": 55,
+        "visibleHighlighted": 55
+      },
+      {
+        "room": "/spaces/0.12",
+        "associated": 41,
+        "visibleHighlighted": 41
+      },
+      {
+        "room": "/spaces/0.13",
+        "associated": 12,
+        "visibleHighlighted": 12
+      },
+      {
+        "room": "/spaces/0.14",
+        "associated": 27,
+        "visibleHighlighted": 27
+      },
+      {
+        "room": "/spaces/0.15",
+        "associated": 21,
+        "visibleHighlighted": 21
+      },
+      {
+        "room": "/spaces/0.16",
+        "associated": 40,
+        "visibleHighlighted": 40
+      },
+      {
+        "room": "/spaces/0.17",
+        "associated": 44,
+        "visibleHighlighted": 44
+      },
+      {
+        "room": "/spaces/0.18",
+        "associated": 82,
+        "visibleHighlighted": 82
+      },
+      {
+        "room": "/spaces/0.19",
+        "associated": 24,
+        "visibleHighlighted": 24
+      },
+      {
+        "room": "/spaces/0.20",
+        "associated": 67,
+        "visibleHighlighted": 67
+      },
+      {
+        "room": "/spaces/0.21",
+        "associated": 32,
+        "visibleHighlighted": 32
+      },
+      {
+        "room": "/spaces/0.22",
+        "associated": 9,
+        "visibleHighlighted": 9
+      },
+      {
+        "room": "/spaces/1.02",
+        "associated": 24,
+        "visibleHighlighted": 24
+      },
+      {
+        "room": "/spaces/1.03",
+        "associated": 18,
+        "visibleHighlighted": 18
+      },
+      {
+        "room": "/spaces/1.04",
+        "associated": 33,
+        "visibleHighlighted": 33
+      },
+      {
+        "room": "/spaces/1.05",
+        "associated": 32,
+        "visibleHighlighted": 32
+      },
+      {
+        "room": "/spaces/1.06",
+        "associated": 17,
+        "visibleHighlighted": 17
+      },
+      {
+        "room": "/spaces/1.07",
+        "associated": 42,
+        "visibleHighlighted": 42
+      },
+      {
+        "room": "/spaces/1.08",
+        "associated": 43,
+        "visibleHighlighted": 43
+      },
+      {
+        "room": "/spaces/1.09",
+        "associated": 15,
+        "visibleHighlighted": 15
+      },
+      {
+        "room": "/spaces/1.10",
+        "associated": 32,
+        "visibleHighlighted": 32
+      },
+      {
+        "room": "/spaces/1.12",
+        "associated": 19,
+        "visibleHighlighted": 19
+      },
+      {
+        "room": "/spaces/1.13",
+        "associated": 15,
+        "visibleHighlighted": 15
+      },
+      {
+        "room": "/spaces/1.14",
+        "associated": 46,
+        "visibleHighlighted": 46
+      },
+      {
+        "room": "/spaces/1.15",
+        "associated": 48,
+        "visibleHighlighted": 48
+      },
+      {
+        "room": "/spaces/1.16",
+        "associated": 80,
+        "visibleHighlighted": 80
+      },
+      {
+        "room": "/spaces/1.18",
+        "associated": 30,
+        "visibleHighlighted": 30
+      },
+      {
+        "room": "/spaces/1.19",
+        "associated": 8,
+        "visibleHighlighted": 8
+      },
+      {
+        "room": "/spaces/1.20",
+        "associated": 26,
+        "visibleHighlighted": 26
+      }
+    ],
+    "reverseSharedComponent": {
+      "element": "/elements/a1c3131f82a15974867c93c186f64c06",
+      "rooms": [
+        "/spaces/0.03",
+        "/spaces/0.11",
+        "/spaces/0.18",
+        "/spaces/0.19",
+        "/spaces/0.20"
+      ],
+      "destination": "/spaces/0.03"
+    },
+    "calculation3D": true,
+    "isolation": true,
+    "filterRecovery": true,
+    "nativeDrawings": [
+      {
+        "room": "/spaces/0.19",
+        "sheet": "/cad/d1",
+        "selectionAcknowledged": true
+      },
+      {
+        "room": "/spaces/1.14",
+        "sheet": "/cad/d2",
+        "selectionAcknowledged": true
+      }
+    ],
+    "languages": [
+      "nl",
+      "en"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "errors": [],
+    "crossStoreySurfaces": true,
+    "nativeAcks": [
+      {
+        "status": "opened",
+        "documentId": 2
+      },
+      {
+        "status": "selected",
+        "documentId": 2
+      },
+      {
+        "status": "opened",
+        "documentId": 3
+      },
+      {
+        "status": "selected",
+        "documentId": 3
+      }
+    ]
+  },
+  "verification": {
+    "rustReleaseTests": 46,
+    "viewerTests": 151,
+    "pythonCurationTests": 10,
+    "typeCheck": "passed",
+    "productionBuild": "passed",
+    "independentReview": "no important residual issues"
+  },
+  "limits": [
+    "Indicative source-label/section association, not exact room boundaries or exclusive containment",
+    "Openings can include adjoining spatial context",
+    "Shared floor/ceiling geometries remain complete source objects",
+    "Local camera focus bounds are a view aid, not a room volume"
+  ],
+  "published": false
+}

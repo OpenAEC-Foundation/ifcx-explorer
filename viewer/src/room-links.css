@@ -1,0 +1,29 @@
+.room-connections {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.room-connections details {
+  margin-top: 14px;
+}
+.room-connections summary {
+  cursor: pointer;
+}
+.room-member-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  max-height: 320px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.room-member-list button {
+  text-align: left;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.room-member-list small {
+  color: var(--sub);
+}

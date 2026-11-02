@@ -92,6 +92,12 @@
       "sha256": "8228a6cc161bc17122f781e77c5cf1b8c944bdaddc34262c051ec150f4dd0dd9"
     },
     {
+      "id": "urn:openaec:school:space-context",
+      "path": "models/space-context.ifcx",
+      "profile": "openaec-building:0.1",
+      "sha256": "a7508209d6597bd844cb3130902d4a851725f89883f5cd3b0b1cceeb803c5f8a"
+    },
+    {
       "id": "urn:openaec:school:planning",
       "path": "planning/work-packages.ifcx",
       "profile": "openaec-building:0.1",
@@ -101,7 +107,7 @@
       "id": "urn:openaec:school:project",
       "path": "project.ifcx",
       "profile": "openaec-reference:0.1",
-      "sha256": "e6d29bad7ce4f4e7255a728a90dda08d52b2da7bc5df4d9a364e138713ee7519"
+      "sha256": "9f6e83f2c6e2604c1cad3bcf99c7383a1e00dfd9e92f2f519744944e184b5a04"
     },
     {
       "id": "urn:openaec:school:quantities",
@@ -125,7 +131,7 @@
       "id": "urn:openaec:school:schema",
       "path": "schemas/openaec-building.ifcx",
       "profile": "openaec-reference:0.1",
-      "sha256": "9f441eb214b06375540d2c1c0f7c4dbb9393184f90711a2e7fa8f382c9e7c7c1"
+      "sha256": "40016c46de273f5cb080d48933bff71a03bb7fcfa66315858cbe696c76c53a8b"
     },
     {
       "id": "urn:openaec:reference:schema",

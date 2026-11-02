@@ -1,3 +1,6 @@
+import { roomContext, roomDisplayPaths } from "./room-links";
+import { renderRoomConnections } from "./room-view";
+import "./room-links.css";
 import {
   environmentalReports,
   renderEnvironmentalReports,
@@ -179,7 +182,16 @@ function applyFilters(frame = false) {
   const cut = Number(el<HTMLInputElement>("cut").value);
   el("cut-label").textContent = cut >= 10 ? tr("uit") : ui`${num(cut)} m`;
   scene.filter(
-    new Set(visible().map((n) => n.path)),
+    roomDisplayPaths(
+      project,
+      selected,
+      visible().map((n) => n.path),
+      {
+        storey: el<HTMLSelectElement>("level").value,
+        category: el<HTMLSelectElement>("category").value,
+        query: el<HTMLInputElement>("search").value,
+      },
+    ),
     cut >= 10 ? undefined : cut,
   );
   if (frame) scene.frame();
@@ -219,15 +231,24 @@ function select(path: string, skipCad = false) {
     applyFilters(true);
   }
   if (project.nodes[selected]?.attributes["openaec::space"]) {
-    // Source room identities have no mesh; isolate would hide the entire floor.
-    scene.isolated = false;
-    el("isolate").setAttribute("aria-pressed", "false");
+    const context = roomContext(project, selected);
+    if (!context) {
+      scene.isolated = false;
+      el("isolate").setAttribute("aria-pressed", "false");
+    }
+    el<HTMLInputElement>("search").value = "";
+    el<HTMLSelectElement>("category").value = "";
+    const height =
+      project.nodes[project.nodes[selected].attributes["openaec::space"].storey]
+        ?.attributes["openaec::spatial"]?.elevationM ?? 0;
+    el<HTMLInputElement>("cut").value = String(context ? height + 2.4 : 10);
     const level = project.nodes[selected].attributes["openaec::space"].storey;
     el<HTMLSelectElement>("level").value = level;
-    applyFilters(true);
+    applyFilters(!context);
   }
   if (n.attributes["openaec::sounding"]) sounding = path;
   scene.select(selected);
+  if (roomContext(project, selected)) scene.frame(selected);
   render(skipCad);
 }
 function renderTree() {
@@ -300,7 +321,8 @@ function openDrawing(target: string) {
 function render(skipCad = false, refreshStudio = true) {
   if (!project) return;
   el<HTMLButtonElement>("isolate").disabled =
-    !!project.nodes[selected]?.attributes["openaec::space"];
+    !!project.nodes[selected]?.attributes["openaec::space"] &&
+    !roomContext(project, selected);
   renderTree();
   const n = project.nodes[selected],
     d = project.nodes[detail] ?? n;
@@ -368,6 +390,10 @@ function render(skipCad = false, refreshStudio = true) {
       .join(
         "",
       )}${studioSelection(project!, selected, "pile") ? uiText('<button data-studio-relation="pile"><span>Paal in Pile Plan</span><b>1</b><span>↗</span></button>') : ""}</div><h3>Herkomst</h3><p class="small muted">${esc(a["openaec::provenance"]?.note)}</p>${a["openaec::provenance"]?.source ? ui`<button data-select="${esc(a["openaec::provenance"].source)}" data-domain="data">Bronregistratie ↗</button>` : ""}${d.path !== n.path ? ui`<div class="detail"><h3>${esc(label(d))}</h3><code class="path">${esc(d.path)}</code><pre>${esc(jsonSummary(d))}</pre></div>` : ""}`;
+  el("inspector").insertAdjacentHTML(
+    "beforeend",
+    renderRoomConnections(project, selected),
+  );
   el("stats").innerHTML =
     ui`<div><strong>${physicalObjects(project).length}</strong> bouwdelen</div><div><strong>${project.documents.length}</strong> IFCX-documenten</div><div><strong>${project.links.length}</strong> relaties</div>`;
   document
@@ -771,9 +797,29 @@ function renderDomain(skipCad = false, refreshStudio = true) {
 }
 document.addEventListener("click", (event) => {
   const b = (event.target as Element).closest<HTMLElement>(
-    "[data-calculation-view],[data-environmental-report],[data-structural-report],[data-studio-relation],[data-select],[data-domain],[data-tab],[data-tree-page],[data-cost-page],[data-drawing-sheet]",
+    "[data-show-room],[data-room-view],[data-calculation-view],[data-environmental-report],[data-structural-report],[data-studio-relation],[data-select],[data-domain],[data-tab],[data-tree-page],[data-cost-page],[data-drawing-sheet]",
   );
   if (!b) return;
+  if (b.dataset.showRoom || b.dataset.roomView) {
+    const room = b.dataset.showRoom ?? b.dataset.roomView!;
+    if (project?.nodes[room]?.attributes["openaec::space"]) {
+      select(room);
+      if (b.dataset.roomView) {
+        const available = environmentalReports(project).filter(
+          (n) => n.attributes["openaec::environmentalReport"].room === room,
+        );
+        if (available.length) {
+          tab = "checks";
+          calculationView =
+            available[0].attributes["openaec::environmentalReport"].kind;
+        } else tab = "spaces";
+        render();
+      }
+      scene.frame(room);
+      el("viewport").scrollIntoView({ block: "center" });
+    }
+    return;
+  }
   if (b.dataset.calculationView) {
     calculationView = b.dataset.calculationView as typeof calculationView;
     environmentalReportPath = undefined;

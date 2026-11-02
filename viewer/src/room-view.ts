@@ -1,0 +1,33 @@
+import type { Project } from "./project";
+import { roomContext, roomContextStale, roomsForElement } from "./room-links";
+import { getLanguage } from "./i18n/language";
+const h = (v: unknown) =>
+  String(v ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ]!,
+  );
+const t = (nl: string, en: string) => (getLanguage() === "nl" ? nl : en);
+const roles: Record<string, [string, string]> = {
+  wall: ["Wand", "Wall"],
+  door: ["Deur", "Door"],
+  window: ["Raam", "Window"],
+  glazing: ["Beglazing", "Glazing"],
+  frame: ["Kader / stijl", "Frame / mullion"],
+  facade: ["Gevelpaneel", "Facade panel"],
+  floor: ["Vloer · gedeeld", "Floor · shared"],
+  ceiling: ["Bovenzijde · gedeeld", "Overhead surface · shared"],
+};
+export function renderRoomConnections(p: Project, selected: string): string {
+  if (roomContextStale(p, selected))
+    return `<section class="room-connections"><h3>${t("Ruimtekoppelingen verouderd", "Room associations outdated")}</h3><p class="small muted">${t("Brongegevens zijn gewijzigd. Leid de koppelingen opnieuw af voordat ze weer voor 3D-selectie worden gebruikt.", "Source data changed. Rebuild the associations before using them for 3D selection again.")}</p></section>`;
+  const c = roomContext(p, selected);
+  if (c)
+    return `<section class="room-connections"><h3>${t("Ruimte in het gebouw", "Room in the building")}</h3><span class="status derived">${t("Afgeleide koppelingen", "Derived associations")}</span><p class="small muted">${t("Omliggende onderdelen uit de brongeometrie; wanden en vloeren kunnen bij meerdere ruimten horen. De ruimteweergave gebruikt een snede; zet die uit om ook de bovenzijde te zien.", "Nearby components from source geometry; walls and floors may be associated with several rooms. The room view uses a horizontal cut; remove the cut to see overhead surfaces too.")}</p><button data-show-room="${h(selected)}">${t("Toon ruimte in 3D", "Show room in 3D")} ↗</button><details><summary>${t("Gekoppelde bouwdelen", "Associated components")} (${c.members.length})</summary><div class="room-member-list">${c.members.map((m) => `<button data-select="${h(m.element)}"><small>${h(t(...roles[m.role]))}</small><span>${h(p.nodes[m.element].attributes["openaec::label"] ?? m.element)}</span></button>`).join("")}</div></details></section>`;
+  const rooms = roomsForElement(p, selected);
+  return rooms.length
+    ? `<section class="room-connections"><h3>${t("Verbonden ruimten", "Associated rooms")} (${rooms.length})</h3><p class="small muted">${t("Afgeleid uit plattegrond en 3D-geometrie. Kies een ruimte voor de berekeningen en tekeningskoppeling.", "Derived from plans and 3D geometry. Choose a room for its calculations and drawing links.")}</p><div class="room-member-list">${rooms.map((n) => `<button data-room-view="${h(n.path)}">${h(n.attributes["openaec::label"] ?? n.path)} ↗</button>`).join("")}</div></section>`
+    : "";
+}

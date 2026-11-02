@@ -1,3 +1,4 @@
+import { validateSpaceContext, validateSpaceRegistration } from "./room-links";
 import {
   validateEnvironmentalReport,
   validateVentilationBalance,
@@ -114,6 +115,10 @@ export function validateProjection(project: Project): void {
   for (const node of Object.values(project.nodes)) {
     const attrs = node.attributes,
       where = node.path;
+    if (Object.hasOwn(attrs, "openaec::spaceRegistration"))
+      validateSpaceRegistration(project, attrs["openaec::spaceRegistration"]);
+    if (Object.hasOwn(attrs, "openaec::spaceContext"))
+      validateSpaceContext(project, where, attrs["openaec::spaceContext"]);
     if (Object.hasOwn(attrs, "openaec::environmentalReport"))
       validateEnvironmentalReport(
         project,
@@ -517,6 +522,8 @@ export function selectionFor(
   current: string,
 ): string {
   if (p.nodes[path]?.attributes["openaec::space"]) return path;
+  if (p.nodes[path]?.attributes["openaec::spaceContext"])
+    return p.nodes[path].attributes["openaec::spaceContext"].room;
   if (
     !isPhysical(p.nodes[path]) &&
     (projectIndex(p).outgoing.get(path) ?? []).some((l) => l.target === current)

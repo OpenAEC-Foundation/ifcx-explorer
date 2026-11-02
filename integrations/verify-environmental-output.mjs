@@ -76,7 +76,7 @@ try {
     const detail = await selectReport(kind, floor, num);
     assert.equal(
       await page.locator("#isolate").getAttribute("aria-pressed"),
-      "false",
+      "true",
     );
     assert.ok(
       (await page.locator("#inspector").innerText()).includes(

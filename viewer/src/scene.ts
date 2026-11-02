@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { roomContext, selectionPaths } from "./room-links";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { physicalObjects, triangles, type Project } from "./project";
 type SceneColors = {
@@ -144,7 +145,7 @@ export class Scene {
   }
   select(path: string) {
     this.selected = path;
-    const keys = this.descendants(path);
+    const keys = selectionPaths(this.project, path);
     for (const [key, m] of this.meshes) {
       const selected = keys.has(key);
       (m.material as THREE.MeshStandardMaterial).color.set(
@@ -156,12 +157,22 @@ export class Scene {
         (!this.allowed || this.allowed.has(key)) &&
         (!this.isolated || selected);
     }
+    this.renderer.domElement.dataset.selectedPath = path;
+    this.renderer.domElement.dataset.highlightedCount = String(
+      [...this.meshes].filter(([key, m]) => keys.has(key) && m.visible).length,
+    );
   }
   frame(path?: string) {
     const box = new THREE.Box3();
-    const keys = path ? this.descendants(path) : undefined;
+    const keys = path ? selectionPaths(this.project, path) : undefined;
+    const context =
+      path && this.project ? roomContext(this.project, path) : undefined;
+    if (context) {
+      box.min.fromArray(context.focusBounds[0]);
+      box.max.fromArray(context.focusBounds[1]);
+    }
     for (const [key, m] of this.meshes) {
-      if (keys ? keys.has(key) : m.visible) box.expandByObject(m);
+      if (!context && (keys ? keys.has(key) : m.visible)) box.expandByObject(m);
     }
     if (box.isEmpty()) return;
     const target = box.getCenter(new THREE.Vector3());
@@ -186,19 +197,6 @@ export class Scene {
       .copy(target)
       .add(direction.multiplyScalar(Math.max(distance, 0.5)));
     this.controls.update();
-  }
-  private descendants(path: string) {
-    const seen = new Set<string>();
-    const walk = (id: string) => {
-      if (seen.has(id)) return;
-      seen.add(id);
-      for (const child of Object.values(
-        this.project?.nodes[id]?.children ?? {},
-      ))
-        if (child) walk(child);
-    };
-    walk(path);
-    return seen;
   }
   filter(paths: Set<string>, cut?: number) {
     this.allowed = paths;

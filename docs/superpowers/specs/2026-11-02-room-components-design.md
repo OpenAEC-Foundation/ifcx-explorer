@@ -1,0 +1,13 @@
+# Derived room/component associations
+
+The user approved adding all room links: room selection highlights and frames associated real model components, component selection offers all associated rooms and their calculations, and OCS shares the room identity. Preserve the existing read-only Explorer, 37 source room identities, 2848 physical objects, six native drawings and all calculations. No editing, exact room-volume reconstruction, new solver or automatic publication.
+
+Use the existing isolated worktree/branch. Curate explicit `openaec::spaceContext` records in a new IFCX domain document; do not model shared elements as uniquely contained in one room or insert them into spatial children. Room annotation anchors use the independently checked source-to-model XY registration. Recheck first-floor registration from at least three spatially distributed shared System Panel placement controls (ground already has17). Use the actual source room-number text position, not invented centroids.
+
+Association method: deterministic horizontal section rays from registered room-label anchors to nearby wall, glazing/frame and door geometry at two heights; retain a small layer cluster and a bounded search radius. Downward/upward projected slab/covering surfaces add shared floor/ceiling associations. Store roles, evidence counts, method and derived status. This is a demonstration spatial-context approximation, not complete topological space boundaries, normative window attribution or IFC containment. Keep all original room areas and calculation values. A large shared floor remains one real object and may relate to several rooms.
+
+Show associated components in both room inspector and 3D; Focus/Isolate operate on that associated set. Use local derived focus bounds, avoiding an entire shared slab driving camera framing. Clear incompatible filters/cuts on room navigation. Reverse component links offer an explicit room choice, including shared-wall cases. Calculation detail gets Show in3D; the source room identity persists through drawings and calculations. NL/EN and existing Blueprint themes.
+
+Check curated source fingerprints at regeneration; viewer validation checks references, roles, room/storey, finite positions/bounds and relation consistency. No stale association data can silently pass a changed model snapshot. Unknown/unlinked contexts must not empty the viewer or inherit a previous object.
+
+Alternatives: full IfcSpace boundary reconstruction is larger and unsupported by source semantics; live browser proximity inference is less reproducible and adds work at every load. Curated, explicit derived associations are the approved approach, with provenance in IFCX.
