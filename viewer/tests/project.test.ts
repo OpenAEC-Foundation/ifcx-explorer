@@ -141,10 +141,10 @@ test("complete published six-sheet OCS session transfers metadata once and suppl
       assert.equal(Object.hasOwn(descriptor as object, "data"), false);
     assert.doesNotThrow(() => validateProjection(full));
     assert.equal(physicalObjects(full).length, 2848);
-    assert.equal(Object.keys(full.nodes).length, 85497);
+    assert.equal(Object.keys(full.nodes).length, 85525);
     assert.ok(full.nodes["/structural/foundation-b1"]);
     assert.equal(full.nodes["/analysis/m1"], undefined);
-    assert.equal(full.links.length, 335112);
+    assert.equal(full.links.length, 335175);
     assert.equal(full.warnings.length, 0);
     const source = JSON.parse(session.cad_source("/cad/d1"));
     assert.equal(source.sha256, full.cadSources["/cad/d1"].sha256);

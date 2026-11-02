@@ -37,3 +37,22 @@ fn foundation_support_positions_match_original_pile_geometry() {
     }
     assert!(p.links.iter().any(|l|l.relation=="reports" && l.source=="/structural/foundation-b1" && l.target==r["element"].as_str().unwrap()));
 }
+
+#[test]
+fn additional_beams_keep_source_identity_and_piecewise_loading() {
+ let p=load_files(building_files().unwrap()).unwrap();
+ for (number,member,length,extent,med) in [(14,16,19580.,19610.,-149.7),(16,18,11565.,11290.,-107.9),(19,21,11565.,11690.,-158.1)] {
+  let report=&p.nodes[&format!("/structural/foundation-b{number}")].attributes["openaec::structuralReport"];
+  assert_eq!(report["sourceMemberNumber"],member);assert_eq!(report["lengthMm"],length);assert_eq!(report["modelExtentMm"],extent);
+  assert!(report["bending"].as_array().unwrap().iter().any(|v|v["medKnM"]==med));
+  for s in report["supports"].as_array().unwrap(){
+   let b=&p.nodes[s["element"].as_str().unwrap()].attributes["openaec::bounds"];
+   for i in 0..2 {let centre=(b[0][i].as_f64().unwrap()+b[1][i].as_f64().unwrap())/2.;let expected=report["mapping"]["originM"][i].as_f64().unwrap()+report["mapping"]["axis"][i].as_f64().unwrap()*s["xMm"].as_f64().unwrap()/1000.;assert!((centre-expected).abs()<1e-6);}
+  }
+ }
+ let report=&p.nodes["/structural/foundation-b19"].attributes["openaec::structuralReport"];
+ assert_eq!(report["loads"].as_array().unwrap().len(),5);
+ assert_eq!(report["loads"][2]["offsetMm"],8565.);
+ assert_eq!(report["loads"][2]["valueKnM"],-33.7);
+ assert_eq!(p.nodes.values().filter(|n|n.attributes.contains_key("openaec::structuralReport")).count(),4);
+}

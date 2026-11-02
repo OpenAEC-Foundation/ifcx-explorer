@@ -264,5 +264,24 @@
     "shearTorsion": "not-transcribed",
     "torsionAdditionalLongitudinalMm2": 58.0,
     "globalPass": null
+  },
+  "beamNumber": 1,
+  "sourceMemberNumber": 1,
+  "outputPages": {
+    "forces": [
+      21
+    ],
+    "reactions": [
+      20
+    ],
+    "displacements": [
+      29
+    ],
+    "bending": [
+      33
+    ],
+    "torsion": [
+      34
+    ]
   }
 }

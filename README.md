@@ -6,7 +6,7 @@ De viewer opent het **volledige referentiegebouw**: 2.848 bouwdelen op vier nive
 
 De bediening ondersteunt Nederlands en Engels. Standaard volgt de viewer de eerste ondersteunde browsertaal (anders Engels). **Instellingen** in de header groepeert taal en de vijf Blueprint-thema’s in één paneel. Taal biedt Automatisch, Nederlands en English; handmatige keuzes worden lokaal onthouden. Taalwissels behouden model, filters, selectie en Studio-frames. De referentieschool en de zes tekeningstitels hebben Engelse weergavenamen. Originele namen, gegevens en koppelingen in het IFCX-pakket blijven behouden. Calc volgt de keuze via zijn bestaande taal-API; de andere ingebouwde Studio’s hebben hun eigen taalinstellingen.
 
-De constructieve voorbeeldweergave gebruikt nu funderingsbalk 1 uit het Beatrixdossier: bronbelastingen, drie gekoppelde palen, krachten, verplaatsingen en buigontwerprijen. [Herkomst, inventarisatie en grenzen](docs/reference/structural-output.md). De oude entreeberekening is uit het actuele pakket verwijderd.
+De constructieve voorbeeldweergave gebruikt nu funderingsbalken 1, 14, 16 en 19 uit het Beatrixdossier: bronbelastingen per traject, gekoppelde palen, krachten, verplaatsingen en 45 buigontwerprijen. [Herkomst, inventarisatie en grenzen](docs/reference/structural-output.md). De oude entreeberekening is uit het actuele pakket verwijderd.
 
 ## Relatie met ifcx-rs
 

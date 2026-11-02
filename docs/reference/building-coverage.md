@@ -2,7 +2,7 @@
 
 De eerste volledige gebouwfase gebruikt alle 2.848 beschikbare fysieke bronobjecten uit het IFC2X3-model: 2.746 vormen en 102 samenstellingen. Er zijn vier bronniveaus, 762 typen, 69 materialen, 53 laagopbouwen, 321 openingen, 63 systeemgroepen en 37 ruimteannotaties uit tekeningen. De gekozen IFCX-alpha-envelop en gepinde IFC/USD-schema's blijven het uitgangspunt; dit is geen automatische volledige IFC4-naar-IFC5-conversie.
 
-Het project bevat 23 IFCX-documenten; de actuele node-/relatieaantallen staan bij [de BP-21-verificatie](ground-drawing.md). De ZIP van 14.265.573 bytes bevat een manifest en IFCX-documenten. Het entrypoint importeert de domeinen; documenten worden samen binnen het project gecomposeerd. Domeinbestanden zijn niet allemaal zelfstandig gesloten subprojecten. De oorspronkelijke IFC, PDF, DWG en GEF worden niet verspreid.
+Het project bevat 23 IFCX-documenten; de actuele node-/relatieaantallen staan bij [de BP-21-verificatie](ground-drawing.md). De ZIP van 16.905.944 bytes bevat een manifest en IFCX-documenten. Het entrypoint importeert de domeinen; documenten worden samen binnen het project gecomposeerd. Domeinbestanden zijn niet allemaal zelfstandig gesloten subprojecten. De oorspronkelijke IFC, PDF, DWG en GEF worden niet verspreid.
 
 | Applicatieambitie | Concrete referentie-inhoud | Huidige grens |
 |---|---|---|
@@ -10,8 +10,8 @@ Het project bevat 23 IFCX-documenten; de actuele node-/relatieaantallen staan bi
 | Open CAD Studio | BP-21 als native IFCX met 116 bronmaten, 12 stramienen, teksten, symbolen en arceringen; 1.172 CAD-objecten naar 398 bouwdelen. Vijf aanvullende lichte modeldoorsneden | Eigen A0-opmaak, fontsubstitutie en expliciete conversiegrenzen; geen oorspronkelijk titelblok of volledig dossier |
 | Open Planner Studio | 22 illustratieve activiteiten per niveau/categorie met gedeelde objectkoppelingen en datumafhankelijkheden | Geen oorspronkelijke aannemersplanning, resources, werkelijke voortgang of actieve planner |
 | Open Calc Studio | 2.746 hoeveelheden, 2.703 fictief geprijsde posten met eenheden en invoerfingerprints | Geen echte projectbegroting, normatieve meetstaat of volledige bouwkostenraming |
-| Open Structural Calculations Studio | 27 illustratieve eigengewichtformules plus bronuitvoer voor funderingsbalk 1 met vijf buigontwerprijen | Aangenomen volumiek gewicht; geen nieuwe normtoets of constructieve goedkeuring |
-| Open FEM Studio | Funderingsbalk 1: vijf knooppunten, drie veeropleggingen, drie lijnlasten, combinaties en geselecteerde bronuitvoer | Geen solver; drie paalcentra komen overeen, bronlengte 8510 mm en fysieke vormlengte 9010 mm blijven onderscheiden |
+| Open Structural Calculations Studio | 27 illustratieve eigengewichtformules plus bronuitvoer voor vier funderingsbalken met 45 buigontwerprijen | Aangenomen volumiek gewicht; geen nieuwe normtoets of constructieve goedkeuring |
+| Open FEM Studio | Vier funderingsbalken: 27 bronknooppunten, 14 paalveren, volledige en gesegmenteerde lijnlasten en geselecteerde bronuitvoer | Geen solver; lokale paalovereenkomsten en verschillen tussen bronlengten en fysieke vormlengten blijven expliciet |
 | Open Pile Plan Studio | 36 geplande en 35 bestaande bronpalen met classificatiemapping; zes echte numerieke sonderingsprofielen | Geen fictieve CPT-geolocatie, draagkrachtberekening, kalendering of bewezen NAP/IFC-registratie |
 
 Dit zijn gegevenscontracten en viewerprojecties voor de applicaties, geen reeds gebouwde koppelingen in al die applicaties. Identiteiten en getypeerde verwijzingen maken de gewenste aansluiting concreet en bespreekbaar.

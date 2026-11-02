@@ -162,7 +162,7 @@ test("uploaded reports cannot contradict the source profile or use unrelated typ
       r.supports[0].xMm = 601;
     },
     (r: any, p: Project) => {
-      r.loads[0].lengthMm = 100;
+      r.loads[0].lengthMm = r.lengthMm + 1;
     },
     (r: any, p: Project) => {
       r.loads[0].valueKnM = 1;

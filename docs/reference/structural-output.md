@@ -6,13 +6,13 @@ De private bronstukken CB-21, Bijlage A en CP-21 zijn onderzocht; geen oorspronk
 
 | Onderdeel | Beschikbare inhoud | Besluit voor deze uitwerking |
 |---|---|---|
-| Fundering | Gewichtsberekening, 65 rekenknopen, 25 staven, profielgegevens, veren, G/Q, combinaties, resultaten en wapening van 19 balkgroepen | Balk 1 als eerste uitgewerkt onderdeel; overige balken geïnventariseerd, nog niet overgenomen |
+| Fundering | Gewichtsberekening, 65 rekenknopen, 25 staven, profielgegevens, veren, G/Q, combinaties, resultaten en wapening van 19 balkgroepen | Balken 1, 14, 16 en 19 uitgewerkt; overige balken geïnventariseerd, nog niet overgenomen |
 | Lateien | CB-21 §5.3: vijf belasting-/leverancierskeuzes; CP-21 labels | Kandidaten voor vervolg; individuele IFC-koppelingen nog controleren |
 | CLT | CB-21 §5.5: branduitgangspunten en resterende dikten; CP-21 vloeren/wanden | Geen volledige prefab detailberekening in de onderzochte hoofdrapporten; nog geen resultaatkoppeling |
 | Vloeren | Belastingsuitgangspunten en tekeningsinformatie | Hoofdrapport noemt aanvullende systeemvloerberekeningen door derden; geen uitgewerkte toets opgenomen |
 | Oud entreevoorbeeld | Eerdere transcriptie §5.4 met onzekere geometriekoppelingen | Verwijderd uit het huidige gebouwpakket, inclusief staven, belastingen, controles en resultaten |
 
-## Geselecteerd onderdeel
+## Eerste onderdeel: balk 1
 
 Funderingsbalk 1 / staaf 1, C20/25 400 × 600 mm. Bronprogramma XFEM4U 2024.3.02, berekening 5.2, 29 november 2023. CB-21 §5.2; Bijlage A PDF-pagina's 6-10,12,15-17,20-21,24-25,29,33-35; CP-21 funderingsplattegrond, 13 december 2023.
 
@@ -44,4 +44,25 @@ Historische codec-testfixtures en het eerder bewaarde volledige tekenarchief bli
 
 De [browsercontrole](structural-output-verification.json) gebruikt het echte voorbereide voorbeeld, model-/paalselectie en een bevestigde native CP-21-import in OCS. Herhalen met `node integrations/verify-structural-output.mjs`; dezelfde `PLAYWRIGHT_MODULE`, `STUDIO_BROWSER`, `IFCX_VIEWER_URL` en `STUDIO_TEST_OUTPUT` als de andere integratiecontroles.
 
-De ondersteunde rapportweergave is een beperkt bronuitvoerprofiel: volledige gelijkmatige neerwaartse lijnlasten, paalveren, bron-UGT-combinaties 1/2 en benoemde BGT-combinaties. Afwijkende invoervormen worden afgewezen. De viewer controleert ook de lokale paalcoördinaten, rekenstaafrelatie, vormlengte en werkelijke tekeningskoppelingen voordat het rapport wordt getoond.
+De ondersteunde rapportweergave is een beperkt bronuitvoerprofiel: gelijkmatige neerwaartse lijnlasten over benoemde trajecten, paalveren, bron-UGT-combinaties 1/2 en benoemde BGT-combinaties. Afwijkende invoervormen worden afgewezen. De viewer controleert ook de lokale paalcoördinaten, rekenstaafrelatie, vormlengte en werkelijke tekeningskoppelingen voordat het rapport wordt getoond.
+
+## Uitbreiding: vier gekoppelde funderingsbalken
+
+| Balkgroep / bronstaaf | Rekenlengte | IFC-vormlengte | Paalveren | Buigontwerprijen | Specifieke bronpagina's |
+|---|---:|---:|---:|---:|---|
+| 1 / 1 | 8510 mm | 9010 mm | 3 | 5 | 21,29,33,34 |
+| 14 / 16 | 19580 mm | 19610 mm | 3 | 9 | 23,29-32,68,70 |
+| 16 / 18 | 11565 mm | 11290 mm | 5 | 19 | 23,31-32,74,76 |
+| 19 / 21 | 11565 mm | 11690 mm | 3 | 12 | 23-24,32,83,85 |
+
+Alle vier doorsneden zijn bron-C20/25 400x600 mm. De balkgroepnummers en solverstaafnummers worden afzonderlijk bewaard. Samen bevatten de rapporten 35 geselecteerde staafkrachtrecords, 27 knoopverplaatsingen, 28 paalreactiewaarden en 45 buigontwerprijen. Dubbele bronrijen blijven behouden; er zijn geen nieuwe solverresultaten berekend.
+
+De lokale XY-oorsprong is per onderdeel vastgelegd: balk14 (0,670;-41,230), balk16 (13,950;-41,230), balk19 (20,280;-41,230) m. De bijbehorende bronmodeloorsprongen zijn (0;0), (13255;0), (19580;0) mm. Dit zijn lokale overeenkomsten van paalcentra en géén gemeenschappelijke gebouwregistratie; de benodigde X-correctie verschilt per onderdeel. Eindpunten, vormlengten en NAP blijven onderscheiden.
+
+Balk19 bewaart gesplitste lasttrajecten: 0-8565 mm G=-38,0 en Q=-22,2 kN/m; 8565-11565 mm G=-33,7 en Q=-16,9 kN/m. Eigengewicht -5,886 kN/m loopt over de hele bronlengte. Schema en tabel tonen elke start/eindpositie afzonderlijk.
+
+De bron vraagt extra langswapening voor wringing per zone. Maximum van de getranscribeerde zones: balk14 110 mm², balk16 246 mm², balk19 29 mm². Dit zijn maxima van verschillende trajecten, geen uniforme extra wapening over de hele balk. De waarden en de aangehechte voetnoot6 zijn visueel gecontroleerd in de bron. De zone- en beugeltabellen vervangen geen complete dwarskracht-/wringtoets.
+
+De rapportkeuze bovenaan wisselt naar het bijbehorende bouwdeel. Als meerdere rapporten een paal delen, toont de viewer een expliciete keuze en houdt een eerder gekozen, passend rapport vast. Mouse en toetsenbord bewaren dezelfde context. De huidige vier bronrapporten hebben onderling geen gedeelde paalverwijzingen; de gedeelde-paalroute is aanvullend met een kleine projectfixture getest.
+
+De optional v1-metagegevens `beamNumber`, `sourceMemberNumber` en `outputPages`, last-`offsetMm` en `coverage.torsionZones` verrijken het bestaande profiel. Oude enkelvoudige v1-rapporten blijven leesbaar met hun oorspronkelijke paginamapping. Het analytische document heet nu `analysis/foundation.ifcx`.

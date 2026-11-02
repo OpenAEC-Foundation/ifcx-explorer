@@ -1,0 +1,425 @@
+{
+  "version": 1,
+  "status": "source-output",
+  "program": "XFEM4U 2024.3.02",
+  "date": "2023-11-29",
+  "source": "/sources/structure",
+  "sourceSection": "5.2 / 2.21",
+  "pages": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    12,
+    15,
+    16,
+    17,
+    21,
+    23,
+    24,
+    25,
+    32,
+    83,
+    85
+  ],
+  "element": "/elements/fda03c59655f5775b0019174a9942eac",
+  "member": "/analysis/foundation-b19",
+  "drawing": "/cad/d8",
+  "lengthMm": 11565.0,
+  "modelExtentMm": 11690.0,
+  "widthMm": 400.0,
+  "heightMm": 600.0,
+  "material": "C20/25",
+  "reinforcement": "B500B",
+  "effectiveEMpa": 6748.0,
+  "mapping": {
+    "kind": "local-xy-support-correspondence",
+    "originM": [
+      20.28,
+      -41.23
+    ],
+    "axis": [
+      0.0,
+      1.0
+    ],
+    "zRegistration": "not-established",
+    "supportToleranceMm": 0.001,
+    "sourceOriginMm": [
+      19580.0,
+      0.0
+    ]
+  },
+  "supports": [
+    {
+      "node": "61",
+      "xMm": 1400.0,
+      "springKnM": 50000.0,
+      "element": "/elements/c7227e8746095c0f8217605a980c40c8",
+      "reactionsKn": [
+        344.609,
+        364.799
+      ]
+    },
+    {
+      "node": "62",
+      "xMm": 5700.0,
+      "springKnM": 50000.0,
+      "element": "/elements/c4c86733e09a5a04a7a8a3b7f1270d57",
+      "reactionsKn": [
+        344.268,
+        377.18
+      ]
+    },
+    {
+      "node": "64",
+      "xMm": 10000.0,
+      "springKnM": 50000.0,
+      "element": "/elements/ec32a242b92953c591f935771952dac9",
+      "reactionsKn": [
+        336.639,
+        353.221
+      ]
+    }
+  ],
+  "loads": [
+    {
+      "case": "G",
+      "kind": "self-weight",
+      "direction": "G-Z",
+      "valueKnM": -5.886,
+      "lengthMm": 11565.0,
+      "offsetMm": 0.0,
+      "page": 12
+    },
+    {
+      "case": "G",
+      "kind": "superimposed",
+      "direction": "L-Z",
+      "valueKnM": -38.0,
+      "lengthMm": 8565.0,
+      "offsetMm": 0.0,
+      "page": 12
+    },
+    {
+      "case": "G",
+      "kind": "superimposed",
+      "direction": "L-Z",
+      "valueKnM": -33.7,
+      "lengthMm": 3000.0,
+      "offsetMm": 8565.0,
+      "page": 12
+    },
+    {
+      "case": "Q",
+      "kind": "variable",
+      "direction": "L-Z",
+      "valueKnM": -22.2,
+      "lengthMm": 8565.0,
+      "offsetMm": 0.0,
+      "page": 15
+    },
+    {
+      "case": "Q",
+      "kind": "variable",
+      "direction": "L-Z",
+      "valueKnM": -16.9,
+      "lengthMm": 3000.0,
+      "offsetMm": 8565.0,
+      "page": 15
+    }
+  ],
+  "combinations": [
+    {
+      "id": "1",
+      "limitState": "ULS",
+      "gFactor": 1.35,
+      "qFactor": 0.9
+    },
+    {
+      "id": "2",
+      "limitState": "ULS",
+      "gFactor": 1.2,
+      "qFactor": 1.5
+    },
+    {
+      "id": "4",
+      "limitState": "SLS",
+      "gFactor": 1.0,
+      "qFactor": 1.0
+    }
+  ],
+  "forces": [
+    {
+      "xMm": 1400.0,
+      "combination": "1",
+      "vzKn": -167.055,
+      "mxKnM": -0.107,
+      "myKnM": -154.256
+    },
+    {
+      "xMm": 1400.0,
+      "combination": "2",
+      "vzKn": -174.583,
+      "mxKnM": -0.099,
+      "myKnM": -158.081
+    },
+    {
+      "xMm": 3641.0,
+      "combination": "1",
+      "vzKn": 0.0,
+      "mxKnM": -0.107,
+      "myKnM": 44.699
+    },
+    {
+      "xMm": 5700.0,
+      "combination": "2",
+      "vzKn": 197.753,
+      "mxKnM": -0.099,
+      "myKnM": -134.883
+    },
+    {
+      "xMm": 8001.0,
+      "combination": "2",
+      "vzKn": 0.0,
+      "mxKnM": -0.099,
+      "myKnM": 92.576
+    },
+    {
+      "xMm": 8565.0,
+      "combination": "2",
+      "vzKn": -102.547,
+      "mxKnM": 1.395,
+      "myKnM": 83.385
+    },
+    {
+      "xMm": 10000.0,
+      "combination": "1",
+      "vzKn": 140.801,
+      "mxKnM": 1.86,
+      "myKnM": -135.663
+    },
+    {
+      "xMm": 10000.0,
+      "combination": "2",
+      "vzKn": -207.09,
+      "mxKnM": 1.395,
+      "myKnM": -138.777
+    },
+    {
+      "xMm": 11565.0,
+      "combination": "1",
+      "vzKn": -33.363,
+      "mxKnM": 1.86,
+      "myKnM": -0.619
+    }
+  ],
+  "displacements": [
+    {
+      "node": "60",
+      "xMm": 0.0,
+      "combination": "4",
+      "dzMm": -8.0
+    },
+    {
+      "node": "61",
+      "xMm": 1400.0,
+      "combination": "4",
+      "dzMm": -5.7
+    },
+    {
+      "node": "62",
+      "xMm": 5700.0,
+      "combination": "4",
+      "dzMm": -5.8
+    },
+    {
+      "node": "63",
+      "xMm": 8565.0,
+      "combination": "4",
+      "dzMm": -7.2
+    },
+    {
+      "node": "64",
+      "xMm": 10000.0,
+      "combination": "4",
+      "dzMm": -5.5
+    },
+    {
+      "node": "65",
+      "xMm": 11565.0,
+      "combination": "4",
+      "dzMm": -6.1
+    }
+  ],
+  "bending": [
+    {
+      "xMm": 0.0,
+      "medKnM": -18.1,
+      "mrdKnM": -104.6,
+      "asRequiredMm2": 61.0,
+      "side": "top",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 1400.0,
+      "medKnM": -158.1,
+      "mrdKnM": -179.0,
+      "asRequiredMm2": 696.0,
+      "side": "top",
+      "reinforcement": "7Ø12"
+    },
+    {
+      "xMm": 2800.0,
+      "medKnM": -6.6,
+      "mrdKnM": -104.6,
+      "asRequiredMm2": 9.0,
+      "side": "top",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 9965.0,
+      "medKnM": -138.8,
+      "mrdKnM": -154.3,
+      "asRequiredMm2": 608.0,
+      "side": "top",
+      "reinforcement": "6Ø12"
+    },
+    {
+      "xMm": 10865.0,
+      "medKnM": -67.4,
+      "mrdKnM": -104.6,
+      "asRequiredMm2": 283.0,
+      "side": "top",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 11400.0,
+      "medKnM": -22.1,
+      "mrdKnM": -104.6,
+      "asRequiredMm2": 79.0,
+      "side": "top",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 0.0,
+      "medKnM": 2.1,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 0.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 2800.0,
+      "medKnM": 40.8,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 163.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 3613.0,
+      "medKnM": 52.3,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 215.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 7100.0,
+      "medKnM": 76.8,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 326.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 8000.0,
+      "medKnM": 92.5,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 397.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 11400.0,
+      "medKnM": 0.7,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 0.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    }
+  ],
+  "coverage": {
+    "context": "coupled-foundation-model",
+    "verification": "transcribed-not-recomputed",
+    "crackControl": "not-transcribed",
+    "shearTorsion": "not-transcribed",
+    "torsionAdditionalLongitudinalMm2": 29.0,
+    "globalPass": null,
+    "torsionZones": [
+      {
+        "fromMm": 0.0,
+        "toMm": 500.0,
+        "requiredMm2": 2.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      },
+      {
+        "fromMm": 500.0,
+        "toMm": 2550.0,
+        "requiredMm2": 2.0,
+        "stirrups": "Ø8-100 (2sn.)"
+      },
+      {
+        "fromMm": 2550.0,
+        "toMm": 4700.0,
+        "requiredMm2": 2.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      },
+      {
+        "fromMm": 4700.0,
+        "toMm": 6850.0,
+        "requiredMm2": 2.0,
+        "stirrups": "Ø8-100 (2sn.)"
+      },
+      {
+        "fromMm": 6850.0,
+        "toMm": 8550.0,
+        "requiredMm2": 2.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      },
+      {
+        "fromMm": 8550.0,
+        "toMm": 10700.0,
+        "requiredMm2": 29.0,
+        "stirrups": "Ø8-100 (2sn.)"
+      },
+      {
+        "fromMm": 10700.0,
+        "toMm": 11565.0,
+        "requiredMm2": 29.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      }
+    ]
+  },
+  "beamNumber": 19,
+  "sourceMemberNumber": 21,
+  "outputPages": {
+    "forces": [
+      23,
+      24
+    ],
+    "reactions": [
+      21
+    ],
+    "displacements": [
+      32
+    ],
+    "bending": [
+      83
+    ],
+    "torsion": [
+      85
+    ]
+  }
+}

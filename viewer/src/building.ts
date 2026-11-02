@@ -104,6 +104,7 @@ let project: Project | undefined,
   loadSerial = 0;
 let revealCost: ReturnType<typeof costLinkTarget>;
 let focusCad = false;
+let structuralReportPath: string | undefined;
 let studioIntent: StudioDestination | undefined;
 const studioReference: Record<Studio, boolean> = {
   calc: false,
@@ -502,7 +503,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
       )}</div><p class="small muted">Eigengewichtformules gebruiken een aangenomen 25 kN/m³. Het bronraamwerk is een 2D-idealisatie met afwijkende lengten en richtingen: de objectkoppeling vraagt controle en bewijst geen geldige gebouwtoets.</p>`;
   }
   if (tab === "checks" && nodes("openaec::structuralReport").length) {
-    html = renderStructuralReport(project, selected);
+    html = renderStructuralReport(project, selected, structuralReportPath);
     if (tab === "checks" && related("calculates").length)
       html += `<h3>${tr("Illustratief eigengewicht")}</h3><div class="cards">${cards(related("calculates"), n => {const f=n.attributes["openaec::formula"];return `<strong>${num(f.value)} ${esc(f.unit)}</strong><span>${esc(f.expression)}</span><span>${esc(f.assumption)}</span>`;})}</div>`;
   }
@@ -717,9 +718,15 @@ function renderDomain(skipCad = false, refreshStudio = true) {
 }
 document.addEventListener("click", (event) => {
   const b = (event.target as Element).closest<HTMLElement>(
-    "[data-studio-relation],[data-select],[data-domain],[data-tab],[data-tree-page],[data-cost-page],[data-drawing-sheet]",
+    "[data-structural-report],[data-studio-relation],[data-select],[data-domain],[data-tab],[data-tree-page],[data-cost-page],[data-drawing-sheet]",
   );
   if (!b) return;
+  if(b.dataset.structuralReport){
+    const node=project?.nodes[b.dataset.structuralReport];const report=node?.attributes["openaec::structuralReport"];
+    if(report){structuralReportPath=node!.path;if(selected!==report.element&&!report.supports.some((s:any)=>s.element===selected))select(report.element);else renderDomain();}
+    return;
+  }
+  if(b.dataset.structuralContext)structuralReportPath=b.dataset.structuralContext;
   if (b.dataset.drawingSheet) {
     openDrawing(b.dataset.drawingSheet);
     return;
@@ -748,6 +755,7 @@ document.addEventListener("keydown", (event) => {
   );
   if (b && (event.key === "Enter" || event.key === " ")) {
     event.preventDefault();
+    if(b.dataset.structuralContext)structuralReportPath=b.dataset.structuralContext;
     select(b.dataset.select!);
   }
 });
@@ -839,6 +847,7 @@ async function load(
     cadPanel.reset();
     studioPanels.reset();
     project = next;
+    structuralReportPath=undefined;
     selected =
       physicalObjects(next).find(
         (n) =>

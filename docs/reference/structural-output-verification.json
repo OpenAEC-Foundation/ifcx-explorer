@@ -1,7 +1,50 @@
 {
-  "sourceValues": true,
-  "pileSelection": true,
-  "drawing": "CP-21",
+  "beams": [
+    {
+      "number": 1,
+      "sourceMember": 1,
+      "supports": 3,
+      "bendingRows": 5,
+      "selectedPile": "/elements/94c7bafa344655c2af388723537f0d93",
+      "sourcePages": [
+        33
+      ],
+      "nativeSelectionAcknowledged": true
+    },
+    {
+      "number": 14,
+      "sourceMember": 16,
+      "supports": 3,
+      "bendingRows": 9,
+      "selectedPile": "/elements/0bc66287b20b5343bd790112366eb3d6",
+      "sourcePages": [
+        68
+      ],
+      "nativeSelectionAcknowledged": true
+    },
+    {
+      "number": 16,
+      "sourceMember": 18,
+      "supports": 5,
+      "bendingRows": 19,
+      "selectedPile": "/elements/5a70da8a93d755aa913d16101fe712dc",
+      "sourcePages": [
+        74
+      ],
+      "nativeSelectionAcknowledged": true
+    },
+    {
+      "number": 19,
+      "sourceMember": 21,
+      "supports": 3,
+      "bendingRows": 12,
+      "selectedPile": "/elements/c7227e8746095c0f8217605a980c40c8",
+      "sourcePages": [
+        83
+      ],
+      "nativeSelectionAcknowledged": true
+    }
+  ],
   "nativeCadOpened": true,
   "pilePreservedInDrawing": true,
   "singleCalculationsTab": true,
@@ -14,30 +57,53 @@
     "dark"
   ],
   "errors": [],
+  "nativeAcks": [
+    {
+      "status": "opened",
+      "documentId": 2
+    },
+    {
+      "status": "selected",
+      "documentId": 2
+    },
+    {
+      "status": "opened",
+      "documentId": 2
+    },
+    {
+      "status": "selected",
+      "documentId": 2
+    },
+    {
+      "status": "opened",
+      "documentId": 2
+    },
+    {
+      "status": "selected",
+      "documentId": 2
+    },
+    {
+      "status": "opened",
+      "documentId": 2
+    },
+    {
+      "status": "selected",
+      "documentId": 2
+    }
+  ],
   "date": "2026-11-02",
-  "environment": "Local Vite development build, Edge headless; real packaged source and native OCS importer",
-  "packageSha256": "18ce538d6dec96a14a09554c1aa6c0cbf0dbf992b0e3955918e9bc28f273effa",
-  "originalDocumentsPublished": false,
-  "retiredEntranceRemovedFromCurrentPackage": true,
+  "environment": "Local Vite development build; Edge headless; real prepared package and native OCS import/selection acknowledgements",
+  "packageSha256": "4f57d230302ac0dbbcb3b6e9aaf28f941b61c93c35dad0aeeecff4108eece53a",
+  "packageBytes": 16905944,
   "physicalElements": 2848,
   "sourceDrawings": 6,
-  "reviewFixes": [
-    "Dynamic load and spring values; reject unsupported source inputs",
-    "Pile semantic/XY correspondence, member association and actual drawing mapping validated",
-    "CP-21 action preserves the selected pile"
-  ],
+  "originalDocumentsPublished": false,
   "tests": {
-    "viewer": {
-      "passed": 134,
-      "method": "Full suite 133 passed; retired-case inventory snapshot updated, failing six-sheet WASM test rerun and passed. No production edits after full suite."
-    },
-    "rust": {
-      "passed": 42,
-      "method": "Workspace run passed core, generator units, BP-21 and building tests; compact archive comparison updated for intentionally replaced structural domain, then all remaining integration binaries and doc-tests passed."
-    },
-    "pythonCuration": 6,
+    "viewerPassed": 136,
+    "rustWorkspacePassed": 43,
+    "pythonCurationPassed": 6,
     "typecheck": true,
-    "productionBuild": true,
-    "review": "Independent reviewer; three important findings reproduced and fixed with regression tests; no deferred findings."
-  }
+    "productionBuild": true
+  },
+  "review": "Independent review: no important or critical findings. Keyboard report-context consistency improved and verified in real browser."
 }

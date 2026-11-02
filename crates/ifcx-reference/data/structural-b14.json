@@ -1,0 +1,389 @@
+{
+  "version": 1,
+  "status": "source-output",
+  "program": "XFEM4U 2024.3.02",
+  "date": "2023-11-29",
+  "source": "/sources/structure",
+  "sourceSection": "5.2 / 2.16",
+  "pages": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    12,
+    15,
+    16,
+    17,
+    20,
+    21,
+    23,
+    24,
+    25,
+    29,
+    30,
+    31,
+    32,
+    68,
+    70
+  ],
+  "element": "/elements/f4230a9704b650c4bffb5c6500e0e45c",
+  "member": "/analysis/foundation-b14",
+  "drawing": "/cad/d8",
+  "lengthMm": 19580.0,
+  "modelExtentMm": 19610.0,
+  "widthMm": 400.0,
+  "heightMm": 600.0,
+  "material": "C20/25",
+  "reinforcement": "B500B",
+  "effectiveEMpa": 6748.0,
+  "mapping": {
+    "kind": "local-xy-support-correspondence",
+    "originM": [
+      0.67,
+      -41.23
+    ],
+    "axis": [
+      1.0,
+      0.0
+    ],
+    "zRegistration": "not-established",
+    "supportToleranceMm": 0.001,
+    "sourceOriginMm": [
+      0.0,
+      0.0
+    ]
+  },
+  "supports": [
+    {
+      "node": "17",
+      "xMm": 4200.0,
+      "springKnM": 50000.0,
+      "element": "/elements/0bc66287b20b5343bd790112366eb3d6",
+      "reactionsKn": [
+        270.478,
+        274.219
+      ]
+    },
+    {
+      "node": "45",
+      "xMm": 9800.0,
+      "springKnM": 50000.0,
+      "element": "/elements/58a87cb159c25e14947a472c54bddb64",
+      "reactionsKn": [
+        293.661,
+        302.052
+      ]
+    },
+    {
+      "node": "57",
+      "xMm": 15800.0,
+      "springKnM": 50000.0,
+      "element": "/elements/de72de98a5035029a1152718cd4e180a",
+      "reactionsKn": [
+        278.191,
+        282.32
+      ]
+    }
+  ],
+  "loads": [
+    {
+      "case": "G",
+      "kind": "self-weight",
+      "direction": "G-Z",
+      "valueKnM": -5.886,
+      "lengthMm": 19580.0,
+      "offsetMm": 0.0,
+      "page": 12
+    },
+    {
+      "case": "G",
+      "kind": "superimposed",
+      "direction": "L-Z",
+      "valueKnM": -26.1,
+      "lengthMm": 19580.0,
+      "offsetMm": 0.0,
+      "page": 12
+    },
+    {
+      "case": "Q",
+      "kind": "variable",
+      "direction": "L-Z",
+      "valueKnM": -7.2,
+      "lengthMm": 19580.0,
+      "offsetMm": 0.0,
+      "page": 15
+    }
+  ],
+  "combinations": [
+    {
+      "id": "1",
+      "limitState": "ULS",
+      "gFactor": 1.35,
+      "qFactor": 0.9
+    },
+    {
+      "id": "2",
+      "limitState": "ULS",
+      "gFactor": 1.2,
+      "qFactor": 1.5
+    },
+    {
+      "id": "4",
+      "limitState": "SLS",
+      "gFactor": 1.0,
+      "qFactor": 1.0
+    }
+  ],
+  "forces": [
+    {
+      "xMm": 0.0,
+      "combination": "2",
+      "vzKn": 74.351,
+      "mxKnM": -7.114,
+      "myKnM": -3.54
+    },
+    {
+      "xMm": 4200.0,
+      "combination": "2",
+      "vzKn": 142.0,
+      "mxKnM": 7.114,
+      "myKnM": -125.059
+    },
+    {
+      "xMm": 6995.0,
+      "combination": "2",
+      "vzKn": 4.534,
+      "mxKnM": 7.114,
+      "myKnM": 79.721
+    },
+    {
+      "xMm": 6995.0,
+      "combination": "2",
+      "vzKn": -14.45,
+      "mxKnM": 0.164,
+      "myKnM": 84.338
+    },
+    {
+      "xMm": 9800.0,
+      "combination": "2",
+      "vzKn": -152.408,
+      "mxKnM": 0.164,
+      "myKnM": -149.678
+    },
+    {
+      "xMm": 9800.0,
+      "combination": "2",
+      "vzKn": 149.644,
+      "mxKnM": 0.164,
+      "myKnM": -149.678
+    },
+    {
+      "xMm": 12843.0,
+      "combination": "2",
+      "vzKn": 0.0,
+      "mxKnM": 0.164,
+      "myKnM": 77.973
+    },
+    {
+      "xMm": 18477.0,
+      "combination": "2",
+      "vzKn": 0.0,
+      "mxKnM": 2.091,
+      "myKnM": 30.002
+    }
+  ],
+  "displacements": [
+    {
+      "node": "1",
+      "xMm": 0.0,
+      "combination": "4",
+      "dzMm": -4.2
+    },
+    {
+      "node": "17",
+      "xMm": 4200.0,
+      "combination": "4",
+      "dzMm": -4.3
+    },
+    {
+      "node": "21",
+      "xMm": 6995.0,
+      "combination": "4",
+      "dzMm": -7.1
+    },
+    {
+      "node": "45",
+      "xMm": 9800.0,
+      "combination": "4",
+      "dzMm": -4.7
+    },
+    {
+      "node": "48",
+      "xMm": 13255.0,
+      "combination": "4",
+      "dzMm": -7.4
+    },
+    {
+      "node": "57",
+      "xMm": 15800.0,
+      "combination": "4",
+      "dzMm": -4.5
+    },
+    {
+      "node": "60",
+      "xMm": 19580.0,
+      "combination": "4",
+      "dzMm": -8.0
+    }
+  ],
+  "bending": [
+    {
+      "xMm": 4200.0,
+      "medKnM": -125.1,
+      "mrdKnM": -154.3,
+      "asRequiredMm2": 545.0,
+      "side": "top",
+      "reinforcement": "6Ø12"
+    },
+    {
+      "xMm": 9800.0,
+      "medKnM": -149.7,
+      "mrdKnM": -179.0,
+      "asRequiredMm2": 658.0,
+      "side": "top",
+      "reinforcement": "7Ø12"
+    },
+    {
+      "xMm": 9800.0,
+      "medKnM": -149.7,
+      "mrdKnM": -179.0,
+      "asRequiredMm2": 658.0,
+      "side": "top",
+      "reinforcement": "7Ø12"
+    },
+    {
+      "xMm": 15800.0,
+      "medKnM": -146.3,
+      "mrdKnM": -179.0,
+      "asRequiredMm2": 642.0,
+      "side": "top",
+      "reinforcement": "7Ø12"
+    },
+    {
+      "xMm": 15800.0,
+      "medKnM": -146.3,
+      "mrdKnM": -179.0,
+      "asRequiredMm2": 642.0,
+      "side": "top",
+      "reinforcement": "7Ø12"
+    },
+    {
+      "xMm": 1537.0,
+      "medKnM": 54.8,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 226.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 6995.0,
+      "medKnM": 79.7,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 339.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 13255.0,
+      "medKnM": 77.6,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 330.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 13255.0,
+      "medKnM": 77.6,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 330.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    }
+  ],
+  "coverage": {
+    "context": "coupled-foundation-model",
+    "verification": "transcribed-not-recomputed",
+    "crackControl": "not-transcribed",
+    "shearTorsion": "not-transcribed",
+    "torsionAdditionalLongitudinalMm2": 110.0,
+    "globalPass": null,
+    "torsionZones": [
+      {
+        "fromMm": 0.0,
+        "toMm": 3000.0,
+        "requiredMm2": 106.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      },
+      {
+        "fromMm": 3000.0,
+        "toMm": 5550.0,
+        "requiredMm2": 110.0,
+        "stirrups": "Ø8-150 (2sn.)"
+      },
+      {
+        "fromMm": 5550.0,
+        "toMm": 8700.0,
+        "requiredMm2": 110.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      },
+      {
+        "fromMm": 8700.0,
+        "toMm": 10850.0,
+        "requiredMm2": 5.0,
+        "stirrups": "Ø8-150 (2sn.)"
+      },
+      {
+        "fromMm": 10850.0,
+        "toMm": 14650.0,
+        "requiredMm2": 32.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      },
+      {
+        "fromMm": 14650.0,
+        "toMm": 16600.0,
+        "requiredMm2": 32.0,
+        "stirrups": "Ø8-150 (2sn.)"
+      },
+      {
+        "fromMm": 16600.0,
+        "toMm": 19580.0,
+        "requiredMm2": 32.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      }
+    ]
+  },
+  "beamNumber": 14,
+  "sourceMemberNumber": 16,
+  "outputPages": {
+    "forces": [
+      23
+    ],
+    "reactions": [
+      20,
+      21
+    ],
+    "displacements": [
+      29,
+      30,
+      31,
+      32
+    ],
+    "bending": [
+      68
+    ],
+    "torsion": [
+      70
+    ]
+  }
+}

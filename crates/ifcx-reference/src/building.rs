@@ -125,7 +125,7 @@ fn schemas() -> Value {
         ("measurement", o()),
         ("cadPreview", o()),
         ("analysisContext", o()),
-        ("structuralReport", object(&[("element",r()),("member",r()),("drawing",r()),("source",r()),("supports",array(o())),("version",desc("Integer")),("status",s()),("program",s()),("date",s()),("sourceSection",s()),("pages",array(desc("Integer"))),("lengthMm",n()),("modelExtentMm",n()),("widthMm",n()),("heightMm",n()),("material",s()),("reinforcement",s()),("effectiveEMpa",n()),("mapping",o()),("loads",array(o())),("combinations",array(o())),("forces",array(o())),("displacements",array(o())),("bending",array(o())),("coverage",o())])),
+        ("structuralReport", object(&[("beamNumber",optional(desc("Integer"))),("sourceMemberNumber",optional(desc("Integer"))),("outputPages",optional(o())),("element",r()),("member",r()),("drawing",r()),("source",r()),("supports",array(o())),("version",desc("Integer")),("status",s()),("program",s()),("date",s()),("sourceSection",s()),("pages",array(desc("Integer"))),("lengthMm",n()),("modelExtentMm",n()),("widthMm",n()),("heightMm",n()),("material",s()),("reinforcement",s()),("effectiveEMpa",n()),("mapping",o()),("loads",array(o())),("combinations",array(o())),("forces",array(o())),("displacements",array(o())),("bending",array(o())),("coverage",o())])),
         ("assessment", o()),
     ] {
         d["schemas"][format!("openaec::{name}")] = json!({"value":value});
@@ -331,7 +331,7 @@ pub fn building_files() -> Result<Files> {
         node(
             "/sources/structure",
             "Constructief bronrapport",
-            json!({"openaec::source":{"document":"CB-21 section 5.2; Appendix A foundation beam 1; CP-21 foundation plan","pages":[6,7,8,9,10,12,15,16,17,20,21,29,33,34,35],"embedded":false}}),
+            json!({"openaec::source":{"document":"CB-21 section 5.2; Appendix A foundation beams 1,14,16,19; CP-21 foundation plan","pages":[6,7,8,9,10,12,15,16,17,20,21,23,24,25,29,30,31,32,33,34,35,68,70,74,76,83,85],"embedded":false}}),
             vec![],
         ),
     ];

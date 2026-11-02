@@ -1,0 +1,535 @@
+{
+  "version": 1,
+  "status": "source-output",
+  "program": "XFEM4U 2024.3.02",
+  "date": "2023-11-29",
+  "source": "/sources/structure",
+  "sourceSection": "5.2 / 2.18",
+  "pages": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    12,
+    15,
+    16,
+    17,
+    20,
+    21,
+    23,
+    24,
+    25,
+    31,
+    32,
+    74,
+    76
+  ],
+  "element": "/elements/538b13a363f251629d60f5f2ecded108",
+  "member": "/analysis/foundation-b16",
+  "drawing": "/cad/d8",
+  "lengthMm": 11565.0,
+  "modelExtentMm": 11290.0,
+  "widthMm": 400.0,
+  "heightMm": 600.0,
+  "material": "C20/25",
+  "reinforcement": "B500B",
+  "effectiveEMpa": 6748.0,
+  "mapping": {
+    "kind": "local-xy-support-correspondence",
+    "originM": [
+      13.95,
+      -41.23
+    ],
+    "axis": [
+      0.0,
+      1.0
+    ],
+    "zRegistration": "not-established",
+    "supportToleranceMm": 0.001,
+    "sourceOriginMm": [
+      13255.0,
+      0.0
+    ]
+  },
+  "supports": [
+    {
+      "node": "49",
+      "xMm": 1200.0,
+      "springKnM": 50000.0,
+      "element": "/elements/5a70da8a93d755aa913d16101fe712dc",
+      "reactionsKn": [
+        340.256,
+        373.11
+      ]
+    },
+    {
+      "node": "50",
+      "xMm": 3450.0,
+      "springKnM": 50000.0,
+      "element": "/elements/626bf38b46805ad88bc179875ae2ab1e",
+      "reactionsKn": [
+        293.686,
+        338.521
+      ]
+    },
+    {
+      "node": "51",
+      "xMm": 5700.0,
+      "springKnM": 50000.0,
+      "element": "/elements/63e472f4d3e4511aa943995a230fcb34",
+      "reactionsKn": [
+        313.391,
+        358.842
+      ]
+    },
+    {
+      "node": "53",
+      "xMm": 7950.0,
+      "springKnM": 50000.0,
+      "element": "/elements/882c19d6912f5df4a0770a6e2344ba19",
+      "reactionsKn": [
+        312.972,
+        356.907
+      ]
+    },
+    {
+      "node": "55",
+      "xMm": 10200.0,
+      "springKnM": 50000.0,
+      "element": "/elements/61a72c5542da53f8bda648c171af9ad7",
+      "reactionsKn": [
+        327.381,
+        359.993
+      ]
+    }
+  ],
+  "loads": [
+    {
+      "case": "G",
+      "kind": "self-weight",
+      "direction": "G-Z",
+      "valueKnM": -5.886,
+      "lengthMm": 11565.0,
+      "offsetMm": 0.0,
+      "page": 12
+    },
+    {
+      "case": "G",
+      "kind": "superimposed",
+      "direction": "L-Z",
+      "valueKnM": -62.2,
+      "lengthMm": 11565.0,
+      "offsetMm": 0.0,
+      "page": 12
+    },
+    {
+      "case": "Q",
+      "kind": "variable",
+      "direction": "L-Z",
+      "valueKnM": -49.4,
+      "lengthMm": 11565.0,
+      "offsetMm": 0.0,
+      "page": 15
+    }
+  ],
+  "combinations": [
+    {
+      "id": "1",
+      "limitState": "ULS",
+      "gFactor": 1.35,
+      "qFactor": 0.9
+    },
+    {
+      "id": "2",
+      "limitState": "ULS",
+      "gFactor": 1.2,
+      "qFactor": 1.5
+    },
+    {
+      "id": "4",
+      "limitState": "SLS",
+      "gFactor": 1.0,
+      "qFactor": 1.0
+    }
+  ],
+  "forces": [
+    {
+      "xMm": 1200.0,
+      "combination": "2",
+      "vzKn": -181.775,
+      "mxKnM": 4.048,
+      "myKnM": -107.878
+    },
+    {
+      "xMm": 1200.0,
+      "combination": "2",
+      "vzKn": 191.332,
+      "mxKnM": 4.048,
+      "myKnM": -107.878
+    },
+    {
+      "xMm": 6600.0,
+      "combination": "2",
+      "vzKn": 22.982,
+      "mxKnM": -15.843,
+      "myKnM": 43.696
+    },
+    {
+      "xMm": 6748.0,
+      "combination": "2",
+      "vzKn": 0.0,
+      "mxKnM": -15.843,
+      "myKnM": 45.391
+    },
+    {
+      "xMm": 7950.0,
+      "combination": "2",
+      "vzKn": -187.349,
+      "mxKnM": -15.843,
+      "myKnM": -67.25
+    },
+    {
+      "xMm": 7950.0,
+      "combination": "2",
+      "vzKn": 169.555,
+      "mxKnM": -15.843,
+      "myKnM": -67.25
+    },
+    {
+      "xMm": 8565.0,
+      "combination": "2",
+      "vzKn": 73.74,
+      "mxKnM": -15.843,
+      "myKnM": 7.561
+    },
+    {
+      "xMm": 8565.0,
+      "combination": "2",
+      "vzKn": 73.788,
+      "mxKnM": 10.58,
+      "myKnM": 3.054
+    },
+    {
+      "xMm": 9039.0,
+      "combination": "2",
+      "vzKn": 0.0,
+      "mxKnM": 10.58,
+      "myKnM": 20.527
+    },
+    {
+      "xMm": 10200.0,
+      "combination": "2",
+      "vzKn": -180.947,
+      "mxKnM": 10.58,
+      "myKnM": -84.547
+    }
+  ],
+  "displacements": [
+    {
+      "node": "48",
+      "xMm": 0.0,
+      "combination": "4",
+      "dzMm": -7.4
+    },
+    {
+      "node": "49",
+      "xMm": 1200.0,
+      "combination": "4",
+      "dzMm": -5.7
+    },
+    {
+      "node": "50",
+      "xMm": 3450.0,
+      "combination": "4",
+      "dzMm": -5.1
+    },
+    {
+      "node": "51",
+      "xMm": 5700.0,
+      "combination": "4",
+      "dzMm": -5.4
+    },
+    {
+      "node": "52",
+      "xMm": 6600.0,
+      "combination": "4",
+      "dzMm": -5.6
+    },
+    {
+      "node": "53",
+      "xMm": 7950.0,
+      "combination": "4",
+      "dzMm": -5.4
+    },
+    {
+      "node": "54",
+      "xMm": 8565.0,
+      "combination": "4",
+      "dzMm": -5.4
+    },
+    {
+      "node": "55",
+      "xMm": 10200.0,
+      "combination": "4",
+      "dzMm": -5.5
+    },
+    {
+      "node": "56",
+      "xMm": 11565.0,
+      "combination": "4",
+      "dzMm": -6.4
+    }
+  ],
+  "bending": [
+    {
+      "xMm": 1200.0,
+      "medKnM": -107.9,
+      "mrdKnM": -129.5,
+      "asRequiredMm2": 467.0,
+      "side": "top",
+      "reinforcement": "5Ø12"
+    },
+    {
+      "xMm": 2400.0,
+      "medKnM": -6.8,
+      "mrdKnM": -104.6,
+      "asRequiredMm2": 10.0,
+      "side": "top",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 2428.0,
+      "medKnM": -6.1,
+      "mrdKnM": -104.6,
+      "asRequiredMm2": 7.0,
+      "side": "top",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 7800.0,
+      "medKnM": -67.3,
+      "mrdKnM": -104.6,
+      "asRequiredMm2": 283.0,
+      "side": "top",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 8098.0,
+      "medKnM": -67.3,
+      "mrdKnM": -104.6,
+      "asRequiredMm2": 283.0,
+      "side": "top",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 9765.0,
+      "medKnM": -62.3,
+      "mrdKnM": -104.6,
+      "asRequiredMm2": 260.0,
+      "side": "top",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 10348.0,
+      "medKnM": -84.5,
+      "mrdKnM": -104.6,
+      "asRequiredMm2": 361.0,
+      "side": "top",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 2400.0,
+      "medKnM": 9.5,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 22.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 2428.0,
+      "medKnM": 9.5,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 22.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 4601.0,
+      "medKnM": 31.3,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 120.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 4650.0,
+      "medKnM": 31.1,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 119.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 6600.0,
+      "medKnM": 43.0,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 173.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 6748.0,
+      "medKnM": 45.3,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 183.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 6900.0,
+      "medKnM": 43.8,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 176.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 7800.0,
+      "medKnM": 3.2,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 0.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 8713.0,
+      "medKnM": 20.3,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 71.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 9150.0,
+      "medKnM": 19.5,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 67.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 9765.0,
+      "medKnM": 6.1,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 7.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 11400.0,
+      "medKnM": 17.9,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 60.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    }
+  ],
+  "coverage": {
+    "context": "coupled-foundation-model",
+    "verification": "transcribed-not-recomputed",
+    "crackControl": "not-transcribed",
+    "shearTorsion": "not-transcribed",
+    "torsionAdditionalLongitudinalMm2": 246.0,
+    "globalPass": null,
+    "torsionZones": [
+      {
+        "fromMm": 0.0,
+        "toMm": 500.0,
+        "requiredMm2": 0.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      },
+      {
+        "fromMm": 500.0,
+        "toMm": 1950.0,
+        "requiredMm2": 63.0,
+        "stirrups": "Ø8-100 (2sn.)"
+      },
+      {
+        "fromMm": 1950.0,
+        "toMm": 2900.0,
+        "requiredMm2": 63.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      },
+      {
+        "fromMm": 2900.0,
+        "toMm": 4150.0,
+        "requiredMm2": 63.0,
+        "stirrups": "Ø8-100 (2sn.)"
+      },
+      {
+        "fromMm": 4150.0,
+        "toMm": 5100.0,
+        "requiredMm2": 63.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      },
+      {
+        "fromMm": 5100.0,
+        "toMm": 6450.0,
+        "requiredMm2": 63.0,
+        "stirrups": "Ø8-100 (2sn.)"
+      },
+      {
+        "fromMm": 6450.0,
+        "toMm": 6900.0,
+        "requiredMm2": 0.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      },
+      {
+        "fromMm": 6900.0,
+        "toMm": 8650.0,
+        "requiredMm2": 246.0,
+        "stirrups": "Ø8-100 (2sn.)"
+      },
+      {
+        "fromMm": 8650.0,
+        "toMm": 9350.0,
+        "requiredMm2": 0.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      },
+      {
+        "fromMm": 9350.0,
+        "toMm": 11000.0,
+        "requiredMm2": 164.0,
+        "stirrups": "Ø8-100 (2sn.)"
+      },
+      {
+        "fromMm": 11000.0,
+        "toMm": 11565.0,
+        "requiredMm2": 0.0,
+        "stirrups": "Ø8-250 (2sn.)"
+      }
+    ]
+  },
+  "beamNumber": 16,
+  "sourceMemberNumber": 18,
+  "outputPages": {
+    "forces": [
+      23
+    ],
+    "reactions": [
+      20,
+      21
+    ],
+    "displacements": [
+      31,
+      32
+    ],
+    "bending": [
+      74
+    ],
+    "torsion": [
+      76
+    ]
+  }
+}
