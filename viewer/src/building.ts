@@ -1,5 +1,5 @@
 import { roomContext, roomDisplayPaths } from "./room-links";
-import { renderRoomConnections } from "./room-view";
+import { renderRoomConnections, renderRoomLink } from "./room-view";
 import "./room-links.css";
 import {
   environmentalReports,
@@ -197,7 +197,26 @@ function applyFilters(frame = false) {
   if (frame) scene.frame();
   renderTree();
 }
+function clearSelection() {
+  if (!project) return;
+  selected = "";
+  detail = "";
+  environmentalReportPath = undefined;
+  structuralReportPath = undefined;
+  selectedCosts = false;
+  revealCost = undefined;
+  studioIntent = undefined;
+  scene.isolated = false;
+  el("isolate").setAttribute("aria-pressed", "false");
+  applyFilters();
+  scene.select("");
+  render();
+}
 function select(path: string, skipCad = false) {
+  if (path === "") {
+    clearSelection();
+    return;
+  }
   if (!project || !project.nodes[path]) return;
   environmentalReportPath = undefined;
   selected = selectionFor(project, path, selected);
@@ -320,80 +339,91 @@ function openDrawing(target: string) {
 }
 function render(skipCad = false, refreshStudio = true) {
   if (!project) return;
+  el<HTMLButtonElement>("focus").disabled = !selected;
   el<HTMLButtonElement>("isolate").disabled =
-    !!project.nodes[selected]?.attributes["openaec::space"] &&
-    !roomContext(project, selected);
+    !selected ||
+    (!!project.nodes[selected]?.attributes["openaec::space"] &&
+      !roomContext(project, selected));
   renderTree();
   const n = project.nodes[selected],
     d = project.nodes[detail] ?? n;
-  if (!n) return;
-  const a = n.attributes,
-    m = a["openaec::member"],
-    e = a["openaec::element"];
-  const rows: [string, unknown][] = [
-    [tr("IFC-klasse"), a["bsi::ifc::class"]?.code],
-  ];
-  if (m)
-    rows.push(
-      [tr("Profiel"), m.profile],
-      [tr("Lengte"), ui`${num(m.lengthMm)} mm`],
-      [tr("Profielmassa"), ui`${num(m.massKgPerM)} kg/m`],
+  if (!n) {
+    el("inspector").innerHTML =
+      `<p class="muted empty-selection">${getLanguage() === "nl" ? "Geen selectie. Kies een bouwdeel of ruimte." : "No selection. Choose a component or room."}</p>`;
+  } else {
+    const a = n.attributes,
+      m = a["openaec::member"],
+      e = a["openaec::element"];
+    const rows: [string, unknown][] = [
+      [tr("IFC-klasse"), a["bsi::ifc::class"]?.code],
+    ];
+    if (m)
+      rows.push(
+        [tr("Profiel"), m.profile],
+        [tr("Lengte"), ui`${num(m.lengthMm)} mm`],
+        [tr("Profielmassa"), ui`${num(m.massKgPerM)} kg/m`],
+      );
+    if (e)
+      rows.push(
+        [tr("Bronklasse"), e.sourceClass],
+        [tr("Categorie"), e.category],
+        [tr("Verdieping"), label(project.nodes[e.storey])],
+        [tr("Bouwfase"), e.phase],
+        [tr("Rol"), e.role],
+        [
+          "Type",
+          e.type ? label(project.nodes[e.type]) : tr("Niet beschikbaar"),
+        ],
+        [
+          tr("Materialen"),
+          (e.materials ?? [])
+            .map((r: string) => label(project!.nodes[r]))
+            .join(", ") || tr("Niet beschikbaar"),
+        ],
+      );
+    if (a["openaec::space"])
+      rows.push(
+        [tr("Ruimte"), a["openaec::space"].number],
+        [tr("Verdieping"), label(project.nodes[a["openaec::space"].storey])],
+        [
+          getLanguage() === "nl" ? "Bronoppervlakte" : "Source area",
+          `${num(a["openaec::space"].areaM2)} m²`,
+        ],
+      );
+    const qty = related("quantifies")[0]?.attributes["openaec::quantity"];
+    if (qty) rows.push([tr("Hoeveelheid"), ui`${num(qty.value)} ${qty.unit}`]);
+    el("inspector").innerHTML =
+      ui`<h2>${esc(label(n))}</h2><code class="path">${esc(n.path)}</code><span class="status derived">${esc(a["openaec::provenance"]?.status ?? tr("Projectgegeven"))}</span><dl>${rows.map(([key, value]) => ui`<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join("")}</dl><h3>Verbonden gegevens</h3><div class="connections">${[
+        ["depicts", tr("Tekening"), "drawing"],
+        ["room", tr("Ruimte"), "spaces"],
+        ["analyses", tr("Rekenstaven"), "checks"],
+        ["sourceCheck", tr("Broncontrole"), "checks"],
+        ["reports", tr("Rekenrapport"), "checks"],
+        ["calculates", tr("Formules"), "checks"],
+        ["quantifies", tr("Hoeveelheid"), "cost"],
+        ["costs", tr("Kostenpost"), "cost"],
+        ["schedules", tr("Activiteiten"), "planning"],
+      ]
+        .map(([r, name, t]) => {
+          if (r === "room") return renderRoomLink(project!, selected);
+          let count = related(r).length;
+          if (r === "sourceCheck") count += related("checks").length;
+          if (r === "depicts") {
+            const targets = drawingTargets(project!, selected);
+            if (targets.length > 1)
+              return ui`<details class="connection-choices"><summary><span>${tr(name)}</span><b>${targets.length}</b><span>⌄</span></summary><div>${drawingChoices()}</div></details>`;
+            return ui`<button data-drawing-sheet="${esc(targets[0]?.sheet ?? "")}" ${targets.length ? "" : "disabled"}><span>${tr(name)}</span><b>${targets.length}</b><span>↗</span></button>`;
+          }
+          return ui`<button data-domain="${t}" ${["quantifies", "costs", "schedules"].includes(r) ? ui`data-studio-relation="${r}" ${count ? "" : "disabled"}` : ""}><span>${tr(name)}</span><b>${count}</b><span>↗</span></button>`;
+        })
+        .join(
+          "",
+        )}${studioSelection(project!, selected, "pile") ? uiText('<button data-studio-relation="pile"><span>Paal in Pile Plan</span><b>1</b><span>↗</span></button>') : ""}</div><h3>Herkomst</h3><p class="small muted">${esc(a["openaec::provenance"]?.note)}</p>${a["openaec::provenance"]?.source ? ui`<button data-select="${esc(a["openaec::provenance"].source)}" data-domain="data">Bronregistratie ↗</button>` : ""}${d.path !== n.path ? ui`<div class="detail"><h3>${esc(label(d))}</h3><code class="path">${esc(d.path)}</code><pre>${esc(jsonSummary(d))}</pre></div>` : ""}`;
+    el("inspector").insertAdjacentHTML(
+      "beforeend",
+      renderRoomConnections(project, selected),
     );
-  if (e)
-    rows.push(
-      [tr("Bronklasse"), e.sourceClass],
-      [tr("Categorie"), e.category],
-      [tr("Verdieping"), label(project.nodes[e.storey])],
-      [tr("Bouwfase"), e.phase],
-      [tr("Rol"), e.role],
-      ["Type", e.type ? label(project.nodes[e.type]) : tr("Niet beschikbaar")],
-      [
-        tr("Materialen"),
-        (e.materials ?? [])
-          .map((r: string) => label(project!.nodes[r]))
-          .join(", ") || tr("Niet beschikbaar"),
-      ],
-    );
-  if (a["openaec::space"])
-    rows.push(
-      [tr("Ruimte"), a["openaec::space"].number],
-      [tr("Verdieping"), label(project.nodes[a["openaec::space"].storey])],
-      [
-        getLanguage() === "nl" ? "Bronoppervlakte" : "Source area",
-        `${num(a["openaec::space"].areaM2)} m²`,
-      ],
-    );
-  const qty = related("quantifies")[0]?.attributes["openaec::quantity"];
-  if (qty) rows.push([tr("Hoeveelheid"), ui`${num(qty.value)} ${qty.unit}`]);
-  el("inspector").innerHTML =
-    ui`<h2>${esc(label(n))}</h2><code class="path">${esc(n.path)}</code><span class="status derived">${esc(a["openaec::provenance"]?.status ?? tr("Projectgegeven"))}</span><dl>${rows.map(([key, value]) => ui`<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join("")}</dl><h3>Verbonden gegevens</h3><div class="connections">${[
-      ["depicts", tr("Tekening"), "drawing"],
-      ["analyses", tr("Rekenstaven"), "checks"],
-      ["sourceCheck", tr("Broncontrole"), "checks"],
-      ["reports", tr("Rekenrapport"), "checks"],
-      ["calculates", tr("Formules"), "checks"],
-      ["quantifies", tr("Hoeveelheid"), "cost"],
-      ["costs", tr("Kostenpost"), "cost"],
-      ["schedules", tr("Activiteiten"), "planning"],
-    ]
-      .map(([r, name, t]) => {
-        let count = related(r).length;
-        if (r === "sourceCheck") count += related("checks").length;
-        if (r === "depicts") {
-          const targets = drawingTargets(project!, selected);
-          if (targets.length > 1)
-            return ui`<details class="connection-choices"><summary><span>${tr(name)}</span><b>${targets.length}</b><span>⌄</span></summary><div>${drawingChoices()}</div></details>`;
-          return ui`<button data-drawing-sheet="${esc(targets[0]?.sheet ?? "")}" ${targets.length ? "" : "disabled"}><span>${tr(name)}</span><b>${targets.length}</b><span>↗</span></button>`;
-        }
-        return ui`<button data-domain="${t}" ${["quantifies", "costs", "schedules"].includes(r) ? ui`data-studio-relation="${r}" ${count ? "" : "disabled"}` : ""}><span>${tr(name)}</span><b>${count}</b><span>↗</span></button>`;
-      })
-      .join(
-        "",
-      )}${studioSelection(project!, selected, "pile") ? uiText('<button data-studio-relation="pile"><span>Paal in Pile Plan</span><b>1</b><span>↗</span></button>') : ""}</div><h3>Herkomst</h3><p class="small muted">${esc(a["openaec::provenance"]?.note)}</p>${a["openaec::provenance"]?.source ? ui`<button data-select="${esc(a["openaec::provenance"].source)}" data-domain="data">Bronregistratie ↗</button>` : ""}${d.path !== n.path ? ui`<div class="detail"><h3>${esc(label(d))}</h3><code class="path">${esc(d.path)}</code><pre>${esc(jsonSummary(d))}</pre></div>` : ""}`;
-  el("inspector").insertAdjacentHTML(
-    "beforeend",
-    renderRoomConnections(project, selected),
-  );
+  }
   el("stats").innerHTML =
     ui`<div><strong>${physicalObjects(project).length}</strong> bouwdelen</div><div><strong>${project.documents.length}</strong> IFCX-documenten</div><div><strong>${project.links.length}</strong> relaties</div>`;
   document
@@ -683,7 +713,11 @@ function renderDomain(skipCad = false, refreshStudio = true) {
       )}</div>`;
   }
   if (tab === "data") {
-    const d = project.nodes[detail] ?? project.nodes[selected];
+    const d =
+      project.nodes[detail] ??
+      project.nodes[selected] ??
+      project.nodes["/project"] ??
+      physicalObjects(project)[0];
     const coverage =
       nodes("openaec::coverage")[0]?.attributes["openaec::coverage"];
     html =
@@ -898,6 +932,20 @@ document.addEventListener("click", (event) => {
   }
 });
 document.addEventListener("keydown", (event) => {
+  const target = event.target instanceof Element ? event.target : undefined;
+  if (
+    event.key === "Escape" &&
+    selected &&
+    !event.defaultPrevented &&
+    !document.querySelector("dialog[open]") &&
+    !target?.closest(
+      'input:not([type="range"]):not([type="checkbox"]),textarea,select,[contenteditable="true"]',
+    )
+  ) {
+    event.preventDefault();
+    clearSelection();
+    return;
+  }
   const b = (event.target as Element).closest<HTMLElement>(
     "g[data-select],tr[data-select]",
   );

@@ -60,12 +60,19 @@ export class Scene {
       "aria-label",
       "3D-gebouwmodel. Selecteer ook via de projectboom.",
     );
+    this.renderer.domElement.tabIndex = 0;
     let down = [0, 0];
     this.renderer.domElement.addEventListener("pointerdown", (e) => {
       down = [e.clientX, e.clientY];
+      if (e.button === 0)
+        this.renderer.domElement.focus({ preventScroll: true });
     });
     this.renderer.domElement.addEventListener("pointerup", (e) => {
-      if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+      if (
+        e.button !== 0 ||
+        Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5
+      )
+        return;
       const rect = this.renderer.domElement.getBoundingClientRect();
       const ray = new THREE.Raycaster();
       ray.setFromCamera(
@@ -78,7 +85,7 @@ export class Scene {
       const hit = ray
         .intersectObjects([...this.meshes.values()].filter((m) => m.visible))
         .find((hit) => this.cut.distanceToPoint(hit.point) >= 0);
-      if (hit) this.choose(hit.object.userData.path);
+      this.choose(hit?.object.userData.path ?? "");
     });
     new ResizeObserver(() => this.resize()).observe(host);
     this.renderer.setAnimationLoop(() => {

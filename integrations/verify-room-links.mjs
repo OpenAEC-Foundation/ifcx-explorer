@@ -192,6 +192,10 @@ try {
     .click();
   assert.equal(await canvas.getAttribute("data-selected-path"), element);
   assert.ok((await page.locator("#inspector [data-room-view]").count()) >= 2);
+  const roomChoices = page.locator(
+    "#inspector .connections details[data-room-connection] summary",
+  );
+  if (await roomChoices.count()) await roomChoices.click();
   const destination = rooms.find((r) => r !== "/spaces/0.19");
   await page.locator(`#inspector [data-room-view="${destination}"]`).click();
   assert.equal(await canvas.getAttribute("data-selected-path"), destination);

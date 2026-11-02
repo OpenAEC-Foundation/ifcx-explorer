@@ -1,0 +1,32 @@
+{
+  "connections": [
+    {
+      "element": "/elements/00219f166ef75da882601b5324ccb0fe",
+      "count": 0
+    },
+    {
+      "element": "/elements/01515a004f605227ab05e5c07af76ab6",
+      "count": 1
+    },
+    {
+      "element": "/elements/007515ff0263588bad67b59e4d0e38e7",
+      "count": 2
+    }
+  ],
+  "escape": true,
+  "blankClick": true,
+  "dragPreserves": true,
+  "rightClickPreserves": true,
+  "typingPreserves": true,
+  "dialogPreserves": true,
+  "emptyDomains": [
+    "model",
+    "data",
+    "checks",
+    "spaces"
+  ],
+  "errors": [],
+  "date": "2026-11-02",
+  "scope": "UI only; reference package and geometry unchanged",
+  "validation": "18 targeted tests, TypeScript, production build and actual browser NL/EN passed"
+}
