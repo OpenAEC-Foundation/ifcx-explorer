@@ -1,0 +1,43 @@
+{
+  "sourceValues": true,
+  "pileSelection": true,
+  "drawing": "CP-21",
+  "nativeCadOpened": true,
+  "pilePreservedInDrawing": true,
+  "singleCalculationsTab": true,
+  "languages": [
+    "nl",
+    "en"
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "errors": [],
+  "date": "2026-11-02",
+  "environment": "Local Vite development build, Edge headless; real packaged source and native OCS importer",
+  "packageSha256": "18ce538d6dec96a14a09554c1aa6c0cbf0dbf992b0e3955918e9bc28f273effa",
+  "originalDocumentsPublished": false,
+  "retiredEntranceRemovedFromCurrentPackage": true,
+  "physicalElements": 2848,
+  "sourceDrawings": 6,
+  "reviewFixes": [
+    "Dynamic load and spring values; reject unsupported source inputs",
+    "Pile semantic/XY correspondence, member association and actual drawing mapping validated",
+    "CP-21 action preserves the selected pile"
+  ],
+  "tests": {
+    "viewer": {
+      "passed": 134,
+      "method": "Full suite 133 passed; retired-case inventory snapshot updated, failing six-sheet WASM test rerun and passed. No production edits after full suite."
+    },
+    "rust": {
+      "passed": 42,
+      "method": "Workspace run passed core, generator units, BP-21 and building tests; compact archive comparison updated for intentionally replaced structural domain, then all remaining integration binaries and doc-tests passed."
+    },
+    "pythonCuration": 6,
+    "typecheck": true,
+    "productionBuild": true,
+    "review": "Independent reviewer; three important findings reproduced and fixed with regression tests; no deferred findings."
+  }
+}

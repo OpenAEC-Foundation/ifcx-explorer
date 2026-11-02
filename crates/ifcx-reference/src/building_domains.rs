@@ -223,58 +223,6 @@ pub(super) fn add(
         &common,
         planning,
     );
-    let legacy = super::super::reference_files()?;
-    let mut analysis: Value = serde_json::from_slice(&legacy["analyse/raamwerk.ifcx"]).unwrap();
-    let mut checks: Value = serde_json::from_slice(&legacy["berekeningen/controles.ifcx"]).unwrap();
-    let column = "/elements/8bd65203674658a49f54d1cef9646bc5";
-    let beam = "/elements/4d9cbbb99b1f585fa2a14c81de60b283";
-    let short = "/elements/9d6bf4b200f85a0a834ed2fd53805d0e";
-    let note="Bronraamwerk is een 2D-idealisatie. Koppeling op profiel en locatie; lengten en richtingen verschillen van IFC. Geen bewezen 2D/3D-registratie of geldige normtoets van het gebouwmodel.";
-    for n in analysis["data"].as_array_mut().unwrap() {
-        if let Some(m) = n["attributes"].get("openaec::analysisMember") {
-            let target = if m["profile"] == "Ø76×4" {
-                column
-            } else if n["path"] == "/analysis/m3" {
-                short
-            } else {
-                beam
-            };
-            n["attributes"]["openaec::links"] = json!([link("analyses", target)]);
-            n["attributes"]["openaec::assessment"] =
-                json!({"status":"requires-review","note":note});
-        }
-    }
-    for n in checks["data"].as_array_mut().unwrap() {
-        if n["attributes"].get("openaec::calculation").is_some() {
-            n["attributes"]
-                .as_object_mut()
-                .unwrap()
-                .remove("openaec::derivation");
-            let target = if n["path"] == "/calculations/column" {
-                column
-            } else {
-                beam
-            };
-            n["attributes"]["openaec::links"] = json!([link("sourceCheck", target)]);
-            n["attributes"]["openaec::assessment"] =
-                json!({"status":"requires-review","note":note});
-        }
-    }
-    let mut data = analysis["data"].as_array().unwrap().clone();
-    data.push(node(
-        "/analysis/context",
-        "Entree · bronraamwerk",
-        json!({"openaec::analysisContext":{"note":note,"status":"requires-review"}}),
-        vec![],
-    ));
-    write(
-        files,
-        "analysis/entrance.ifcx",
-        "urn:openaec:school:analysis",
-        &common,
-        data,
-    );
-    formulas.extend(checks["data"].as_array().unwrap().iter().cloned());
     write(
         files,
         "calculations/illustrations.ifcx",

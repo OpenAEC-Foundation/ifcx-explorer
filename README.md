@@ -6,6 +6,8 @@ De viewer opent het **volledige referentiegebouw**: 2.848 bouwdelen op vier nive
 
 De bediening ondersteunt Nederlands en Engels. Standaard volgt de viewer de eerste ondersteunde browsertaal (anders Engels). **Instellingen** in de header groepeert taal en de vijf Blueprint-thema’s in één paneel. Taal biedt Automatisch, Nederlands en English; handmatige keuzes worden lokaal onthouden. Taalwissels behouden model, filters, selectie en Studio-frames. De referentieschool en de zes tekeningstitels hebben Engelse weergavenamen. Originele namen, gegevens en koppelingen in het IFCX-pakket blijven behouden. Calc volgt de keuze via zijn bestaande taal-API; de andere ingebouwde Studio’s hebben hun eigen taalinstellingen.
 
+De constructieve voorbeeldweergave gebruikt nu funderingsbalk 1 uit het Beatrixdossier: bronbelastingen, drie gekoppelde palen, krachten, verplaatsingen en buigontwerprijen. [Herkomst, inventarisatie en grenzen](docs/reference/structural-output.md). De oude entreeberekening is uit het actuele pakket verwijderd.
+
 ## Relatie met ifcx-rs
 
 Dit is de zelfstandige private referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [ifcx-rs](https://github.com/OpenAEC-Foundation/ifcx-rs), vastgezet op commit `35df7389708b8ef7671b38be208118291f8a81fd` (branch `ifcx-reference-compat`). Die algemene kernuitbreiding bewaart onbekende IFCX-velden en nullable relaties. De kern wordt hier niet gekopieerd. Toegang tot die private dependency is nodig om opnieuw te bouwen.

@@ -3,15 +3,15 @@
   "files": [
     {
       "id": "urn:openaec:school:analysis",
-      "path": "analysis/entrance.ifcx",
+      "path": "analysis/foundation-b1.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "16038ab555764c0affddb478a8c98d04d1e12fcad15b6b550bcef35224bc1b91"
+      "sha256": "4e4ec1bdd0d8f7123706fc8f911fdd10faf7355f2b7e1627b9c490386f6d7269"
     },
     {
       "id": "urn:openaec:school:calculations",
       "path": "calculations/illustrations.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "838b4b0ec7066f7f1c5b7b7aab796b0c2ab3d7074587835625063c0f910ec0bc"
+      "sha256": "dd74a54d16e58d8da773950dd2632395945478a7565749b71b28d55b6cace904"
     },
     {
       "id": "urn:openaec:school:cost",
@@ -119,7 +119,7 @@
       "id": "urn:openaec:school:schema",
       "path": "schemas/openaec-building.ifcx",
       "profile": "openaec-reference:0.1",
-      "sha256": "08825622393d39e998ff1a5e062b6f4d01dd386ae584160fe630d8387cf77567"
+      "sha256": "44faaa9be6779d4f181a7ef82b1d09c0c93bb04692c4af5c411a15d95a8ef8aa"
     },
     {
       "id": "urn:openaec:reference:schema",
@@ -137,7 +137,7 @@
       "id": "urn:openaec:school:sources",
       "path": "sources/register.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "2f43f5d537e47d0f20151d68b4d5c15601d5f4c0ffadcdb779b191314d72d05a"
+      "sha256": "3d446305b7ffe9231067f82bb03cbde66449275a8183094c8c8225f88a5ebd4f"
     }
   ],
   "format": "openaec-ifcx-project",

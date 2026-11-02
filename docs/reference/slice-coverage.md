@@ -1,3 +1,5 @@
+> Historisch: dit document beschrijft de eerste codec-testcasus. Het entreevoorbeeld en zijn rekengegevens zijn verwijderd uit het actuele gebouwpakket. Zie [constructieve bronuitvoer](structural-output.md) voor de huidige Beatrix-uitwerking.
+
 # Entree-raamwerk: inhoud en dekking
 
 Dit is de eerste verticale slice van het grotere gebouwvoorbeeld: 13 IFCX-documenten, 42 nodes en 86 geïndexeerde relaties. De documenten zijn als leesbare map én deterministische ZIP beschikbaar. De ongewijzigde casus laadt met nul meldingen.

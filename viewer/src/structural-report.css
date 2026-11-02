@@ -1,0 +1,103 @@
+.structural-report {
+  max-width: 1120px;
+}
+.structural-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.structural-actions [aria-current="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.structural-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.structural-summary > div {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.structural-summary strong {
+  font-size: 21px;
+}
+.structural-summary small {
+  color: var(--sub);
+}
+.structural-schematic {
+  width: 100%;
+  height: auto;
+  max-height: 340px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.structural-schematic path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.structural-schematic .beam {
+  stroke-width: 9;
+}
+.structural-schematic .load {
+  stroke: var(--accent);
+}
+.structural-schematic text {
+  fill: var(--text);
+  font-size: 14px;
+  stroke: none;
+}
+.structural-schematic .hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 30;
+  cursor: pointer;
+  pointer-events: all;
+}
+.structural-schematic .selected path,
+.structural-schematic g:focus path:not(.hit) {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+.structural-table {
+  overflow-x: auto;
+  margin: 14px 0 20px;
+}
+.structural-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.structural-table caption {
+  text-align: left;
+  color: var(--sub);
+  padding: 8px 0;
+}
+.structural-table th,
+.structural-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.structural-table th:first-child,
+.structural-table td:first-child {
+  text-align: left;
+}
+.structural-report details {
+  margin: 20px 0;
+}
+.structural-report summary {
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 0;
+}

@@ -9,7 +9,7 @@ Het openbare voorbeeld is een experimentele OpenAEC-referentieschool, geïnspire
 - BP-21 en BP-22: 37 ruimteannotaties met nummer, naam, gebruik en oppervlakte. Geen IfcSpace in de IFC; exacte begrenzingen en ruimtevolumes zijn niet verzonnen.
 - PP-21 en herkenbare IFC-families: 36 geplande en 35 bestaande palen. Bronclassificatie IfcSlab wordt expliciet naar IfcPile vertaald; oorspronkelijke klasse blijft behouden. Bestaande palen worden niet als nieuw werk begroot.
 - Zes GEF-sonderingen: diepte, conusweerstand en plaatselijke wrijving volgens COLUMNINFO-hoeveelheidscodes. Ongeldige 9999-meetwaarden weggelaten. Geen XY aanwezig, dus geen fictieve koppeling naar de dichtstbijzijnde paal. Afwijkend bronmaaiveld +1,94 m van sondering 4 blijft behouden en vraagt controle.
-- Constructiebijlage A §5.4: vijf bronknopen, drie staven, profielen, belastingen en geregistreerde resultaten. Correspondenties naar het IFC op profiel/locatie zijn onzeker: lengten en richtingen verschillen. Bron-UC's zijn geen bewezen normtoets van de IFC-geometrie.
+- CB-21 §5.2 en Bijlage A: funderingsbalk 1, bronprofiel, veren, belastingen en geselecteerde uitvoer. Drie paalcentra corresponderen in lokaal XY; bronlengte 8510 mm en IFC-vormlengte 9010 mm blijven afzonderlijk vastgelegd. Zie [constructieve bronuitvoer](structural-output.md). De oude entreegegevens zijn verwijderd uit het actuele pakket.
 
 ## Geometrie en eenheden
 

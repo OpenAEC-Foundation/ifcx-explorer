@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "status": "source-output",
+  "program": "XFEM4U 2024.3.02",
+  "date": "2023-11-29",
+  "source": "/sources/structure",
+  "sourceSection": "5.2 / 2.3",
+  "pages": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    12,
+    15,
+    16,
+    17,
+    20,
+    21,
+    24,
+    25,
+    29,
+    33,
+    34,
+    35
+  ],
+  "element": "/elements/af985e46c47254ef82e212d9aaf52181",
+  "member": "/analysis/foundation-b1",
+  "drawing": "/cad/d8",
+  "lengthMm": 8510.0,
+  "modelExtentMm": 9010.0,
+  "widthMm": 400.0,
+  "heightMm": 600.0,
+  "material": "C20/25",
+  "reinforcement": "B500B",
+  "effectiveEMpa": 6748.0,
+  "mapping": {
+    "kind": "local-xy-support-correspondence",
+    "originM": [
+      0.67,
+      -41.23
+    ],
+    "axis": [
+      0.0,
+      1.0
+    ],
+    "zRegistration": "not-established",
+    "supportToleranceMm": 0.001
+  },
+  "supports": [
+    {
+      "node": "2",
+      "xMm": 600.0,
+      "springKnM": 50000.0,
+      "element": "/elements/94c7bafa344655c2af388723537f0d93",
+      "reactionsKn": [
+        276.511,
+        291.347
+      ]
+    },
+    {
+      "node": "3",
+      "xMm": 4200.0,
+      "springKnM": 50000.0,
+      "element": "/elements/92d7994dc7f654e4b2b392fedd3d30e6",
+      "reactionsKn": [
+        321.472,
+        352.828
+      ]
+    },
+    {
+      "node": "4",
+      "xMm": 7800.0,
+      "springKnM": 50000.0,
+      "element": "/elements/f34db552f3d95cc1b354c204351c4459",
+      "reactionsKn": [
+        313.332,
+        341.25
+      ]
+    }
+  ],
+  "loads": [
+    {
+      "case": "G",
+      "kind": "self-weight",
+      "direction": "G-Z",
+      "valueKnM": -5.886,
+      "lengthMm": 8510.0,
+      "page": 12
+    },
+    {
+      "case": "G",
+      "kind": "superimposed",
+      "direction": "L-Z",
+      "valueKnM": -41.5,
+      "lengthMm": 8510.0,
+      "page": 12
+    },
+    {
+      "case": "Q",
+      "kind": "variable",
+      "direction": "L-Z",
+      "valueKnM": -25.1,
+      "lengthMm": 8510.0,
+      "page": 15
+    }
+  ],
+  "combinations": [
+    {
+      "id": "1",
+      "limitState": "ULS",
+      "gFactor": 1.35,
+      "qFactor": 0.9
+    },
+    {
+      "id": "2",
+      "limitState": "ULS",
+      "gFactor": 1.2,
+      "qFactor": 1.5
+    },
+    {
+      "id": "4",
+      "limitState": "SLS",
+      "gFactor": 1.0,
+      "qFactor": 1.0
+    }
+  ],
+  "forces": [
+    {
+      "xMm": 0.0,
+      "combination": "1",
+      "vzKn": -76.314,
+      "mxKnM": 3.768,
+      "myKnM": -6.866
+    },
+    {
+      "xMm": 600.0,
+      "combination": "1",
+      "vzKn": -128.25,
+      "mxKnM": -3.768,
+      "myKnM": -68.234
+    },
+    {
+      "xMm": 2296.0,
+      "combination": "2",
+      "vzKn": 0.0,
+      "mxKnM": -3.54,
+      "myKnM": 67.182
+    },
+    {
+      "xMm": 4200.0,
+      "combination": "2",
+      "vzKn": -179.958,
+      "mxKnM": -3.54,
+      "myKnM": -104.143
+    },
+    {
+      "xMm": 4200.0,
+      "combination": "2",
+      "vzKn": 172.868,
+      "mxKnM": -3.54,
+      "myKnM": -104.143
+    },
+    {
+      "xMm": 6027.0,
+      "combination": "1",
+      "vzKn": 0.0,
+      "mxKnM": -3.768,
+      "myKnM": 48.987
+    },
+    {
+      "xMm": 7800.0,
+      "combination": "2",
+      "vzKn": 173.87,
+      "mxKnM": -3.54,
+      "myKnM": -94.261
+    },
+    {
+      "xMm": 8510.0,
+      "combination": "1",
+      "vzKn": -98.366,
+      "mxKnM": -3.768,
+      "myKnM": -4.528
+    }
+  ],
+  "displacements": [
+    {
+      "node": "1",
+      "xMm": 0.0,
+      "combination": "4",
+      "dzMm": -4.2
+    },
+    {
+      "node": "2",
+      "xMm": 600.0,
+      "combination": "4",
+      "dzMm": -4.5
+    },
+    {
+      "node": "3",
+      "xMm": 4200.0,
+      "combination": "4",
+      "dzMm": -5.4
+    },
+    {
+      "node": "4",
+      "xMm": 7800.0,
+      "combination": "4",
+      "dzMm": -5.2
+    },
+    {
+      "node": "5",
+      "xMm": 8510.0,
+      "combination": "4",
+      "dzMm": -5.3
+    }
+  ],
+  "bending": [
+    {
+      "xMm": 600.0,
+      "medKnM": -68.7,
+      "mrdKnM": -104.6,
+      "asRequiredMm2": 290.0,
+      "side": "top",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 4200.0,
+      "medKnM": -104.1,
+      "mrdKnM": -129.5,
+      "asRequiredMm2": 450.0,
+      "side": "top",
+      "reinforcement": "5Ø12"
+    },
+    {
+      "xMm": 7800.0,
+      "medKnM": -94.3,
+      "mrdKnM": -104.6,
+      "asRequiredMm2": 405.0,
+      "side": "top",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 2296.0,
+      "medKnM": 67.2,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 282.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    },
+    {
+      "xMm": 5896.0,
+      "medKnM": 53.3,
+      "mrdKnM": 104.6,
+      "asRequiredMm2": 219.0,
+      "side": "bottom",
+      "reinforcement": "4Ø12"
+    }
+  ],
+  "coverage": {
+    "context": "coupled-foundation-model",
+    "verification": "transcribed-not-recomputed",
+    "crackControl": "not-transcribed",
+    "shearTorsion": "not-transcribed",
+    "torsionAdditionalLongitudinalMm2": 58.0,
+    "globalPass": null
+  }
+}

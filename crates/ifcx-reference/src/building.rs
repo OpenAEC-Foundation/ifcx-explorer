@@ -5,6 +5,8 @@ use serde_json::{json, Value};
 use std::{collections::BTreeMap, io::Read};
 #[path = "building_domains.rs"]
 mod domains;
+#[path = "structural.rs"]
+mod structural;
 #[path = "ground_drawing.rs"]
 mod ground_drawing;
 #[path="source_drawings.rs"]
@@ -123,6 +125,7 @@ fn schemas() -> Value {
         ("measurement", o()),
         ("cadPreview", o()),
         ("analysisContext", o()),
+        ("structuralReport", object(&[("element",r()),("member",r()),("drawing",r()),("source",r()),("supports",array(o())),("version",desc("Integer")),("status",s()),("program",s()),("date",s()),("sourceSection",s()),("pages",array(desc("Integer"))),("lengthMm",n()),("modelExtentMm",n()),("widthMm",n()),("heightMm",n()),("material",s()),("reinforcement",s()),("effectiveEMpa",n()),("mapping",o()),("loads",array(o())),("combinations",array(o())),("forces",array(o())),("displacements",array(o())),("bending",array(o())),("coverage",o())])),
         ("assessment", o()),
     ] {
         d["schemas"][format!("openaec::{name}")] = json!({"value":value});
@@ -328,7 +331,7 @@ pub fn building_files() -> Result<Files> {
         node(
             "/sources/structure",
             "Constructief bronrapport",
-            json!({"openaec::source":{"document":"Structural appendix A, entrance frame section 5.4","pages":[88,90,94,95,96],"embedded":false}}),
+            json!({"openaec::source":{"document":"CB-21 section 5.2; Appendix A foundation beam 1; CP-21 foundation plan","pages":[6,7,8,9,10,12,15,16,17,20,21,29,33,34,35],"embedded":false}}),
             vec![],
         ),
     ];
@@ -372,6 +375,7 @@ pub fn building_files() -> Result<Files> {
     }
     ground_drawing::enrich(&mut files, &seed, &element_nodes)?;
     source_drawings::enrich(&mut files, &element_nodes)?;
+    structural::add(&mut files, &element_nodes)?;
     let mut root = doc(
         "urn:openaec:school:project",
         &[],

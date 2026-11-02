@@ -1,4 +1,7 @@
 export const english: Readonly<Record<string, string>> = {
+  "Constructieve bronresultaten zijn geregistreerd, niet herberekend of automatisch geldig verklaard voor het gebouwmodel.": "Structural source results are recorded, not recalculated or automatically approved for the building model.",
+  "Rekenrapport": "Calculation report",
+  "Illustratief eigengewicht": "Illustrative self weight",
   "Tekeningen voorbereid:": "Drawings prepared:",
   "niet voorbereid": "not prepared",
   Instellingen: "Settings",

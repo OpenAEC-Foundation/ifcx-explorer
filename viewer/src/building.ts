@@ -1,3 +1,5 @@
+import { renderStructuralReport } from "./structural-report";
+import "./structural-report.css";
 import {
   ui,
   uiText,
@@ -72,7 +74,6 @@ const tabs = [
   ["spaces", "Ruimten"],
   ["systems", "Installaties"],
   ["foundation", "Fundering"],
-  ["analysis", "Raamwerk"],
   ["checks", "Berekeningen"],
   ["cost", "Begroting"],
   ["planning", "Planning"],
@@ -321,8 +322,9 @@ function render(skipCad = false, refreshStudio = true) {
   el("inspector").innerHTML =
     ui`<h2>${esc(label(n))}</h2><code class="path">${esc(n.path)}</code><span class="status derived">${esc(a["openaec::provenance"]?.status ?? tr("Projectgegeven"))}</span><dl>${rows.map(([key, value]) => ui`<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join("")}</dl><h3>Verbonden gegevens</h3><div class="connections">${[
       ["depicts", tr("Tekening"), "drawing"],
-      ["analyses", tr("Rekenstaven"), "analysis"],
+      ["analyses", tr("Rekenstaven"), "checks"],
       ["sourceCheck", tr("Broncontrole"), "checks"],
+      ["reports", tr("Rekenrapport"), "checks"],
       ["calculates", tr("Formules"), "checks"],
       ["quantifies", tr("Hoeveelheid"), "cost"],
       ["costs", tr("Kostenpost"), "cost"],
@@ -399,24 +401,6 @@ function cadDiagram() {
     })
     .join("")}</svg>`;
 }
-function analysisDiagram() {
-  return ui`<svg class="diagram" viewBox="-500 -650 6700 3800" role="img" aria-label="Analytisch raamwerk">${nodes(
-    "openaec::analysisMember",
-  )
-    .map((n) => {
-      const m = n.attributes["openaec::analysisMember"];
-      const a =
-          project!.nodes[m.start].attributes["openaec::analysisNode"].position,
-        b = project!.nodes[m.end].attributes["openaec::analysisNode"].position;
-      return ui`<g data-select="${esc(n.path)}" tabindex="0" role="button" aria-label="${esc(label(n))}"><line x1="${a[0]}" y1="${-a[1]}" x2="${b[0]}" y2="${-b[1]}" class="diagram-line ${physicalTarget(project!, n.path) === selected ? "active" : ""}"/><text x="${(a[0] + b[0]) / 2}" y="${-(a[1] + b[1]) / 2 - 120}">${esc(label(n))} · ${num(m.lengthMm)} mm</text></g>`;
-    })
-    .join("")}${nodes("openaec::analysisNode")
-    .map((n) => {
-      const p = n.attributes["openaec::analysisNode"].position;
-      return ui`<circle cx="${p[0]}" cy="${-p[1]}" r="45"/><text x="${p[0] + 90}" y="${-p[1] + 190}">${esc(label(n))}</text>`;
-    })
-    .join("")}</svg>`;
-}
 function heading(title: string, status = "") {
   return ui`<div class="section-heading"><h2>${esc(title)}</h2>${status ? ui`<span class="status">${esc(status)}</span>` : ""}</div>`;
 }
@@ -463,7 +447,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         )
         .join(
           "",
-        )}</div><p class="small muted">${building ? tr("De volledige beschikbare brongeometrie: architectuur, constructie, installaties en fundering. Ruimten zijn bronannotaties zonder verzonnen grenzen.") : tr("Een gecureerd model uit het geopende pakket.")} Tarieven, werkdatums en eigengewichtformules zijn illustratief. Bronraamwerkresultaten zijn geregistreerd, niet herberekend of automatisch geldig verklaard voor het gebouwmodel.</p>`;
+        )}</div><p class="small muted">${building ? tr("De volledige beschikbare brongeometrie: architectuur, constructie, installaties en fundering. Ruimten zijn bronannotaties zonder verzonnen grenzen.") : tr("Een gecureerd model uit het geopende pakket.")} Tarieven, werkdatums en eigengewichtformules zijn illustratief. Constructieve bronresultaten zijn geregistreerd, niet herberekend of automatisch geldig verklaard voor het gebouwmodel.</p>`;
   if (tab === "drawing") {
     const sheets = nodes("openaec::drawing");
     const rich = project.cadSources?.[sheet]?.rich;
@@ -493,11 +477,6 @@ function renderDomain(skipCad = false, refreshStudio = true) {
       (project.cadSources?.[sheet]?.rich ? "" : cadDiagram()) +
       ui`<p class="small muted">${rich ? esc(sourceDescription) : building ? tr("Werkelijke driehoeksdoorsneden uit het gebouwmodel. De horizontale snijhoogten zijn 1,20 / 4,52 / 7,10 / 8,76 m; verticale sneden X=15 m en Y=−30 m. Klik een lijn voor het bouwdeel.") : tr("Lijnprojectie uit het geopende pakket.")}</p>`;
   }
-  if (tab === "analysis")
-    html =
-      heading(tr("Entree · analytisch bronraamwerk"), tr("Bron X/Z · mm")) +
-      analysisDiagram() +
-      ui`<div class="cards">${cards(nodes("openaec::analysisMember"), (n) => ui`<strong>${num(n.attributes["openaec::analysisMember"].lengthMm)} mm</strong><span>${esc(n.attributes["openaec::analysisMember"].profile)}</span>`)}</div><p class="warning">${esc(nodes("openaec::analysisContext")[0]?.attributes["openaec::analysisContext"].note ?? tr("Vijf bronknopen en drie bronstaven; geregistreerde brongegevens, geen actieve FEM-solver."))}</p>`;
   if (tab === "checks") {
     const checks = [...related("checks"), ...related("sourceCheck")];
     html =
@@ -521,6 +500,11 @@ function renderDomain(skipCad = false, refreshStudio = true) {
           return ui`<strong>${num(r.value)} ${esc(r.unit)}</strong><span>Combinatie ${esc(r.combination)}</span>`;
         },
       )}</div><p class="small muted">Eigengewichtformules gebruiken een aangenomen 25 kN/m³. Het bronraamwerk is een 2D-idealisatie met afwijkende lengten en richtingen: de objectkoppeling vraagt controle en bewijst geen geldige gebouwtoets.</p>`;
+  }
+  if (tab === "checks" && nodes("openaec::structuralReport").length) {
+    html = renderStructuralReport(project, selected);
+    if (tab === "checks" && related("calculates").length)
+      html += `<h3>${tr("Illustratief eigengewicht")}</h3><div class="cards">${cards(related("calculates"), n => {const f=n.attributes["openaec::formula"];return `<strong>${num(f.value)} ${esc(f.unit)}</strong><span>${esc(f.expression)}</span><span>${esc(f.assumption)}</span>`;})}</div>`;
   }
   if (tab === "cost") {
     const all = costItems(project);

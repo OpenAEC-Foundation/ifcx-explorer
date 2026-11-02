@@ -1,3 +1,4 @@
+import { validateStructuralReport } from "./structural-report";
 import { validateCadPreview } from "./cad-state";
 export type Node = {
   path: string;
@@ -109,6 +110,8 @@ export function validateProjection(project: Project): void {
   for (const node of Object.values(project.nodes)) {
     const attrs = node.attributes,
       where = node.path;
+    if (Object.hasOwn(attrs, "openaec::structuralReport"))
+      validateStructuralReport(project, attrs["openaec::structuralReport"]);
     // Rich drawings never enter the host's limited SVG renderer. Their CAD
     // geometry is validated by the pinned native reader before Studio opens.
     // Keep host-consumed metadata and relations checked for every node.
@@ -344,6 +347,7 @@ export function validateProjection(project: Project): void {
     documents: "openaec::source",
     sourceCheck: "openaec::calculation",
     calculates: "openaec::formula",
+    reports: "openaec::structuralReport",
   };
   for (const link of project.links)
     if (kinds[link.relation] && isPhysical(project.nodes[link.target]))
