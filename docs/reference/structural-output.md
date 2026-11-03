@@ -66,3 +66,25 @@ De bron vraagt extra langswapening voor wringing per zone. Maximum van de getran
 De rapportkeuze bovenaan wisselt naar het bijbehorende bouwdeel. Als meerdere rapporten een paal delen, toont de viewer een expliciete keuze en houdt een eerder gekozen, passend rapport vast. Mouse en toetsenbord bewaren dezelfde context. De huidige vier bronrapporten hebben onderling geen gedeelde paalverwijzingen; de gedeelde-paalroute is aanvullend met een kleine projectfixture getest.
 
 De optional v1-metagegevens `beamNumber`, `sourceMemberNumber` en `outputPages`, last-`offsetMm` en `coverage.torsionZones` verrijken het bestaande profiel. Oude enkelvoudige v1-rapporten blijven leesbaar met hun oorspronkelijke paginamapping. Het analytische document heet nu `analysis/foundation.ifcx`.
+
+
+## Uitbreiding: alle funderingsgroepen en lateikeuzes
+
+De bovenstaande beschrijving van vier rapporten is historisch. Het actuele pakket bevat alle 19 funderingsgroepen (25 solverstaven) en vijf latei-belasting/leverancierskeuzes, als experimenteel `openaec::structuralSourceReport`. De vier eerdere v1-rapporten blijven op dezelfde identiteiten aanwezig voor hun exacte lokale paalregistratie.
+
+De broncuratie bevat 85 lijnlasttrajecten, 157 staafkrachtrijen, 195 unieke BGT-knoop/combinatierijen, 140 buigontwerprijen, 143 indirecte scheurbeheersingsrijen en 88 wringzones. Groepsstations en afzonderlijke staafstations blijven onderscheiden. De interface biedt bron-XY-schema's, uitklapbare uitvoertabellen en broncombinaties.
+
+18 groepen hebben een gecontroleerde modelcontextverwijzing en bestaande CP-21-objectkoppelingen. Groep 12 heeft geen vastgesteld afzonderlijk modelonderdeel. Alleen groepen 1/14/16/19 behouden exacte lokale paalcentrumkoppelingen. Groep 11 heeft afwijkende lengten; groepen 15/17 hebben een gereduceerd bronsegment dat niet afzonderlijk in de fysieke balk is gemodelleerd. De interface vermeldt deze verschillen.
+
+Bij groep 10 bewaart de bronuitvoer een melding dat de dwarskracht niet voldoet (Bijlage A PDF61, gedrukte pagina60, x10618: Asw benodigd0,541 / aanwezig0,524). Geen nieuwe beoordeling of algemene voldoet-status. Een G/Q-verschil tussen hoofdrapport en solverbijlage is niet eigenhandig gecorrigeerd; de solverinvoer blijft leidend voor deze transcriptie.
+
+Van de vijf lateikeuzes is alleen CN307 D tot2,0m gekoppeld aan een onderbouwde individuele modelidentiteit met bronoverspanning1990mm en bestaande CP-21-objectverwijzing. De overige vier blijven expliciete brongevallen. Leverancierstabellen/capaciteiten zijn niet onafhankelijk geverifieerd; ontbrekende benuttingen blijven onbekend.
+
+Browsercontrole: `integrations/verify-structural-complete.mjs` (dezelfde omgevingsinstellingen als andere Studio-controles). Alle24 rapporten, NL/EN, zichtbare bronmelding en native OCS open/select-bevestiging zijn getest. Zie `structural-complete-verification.json`.
+
+
+### Herstel schemaweergave
+
+De eenvoudige bron-XY-weergave is vervangen door een belastingsschema per afzonderlijke solverstaaf. Alle 25 staven tonen hun werkelijke lijnlasttrajecten en veeropleggingen. Labelposities hebben aparte rijen om overlap te vermijden; exacte eerdere paalkoppelingen blijven aanklikbaar. Bij smalle panelen kan het schema horizontaal scrollen. Er worden geen nieuwe rekenresultaten afgeleid.
+
+`integrations/verify-structural-diagrams.mjs` controleert in een echte browser alle19 groepen/25 diagrammen op overlappende tekst en tekst door de balk, plus toetsenbordselectie van een gekoppelde paal, Engels en een smal scherm. Aanvullende layouttests staan in `viewer/tests/structural-diagram.test.ts`.

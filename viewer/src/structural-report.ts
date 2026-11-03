@@ -1,3 +1,4 @@
+import { renderStructuralSourceReports } from "./structural-source-report";
 import type { Project } from "./project";
 import { getLanguage, getLocale } from "./i18n/language";
 
@@ -260,6 +261,8 @@ export function renderStructuralReport(
   selected: string,
   preferred?: string,
 ): string {
+  if (Object.values(p.nodes).some(n => n.attributes["openaec::structuralSourceReport"]))
+    return renderStructuralSourceReports(p, selected, preferred);
   const reports = Object.values(p.nodes)
     .filter((n) => n.attributes["openaec::structuralReport"])
     .sort(

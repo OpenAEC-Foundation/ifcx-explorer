@@ -581,7 +581,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         },
       )}</div><p class="small muted">Eigengewichtformules gebruiken een aangenomen 25 kN/m³. Het bronraamwerk is een 2D-idealisatie met afwijkende lengten en richtingen: de objectkoppeling vraagt controle en bewijst geen geldige gebouwtoets.</p>`;
   }
-  if (tab === "checks" && nodes("openaec::structuralReport").length) {
+  if (tab === "checks" && (nodes("openaec::structuralReport").length || nodes("openaec::structuralSourceReport").length)) {
     html = renderStructuralReport(project, selected, structuralReportPath);
     if (tab === "checks" && related("calculates").length)
       html += `<h3>${tr("Illustratief eigengewicht")}</h3><div class="cards">${cards(
@@ -877,10 +877,14 @@ document.addEventListener("click", (event) => {
   }
   if (b.dataset.structuralReport) {
     const node = project?.nodes[b.dataset.structuralReport];
-    const report = node?.attributes["openaec::structuralReport"];
+    const report = node?.attributes["openaec::structuralSourceReport"] ?? node?.attributes["openaec::structuralReport"];
     if (report) {
       structuralReportPath = node!.path;
-      if (
+      if (report.kind) {
+        if (!report.modelRefs.length) select(node!.path);
+        else if (!report.modelRefs.includes(selected)) select(report.modelRefs[0]);
+        else renderDomain();
+      } else if (
         selected !== report.element &&
         !report.supports.some((s: any) => s.element === selected)
       )

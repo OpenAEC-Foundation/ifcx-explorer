@@ -1,0 +1,1102 @@
+{
+  "schemaVersion": "0.1.0",
+  "title": "CB-21 lintel source choices and model/drawing evidence",
+  "source": {
+    "id": "/sources/structure",
+    "document": "2044-CB-21",
+    "title": "Constructieadvies & berekeningen",
+    "project": "2044",
+    "date": "2023-11-29",
+    "section": "5.3 Lateien",
+    "pdfPage": 14,
+    "printedPage": 14,
+    "privacy": "Curated technical rows only; original PDF and raw extraction are private and not embedded."
+  },
+  "assessment": {
+    "status": "curated-source-output",
+    "structuralVerification": "source-report-only",
+    "capacityVerified": false,
+    "note": "Five source load/supplier choices, not five independent capacity verifications. G values are transcribed from the report.",
+    "units": {
+      "maximumOpeningWidthM": "m",
+      "masonryHeightM": "m",
+      "masonryAreaLoadKnM2": "kN/m2",
+      "sourceLoadedLengthM": "m",
+      "permanentLineLoadKnM": "kN/m",
+      "sourceSpanMm": "mm",
+      "boundsM": "m"
+    }
+  },
+  "cases": [
+    {
+      "id": "/calculations/cb21-lintel-2100",
+      "label": "Latei tot 2.1 m - Catnic CN96 C",
+      "kind": "source-supplier-table-selection",
+      "sourceRef": "/sources/structure",
+      "sourceSection": "5.3 Lateien",
+      "sourcePage": 14,
+      "sourceDate": "2023-11-29",
+      "sourceRowOrder": 1,
+      "sourceHeading": "Belasting op tot latei 2.1m breedte",
+      "maximumOpeningWidthM": 2.1,
+      "widthInterpretation": "Source maximum lintel/opening width; CB-21 says breedte and does not explicitly define clear span or bearing allowance.",
+      "masonryHeightM": 1.3,
+      "masonryAreaLoadKnM2": 2.0,
+      "sourceLoadedLengthM": 1.0,
+      "permanentLineLoadKnM": 2.6,
+      "loadKind": "G",
+      "masonrySourceLabel": "MW",
+      "supplier": "Catnic",
+      "supplierDesignation": "CN96 C",
+      "sourceConclusion": "Catnic latei CN96 C voldoet volgens tabel leverancier.",
+      "assessment": {
+        "status": "reported-source-choice",
+        "capacityVerified": false,
+        "capacityKnM": null,
+        "unityCheck": null,
+        "method": "Source report states compliance according to supplier table; supplier table and supporting capacity values are not supplied in this curated case."
+      },
+      "modelRefs": [],
+      "drawingRefs": [],
+      "drawingContextRef": "/cad/d8",
+      "binding": {
+        "status": "source-only",
+        "basis": [
+          "No individual IFC model occurrence has been defensibly assigned to this source row.",
+          "CN96 C and CN99 D are absent from the supplied model designations; PG-91/3 and PG-167/3 are not assumed to be equivalent."
+        ],
+        "limits": [
+          "Drawing context identifies the source sheet only; it is not a physical occurrence binding.",
+          "No nearest-object assignment was used."
+        ]
+      }
+    },
+    {
+      "id": "/calculations/cb21-lintel-2800",
+      "label": "Latei tot 2.8 m - Catnic CN99 D",
+      "kind": "source-supplier-table-selection",
+      "sourceRef": "/sources/structure",
+      "sourceSection": "5.3 Lateien",
+      "sourcePage": 14,
+      "sourceDate": "2023-11-29",
+      "sourceRowOrder": 2,
+      "sourceHeading": "Belasting op tot latei 2.8m breedte",
+      "maximumOpeningWidthM": 2.8,
+      "widthInterpretation": "Source maximum lintel/opening width; CB-21 says breedte and does not explicitly define clear span or bearing allowance.",
+      "masonryHeightM": 1.3,
+      "masonryAreaLoadKnM2": 2.0,
+      "sourceLoadedLengthM": 1.0,
+      "permanentLineLoadKnM": 2.6,
+      "loadKind": "G",
+      "masonrySourceLabel": "MW",
+      "supplier": "Catnic",
+      "supplierDesignation": "CN99 D",
+      "sourceConclusion": "Catnic latei CN99 D voldoet volgens tabel leverancier.",
+      "assessment": {
+        "status": "reported-source-choice",
+        "capacityVerified": false,
+        "capacityKnM": null,
+        "unityCheck": null,
+        "method": "Source report states compliance according to supplier table; supplier table and supporting capacity values are not supplied in this curated case."
+      },
+      "modelRefs": [],
+      "drawingRefs": [],
+      "drawingContextRef": "/cad/d8",
+      "binding": {
+        "status": "source-only",
+        "basis": [
+          "No individual IFC model occurrence has been defensibly assigned to this source row.",
+          "CN96 C and CN99 D are absent from the supplied model designations; PG-91/3 and PG-167/3 are not assumed to be equivalent."
+        ],
+        "limits": [
+          "Drawing context identifies the source sheet only; it is not a physical occurrence binding.",
+          "No nearest-object assignment was used."
+        ]
+      }
+    },
+    {
+      "id": "/calculations/cb21-lintel-3800",
+      "label": "Latei tot 3.8 m - Catnic CN307 D",
+      "kind": "source-supplier-table-selection",
+      "sourceRef": "/sources/structure",
+      "sourceSection": "5.3 Lateien",
+      "sourcePage": 14,
+      "sourceDate": "2023-11-29",
+      "sourceRowOrder": 3,
+      "sourceHeading": "Belasting op tot latei 3.8m breedte",
+      "maximumOpeningWidthM": 3.8,
+      "widthInterpretation": "Source maximum lintel/opening width; CB-21 says breedte and does not explicitly define clear span or bearing allowance.",
+      "masonryHeightM": 1.8,
+      "masonryAreaLoadKnM2": 2.0,
+      "sourceLoadedLengthM": 1.0,
+      "permanentLineLoadKnM": 3.6,
+      "loadKind": "G",
+      "masonrySourceLabel": "MW",
+      "supplier": "Catnic",
+      "supplierDesignation": "CN307 D",
+      "sourceConclusion": "Catnic latei CN307 D voldoet volgens tabel leverancier.",
+      "assessment": {
+        "status": "reported-source-choice",
+        "capacityVerified": false,
+        "capacityKnM": null,
+        "unityCheck": null,
+        "method": "Source report states compliance according to supplier table; supplier table and supporting capacity values are not supplied in this curated case."
+      },
+      "modelRefs": [],
+      "drawingRefs": [],
+      "drawingContextRef": "/cad/d8",
+      "binding": {
+        "status": "source-only",
+        "basis": [
+          "The model contains one CN307 D instance with source span 1990 mm; it is associated with the separate 2.0 m / 4.3 m masonry row.",
+          "No 3.8 m CN307 D occurrence was established. Sharing a supplier designation does not establish this row applicability."
+        ],
+        "limits": [
+          "Drawing context identifies the source sheet only; it is not a physical occurrence binding.",
+          "No nearest-object assignment was used."
+        ]
+      }
+    },
+    {
+      "id": "/calculations/cb21-lintel-2000",
+      "label": "Latei tot 2.0 m - Catnic CN307 D",
+      "kind": "source-supplier-table-selection",
+      "sourceRef": "/sources/structure",
+      "sourceSection": "5.3 Lateien",
+      "sourcePage": 14,
+      "sourceDate": "2023-11-29",
+      "sourceRowOrder": 4,
+      "sourceHeading": "Belasting op tot latei 2.0m breedte",
+      "maximumOpeningWidthM": 2.0,
+      "widthInterpretation": "Source maximum lintel/opening width; CB-21 says breedte and does not explicitly define clear span or bearing allowance.",
+      "masonryHeightM": 4.3,
+      "masonryAreaLoadKnM2": 2.0,
+      "sourceLoadedLengthM": 1.0,
+      "permanentLineLoadKnM": 8.6,
+      "loadKind": "G",
+      "masonrySourceLabel": "MW",
+      "supplier": "Catnic",
+      "supplierDesignation": "CN307 D",
+      "sourceConclusion": "Catnic latei CN307 D voldoet volgens tabel leverancier.",
+      "assessment": {
+        "status": "reported-source-choice",
+        "capacityVerified": false,
+        "capacityKnM": null,
+        "unityCheck": null,
+        "method": "Source report states compliance according to supplier table; supplier table and supporting capacity values are not supplied in this curated case."
+      },
+      "modelRefs": [
+        "/elements/df480b853f2e5d29abc499eaa2d10af4"
+      ],
+      "drawingRefs": [
+        "/cad/d8/e1288"
+      ],
+      "drawingContextRef": "/cad/d8",
+      "binding": {
+        "status": "designation-and-span-associated",
+        "basis": [
+          "Exact model family/reference Catnic CN307 D L246/91.",
+          "IfcBeam Pset_BeamCommon.Span is 1990 mm, consistent with the source maximum 2.0 m width.",
+          "CP21 block 52 names the same CN307 D family and authoring identity 4048135; its occurrence e1288 already depicts this model object through a reviewed binding.",
+          "CP21 text e8362 names catnic CN307 D L246/91 in the same first-floor construction plan."
+        ],
+        "limits": [
+          "This association does not independently establish the masonry load path, source height applicability, bearing conditions, or resistance.",
+          "No new capacity calculation or supplier product equivalence has been made."
+        ]
+      }
+    },
+    {
+      "id": "/calculations/cb21-lintel-1000",
+      "label": "Latei tot 1.0 m - Catnic CN96 C",
+      "kind": "source-supplier-table-selection",
+      "sourceRef": "/sources/structure",
+      "sourceSection": "5.3 Lateien",
+      "sourcePage": 14,
+      "sourceDate": "2023-11-29",
+      "sourceRowOrder": 5,
+      "sourceHeading": "Belasting op tot latei 1.0m breedte",
+      "maximumOpeningWidthM": 1.0,
+      "widthInterpretation": "Source maximum lintel/opening width; CB-21 says breedte and does not explicitly define clear span or bearing allowance.",
+      "masonryHeightM": 4.3,
+      "masonryAreaLoadKnM2": 2.0,
+      "sourceLoadedLengthM": 1.0,
+      "permanentLineLoadKnM": 8.6,
+      "loadKind": "G",
+      "masonrySourceLabel": "MW",
+      "supplier": "Catnic",
+      "supplierDesignation": "CN96 C",
+      "sourceConclusion": "Catnic latei CN96 C voldoet volgens tabel leverancier.",
+      "assessment": {
+        "status": "reported-source-choice",
+        "capacityVerified": false,
+        "capacityKnM": null,
+        "unityCheck": null,
+        "method": "Source report states compliance according to supplier table; supplier table and supporting capacity values are not supplied in this curated case."
+      },
+      "modelRefs": [],
+      "drawingRefs": [],
+      "drawingContextRef": "/cad/d8",
+      "binding": {
+        "status": "source-only",
+        "basis": [
+          "No individual IFC model occurrence has been defensibly assigned to this source row.",
+          "CN96 C and CN99 D are absent from the supplied model designations; PG-91/3 and PG-167/3 are not assumed to be equivalent."
+        ],
+        "limits": [
+          "Drawing context identifies the source sheet only; it is not a physical occurrence binding.",
+          "No nearest-object assignment was used."
+        ]
+      }
+    }
+  ],
+  "modelInventory": [
+    {
+      "id": "/elements/226879f665b35f18b7e584123ba7e8c5",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-167/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/29c89d442a9b5665b07f2c787079ff7b",
+      "reference": "catnic PG-167/3",
+      "sourceSpanMm": 2100.0,
+      "boundsM": [
+        [
+          0.4841,
+          -35.65,
+          5.936
+        ],
+        [
+          0.5751,
+          -33.25,
+          6.103
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1846",
+          "blockRef": "/cad/d8/block/75",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-167_3-V33-Constructie Dak",
+          "sourceHandle": "DDC",
+          "bindingRef": "/bindings/cp21/226879f665b35f18b7e584123ba7e8c5",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/3fb55fd1190351928fb85c037eaadb9c",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-91/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/bdeacdcb2fc153d78ea96770e99fc299",
+      "reference": "catnic PG-91/3",
+      "sourceSpanMm": 2086.803427,
+      "boundsM": [
+        [
+          0.514,
+          -13.856803,
+          5.936
+        ],
+        [
+          0.605,
+          -11.47,
+          6.027
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/43a941012f5c5b7abaadb57fc1676e3f",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-167/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/29c89d442a9b5665b07f2c787079ff7b",
+      "reference": "catnic PG-167/3",
+      "sourceSpanMm": 2100.0,
+      "boundsM": [
+        [
+          20.3749,
+          -40.71,
+          2.576
+        ],
+        [
+          20.4659,
+          -38.31,
+          2.743
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1599",
+          "blockRef": "/cad/d8/block/66",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-167_3-V30-Constructie 1e Verdieping",
+          "sourceHandle": "C60",
+          "bindingRef": "/bindings/cp21/43a941012f5c5b7abaadb57fc1676e3f",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/4e47a9a9578058b98f2114dd538492b7",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-167/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/29c89d442a9b5665b07f2c787079ff7b",
+      "reference": "catnic PG-167/3",
+      "sourceSpanMm": 2100.0,
+      "boundsM": [
+        [
+          20.3749,
+          -35.65,
+          2.576
+        ],
+        [
+          20.4659,
+          -33.25,
+          2.743
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1597",
+          "blockRef": "/cad/d8/block/66",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-167_3-V30-Constructie 1e Verdieping",
+          "sourceHandle": "C5E",
+          "bindingRef": "/bindings/cp21/4e47a9a9578058b98f2114dd538492b7",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/55a0c6cfaa6451aea3960e26b7df766b",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-167/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/29c89d442a9b5665b07f2c787079ff7b",
+      "reference": "catnic PG-167/3",
+      "sourceSpanMm": 2100.0,
+      "boundsM": [
+        [
+          0.4841,
+          -40.71,
+          5.936
+        ],
+        [
+          0.5751,
+          -38.31,
+          6.103
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1848",
+          "blockRef": "/cad/d8/block/75",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-167_3-V33-Constructie Dak",
+          "sourceHandle": "DDE",
+          "bindingRef": "/bindings/cp21/55a0c6cfaa6451aea3960e26b7df766b",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/60551a3a812e577082287d7c1fd3e750",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-91/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/bdeacdcb2fc153d78ea96770e99fc299",
+      "reference": "catnic PG-91/3",
+      "sourceSpanMm": 1000.0,
+      "boundsM": [
+        [
+          14.17,
+          -29.4452,
+          5.943
+        ],
+        [
+          15.47,
+          -29.3542,
+          6.034
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1900",
+          "blockRef": "/cad/d8/block/79",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-91_3-3817653-Constructie Dak",
+          "sourceHandle": "DFA",
+          "bindingRef": "/bindings/cp21/60551a3a812e577082287d7c1fd3e750",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/6c70ee33066053fea74faef7dce281e9",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-91/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/bdeacdcb2fc153d78ea96770e99fc299",
+      "reference": "catnic PG-91/3",
+      "sourceSpanMm": 2000.0,
+      "boundsM": [
+        [
+          0.514,
+          -19.48,
+          2.576
+        ],
+        [
+          0.605,
+          -17.18,
+          2.667
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1621",
+          "blockRef": "/cad/d8/block/68",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-91_3-3825752-Constructie 1e Verdieping",
+          "sourceHandle": "C73",
+          "bindingRef": "/bindings/cp21/6c70ee33066053fea74faef7dce281e9",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/7ca70be024c75f7d83af4625e62de09b",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-167/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/29c89d442a9b5665b07f2c787079ff7b",
+      "reference": "catnic PG-167/3",
+      "sourceSpanMm": 2100.0,
+      "boundsM": [
+        [
+          20.3749,
+          -38.18,
+          2.576
+        ],
+        [
+          20.4659,
+          -35.78,
+          2.743
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1598",
+          "blockRef": "/cad/d8/block/66",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-167_3-V30-Constructie 1e Verdieping",
+          "sourceHandle": "C5F",
+          "bindingRef": "/bindings/cp21/7ca70be024c75f7d83af4625e62de09b",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/8c3b58abaeec5813902faf4a622fc30c",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-167/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/29c89d442a9b5665b07f2c787079ff7b",
+      "reference": "catnic PG-167/3",
+      "sourceSpanMm": 2100.0,
+      "boundsM": [
+        [
+          0.4841,
+          -38.18,
+          2.576
+        ],
+        [
+          0.5751,
+          -35.78,
+          2.743
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1612",
+          "blockRef": "/cad/d8/block/67",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-167_3-V31-Constructie 1e Verdieping",
+          "sourceHandle": "C70",
+          "bindingRef": "/bindings/cp21/8c3b58abaeec5813902faf4a622fc30c",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/8e47ad62f662547d9750730080ea666b",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-167/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/29c89d442a9b5665b07f2c787079ff7b",
+      "reference": "catnic PG-167/3",
+      "sourceSpanMm": 2100.0,
+      "boundsM": [
+        [
+          0.4841,
+          -38.18,
+          5.936
+        ],
+        [
+          0.5751,
+          -35.78,
+          6.103
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1847",
+          "blockRef": "/cad/d8/block/75",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-167_3-V33-Constructie Dak",
+          "sourceHandle": "DDD",
+          "bindingRef": "/bindings/cp21/8e47ad62f662547d9750730080ea666b",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/91c1e0063b80532fbbbb06ebd1ca440b",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-167/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/29c89d442a9b5665b07f2c787079ff7b",
+      "reference": "catnic PG-167/3",
+      "sourceSpanMm": 2100.0,
+      "boundsM": [
+        [
+          20.3749,
+          -38.18,
+          5.936
+        ],
+        [
+          20.4659,
+          -35.78,
+          6.103
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1833",
+          "blockRef": "/cad/d8/block/74",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-167_3-V32-Constructie Dak",
+          "sourceHandle": "DCC",
+          "bindingRef": "/bindings/cp21/91c1e0063b80532fbbbb06ebd1ca440b",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/9352a4f9cb3e5aa6a9712b033ac88798",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-167/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/29c89d442a9b5665b07f2c787079ff7b",
+      "reference": "catnic PG-167/3",
+      "sourceSpanMm": 2100.0,
+      "boundsM": [
+        [
+          0.4841,
+          -40.71,
+          2.576
+        ],
+        [
+          0.5751,
+          -38.31,
+          2.743
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1613",
+          "blockRef": "/cad/d8/block/67",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-167_3-V31-Constructie 1e Verdieping",
+          "sourceHandle": "C71",
+          "bindingRef": "/bindings/cp21/9352a4f9cb3e5aa6a9712b033ac88798",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/a0c771ac1909574fa7451abd26a89478",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-91/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/bdeacdcb2fc153d78ea96770e99fc299",
+      "reference": "catnic PG-91/3",
+      "sourceSpanMm": 1000.0,
+      "boundsM": [
+        [
+          14.17,
+          -29.4452,
+          2.576
+        ],
+        [
+          15.47,
+          -29.3542,
+          2.667
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1585",
+          "blockRef": "/cad/d8/block/65",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-91_3-3817653-Constructie 1e Verdieping",
+          "sourceHandle": "C4F",
+          "bindingRef": "/bindings/cp21/a0c771ac1909574fa7451abd26a89478",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/a60028e593575be7bcbe7e53f9dbf163",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-91/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/bdeacdcb2fc153d78ea96770e99fc299",
+      "reference": "catnic PG-91/3",
+      "sourceSpanMm": 2086.803427,
+      "boundsM": [
+        [
+          0.514,
+          -19.466803,
+          5.936
+        ],
+        [
+          0.605,
+          -17.08,
+          6.027
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1857",
+          "blockRef": "/cad/d8/block/76",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-91_3-3825811-Constructie Dak",
+          "sourceHandle": "DE4",
+          "bindingRef": "/bindings/cp21/a60028e593575be7bcbe7e53f9dbf163",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/c982a4f20b77587db222d452da9763df",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-91/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/bdeacdcb2fc153d78ea96770e99fc299",
+      "reference": "catnic PG-91/3",
+      "sourceSpanMm": 2086.803427,
+      "boundsM": [
+        [
+          0.514,
+          -17.046803,
+          5.936
+        ],
+        [
+          0.605,
+          -14.66,
+          6.027
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/cd188a5d48e65489b2803a68052ef23f",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-91/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/bdeacdcb2fc153d78ea96770e99fc299",
+      "reference": "catnic PG-91/3",
+      "sourceSpanMm": 2040.0,
+      "boundsM": [
+        [
+          0.514,
+          -22.876803,
+          5.936
+        ],
+        [
+          0.605,
+          -20.536803,
+          6.027
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1869",
+          "blockRef": "/cad/d8/block/77",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-91_3-3825610-Constructie Dak",
+          "sourceHandle": "DE7",
+          "bindingRef": "/bindings/cp21/cd188a5d48e65489b2803a68052ef23f",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/d693ba33e19054c18e6c616dacb7b8bb",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-167/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/29c89d442a9b5665b07f2c787079ff7b",
+      "reference": "catnic PG-167/3",
+      "sourceSpanMm": 2100.0,
+      "boundsM": [
+        [
+          20.3749,
+          -35.65,
+          5.936
+        ],
+        [
+          20.4659,
+          -33.25,
+          6.103
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1832",
+          "blockRef": "/cad/d8/block/74",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-167_3-V32-Constructie Dak",
+          "sourceHandle": "DCB",
+          "bindingRef": "/bindings/cp21/d693ba33e19054c18e6c616dacb7b8bb",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/df480b853f2e5d29abc499eaa2d10af4",
+      "name": "NLRS_28_catnic CN307 D rfa:catnic CN307 D L246/91",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/5f54b2ef132e573e8238f442042c67a4",
+      "reference": "catnic CN307 D L246/91",
+      "sourceSpanMm": 1990.0,
+      "boundsM": [
+        [
+          11.2,
+          -41.4158,
+          2.576
+        ],
+        [
+          13.49,
+          -41.3248,
+          2.822
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1288",
+          "blockRef": "/cad/d8/block/52",
+          "sourceBlockName": "NLRS_28_catnic CN307 D rfa - catnic CN307 D L246_91-4048135-Constructie 1e Verdieping",
+          "sourceHandle": "ADA",
+          "bindingRef": "/bindings/cp21/df480b853f2e5d29abc499eaa2d10af4",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [
+        "/calculations/cb21-lintel-2000"
+      ],
+      "sourceCaseStatus": "designation-and-span-associated"
+    },
+    {
+      "id": "/elements/ec6587a7209c5be1b3209e6236f43e71",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-167/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/29c89d442a9b5665b07f2c787079ff7b",
+      "reference": "catnic PG-167/3",
+      "sourceSpanMm": 2100.0,
+      "boundsM": [
+        [
+          0.4841,
+          -35.65,
+          2.576
+        ],
+        [
+          0.5751,
+          -33.25,
+          2.743
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1611",
+          "blockRef": "/cad/d8/block/67",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-167_3-V31-Constructie 1e Verdieping",
+          "sourceHandle": "C6F",
+          "bindingRef": "/bindings/cp21/ec6587a7209c5be1b3209e6236f43e71",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/f0bd2d2f999e54dd84eca5cbbc8fee74",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-167/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/29c89d442a9b5665b07f2c787079ff7b",
+      "reference": "catnic PG-167/3",
+      "sourceSpanMm": 2100.0,
+      "boundsM": [
+        [
+          20.3749,
+          -40.71,
+          5.936
+        ],
+        [
+          20.4659,
+          -38.31,
+          6.103
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1834",
+          "blockRef": "/cad/d8/block/74",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-167_3-V32-Constructie Dak",
+          "sourceHandle": "DCD",
+          "bindingRef": "/bindings/cp21/f0bd2d2f999e54dd84eca5cbbc8fee74",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    },
+    {
+      "id": "/elements/f73d51aca2725b67bb3476766e281744",
+      "name": "NLRS_31_SFR_catnic_latei:catnic PG-91/3",
+      "ifcClass": "IfcBeam",
+      "typeRef": "/types/bdeacdcb2fc153d78ea96770e99fc299",
+      "reference": "catnic PG-91/3",
+      "sourceSpanMm": 2000.0,
+      "boundsM": [
+        [
+          0.514,
+          -25.205,
+          5.936
+        ],
+        [
+          0.605,
+          -22.905,
+          6.027
+        ]
+      ],
+      "geometryStatus": "source-tessellated",
+      "drawingOccurrences": [
+        {
+          "id": "/cad/d8/e1881",
+          "blockRef": "/cad/d8/block/78",
+          "sourceBlockName": "NLRS_31_SFR_catnic_latei - catnic PG-91_3-3825752-Constructie Dak",
+          "sourceHandle": "DEA",
+          "bindingRef": "/bindings/cp21/f73d51aca2725b67bb3476766e281744",
+          "status": "existing-reviewed-model-binding"
+        }
+      ],
+      "sourceCaseRefs": [],
+      "sourceCaseStatus": "not-established"
+    }
+  ],
+  "drawingEvidence": {
+    "sourceRef": "/sources/cp21",
+    "document": "CP-21",
+    "date": "2023-12-13",
+    "drawingRoot": "/cad/d8",
+    "page": 1,
+    "sourceAnnotationRefs": [
+      {
+        "id": "/cad/d8/e8275",
+        "text": "catnic PG-167/3",
+        "sourceHandle": "3BD9",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8276",
+        "text": "catnic PG-167/3",
+        "sourceHandle": "3BDA",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8277",
+        "text": "catnic PG-167/3",
+        "sourceHandle": "3BDB",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8278",
+        "text": "catnic PG-167/3",
+        "sourceHandle": "3BDC",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8279",
+        "text": "catnic PG-167/3",
+        "sourceHandle": "3BDD",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8280",
+        "text": "catnic PG-167/3",
+        "sourceHandle": "3BDE",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8281",
+        "text": "catnic PG-91/3",
+        "sourceHandle": "3BDF",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8283",
+        "text": "catnic PG-91/3",
+        "sourceHandle": "3BE1",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8362",
+        "text": "catnic CN307 D L246/91",
+        "sourceHandle": "3F87",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8441",
+        "text": "catnic PG-167/3",
+        "sourceHandle": "40E0",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8442",
+        "text": "catnic PG-167/3",
+        "sourceHandle": "40E1",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8443",
+        "text": "catnic PG-167/3",
+        "sourceHandle": "40E2",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8444",
+        "text": "catnic PG-167/3",
+        "sourceHandle": "40E3",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8445",
+        "text": "catnic PG-167/3",
+        "sourceHandle": "40E4",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8446",
+        "text": "catnic PG-167/3",
+        "sourceHandle": "40E5",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8447",
+        "text": "catnic PG-91/3",
+        "sourceHandle": "40E6",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8448",
+        "text": "catnic PG-91/3",
+        "sourceHandle": "40E7",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8449",
+        "text": "catnic PG-91/3",
+        "sourceHandle": "40E8",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      },
+      {
+        "id": "/cad/d8/e8459",
+        "text": "catnic PG-91/3",
+        "sourceHandle": "4123",
+        "status": "source-annotation",
+        "modelBindingStatus": "annotation-is-not-an-independent-object-binding"
+      }
+    ],
+    "exactCn307Evidence": {
+      "modelRef": "/elements/df480b853f2e5d29abc499eaa2d10af4",
+      "occurrenceRef": "/cad/d8/e1288",
+      "blockRef": "/cad/d8/block/52",
+      "annotationRef": "/cad/d8/e8362",
+      "bindingRef": "/bindings/cp21/df480b853f2e5d29abc499eaa2d10af4",
+      "sourceAuthoringId": "4048135",
+      "drawingPlan": "Constructie 1e Verdieping",
+      "annotationBindingLimit": "Source text is designation evidence; physical model/drawing identity is supplied by the existing occurrence binding."
+    }
+  },
+  "mappingSummary": {
+    "sourceCaseCount": 5,
+    "casesWithModelAssociation": 1,
+    "sourceOnlyCaseCount": 4,
+    "actualModelLintelCount": 21,
+    "actualModelDesignationCounts": {
+      "catnic PG-167/3": 12,
+      "catnic PG-91/3": 8,
+      "catnic CN307 D L246/91": 1
+    },
+    "actualModelLintelsWithExistingDrawingOccurrences": 19,
+    "unresolved": [
+      "Four typical source cases have no established individual physical identity.",
+      "The 20 PG-167/3 and PG-91/3 instances are real model lintels and most have existing drawing bindings, but their equivalence to the CB-21 CN choices is not documented.",
+      "Two PG-91/3 model instances have no existing CP21 depicts occurrence binding; none is inferred here.",
+      "The supplier table itself and any numeric resistance/utilization are unavailable in these source rows."
+    ]
+  }
+}

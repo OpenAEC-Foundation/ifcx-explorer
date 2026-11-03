@@ -1,0 +1,20 @@
+{
+  "groups": 19,
+  "lintels": 5,
+  "languages": [
+    "nl",
+    "en"
+  ],
+  "nativeOcsAcknowledgements": [
+    "ready",
+    "source-required",
+    "opened",
+    "selected"
+  ],
+  "errors": [],
+  "packageBytes": 17221701,
+  "packageSha256": "bf0002fe661009ab6bcb4e84ed6bf56c346e69a25f81cfb127b8b8a61b248b59",
+  "nodes": 85621,
+  "links": 342236,
+  "warnings": 0
+}

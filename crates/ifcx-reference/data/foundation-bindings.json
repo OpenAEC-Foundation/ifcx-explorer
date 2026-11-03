@@ -1,0 +1,1306 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "beamNumber": 1,
+      "elementRefs": [
+        "/elements/af985e46c47254ef82e212d9aaf52181"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 8510 mm and model source Span is 8810.0 mm.",
+        "Long outer north-south leg joins the transverse bottom beam group 14 and left transverse beam group 6; source nodes 1 and 5 establish the corresponding graph positions.",
+        "CP21 already binds this physical identity through /bindings/cp21/af985e46c47254ef82e212d9aaf52181; 8 source drawing entities carry depicts links to it.",
+        "Prior local XY support proof reproduced for 3 explicitly identified IfcPile supports within 0.001 mm; their existing identities and local mapping are preserved."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result."
+      ],
+      "sourceMemberNumbers": [
+        1
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 8510,
+      "modelSourceSpanMm": 8810.0,
+      "modelBoundsM": [
+        [
+          0.47,
+          -41.43,
+          -1.03
+        ],
+        [
+          0.87,
+          -32.42,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/af985e46c47254ef82e212d9aaf52181",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e449",
+        "/cad/d8/e450",
+        "/cad/d8/e451",
+        "/cad/d8/e452",
+        "/cad/d8/e2071",
+        "/cad/d8/e2072",
+        "/cad/d8/e2073",
+        "/cad/d8/e2074"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "verified-local-xy-support-correspondence",
+        "sourceData": "structural-b1.json",
+        "mapping": {
+          "kind": "local-xy-support-correspondence",
+          "originM": [
+            0.67,
+            -41.23
+          ],
+          "axis": [
+            0.0,
+            1.0
+          ],
+          "zRegistration": "not-established",
+          "supportToleranceMm": 0.001
+        },
+        "supports": [
+          {
+            "sourceNode": "2",
+            "stationMm": 600.0,
+            "elementRef": "/elements/94c7bafa344655c2af388723537f0d93",
+            "modelPileCentreXYM": [
+              0.6699999999999999,
+              -40.63
+            ],
+            "residualMm": 0.0
+          },
+          {
+            "sourceNode": "3",
+            "stationMm": 4200.0,
+            "elementRef": "/elements/92d7994dc7f654e4b2b392fedd3d30e6",
+            "modelPileCentreXYM": [
+              0.6699999999999999,
+              -37.03
+            ],
+            "residualMm": 0.0
+          },
+          {
+            "sourceNode": "4",
+            "stationMm": 7800.0,
+            "elementRef": "/elements/f34db552f3d95cc1b354c204351c4459",
+            "modelPileCentreXYM": [
+              0.6699999999999999,
+              -33.43
+            ],
+            "residualMm": 0.0
+          }
+        ],
+        "maxResidualMm": 0.0,
+        "limits": [
+          "Existing local XY support proof only; Z registration is not established.",
+          "Do not extend this proof to other source nodes or nearby piles."
+        ]
+      }
+    },
+    {
+      "beamNumber": 2,
+      "elementRefs": [
+        "/elements/560537e1395c56efa28372177b43a09c"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 7280 mm and model source Span is 7342.949 mm.",
+        "Continuation of the outer left leg, offset from group 1, between transverse group 6 and the angled branch group 5; source nodes 6 and 8 establish the graph positions.",
+        "CP21 already binds this physical identity through /bindings/cp21/560537e1395c56efa28372177b43a09c; 4 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        2
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 7280,
+      "modelSourceSpanMm": 7342.949,
+      "modelBoundsM": [
+        [
+          0.827,
+          -32.45,
+          -1.03
+        ],
+        [
+          1.227,
+          -25.507051,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/560537e1395c56efa28372177b43a09c",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e474",
+        "/cad/d8/e475",
+        "/cad/d8/e2095",
+        "/cad/d8/e2096"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 3,
+      "elementRefs": [
+        "/elements/02cb19479fd35c8e808bc1cd2605e0bf"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.1207 degrees; source rounded member length sum is 1996 mm and model source Span is 2136.5 mm.",
+        "Short diagonal link between the angled outer edge group 4 and branch group 5; source nodes 9 and 12 identify these connections.",
+        "CP21 already binds this physical identity through /bindings/cp21/02cb19479fd35c8e808bc1cd2605e0bf; 6 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        3
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 1996,
+      "modelSourceSpanMm": 2136.5,
+      "modelBoundsM": [
+        [
+          0.997045,
+          -24.911577,
+          -1.03
+        ],
+        [
+          2.101764,
+          -22.968086,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/02cb19479fd35c8e808bc1cd2605e0bf",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e488",
+        "/cad/d8/e489",
+        "/cad/d8/e490",
+        "/cad/d8/e2109",
+        "/cad/d8/e2110",
+        "/cad/d8/e2111"
+      ],
+      "orientationDifferenceDegrees": 0.1207,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 4,
+      "elementRefs": [
+        "/elements/ba7ed0435ed356969639bd987db0a3d6"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 250x600; source principal section is 250x600 mm.",
+        "Unoriented plan axes agree within 0.0143 degrees; source rounded member length sum is 6620 mm and model source Span is 6628.684 mm.",
+        "Continuous 250x600 angled outer edge represented by source members 4 and 8; joins groups 3, 7 and horizontal cap group 9 at source nodes 9, 14 and 20.",
+        "CP21 already binds this physical identity through /bindings/cp21/ba7ed0435ed356969639bd987db0a3d6; 6 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        4,
+        8
+      ],
+      "sourceSectionsMm": [
+        [
+          250,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 6620,
+      "modelSourceSpanMm": 6628.684,
+      "modelBoundsM": [
+        [
+          1.367146,
+          -23.199399,
+          -1.03
+        ],
+        [
+          7.387347,
+          -20.77,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/ba7ed0435ed356969639bd987db0a3d6",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e539",
+        "/cad/d8/e540",
+        "/cad/d8/e541",
+        "/cad/d8/e2159",
+        "/cad/d8/e2160",
+        "/cad/d8/e2161"
+      ],
+      "orientationDifferenceDegrees": 0.0143,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 5,
+      "elementRefs": [
+        "/elements/e54d8ec889a55d22964107f9a54eb658"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.3251 degrees; source rounded member length sum is 3821 mm and model source Span is 3539.103 mm.",
+        "400x600 diagonal branch from left leg group 2 toward angled connector group 7, crossing short diagonal group 3; source nodes 8, 16 and 12 establish this topology.",
+        "CP21 already binds this physical identity through /bindings/cp21/e54d8ec889a55d22964107f9a54eb658; 8 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        5
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 3821,
+      "modelSourceSpanMm": 3539.103,
+      "modelBoundsM": [
+        [
+          1.254898,
+          -25.507051,
+          -1.03
+        ],
+        [
+          4.459688,
+          -23.855301,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/e54d8ec889a55d22964107f9a54eb658",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e484",
+        "/cad/d8/e485",
+        "/cad/d8/e486",
+        "/cad/d8/e487",
+        "/cad/d8/e2105",
+        "/cad/d8/e2106",
+        "/cad/d8/e2107",
+        "/cad/d8/e2108"
+      ],
+      "orientationDifferenceDegrees": 0.3251,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 6,
+      "elementRefs": [
+        "/elements/fa87a5c25ca5500c836a7535324a58f2"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 6995 mm and model source Span is 6980.0 mm.",
+        "400x600 transverse beam from the outer left leg groups 1/2 to the long central spine group 10; source nodes 5, 6 and 26 establish this topology.",
+        "CP21 already binds this physical identity through /bindings/cp21/fa87a5c25ca5500c836a7535324a58f2; 4 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        6
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 6995,
+      "modelSourceSpanMm": 6980.0,
+      "modelBoundsM": [
+        [
+          0.87,
+          -32.85,
+          -1.03
+        ],
+        [
+          7.45,
+          -32.45,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/fa87a5c25ca5500c836a7535324a58f2",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e447",
+        "/cad/d8/e448",
+        "/cad/d8/e2069",
+        "/cad/d8/e2070"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 7,
+      "elementRefs": [
+        "/elements/a1fa66cc28c85be69b6343d28fa90539"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.0164 degrees; source rounded member length sum is 3556 mm and model source Span is 3508.951 mm.",
+        "400x600 diagonal connector from the 250x600 outer edge group 4 to horizontal group 8, crossing group 5; source nodes 14, 18 and 16 establish this topology.",
+        "CP21 already binds this physical identity through /bindings/cp21/a1fa66cc28c85be69b6343d28fa90539; 6 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        7
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 3556,
+      "modelSourceSpanMm": 3508.951,
+      "modelBoundsM": [
+        [
+          3.668167,
+          -25.15,
+          -1.03
+        ],
+        [
+          5.271088,
+          -22.143122,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/a1fa66cc28c85be69b6343d28fa90539",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e494",
+        "/cad/d8/e495",
+        "/cad/d8/e496",
+        "/cad/d8/e2115",
+        "/cad/d8/e2116",
+        "/cad/d8/e2117"
+      ],
+      "orientationDifferenceDegrees": 0.0164,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 8,
+      "elementRefs": [
+        "/elements/578b0e00563f56128f0b3381018a80f1"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 2540 mm and model source Span is 2513.069 mm.",
+        "Short 400x600 horizontal link from angled connector group 7 to the central spine group 10, sharing source nodes 18 and 30.",
+        "CP21 already binds this physical identity through /bindings/cp21/578b0e00563f56128f0b3381018a80f1; 6 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        9
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 2540,
+      "modelSourceSpanMm": 2513.069,
+      "modelBoundsM": [
+        [
+          4.838773,
+          -25.55,
+          -1.03
+        ],
+        [
+          7.45,
+          -25.15,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/578b0e00563f56128f0b3381018a80f1",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e491",
+        "/cad/d8/e492",
+        "/cad/d8/e493",
+        "/cad/d8/e2112",
+        "/cad/d8/e2113",
+        "/cad/d8/e2114"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 9,
+      "elementRefs": [
+        "/elements/34f30ddeeb7c591bb34b5e5f8f185044"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 250x600; source principal section is 250x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 2375 mm and model source Span is 2292.283 mm.",
+        "250x600 horizontal cap across the central spine: source members 10 and 12 continue from angled edge group 4 through group 10 to the short 250x600 vertical leg group 11.",
+        "CP21 already binds this physical identity through /bindings/cp21/34f30ddeeb7c591bb34b5e5f8f185044; 9 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        10,
+        12
+      ],
+      "sourceSectionsMm": [
+        [
+          250,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 2375,
+      "modelSourceSpanMm": 2292.283,
+      "modelBoundsM": [
+        [
+          6.728331,
+          -20.77,
+          -1.03
+        ],
+        [
+          9.53,
+          -20.52,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/34f30ddeeb7c591bb34b5e5f8f185044",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e535",
+        "/cad/d8/e536",
+        "/cad/d8/e537",
+        "/cad/d8/e538",
+        "/cad/d8/e1134",
+        "/cad/d8/e2155",
+        "/cad/d8/e2156",
+        "/cad/d8/e2157",
+        "/cad/d8/e2158"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 10,
+      "elementRefs": [
+        "/elements/c1f7598103c0547c8a5ec2eebd0dca03"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 20535 mm and model source Span is 20710.0 mm.",
+        "Long central north-south spine connecting bottom beam group 14 to upper cap group 9, intersecting transverse groups 6, 15, 17 and 8 in the same source/model order.",
+        "CP21 already binds this physical identity through /bindings/cp21/c1f7598103c0547c8a5ec2eebd0dca03; 15 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        11
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 20535,
+      "modelSourceSpanMm": 20710.0,
+      "modelBoundsM": [
+        [
+          7.45,
+          -41.03,
+          -1.03
+        ],
+        [
+          7.85,
+          -20.52,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/c1f7598103c0547c8a5ec2eebd0dca03",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e467",
+        "/cad/d8/e468",
+        "/cad/d8/e469",
+        "/cad/d8/e470",
+        "/cad/d8/e471",
+        "/cad/d8/e472",
+        "/cad/d8/e473",
+        "/cad/d8/e1123",
+        "/cad/d8/e2088",
+        "/cad/d8/e2089",
+        "/cad/d8/e2090",
+        "/cad/d8/e2091",
+        "/cad/d8/e2092",
+        "/cad/d8/e2093",
+        "/cad/d8/e2094"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 11,
+      "elementRefs": [
+        "/elements/159b3771b0e8535d8379c28bdf611049"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 250x600; source principal section is 250x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 1455 mm and model source Span is 2235.0 mm.",
+        "The unique short 250x600 north-south leg at the right end of cap group 9 matches the candidate family, orientation and plan location; the source lower end connects through unresolved short group 12.",
+        "CP21 already binds this physical identity through /bindings/cp21/159b3771b0e8535d8379c28bdf611049; 4 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "The source member is 1455 mm long while model source Span is 2235 mm; exact end stations and the connection through source group 12 are not established. Retain this as contextual association only.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        13
+      ],
+      "sourceSectionsMm": [
+        [
+          250,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 1455,
+      "modelSourceSpanMm": 2235.0,
+      "modelBoundsM": [
+        [
+          9.53,
+          -22.88,
+          -1.03
+        ],
+        [
+          9.78,
+          -20.52,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/159b3771b0e8535d8379c28bdf611049",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e533",
+        "/cad/d8/e534",
+        "/cad/d8/e2153",
+        "/cad/d8/e2154"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 12,
+      "elementRefs": [],
+      "drawing": "/cad/d8",
+      "status": "not-established",
+      "basis": [
+        "Source group 12 is member 14: a 200 mm east-west 400x600 connector between nodes 38 and 44, joining the source group 11 and group 13 branch region.",
+        "No separate physical IfcBeam identity for this short connector was established in the supplied model or existing CP21 bindings."
+      ],
+      "limits": [
+        "Do not bind this solver connector to an adjacent physical beam or pile by proximity.",
+        "The source member remains available as analysis geometry only."
+      ],
+      "sourceMemberNumbers": [
+        14
+      ],
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 13,
+      "elementRefs": [
+        "/elements/9567f55ae84456e7978dfe4af9c8d4d2"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 7515 mm and model source Span is 7659.0 mm.",
+        "Offset inner 400x600 north-south leg from long transverse group 17 toward the short-link/250x600 cap region; source endpoints 40 and 44 identify this branch.",
+        "CP21 already binds this physical identity through /bindings/cp21/9567f55ae84456e7978dfe4af9c8d4d2; 8 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        15
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 7515,
+      "modelSourceSpanMm": 7659.0,
+      "modelBoundsM": [
+        [
+          9.74,
+          -29.34,
+          -1.03
+        ],
+        [
+          10.14,
+          -21.881,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/9567f55ae84456e7978dfe4af9c8d4d2",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e497",
+        "/cad/d8/e498",
+        "/cad/d8/e499",
+        "/cad/d8/e500",
+        "/cad/d8/e1124",
+        "/cad/d8/e2118",
+        "/cad/d8/e2119",
+        "/cad/d8/e2120"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 14,
+      "elementRefs": [
+        "/elements/f4230a9704b650c4bffb5c6500e0e45c"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 19580 mm and model source Span is 19610.0 mm.",
+        "Continuous bottom 400x600 east-west beam connects outer leg group 1 and right leg group 19, crossing central spine group 10 and inner long leg group 16.",
+        "CP21 already binds this physical identity through /bindings/cp21/f4230a9704b650c4bffb5c6500e0e45c; 10 source drawing entities carry depicts links to it.",
+        "Prior local XY support proof reproduced for 3 explicitly identified IfcPile supports within 0.001 mm; their existing identities and local mapping are preserved."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result."
+      ],
+      "sourceMemberNumbers": [
+        16
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 19580,
+      "modelSourceSpanMm": 19610.0,
+      "modelBoundsM": [
+        [
+          0.87,
+          -41.43,
+          -1.03
+        ],
+        [
+          20.48,
+          -41.03,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/f4230a9704b650c4bffb5c6500e0e45c",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e453",
+        "/cad/d8/e454",
+        "/cad/d8/e455",
+        "/cad/d8/e456",
+        "/cad/d8/e457",
+        "/cad/d8/e2075",
+        "/cad/d8/e2076",
+        "/cad/d8/e2077",
+        "/cad/d8/e2078",
+        "/cad/d8/e2079"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "verified-local-xy-support-correspondence",
+        "sourceData": "structural-b14.json",
+        "mapping": {
+          "kind": "local-xy-support-correspondence",
+          "originM": [
+            0.67,
+            -41.23
+          ],
+          "axis": [
+            1.0,
+            0.0
+          ],
+          "zRegistration": "not-established",
+          "supportToleranceMm": 0.001,
+          "sourceOriginMm": [
+            0.0,
+            0.0
+          ]
+        },
+        "supports": [
+          {
+            "sourceNode": "17",
+            "stationMm": 4200.0,
+            "elementRef": "/elements/0bc66287b20b5343bd790112366eb3d6",
+            "modelPileCentreXYM": [
+              4.87,
+              -41.230000000000004
+            ],
+            "residualMm": 0.0
+          },
+          {
+            "sourceNode": "45",
+            "stationMm": 9800.0,
+            "elementRef": "/elements/58a87cb159c25e14947a472c54bddb64",
+            "modelPileCentreXYM": [
+              10.469999999999999,
+              -41.230000000000004
+            ],
+            "residualMm": 0.0
+          },
+          {
+            "sourceNode": "57",
+            "stationMm": 15800.0,
+            "elementRef": "/elements/de72de98a5035029a1152718cd4e180a",
+            "modelPileCentreXYM": [
+              16.47,
+              -41.230000000000004
+            ],
+            "residualMm": 0.0
+          }
+        ],
+        "maxResidualMm": 0.0,
+        "limits": [
+          "Existing local XY support proof only; Z registration is not established.",
+          "Do not extend this proof to other source nodes or nearby piles."
+        ]
+      }
+    },
+    {
+      "beamNumber": 15,
+      "elementRefs": [
+        "/elements/3b32dfada88c584e8a723cf75c60d774"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 6260 mm and model source Span is 6300.0 mm.",
+        "Intermediate east-west link between central spine group 10 and inner long leg group 16; source members 25, 23 and 17 form one continuous group at source Y=6600 mm.",
+        "CP21 already binds this physical identity through /bindings/cp21/3b32dfada88c584e8a723cf75c60d774; 4 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "The source group includes a 700 mm member of section 400x250 between 400x600 members; the physical candidate is a single 400x600 model beam without that reduced-depth segment explicitly represented. Preserve source section changes independently.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        17,
+        23,
+        25
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          250
+        ],
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 6260,
+      "modelSourceSpanMm": 6300.0,
+      "modelBoundsM": [
+        [
+          7.85,
+          -34.79,
+          -1.03
+        ],
+        [
+          13.75,
+          -34.39,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/3b32dfada88c584e8a723cf75c60d774",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e482",
+        "/cad/d8/e483",
+        "/cad/d8/e2103",
+        "/cad/d8/e2104"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 16,
+      "elementRefs": [
+        "/elements/538b13a363f251629d60f5f2ecded108"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 11565 mm and model source Span is 11690.0 mm.",
+        "Inner long north-south 400x600 leg between bottom group 14 and transverse group 17, crossed by groups 15 and 18 in matching source/model order.",
+        "CP21 already binds this physical identity through /bindings/cp21/538b13a363f251629d60f5f2ecded108; 8 source drawing entities carry depicts links to it.",
+        "Prior local XY support proof reproduced for 5 explicitly identified IfcPile supports within 0.001 mm; their existing identities and local mapping are preserved."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result."
+      ],
+      "sourceMemberNumbers": [
+        18
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 11565,
+      "modelSourceSpanMm": 11690.0,
+      "modelBoundsM": [
+        [
+          13.75,
+          -41.03,
+          -1.03
+        ],
+        [
+          14.15,
+          -29.74,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/538b13a363f251629d60f5f2ecded108",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e476",
+        "/cad/d8/e477",
+        "/cad/d8/e478",
+        "/cad/d8/e479",
+        "/cad/d8/e2097",
+        "/cad/d8/e2098",
+        "/cad/d8/e2099",
+        "/cad/d8/e2100"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "verified-local-xy-support-correspondence",
+        "sourceData": "structural-b16.json",
+        "mapping": {
+          "kind": "local-xy-support-correspondence",
+          "originM": [
+            13.95,
+            -41.23
+          ],
+          "axis": [
+            0.0,
+            1.0
+          ],
+          "zRegistration": "not-established",
+          "supportToleranceMm": 0.001,
+          "sourceOriginMm": [
+            13255.0,
+            0.0
+          ]
+        },
+        "supports": [
+          {
+            "sourceNode": "49",
+            "stationMm": 1200.0,
+            "elementRef": "/elements/5a70da8a93d755aa913d16101fe712dc",
+            "modelPileCentreXYM": [
+              13.95,
+              -40.03
+            ],
+            "residualMm": 0.0
+          },
+          {
+            "sourceNode": "50",
+            "stationMm": 3450.0,
+            "elementRef": "/elements/626bf38b46805ad88bc179875ae2ab1e",
+            "modelPileCentreXYM": [
+              13.95,
+              -37.78
+            ],
+            "residualMm": 0.0
+          },
+          {
+            "sourceNode": "51",
+            "stationMm": 5700.0,
+            "elementRef": "/elements/63e472f4d3e4511aa943995a230fcb34",
+            "modelPileCentreXYM": [
+              13.95,
+              -35.53
+            ],
+            "residualMm": 0.0
+          },
+          {
+            "sourceNode": "53",
+            "stationMm": 7950.0,
+            "elementRef": "/elements/882c19d6912f5df4a0770a6e2344ba19",
+            "modelPileCentreXYM": [
+              13.95,
+              -33.28
+            ],
+            "residualMm": 0.0
+          },
+          {
+            "sourceNode": "55",
+            "stationMm": 10200.0,
+            "elementRef": "/elements/61a72c5542da53f8bda648c171af9ad7",
+            "modelPileCentreXYM": [
+              13.95,
+              -31.03
+            ],
+            "residualMm": 0.0
+          }
+        ],
+        "maxResidualMm": 0.0,
+        "limits": [
+          "Existing local XY support proof only; Z registration is not established.",
+          "Do not extend this proof to other source nodes or nearby piles."
+        ]
+      }
+    },
+    {
+      "beamNumber": 17,
+      "elementRefs": [
+        "/elements/6c91bd4c555750d9b3fee9f45860c357"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 12585 mm and model source Span is 12630.0 mm.",
+        "Long east-west transverse beam between central spine group 10 and right leg group 19; it crosses offset group 13 and inner leg group 16. Source members 24, 22 and 19 form the continuous group.",
+        "CP21 already binds this physical identity through /bindings/cp21/6c91bd4c555750d9b3fee9f45860c357; 10 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "The source group includes a 700 mm member of section 400x250 between 400x600 members; the physical candidate is a single 400x600 model beam without that reduced-depth segment explicitly represented. Preserve source section changes independently.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        19,
+        22,
+        24
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          250
+        ],
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 12585,
+      "modelSourceSpanMm": 12630.0,
+      "modelBoundsM": [
+        [
+          7.85,
+          -29.74,
+          -1.03
+        ],
+        [
+          20.08,
+          -29.34,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/6c91bd4c555750d9b3fee9f45860c357",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e462",
+        "/cad/d8/e463",
+        "/cad/d8/e464",
+        "/cad/d8/e465",
+        "/cad/d8/e466",
+        "/cad/d8/e1122",
+        "/cad/d8/e2084",
+        "/cad/d8/e2085",
+        "/cad/d8/e2086",
+        "/cad/d8/e2087"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 18,
+      "elementRefs": [
+        "/elements/b478d72d5feb5eee8e9103c4316c9fa3"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 6325 mm and model source Span is 6330.0 mm.",
+        "400x600 east-west transverse link from inner leg group 16 to right leg group 19 at source nodes 54 and 63; distinct from the longer group 17 above it.",
+        "CP21 already binds this physical identity through /bindings/cp21/b478d72d5feb5eee8e9103c4316c9fa3; 4 source drawing entities carry depicts links to it."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result.",
+        "No physical pile identities or source support-node correspondence is established for this group."
+      ],
+      "sourceMemberNumbers": [
+        20
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 6325,
+      "modelSourceSpanMm": 6330.0,
+      "modelBoundsM": [
+        [
+          14.15,
+          -32.85,
+          -1.03
+        ],
+        [
+          20.08,
+          -32.45,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/b478d72d5feb5eee8e9103c4316c9fa3",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e480",
+        "/cad/d8/e481",
+        "/cad/d8/e2101",
+        "/cad/d8/e2102"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "not-established"
+      }
+    },
+    {
+      "beamNumber": 19,
+      "elementRefs": [
+        "/elements/fda03c59655f5775b0019174a9942eac"
+      ],
+      "drawing": "/cad/d8",
+      "status": "reviewed-model-context",
+      "basis": [
+        "Physical model object is IfcBeam in category Fundering with reference BB 400x600; source principal section is 400x600 mm.",
+        "Unoriented plan axes agree within 0.0000 degrees; source rounded member length sum is 11565 mm and model source Span is 11690.0 mm.",
+        "Right outer north-south 400x600 leg connects bottom beam group 14 and transverse group 17, crossing group 18 in matching source/model order.",
+        "CP21 already binds this physical identity through /bindings/cp21/fda03c59655f5775b0019174a9942eac; 8 source drawing entities carry depicts links to it.",
+        "Prior local XY support proof reproduced for 3 explicitly identified IfcPile supports within 0.001 mm; their existing identities and local mapping are preserved."
+      ],
+      "limits": [
+        "Reviewed association to the corresponding source beam group in model/drawing context; it is not a globally registered source-node-to-model coordinate transform.",
+        "Model source Span, physical tessellated extents and printed solver stations describe different extents and must remain independent.",
+        "This binding does not recompute source forces, capacities or an overall pass result."
+      ],
+      "sourceMemberNumbers": [
+        21
+      ],
+      "sourceSectionsMm": [
+        [
+          400,
+          600
+        ]
+      ],
+      "sourceMemberLengthSumMm": 11565,
+      "modelSourceSpanMm": 11690.0,
+      "modelBoundsM": [
+        [
+          20.08,
+          -41.03,
+          -1.03
+        ],
+        [
+          20.48,
+          -29.34,
+          -0.43
+        ]
+      ],
+      "existingDrawingBindingRef": "/bindings/cp21/fda03c59655f5775b0019174a9942eac",
+      "existingDrawingEntityRefs": [
+        "/cad/d8/e458",
+        "/cad/d8/e459",
+        "/cad/d8/e460",
+        "/cad/d8/e461",
+        "/cad/d8/e2080",
+        "/cad/d8/e2081",
+        "/cad/d8/e2082",
+        "/cad/d8/e2083"
+      ],
+      "orientationDifferenceDegrees": 0.0,
+      "supportMapping": {
+        "status": "verified-local-xy-support-correspondence",
+        "sourceData": "structural-b19.json",
+        "mapping": {
+          "kind": "local-xy-support-correspondence",
+          "originM": [
+            20.28,
+            -41.23
+          ],
+          "axis": [
+            0.0,
+            1.0
+          ],
+          "zRegistration": "not-established",
+          "supportToleranceMm": 0.001,
+          "sourceOriginMm": [
+            19580.0,
+            0.0
+          ]
+        },
+        "supports": [
+          {
+            "sourceNode": "61",
+            "stationMm": 1400.0,
+            "elementRef": "/elements/c7227e8746095c0f8217605a980c40c8",
+            "modelPileCentreXYM": [
+              20.28,
+              -39.83
+            ],
+            "residualMm": 0.0
+          },
+          {
+            "sourceNode": "62",
+            "stationMm": 5700.0,
+            "elementRef": "/elements/c4c86733e09a5a04a7a8a3b7f1270d57",
+            "modelPileCentreXYM": [
+              20.28,
+              -35.53
+            ],
+            "residualMm": 0.0
+          },
+          {
+            "sourceNode": "64",
+            "stationMm": 10000.0,
+            "elementRef": "/elements/ec32a242b92953c591f935771952dac9",
+            "modelPileCentreXYM": [
+              20.28,
+              -31.23
+            ],
+            "residualMm": 0.0
+          }
+        ],
+        "maxResidualMm": 0.0,
+        "limits": [
+          "Existing local XY support proof only; Z registration is not established.",
+          "Do not extend this proof to other source nodes or nearby piles."
+        ]
+      }
+    }
+  ]
+}

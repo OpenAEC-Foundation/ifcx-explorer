@@ -133,6 +133,7 @@ fn schemas() -> Value {
         ("spaceContext",object(&[("version",desc("Integer")),("status",s()),("room",r()),("drawing",r()),("annotation",r()),("registration",r()),("anchor",array(n())),("sourcePositionMm",array(n())),("focusBounds",array(array(n()))),("radiusM",n()),("method",s()),("members",array(object(&[("element",r()),("role",s()),("evidence",s()),("samples",desc("Integer")),("minDistanceM",n())]))),("displayRegion",optional(o()))])),
         ("environmentalReport", object(&[("version",desc("Integer")),("status",s()),("kind",s()),("date",s()),("source",r()),("page",desc("Integer")),("sourceNumber",s()),("sourceName",s()),("areaM2",n()),("storey",r()),("mappingStatus",s()),("noteNl",s()),("noteEn",s()),("room",optional(r())),("sourceUse",optional(s())),("minPersons",optional(n())),("persons",optional(n())),("requiredFlowDm3S",optional(n())),("requiredM2",optional(n())),("equivalentM2",optional(n())),("sourceVerdict",optional(s())),("windows",optional(array(o())))])),
         ("ventilationBalance", object(&[("version",desc("Integer")),("source",r()),("date",s()),("floors",array(o()))])),
+        ("structuralSourceReport", object(&[("version",desc("Integer")),("kind",s()),("source",r()),("drawing",r()),("modelRefs",array(r())),("payload",o())])),
         ("structuralReport", object(&[("beamNumber",optional(desc("Integer"))),("sourceMemberNumber",optional(desc("Integer"))),("outputPages",optional(o())),("element",r()),("member",r()),("drawing",r()),("source",r()),("supports",array(o())),("version",desc("Integer")),("status",s()),("program",s()),("date",s()),("sourceSection",s()),("pages",array(desc("Integer"))),("lengthMm",n()),("modelExtentMm",n()),("widthMm",n()),("heightMm",n()),("material",s()),("reinforcement",s()),("effectiveEMpa",n()),("mapping",o()),("loads",array(o())),("combinations",array(o())),("forces",array(o())),("displacements",array(o())),("bending",array(o())),("coverage",o())])),
         ("assessment", o()),
     ] {
@@ -340,7 +341,7 @@ pub fn building_files() -> Result<Files> {
         node(
             "/sources/structure",
             "Constructief bronrapport",
-            json!({"openaec::source":{"document":"CB-21 section 5.2; Appendix A foundation beams 1,14,16,19; CP-21 foundation plan","pages":[6,7,8,9,10,12,15,16,17,20,21,23,24,25,29,30,31,32,33,34,35,68,70,74,76,83,85],"embedded":false}}),
+            json!({"openaec::source":{"document":"CB-21 sections 5.2 and 5.3; Appendix A foundation groups 1-19; CP-21 structural plan","pages":[6,7,8,9,12,13,14,15,17,20,21,22,23,24,25,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85],"embedded":false}}),
             vec![],
         ),
     ];

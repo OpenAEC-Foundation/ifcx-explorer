@@ -24,6 +24,34 @@ pub(super) fn add(files: &mut Files, elements: &BTreeMap<String,Value>) -> Resul
         }
         data.push(node(&format!("/structural/foundation-b{number}"),&format!("Fundering · balk {number} · bronuitvoer"),json!({"openaec::structuralReport":report,"openaec::provenance":provenance("source-output","/sources/structure","Selected technical source output. Per-member local XY support correspondence, not a site-wide or vertical registration. Member extent differs; no global approval or reanalysis."),"openaec::derivation":super::super::derivation(&inputs,"Source-report correspondence to physical beam and pile geometries; source output is not recalculated.")}),links));
     }
+    add_source_output(&mut data, elements)?;
     write(files,"analysis/foundation.ifcx","urn:openaec:school:analysis",&[SCHEMA,"urn:openaec:reference:schema","urn:openaec:school:sources"],data);
+    Ok(())
+}
+
+// Group source stations and solver-local member stations remain separate.
+fn add_source_output(data: &mut Vec<Value>, elements: &BTreeMap<String, Value>) -> Result<()> {
+    let foundation:Value=serde_json::from_str(include_str!("../data/foundation-source-output.json")).expect("curated source JSON");
+    let bindings:Value=serde_json::from_str(include_str!("../data/foundation-bindings.json")).expect("curated binding JSON");
+    for group in foundation["groups"].as_array().unwrap() {
+        let number=group["beamNumber"].as_u64().unwrap();
+        let binding=bindings["groups"].as_array().unwrap().iter().find(|b|b["beamNumber"]==number).unwrap();
+        let refs=binding["elementRefs"].as_array().unwrap();
+        let path=format!("/structural/foundation-b{number}");
+        let report=json!({"version":1,"kind":"foundation-group","source":"/sources/structure","drawing":"/cad/d8","modelRefs":refs,"payload":{"group":group,"binding":binding,"program":foundation["program"],"date":foundation["date"],"material":foundation["material"],"reinforcement":foundation["reinforcement"],"effectiveEMpa":foundation["effectiveEMpa"],"combinations":foundation["combinations"],"torsionFootnotes":foundation["torsionFootnotes"],"notes":foundation["notes"]}});
+        if let Some(existing)=data.iter_mut().find(|n|n["path"]==path) {
+            existing["attributes"]["openaec::structuralSourceReport"]=report;
+        } else {
+            let inputs:Vec<_>=refs.iter().map(|id|&elements[id.as_str().unwrap()]).collect();
+            let links=refs.iter().map(|id|link("reports",id.as_str().unwrap())).collect();
+            data.push(node(&path,&format!("Fundering · balk {number} · bronuitvoer"),json!({"openaec::structuralSourceReport":report,"openaec::provenance":provenance("source-output","/sources/structure","Curated coupled-model output. Context associations do not establish a global or vertical solver registration."),"openaec::derivation":super::super::derivation(&inputs,"Reviewed model context; source output is not recalculated.")}),links));
+        }
+    }
+    let lintels:Value=serde_json::from_str(include_str!("../data/lintel-source-output.json")).expect("curated source JSON");
+    for case in lintels["cases"].as_array().unwrap() {
+        let refs=case["modelRefs"].as_array().unwrap();
+        let inputs:Vec<_>=refs.iter().map(|id|&elements[id.as_str().unwrap()]).collect();
+        data.push(node(case["id"].as_str().unwrap(),case["label"].as_str().unwrap(),json!({"openaec::structuralSourceReport":{"version":1,"kind":"lintel-choice","source":"/sources/structure","drawing":"/cad/d8","modelRefs":refs,"payload":case},"openaec::provenance":provenance("source-output","/sources/structure","Source load and supplier-table choice; capacity and unity check have not independently been verified."),"openaec::derivation":super::super::derivation(&inputs,"Source designation/span and existing drawing occurrence; no capacity recalculation.")}),refs.iter().map(|id|link("reports",id.as_str().unwrap())).collect()));
+    }
     Ok(())
 }

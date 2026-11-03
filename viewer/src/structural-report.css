@@ -104,3 +104,7 @@
 
 .structural-report-nav { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
 .structural-report-nav [aria-pressed="true"] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+
+.structural-diagram-scroll { overflow-x:auto; }
+.structural-member-diagram { min-width:850px; max-height:none; }
+.structural-schematic .support-leader { stroke:var(--sub); stroke-width:1; opacity:.55; }

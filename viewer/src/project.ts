@@ -3,6 +3,7 @@ import {
   validateEnvironmentalReport,
   validateVentilationBalance,
 } from "./environmental-report";
+import { validateStructuralSourceReport } from "./structural-source-report";
 import { validateStructuralReport } from "./structural-report";
 import { validateCadPreview } from "./cad-state";
 export type Node = {
@@ -127,6 +128,8 @@ export function validateProjection(project: Project): void {
       );
     if (Object.hasOwn(attrs, "openaec::ventilationBalance"))
       validateVentilationBalance(project, attrs["openaec::ventilationBalance"]);
+    if (Object.hasOwn(attrs, "openaec::structuralSourceReport"))
+      validateStructuralSourceReport(project, node.path, attrs["openaec::structuralSourceReport"]);
     if (Object.hasOwn(attrs, "openaec::structuralReport"))
       validateStructuralReport(project, attrs["openaec::structuralReport"]);
     // Rich drawings never enter the host's limited SVG renderer. Their CAD
@@ -383,6 +386,8 @@ export function validateProjection(project: Project): void {
         : link.relation === "costs" &&
             project.nodes[link.source]?.attributes["openaec::estimate"]
           ? target(link.source, "openaec::estimate", link.source)
+          : link.relation === "reports" && project.nodes[link.source]?.attributes["openaec::structuralSourceReport"]
+            ? target(link.source, "openaec::structuralSourceReport", link.source)
           : target(
               link.source,
               kinds[link.relation],
@@ -521,6 +526,8 @@ export function selectionFor(
   path: string,
   current: string,
 ): string {
+  const report = p.nodes[path]?.attributes["openaec::structuralSourceReport"];
+  if (report && report.modelRefs.length === 0) return path;
   if (p.nodes[path]?.attributes["openaec::space"]) return path;
   if (p.nodes[path]?.attributes["openaec::spaceContext"])
     return p.nodes[path].attributes["openaec::spaceContext"].room;
