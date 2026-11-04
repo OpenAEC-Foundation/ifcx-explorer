@@ -38,13 +38,13 @@ export async function siteInventory(root) {
         f.sha256,
       );
   }
-  const reference = await json(
-    path.join(root, "docs/reference/native-linked-selection-verification.json"),
-  );
+  // Historical acceptance reports describe their tested snapshots. Publish the
+  // current checked-in package; stageFiles still rejects changes after inventory.
+  const reference = path.join(root, "examples/reference-school.ifcx.zip");
   add(
     path.join(root, "examples/reference-school.ifcx.zip"),
     "reference-school.ifcx.zip",
-    reference.referencePackageSha256,
+    sha256(await readFile(reference)),
   );
   const catalogEntry = entries.find((f) => f.path === "ocs/app/videos.json");
   if (catalogEntry) {

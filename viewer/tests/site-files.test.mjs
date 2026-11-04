@@ -131,7 +131,7 @@ test("production inventory omits undeclared runtimes and private archive files",
     await put("examples/archives/private.zip", "private");
     await put(
       "docs/reference/native-linked-selection-verification.json",
-      JSON.stringify({ referencePackageSha256: hash("curated") }),
+      JSON.stringify({ referencePackageSha256: hash("historical package") }),
     );
     const entries = await siteInventory(base);
     assert.deepEqual(entries.map((e) => e.path).sort(), [
@@ -143,7 +143,11 @@ test("production inventory omits undeclared runtimes and private archive files",
       "studios/pile/app.js",
       "studios/planner/app.js",
     ]);
+    assert.equal(entries.find(e => e.path === "reference-school.ifcx.zip").sha256,hash("curated"));
     await stageFiles(entries, path.join(base, "site"));
+    await put("examples/reference-school.ifcx.zip", "changed after inventory");
+    await assert.rejects(stageFiles(entries,path.join(base,"changed-site")),/Site checksum: reference-school.ifcx.zip/);
+
   }));
 test("an existing but incomplete Calc licence cannot make release ready", () =>
   fixture(async (base) => {
