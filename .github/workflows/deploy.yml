@@ -35,6 +35,8 @@ jobs:
         run: |
           test -n "$SOURCE_KNOWN_HOSTS"
           printf '%s\n' "$SOURCE_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+      - name: Verify access to the pinned IFCX source
+        run: git -c core.sshCommand='ssh -v' ls-remote https://github.com/OpenAEC-Foundation/ifcx-rs.git HEAD
       - name: Install WASM build tools
         run: |
           rustup target add wasm32-unknown-unknown
