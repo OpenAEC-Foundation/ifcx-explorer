@@ -249,10 +249,11 @@ export class Scene {
     }
     if (box.isEmpty()) return;
     const target = box.getCenter(new THREE.Vector3());
+    const foundationBeam = path && this.project?.nodes[path]?.attributes["openaec::element"]?.category === "Fundering" && this.project?.nodes[path]?.attributes["bsi::ifc::class"]?.code === "IfcBeam";
     const direction = new THREE.Vector3(
       context ? 0.5 : 0.8,
       context ? -0.7 : -1.3,
-      context ? 2.4 : 0.8,
+      context ? 2.4 : foundationBeam ? 1.7 : 0.8,
     ).normalize();
     const right = new THREE.Vector3()
       .crossVectors(new THREE.Vector3(0, 0, 1), direction)
@@ -267,7 +268,7 @@ export class Scene {
         extent(up) / (2 * tangent),
         extent(right) / (2 * tangent * Math.max(this.camera.aspect, 0.3)),
       ) *
-        1.12 +
+        (foundationBeam ? 1.4 : 1.12) +
       extent(direction) / 2;
     this.controls.target.copy(target);
     this.camera.position

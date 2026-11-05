@@ -217,7 +217,7 @@ test("Calc publication requires the exact attributed notice, not just MIT keywor
     await mkdir(vendor, { recursive: true });
     await mkdir(path.join(base, "publication"));
     const text = await readFile(
-        new URL("../../integrations/licenses/calc/LICENSE", import.meta.url),
+        new URL("./fixtures/calc-MIT-LICENSE.txt", import.meta.url),
       ),
       origin = Buffer.from(
         JSON.stringify({

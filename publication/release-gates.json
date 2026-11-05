@@ -3,7 +3,7 @@
     {
       "id": "calc-license",
       "resolved": true,
-      "evidence": "Complete MIT notice with Copyright (c) 2026 OpenAEC Foundation and contributors, wording supplied by the project user on2026-10-29. Pinned upstream README/embed package declare MIT; exact source hashes and notice provenance are recorded in viewer/vendor/studios/calc-license-origin.json.",
+      "evidence": "Pinned Calc upstream supplies LGPL-3.0-only LICENSE, GPL COPYING and NOTICE.md; all source and distribution hashes are recorded in calc-license-origin.json. Corresponding source is delivered on the same website.",
       "action": "Keep the complete confirmed notice, its provenance and the active Calc revision/checksums aligned when rebuilding or repinning."
     },
     {

@@ -102,13 +102,21 @@ export async function publicationStatus(root) {
       manifest.licenseProvenanceSha256 === sha256(originBytes) &&
       origin.source?.commit === manifest.commit &&
       origin.noticeSha256 === sha256(bytes) &&
-      origin.spdx === "MIT" &&
+      (origin.spdx === "MIT" &&
       origin.copyrightConfirmedByMaintainer === true &&
       typeof origin.copyright === "string" &&
       text.includes(origin.copyright) &&
       ["Permission is hereby granted", "THE SOFTWARE IS PROVIDED"].every((s) =>
         text.includes(s),
-      );
+      ));
+    if (origin.spdx === "LGPL-3.0-only") {
+      validNotice = manifest.licenseTextAvailable === true && manifest.licenseSha256===sha256(bytes) && manifest.licenseProvenanceSha256===sha256(originBytes) && origin.source?.commit===manifest.commit && origin.source.upstreamLicenseFileAbsent===false && origin.noticeSha256===sha256(bytes) && text.includes("GNU LESSER GENERAL PUBLIC LICENSE");
+      for (const name of ["calc-COPYING","calc-UPSTREAM-NOTICE.md"]) {
+        const record=manifest.additionalLicenses?.find(f=>f.path===name);
+        const content=await readFile(path.join(vendor,name));
+        validNotice = validNotice && record?.sha256===sha256(content) && origin.additionalNotices?.[name]===sha256(content);
+      }
+    }
   } catch {}
   if (!validNotice && !blockers.includes("calc-license"))
     blockers.push("calc-license");

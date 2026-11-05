@@ -8,7 +8,7 @@
   },
   "calc": {
     "url": "https://github.com/OpenAEC-Foundation/open-calc-studio.git",
-    "commit": "056526c81abfe0113918c4a284cf68c13848a7b1",
+    "commit": "5a3060c49d9f9e59d9a7359e19bd95f7fb9a2bc8",
     "path": ".studio-dev/calc",
     "appPath": ".",
     "port": 5175

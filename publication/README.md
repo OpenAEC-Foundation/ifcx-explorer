@@ -46,7 +46,7 @@ pnpm check:publication
 
 ## Publicatiecontrole
 
-De Calc-licentievermelding is afgehandeld: de volledige MIT-tekst en bevestigde copyrightvermelding worden meegeleverd, met herkomst en checksums in `viewer/vendor/studios/calc-license-origin.json`. De controle heropent dit punt als tekst, herkomst of bronrevisie niet meer overeenkomen.
+De Calc-licentievermelding is afgehandeld: de actuele upstream LGPL-tekst, bijbehorende GPL-tekst en product-/Blueprintnotices worden meegeleverd, met herkomst en checksums in `viewer/vendor/studios/calc-license-origin.json`. De controle heropent dit punt als tekst, herkomst of bronrevisie niet meer overeenkomen.
 
 **Bronlevering is afgehandeld:** het gecontroleerde bronpakket wordt samen met de website gepubliceerd. `check:publication` controleert de bron-/runtimefingerprints en archiefdelen en heropent dit punt bij wijzigingen of ontbrekende bestanden. Inhoud en bouwgegevens staan in `SOURCE-DELIVERY.md`; verificatie in `docs/reference/source-delivery-verification.json`.
 

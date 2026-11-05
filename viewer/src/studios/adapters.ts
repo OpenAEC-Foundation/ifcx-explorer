@@ -1,3 +1,4 @@
+import {referenceLabel} from "../reference-label";
 import { existingPiles } from "./pile-context";
 import { label, physicalTarget, type Project, type Node } from "../project";
 export type Studio = "planner" | "calc" | "pile";
@@ -89,7 +90,7 @@ function calc(p: Project) {
       parentId: null,
       sortOrder: i,
       code: String(i + 1),
-      description: label(p.nodes[target]),
+      description: referenceLabel(p,p.nodes[target]),
       unit: q.unit,
       quantity,
       materialPrice: null,
@@ -100,6 +101,7 @@ function calc(p: Project) {
       depth: 0,
       notes: JSON.stringify({
         status: "example",
+        sourceName: label(p.nodes[target]),
         sourceRate: rate,
         sourceQuantity: quantity,
         sourceRoundedAmount: total,

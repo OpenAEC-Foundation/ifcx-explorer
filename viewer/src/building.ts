@@ -1,3 +1,4 @@
+import {referenceLabel} from "./reference-label";
 import { roomContext, roomDisplayPaths } from "./room-links";
 import { renderRoomConnections, renderRoomLink } from "./room-view";
 import "./room-links.css";
@@ -42,7 +43,7 @@ import {
   costItems,
   costLinkTarget,
   drawingTargets,
-  label,
+  label as sourceLabel,
   physicalTarget,
   selectionFor,
   validateProjection,
@@ -52,6 +53,7 @@ import {
   type Project,
   type Node,
 } from "./project";
+const label = (node:Node) => referenceLabel(project,node);
 const preferences = {
   getItem: (key: string) => localStorage.getItem(key),
   setItem: (key: string, value: string) => localStorage.setItem(key, value),
@@ -390,6 +392,7 @@ function render(skipCad = false, refreshStudio = true) {
           `${num(a["openaec::space"].areaM2)} m²`,
         ],
       );
+    if (label(n) !== sourceLabel(n)) rows.push([getLanguage()==="nl"?"Bronnaam":"Source name",sourceLabel(n)]);
     const qty = related("quantifies")[0]?.attributes["openaec::quantity"];
     if (qty) rows.push([tr("Hoeveelheid"), ui`${num(qty.value)} ${qty.unit}`]);
     el("inspector").innerHTML =

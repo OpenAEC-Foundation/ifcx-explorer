@@ -34,17 +34,17 @@
     {
       "name": "calc",
       "repository": "https://github.com/OpenAEC-Foundation/open-calc-studio.git",
-      "commit": "056526c81abfe0113918c4a284cf68c13848a7b1",
+      "commit": "5a3060c49d9f9e59d9a7359e19bd95f7fb9a2bc8",
       "patch": "integrations/embedded/calc.patch",
-      "patchSha256": "5b0f846ba8f9682237495d2b1c42329a4027135d99f196e5143c1d57635fdbf3",
+      "patchSha256": "ca762468be2af173a427d25124968871e028d24cfa3573e821a5c551e8fe9d18",
       "locks": [
         {
           "path": "package-lock.json",
-          "sha256": "67f371737208d5ee6c810d533453e7bc2c2ea460c55749548f1f26f32f84a8ed"
+          "sha256": "9873923685dc7d6671887e066d7e7a4bcef09e76be77e6d6600de51a77c4261d"
         }
       ],
       "lineEndings": "CRLF",
-      "publicSource": "https://github.com/OpenAEC-Foundation/open-calc-studio/tree/056526c81abfe0113918c4a284cf68c13848a7b1",
+      "publicSource": "https://github.com/OpenAEC-Foundation/open-calc-studio/tree/5a3060c49d9f9e59d9a7359e19bd95f7fb9a2bc8",
       "patchApplies": true,
       "lockfilesMatch": true
     },
@@ -128,5 +128,10 @@
       "commit": "05b8ff17a06562f0a10bb46e6eaacbe2a95cb5ed",
       "public": true
     }
-  ]
+  ],
+  "calcRefresh": {
+    "reviewedOn": "2026-11-05",
+    "commit": "5a3060c49d9f9e59d9a7359e19bd95f7fb9a2bc8",
+    "method": "Pinned upstream LICENSE, COPYING, NOTICE.md and both package declarations verified against immutable Git bytes. Exact patched source rebuilt with Vite. Whole source transport decompressed and every inventory member verified; non-Calc source bytes preserved. Native import/export, linked selection, five themes, finite frame scrolling and desktop layout at 600/700px verified in Edge."
+  }
 }

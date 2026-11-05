@@ -6,12 +6,7 @@ const studioTheme = (theme: string) =>
   ["dark", "blueprint", "high-contrast-dark"].includes(theme)
     ? "dark"
     : "light";
-const calcTheme = (theme: string) =>
-  theme.includes("contrast")
-    ? "highContrast"
-    : theme === "blueprint"
-      ? "blue"
-      : theme;
+const calcTheme = (theme: string) => theme;
 export function createStudioFrame(
   host: HTMLElement,
   app: Studio,

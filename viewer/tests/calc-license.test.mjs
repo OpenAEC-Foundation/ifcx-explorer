@@ -36,7 +36,7 @@ async function fixture(run) {
       dir = path.join(root, "integrations/licenses/calc");
     await mkdir(dir, { recursive: true });
     const text = await readFile(
-      new URL("../../integrations/licenses/calc/LICENSE", import.meta.url),
+      new URL("./fixtures/calc-MIT-LICENSE.txt", import.meta.url),
     );
     const origin = {
       version: 1,
@@ -91,3 +91,21 @@ test("a repin, changed notice or changed declaration cannot silently reuse licen
       /notice checksum/i,
     );
   }));
+
+test("upstream LGPL notices are bound to their source and cannot reuse MIT or mismatched COPYING",()=>fixture(async f=>{
+ const paths=["LICENSE","COPYING","NOTICE.md","package.json","packages/embed/package.json"];
+ for(const name of paths){
+  const bytes=name.endsWith("package.json")?Buffer.from(JSON.stringify({license:"LGPL-3.0-only"})):await readFile(new URL("../../integrations/licenses/calc/"+name,import.meta.url));
+  await writeFile(path.join(f.source,name),bytes);
+  if(!name.endsWith("package.json"))await writeFile(path.join(f.dir,name),bytes);
+ }
+ execFileSync("git",["add","."],{cwd:f.source});
+ execFileSync("git",["-c","user.name=Fixture","-c","user.email=fixture@example.invalid","commit","-qm","LGPL"],{cwd:f.source});
+ const commit=execFileSync("git",["rev-parse","HEAD"],{cwd:f.source}).toString().trim();
+ const origin={version:1,spdx:"LGPL-3.0-only",source:{commit,upstreamLicenseFileAbsent:false,declarations:paths.map(name=>({path:name,sha256:hash(execFileSync("git",["show",commit+":"+name],{cwd:f.source}))}))},noticeSha256:hash(await readFile(path.join(f.dir,"LICENSE")))};
+ await writeFile(path.join(f.dir,"origin.json"),JSON.stringify(origin));
+ const result=await calcLicenseNotice(f.root,f.source,commit);
+ assert.equal(result.origin.spdx,"LGPL-3.0-only");assert.ok(result.additional["calc-COPYING"]);
+ await writeFile(path.join(f.dir,"COPYING"),"changed");
+ await assert.rejects(calcLicenseNotice(f.root,f.source,commit),/notice changed/);
+}));

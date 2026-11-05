@@ -1,28 +1,37 @@
 {
   "version": 1,
-  "spdx": "MIT",
+  "spdx": "LGPL-3.0-only",
   "source": {
-    "repository": "https://github.com/OpenAEC-Foundation/open-calc-studio",
-    "commit": "056526c81abfe0113918c4a284cf68c13848a7b1",
-    "upstreamLicenseFileAbsent": true,
+    "repository": "https://github.com/OpenAEC-Foundation/open-calc-studio.git",
+    "commit": "5a3060c49d9f9e59d9a7359e19bd95f7fb9a2bc8",
+    "upstreamLicenseFileAbsent": false,
     "declarations": [
       {
-        "path": "README.md",
-        "sha256": "a62a07454dc259099d46b077f719c0250cb330d51cad15183d6347f37e3eb38c",
-        "url": "https://github.com/OpenAEC-Foundation/open-calc-studio/blob/056526c81abfe0113918c4a284cf68c13848a7b1/README.md"
+        "path": "LICENSE",
+        "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+      },
+      {
+        "path": "COPYING",
+        "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+      },
+      {
+        "path": "NOTICE.md",
+        "sha256": "ccaad73ad305155e55cb11902b0640379bd04a25d35550d5df312fc7166a5745"
+      },
+      {
+        "path": "package.json",
+        "sha256": "0fe1ede55a578725868d4a313f0dc1441be170f7c9a5a10d62730f0947cbd148"
       },
       {
         "path": "packages/embed/package.json",
-        "sha256": "42eecedffc7993b01c0c61d920b991edf67443cb60fe16f953d59b3fb9ed76a3",
-        "url": "https://github.com/OpenAEC-Foundation/open-calc-studio/blob/056526c81abfe0113918c4a284cf68c13848a7b1/packages/embed/package.json"
+        "sha256": "373ef04bfa011b25e2cf28f17d16866e30671281212b04338e876331a9cb391e"
       }
     ]
   },
-  "copyright": "Copyright (c) 2026 OpenAEC Foundation and contributors",
-  "copyrightConfirmedByMaintainer": true,
-  "confirmationDate": "2026-10-29",
-  "confirmation": "Copyright holder wording explicitly supplied by the project user in this session;2026 is the first year in the pinned source history.",
-  "noticeSha256": "cc3f1b096f12e71d6fbe053111b6e3615b52b5283b462db39ddd9178189b188c",
-  "standardText": "https://opensource.org/license/mit",
-  "basis": "Complete distribution notice supplied for the already-declared upstream MIT licence. This is not a verbatim upstream LICENSE file and does not change licences of third-party components."
+  "noticeSha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+  "additionalNotices": {
+    "calc-COPYING": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "calc-UPSTREAM-NOTICE.md": "ccaad73ad305155e55cb11902b0640379bd04a25d35550d5df312fc7166a5745"
+  },
+  "basis": "Exact upstream LGPL and GPL texts plus product/Blueprint attribution at pinned commit. Explorer supplies patched corresponding source with the website."
 }
