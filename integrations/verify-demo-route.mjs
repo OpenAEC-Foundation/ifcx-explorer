@@ -1,3 +1,7 @@
+import {
+  englishVideoPreferences,
+  captureEnglishCad,
+} from "./demo-cad-capture.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 const { chromium } = await import(
@@ -15,10 +19,12 @@ const browser = await chromium.launch({
 const page = await browser.newPage({
   viewport: { width: 1920, height: 1080 },
   deviceScaleFactor: 2,
+  locale: "en-US",
   acceptDownloads: true,
 });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
+await page.addInitScript(englishVideoPreferences);
 await page.addInitScript(() => {
   localStorage.setItem("openaec-ifcx-language", "en");
   localStorage.setItem("openaec-ifcx-theme", "light");
@@ -75,7 +81,7 @@ try {
     { timeout: 150000 },
   );
   assert.equal(await page.locator("#sheet").inputValue(), "/cad/d8");
-  await shot("03-beam-drawing", "#cad-panel");
+
   report.cadBeamAcknowledged = true;
   await page.locator('#inspector [data-studio-relation="costs"]').click();
   const calc = await openStudio("calc");
@@ -83,6 +89,7 @@ try {
     .locator(".grid-cell.active")
     .filter({ hasText: "Foundation beam 1" })
     .waitFor({ timeout: 30000 });
+  await calc.getByText("File", { exact: true }).first().waitFor();
   const selected = await calc.locator(".grid-cell.active").innerText();
   assert.ok(selected.includes("Foundation beam 1"));
   await calc.evaluate(() => (window.__retainedDemo = "retained"));
@@ -190,7 +197,10 @@ try {
   await page.locator("#theme").selectOption("light");
   await page.locator("#settings-close").click();
   await page.locator('#inspector [data-studio-relation="schedules"]').click();
-  await openStudio("planner");
+  const planner = await openStudio("planner");
+  await planner.getByText("File", { exact: true }).first().waitFor();
+  assert.equal(await planner.locator("html").getAttribute("lang"), "en");
+  report.studioLanguages = { calc: "en", planner: "en" };
   await page.waitForFunction(
     () =>
       !!document.querySelector('[data-studio-pane="planner"]')?.dataset
@@ -247,15 +257,28 @@ try {
     { timeout: 120000 },
   );
   assert.equal(await page.locator("#sheet").inputValue(), "/cad/d1");
-  await shot("10-room-drawing", "#cad-panel");
+
   report.cadRoomAcknowledged = true;
 
+  await page.locator('[data-tab="foundation"]').click();
+  const pile = await openStudio("pile");
+  await pile.getByText("File", { exact: true }).first().waitFor();
+  await shot("11-pile-plan", '[data-studio-pane="pile"]');
+  report.studioLanguages.pile = "en";
+  await page.close();
+  await captureEnglishCad(
+    browser,
+    process.env.IFCX_VIEWER_URL || "http://127.0.0.1:5173/",
+    out,
+    report,
+  );
   assert.deepEqual(errors, []);
   await writeFile(`${out}/report.json`, JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report));
 } catch (e) {
-  await page.screenshot({ path: `${out}/failure.png` });
-  console.error(await page.locator("#message").innerText());
+  if (!page.isClosed()) await page.screenshot({ path: `${out}/failure.png` });
+  if (!page.isClosed())
+    console.error(await page.locator("#message").innerText());
   throw e;
 } finally {
   await browser.close();

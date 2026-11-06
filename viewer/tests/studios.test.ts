@@ -77,3 +77,41 @@ test("Pile Plan exports new source loads and explicitly synthetic complete matri
   delete missing.nodes["/ground/pile-plan-integration"];
   assert.throws(() => studioFile("pile", missing), /paalinvoer/);
 });
+
+test("English Studio files translate curated project and work-package titles without changing identities or numbers", async () => {
+  const { setLanguagePreference } = await import("../src/i18n/language.ts");
+  setLanguagePreference("nl", []);
+  const baseline = JSON.parse(studioFile("calc", project).contents);
+  setLanguagePreference("en", []);
+  try {
+    const cost = JSON.parse(studioFile("calc", project).contents);
+    assert.equal(cost.schedule.projectName, "OpenAEC Reference School");
+    assert.deepEqual(
+      cost.items.map((i: any) => [i.id, i.quantity, i.total]),
+      baseline.items.map((i: any) => [i.id, i.quantity, i.total]),
+    );
+    const planning = studioFile("planner", project).contents;
+    assert.match(planning, /Ground floor/);
+    assert.match(planning, /Foundation/);
+    assert.doesNotMatch(planning, /Referentieschool|werkpakketten/);
+    const taskNames = [
+      ...planning.matchAll(/IFCTASK\('[^']*',\$,'([^']*)'/g),
+    ].map((m) => m[1]);
+    assert.equal(taskNames.length, 22);
+    assert.ok(
+      taskNames.every(
+        (name) =>
+          !/Fundering|Wanden|Installaties|Overige bouwdelen|Gevels en kozijnen|Draagconstructie|Daken|Vloeren en afwerking/.test(
+            name,
+          ),
+      ),
+    );
+    assert.match(planning, /sourceName/);
+    const pile = JSON.parse(studioFile("pile", project).contents);
+    assert.match(pile.metadata.name, /Reference School/);
+    assert.match(pile.user_state.pile_plans[0].name, /TEST capacities/);
+    assert.match(pile.inputs.load_points[0].name, /pile/);
+  } finally {
+    setLanguagePreference("nl", []);
+  }
+});

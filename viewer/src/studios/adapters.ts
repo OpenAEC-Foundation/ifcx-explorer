@@ -1,4 +1,5 @@
-import {referenceLabel} from "../reference-label";
+import { getLanguage, referenceTitle } from "../i18n";
+import { referenceLabel } from "../reference-label";
 import { existingPiles } from "./pile-context";
 import { label, physicalTarget, type Project, type Node } from "../project";
 export type Studio = "planner" | "calc" | "pile";
@@ -46,29 +47,66 @@ const finite = (n: any, name: string) => {
 };
 const warning =
   "Illustratief IFCX-referentieproject; geen uitvoeringsdocument.";
+const localized = (nl: string, en: string) =>
+  getLanguage() === "en" ? en : nl;
+/** Display aliases only for curated work-package names; source names stay in notes. */
+function activityLabel(node: Node): string {
+  const source = label(node);
+  if (getLanguage() !== "en") return source;
+  const floors: Record<string, string> = {
+    ground: "Ground floor",
+    first: "First floor",
+    roof: "Roof",
+    "upper-roof": "Upper roof",
+  };
+  const categories: Record<string, string> = {
+    Fundering: "Foundation",
+    Draagconstructie: "Structure",
+    "Gevels en kozijnen": "Facades and frames",
+    Installaties: "Building services",
+    "Overige bouwdelen": "Other elements",
+    "Vloeren en afwerking": "Floors and finishes",
+    Wanden: "Walls",
+    Daken: "Roofs",
+  };
+  const [floor, category, ...rest] = source.split(" · ");
+  return !rest.length && floors[floor] && categories[category]
+    ? `${floors[floor]} · ${categories[category]}`
+    : source;
+}
+
 export function studioFile(studio: Studio, p: Project): StudioFile {
   if (studio === "planner")
     return {
-      name: "referentieschool.ifc",
+      name: localized("referentieschool.ifc", "reference-school.ifc"),
       mediaType: "application/x-step",
       contents: planner(p),
-      warning:
+      warning: localized(
         "Illustratieve planning; bronvensters handmatig vastgezet, einddatum exclusief.",
+        "Illustrative schedule; source time windows are fixed manually, end date exclusive.",
+      ),
     };
   if (studio === "calc")
     return {
-      name: "referentieschool.ifcCalc",
+      name: localized("referentieschool.ifcCalc", "reference-school.ifcCalc"),
       mediaType: "application/json",
       contents: JSON.stringify(calc(p), null, 2),
-      warning:
+      warning: localized(
         "Voorbeeldbegroting met fictieve tarieven; uitsluitend directe kosten.",
+        "Illustrative estimate with synthetic rates; direct costs only.",
+      ),
     };
   return {
-    name: "referentieschool-TEST.ifcpp",
+    name: localized(
+      "referentieschool-TEST.ifcpp",
+      "reference-school-TEST.ifcpp",
+    ),
     mediaType: "application/json",
     contents: JSON.stringify(pile(p), null, 2),
-    warning:
+    warning: localized(
       "TESTPROJECT: draagkracht fictief; sonderingsplaatsing indicatief. Geen funderingsadvies.",
+      "TEST PROJECT: synthetic capacities; indicative CPT positions. Not a foundation design.",
+    ),
   };
 }
 function calc(p: Project) {
@@ -90,7 +128,7 @@ function calc(p: Project) {
       parentId: null,
       sortOrder: i,
       code: String(i + 1),
-      description: referenceLabel(p,p.nodes[target]),
+      description: referenceLabel(p, p.nodes[target]),
       unit: q.unit,
       quantity,
       materialPrice: null,
@@ -128,12 +166,18 @@ function calc(p: Project) {
     version: "2.2.0",
     schedule: {
       id: "/cost",
-      name: "IFCX Referentieschool – voorbeeldbegroting",
-      description: warning,
+      name: localized(
+        "IFCX Referentieschool – voorbeeldbegroting",
+        "IFCX Reference School – illustrative estimate",
+      ),
+      description: localized(
+        warning,
+        "Illustrative IFCX reference project; not a construction document.",
+      ),
       status: "DRAFT",
       predefinedType: "ESTIMATE",
       currency: "EUR",
-      projectName: label(p.nodes["/project"]),
+      projectName: referenceTitle(label(p.nodes["/project"])),
       projectNumber: "IFCX-REFERENCE",
       client: "",
       author: "OpenAEC",
@@ -178,7 +222,7 @@ function pile(p: Project) {
       throw Error("Ongeldige nieuwe paal");
     return {
       id: finite(l.number, "paalnummer"),
-      name: `PP-21 paal ${l.number}`,
+      name: localized(`PP-21 paal ${l.number}`, `PP-21 pile ${l.number}`),
       x_mm: finite(l.xMm, "X"),
       y_mm: finite(l.yMm, "Y"),
       design_load_kn: finite(l.designLoadKn, "belasting"),
@@ -219,7 +263,10 @@ function pile(p: Project) {
     schema_version: 5,
     application: { name: "OpenAEC IFCX reference adapter", version: "0.1.0" },
     metadata: {
-      name: "IFCX Referentieschool – TEST DRAAGKRACHT",
+      name: localized(
+        "IFCX Referentieschool – TEST DRAAGKRACHT",
+        "IFCX Reference School – TEST CAPACITIES",
+      ),
       author: "OpenAEC",
       organization: "OpenAEC",
       created_at: null,
@@ -283,7 +330,10 @@ function pile(p: Project) {
       pile_plans: [
         {
           id: "ifcx-test",
-          name: "PP-21 – TEST draagkracht",
+          name: localized(
+            "PP-21 – TEST draagkracht",
+            "PP-21 – TEST capacities",
+          ),
           active_pile_sizes: sizes,
           active_pile_tip_levels: levels,
           selected_piles: Object.fromEntries(
@@ -365,7 +415,7 @@ function planner(p: Project): string {
       `IFCOWNERHISTORY(${party},${application},$,.NOCHANGE.,$,$,$,1793059200)`,
     );
   const project = add(
-    `IFCPROJECT(${g("/project")},${owner},${str(label(p.nodes["/project"]))},${str(warning)},$,$,$,(${context}),${units})`,
+    `IFCPROJECT(${g("/project")},${owner},${str(referenceTitle(label(p.nodes["/project"])))},${str(warning)},$,$,$,(${context}),${units})`,
   );
   const prop = (owner: string, name: string, key: string, value: string) => {
     const v = add(`IFCPROPERTYSINGLEVALUE(${str(key)},$,${value},$)`),
@@ -394,10 +444,10 @@ function planner(p: Project): string {
       .sort();
   if (!rows.length) throw Error("Geen planning");
   const work = add(
-    `IFCWORKPLAN(${g("/workplan")},$,${str(label(p.nodes["/project"]))},${str(warning)},$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0] + "T00:00:00")},${str(ends.at(-1) + "T00:00:00")},.PLANNED.)`,
+    `IFCWORKPLAN(${g("/workplan")},$,${str(referenceTitle(label(p.nodes["/project"])))},${str(warning)},$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0] + "T00:00:00")},${str(ends.at(-1) + "T00:00:00")},.PLANNED.)`,
   );
   const schedule = add(
-    `IFCWORKSCHEDULE(${g("/schedule")},$,'IFCX werkpakketten',$,$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0] + "T00:00:00")},${str(ends.at(-1) + "T00:00:00")},.PLANNED.)`,
+    `IFCWORKSCHEDULE(${g("/schedule")},$,${str(localized("IFCX werkpakketten", "IFCX work packages"))},$,$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0] + "T00:00:00")},${str(ends.at(-1) + "T00:00:00")},.PLANNED.)`,
   );
   add(`IFCRELAGGREGATES(${g("/schedules")},$,$,$,${work},(${schedule}))`);
   rows.forEach((n, i) => {
@@ -409,7 +459,7 @@ function planner(p: Project): string {
       `IFCTASKTIME($,.PREDICTED.,$,.ELAPSEDTIME.,'P${days}D',${str(a.start + "T00:00:00")},${str(a.endExclusive + "T00:00:00")},$,$,$,$,$,$,.F.,$,$,$,$,$,$)`,
     );
     const task = add(
-      `IFCTASK(${g(n.path)},$,${str(label(n))},${str(JSON.stringify({ status: a.status, ifcx: mapping(p, n), start: a.start, endExclusive: a.endExclusive }))},$,${str(String(i + 1))},$,$,$,.F.,$,${t},.CONSTRUCTION.)`,
+      `IFCTASK(${g(n.path)},$,${str(activityLabel(n))},${str(JSON.stringify({ status: a.status, sourceName: label(n), ifcx: mapping(p, n), start: a.start, endExclusive: a.endExclusive }))},$,${str(String(i + 1))},$,$,$,.F.,$,${t},.CONSTRUCTION.)`,
     );
     tasks.set(n.path, task);
     prop(task, "OPS_ManualScheduling", "ManuallyScheduled", "IFCBOOLEAN(.T.)");
