@@ -1,6 +1,65 @@
 export const english: Readonly<Record<string, string>> = {
-  "Constructieve bronresultaten zijn geregistreerd, niet herberekend of automatisch geldig verklaard voor het gebouwmodel.": "Structural source results are recorded, not recalculated or automatically approved for the building model.",
-  "Rekenrapport": "Calculation report",
+  "Ongeldig antwoord van de pakketlezer.":
+    "Invalid response from the package reader.",
+  "Pakketlezer is gestopt.": "The package reader stopped.",
+  "Projectsessie is gesloten.": "The project session is closed.",
+  "Pakketlezer antwoordde niet op tijd.": "The package reader timed out.",
+  "Projectsessie is al geladen.": "The project session is already loaded.",
+  "Geen tekenbron in dit project.": "This project has no drawing source.",
+  "Tekenbron wijkt af van de gecontroleerde metadata.":
+    "The drawing source differs from its verified metadata.",
+  "De projectsessie voor deze tekenbron is gesloten of ontbreekt.":
+    "The project session for this drawing source is closed or missing.",
+  "IFCX-bestand wijkt af van de gecontroleerde pakketbytes.":
+    "The IFCX file differs from the verified package bytes.",
+  "Native IFCX-validatie niet geslaagd.": "Native IFCX validation failed.",
+  "Verouderde IFCX-afleiding; het gebouwmodel is gewijzigd. Genereer de tekening opnieuw.":
+    "The IFCX derivation is outdated; the building model changed. Regenerate the drawing.",
+  "Geen geldig zelfstandig IFCX-tekenbestand beschikbaar.":
+    "No valid standalone IFCX drawing is available.",
+  "Studio heeft geen geldige import van exact deze IFCX-bron bevestigd.":
+    "Studio did not confirm a valid import of this exact IFCX source.",
+  "Native IFCX-importkoppelingen zijn niet beschikbaar.":
+    "Native IFCX import links are unavailable.",
+  "Ongeldige native importmeldingen.": "Invalid native import messages.",
+  "Native IFCX-opening duurde te lang.":
+    "Opening the native IFCX drawing timed out.",
+  "CAD-bron heeft een andere eenheid; genereer de preview opnieuw.":
+    "The CAD source uses a different unit; regenerate the preview.",
+  "Verouderde CAD-weergave; de bron is gewijzigd. Genereer de tekening opnieuw.":
+    "The CAD view is outdated; the source changed. Regenerate the drawing.",
+  "Ongeldige CAD-preview of objectkoppeling":
+    "Invalid CAD preview or object association",
+  "Ongeldige CAD-objectkoppeling": "Invalid CAD object association",
+  "Geen ondersteunde geometrie; vorige scène blijft behouden.":
+    "No supported geometry; the previous scene is retained.",
+  Ruimte: "Room",
+  "Tarieven, werkdatums en eigengewichtformules zijn illustratief.":
+    "Rates, work dates and self weight formulae are illustrative.",
+  Daken: "Roofs",
+  Draagconstructie: "Structure",
+  "Gevels en kozijnen": "Facades and frames",
+  "Overige bouwdelen": "Other elements",
+  "Trappen en leuningen": "Stairs and railings",
+  "Vloeren en afwerking": "Floors and finishes",
+  Wanden: "Walls",
+  Verkeersruimte: "Circulation space",
+  Verblijfsruimte: "Habitable room",
+  verblijfsruimte: "Habitable room",
+  Opslagruimte: "Storage space",
+  Bergruimte: "Storage space",
+  "Techniek ruimte": "Technical room",
+  "Technische ruimte": "Technical room",
+  Toiletruimte: "Toilet room",
+  "Catnic latei CN96 C voldoet volgens tabel leverancier.":
+    "Catnic lintel CN96 C meets the supplier table requirements.",
+  "Catnic latei CN99 D voldoet volgens tabel leverancier.":
+    "Catnic lintel CN99 D meets the supplier table requirements.",
+  "Catnic latei CN307 D voldoet volgens tabel leverancier.":
+    "Catnic lintel CN307 D meets the supplier table requirements.",
+  "Constructieve bronresultaten zijn geregistreerd, niet herberekend of automatisch geldig verklaard voor het gebouwmodel.":
+    "Structural source results are recorded, not recalculated or automatically approved for the building model.",
+  Rekenrapport: "Calculation report",
   "Illustratief eigengewicht": "Illustrative self weight",
   "Tekeningen voorbereid:": "Drawings prepared:",
   "niet voorbereid": "not prepared",

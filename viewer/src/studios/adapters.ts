@@ -1,4 +1,4 @@
-import { getLanguage, referenceTitle } from "../i18n";
+import { getLanguage, referenceTitle, referenceActivityTitle } from "../i18n";
 import { referenceLabel } from "../reference-label";
 import { existingPiles } from "./pile-context";
 import { label, physicalTarget, type Project, type Node } from "../project";
@@ -42,7 +42,7 @@ export function guid(text: string): string {
 }
 const finite = (n: any, name: string) => {
   if (typeof n !== "number" || !Number.isFinite(n))
-    throw Error(`Ongeldige ${name}`);
+    throw Error(localized(`Ongeldige ${name}`, `Invalid ${name}`));
   return n;
 };
 const warning =
@@ -51,28 +51,7 @@ const localized = (nl: string, en: string) =>
   getLanguage() === "en" ? en : nl;
 /** Display aliases only for curated work-package names; source names stay in notes. */
 function activityLabel(node: Node): string {
-  const source = label(node);
-  if (getLanguage() !== "en") return source;
-  const floors: Record<string, string> = {
-    ground: "Ground floor",
-    first: "First floor",
-    roof: "Roof",
-    "upper-roof": "Upper roof",
-  };
-  const categories: Record<string, string> = {
-    Fundering: "Foundation",
-    Draagconstructie: "Structure",
-    "Gevels en kozijnen": "Facades and frames",
-    Installaties: "Building services",
-    "Overige bouwdelen": "Other elements",
-    "Vloeren en afwerking": "Floors and finishes",
-    Wanden: "Walls",
-    Daken: "Roofs",
-  };
-  const [floor, category, ...rest] = source.split(" · ");
-  return !rest.length && floors[floor] && categories[category]
-    ? `${floors[floor]} · ${categories[category]}`
-    : source;
+  return referenceActivityTitle(label(node));
 }
 
 export function studioFile(studio: Studio, p: Project): StudioFile {
@@ -116,12 +95,23 @@ function calc(p: Project) {
         n.attributes["openaec::estimate"] ?? n.attributes["openaec::cost"],
       q = p.nodes[c.quantity]?.attributes["openaec::quantity"],
       target = physicalTarget(p, n.path);
-    if (!q || !target) throw Error("Kostenpost zonder modelkoppeling");
-    const quantity = finite(q.value, "hoeveelheid"),
-      rate = finite(c.rate ?? c.rateEurPerKg, "tarief"),
-      total = finite(c.total ?? c.totalEur, "bedrag");
+    if (!q || !target)
+      throw Error(
+        localized(
+          "Kostenpost zonder modelkoppeling",
+          "Cost item has no model association",
+        ),
+      );
+    const quantity = finite(q.value, localized("hoeveelheid", "quantity")),
+      rate = finite(c.rate ?? c.rateEurPerKg, localized("tarief", "rate")),
+      total = finite(c.total ?? c.totalEur, localized("bedrag", "amount"));
     if (Math.round(quantity * rate * 100) !== Math.round(total * 100))
-      throw Error("Kostenpost met afwijkend bedrag");
+      throw Error(
+        localized(
+          "Kostenpost met afwijkend bedrag",
+          "Cost item amount does not match",
+        ),
+      );
     const exportRate = quantity > 0 ? total / quantity : rate;
     return {
       id: n.path,
@@ -206,7 +196,12 @@ function pile(p: Project) {
     !Array.isArray(a.cpts) ||
     !Array.isArray(a.capacities)
   )
-    throw Error("Gecontroleerde paalinvoer ontbreekt");
+    throw Error(
+      localized(
+        "Gecontroleerde paalinvoer ontbreekt",
+        "Validated pile input is missing",
+      ),
+    );
   const existing = existingPiles(p);
   const refs = (id: string, description: string) => ({
     source_file: "IFCX project.ifcx",
@@ -219,23 +214,27 @@ function pile(p: Project) {
       p.nodes[l.element]?.attributes["openaec::pile"]?.status !== "planned" ||
       l.status !== "source-derived"
     )
-      throw Error("Ongeldige nieuwe paal");
+      throw Error(localized("Ongeldige nieuwe paal", "Invalid new pile"));
     return {
-      id: finite(l.number, "paalnummer"),
+      id: finite(l.number, localized("paalnummer", "pile number")),
       name: localized(`PP-21 paal ${l.number}`, `PP-21 pile ${l.number}`),
       x_mm: finite(l.xMm, "X"),
       y_mm: finite(l.yMm, "Y"),
-      design_load_kn: finite(l.designLoadKn, "belasting"),
+      design_load_kn: finite(l.designLoadKn, localized("belasting", "load")),
     };
   });
   if (
     new Set(loads.map((l: any) => l.id)).size !== loads.length ||
     !loads.length
   )
-    throw Error("Dubbele of ontbrekende palen");
+    throw Error(
+      localized("Dubbele of ontbrekende palen", "Duplicate or missing piles"),
+    );
   const cpts = a.cpts.map((c: any) => {
     if (c.status !== "indicative-registration-test")
-      throw Error("Sonderingsstatus ontbreekt");
+      throw Error(
+        localized("Sonderingsstatus ontbreekt", "CPT status is missing"),
+      );
     return {
       id: finite(c.number, "CPT"),
       name: String(c.number),
@@ -248,12 +247,20 @@ function pile(p: Project) {
       c.status !== "synthetic-integration-test" ||
       !cpts.some((s: any) => s.id === c.cptId)
     )
-      throw Error("Onbekende draagkrachtbron");
+      throw Error(
+        localized("Onbekende draagkrachtbron", "Unknown capacity source"),
+      );
     return {
       cpt_id: c.cptId,
       pile_size_mm: finite(c.diameterMm, "diameter"),
-      pile_tip_level_m: finite(c.tipNapM, "puntniveau NAP"),
-      frd_kn: finite(c.resistanceKn, "testdraagkracht"),
+      pile_tip_level_m: finite(
+        c.tipNapM,
+        localized("puntniveau NAP", "tip level NAP"),
+      ),
+      frd_kn: finite(
+        c.resistanceKn,
+        localized("testdraagkracht", "test capacity"),
+      ),
     };
   });
   const sizes = [...new Set(capacities.map((c: any) => c.pile_size_mm))],
@@ -272,8 +279,17 @@ function pile(p: Project) {
       created_at: null,
       modified_at: null,
       description:
-        a.warning +
-        " PP-21 belastingen bronafgeleid. CPT-modelregistratie indicatief. Paalkopniveau -2 m NAP aangenomen; kosten fictief.",
+        localized(
+          a.warning,
+          a.warning ===
+            "TESTPROJECT: draagkracht fictief; sonderingsplaatsing indicatief. Geen funderingsadvies."
+            ? "TEST PROJECT: synthetic capacities; indicative CPT positions. Not a foundation design."
+            : a.warning,
+        ) +
+        localized(
+          " PP-21 belastingen bronafgeleid. CPT-modelregistratie indicatief. Paalkopniveau -2 m NAP aangenomen; kosten fictief.",
+          " PP-21 loads are source-derived. CPT model registration is indicative. Pile head level -2 m NAP is assumed; costs are fictitious.",
+        ),
       external_references: [
         ...existing.map((e) =>
           refs(
@@ -367,7 +383,10 @@ function pile(p: Project) {
         mapped_columns: {},
         warnings: [
           a.warning,
-          "Fictieve paalkosten: 500 EUR/m3; geen projectbegroting.",
+          localized(
+            "Fictieve paalkosten: 500 EUR/m3; geen projectbegroting.",
+            "Fictitious pile costs: 500 EUR/m3; not a project estimate.",
+          ),
         ],
       },
     ],
@@ -375,6 +394,10 @@ function pile(p: Project) {
 }
 /** Planning-only IFC4.3. Building products stay linked in persistent descriptions. */
 function planner(p: Project): string {
+  const projectWarning = localized(
+    warning,
+    "Illustrative IFCX reference project; not a construction document.",
+  );
   const lines: string[] = [];
   const add = (s: string) => {
     lines.push(`#${lines.length + 1}=${s};`);
@@ -415,7 +438,7 @@ function planner(p: Project): string {
       `IFCOWNERHISTORY(${party},${application},$,.NOCHANGE.,$,$,$,1793059200)`,
     );
   const project = add(
-    `IFCPROJECT(${g("/project")},${owner},${str(referenceTitle(label(p.nodes["/project"])))},${str(warning)},$,$,$,(${context}),${units})`,
+    `IFCPROJECT(${g("/project")},${owner},${str(referenceTitle(label(p.nodes["/project"])))},${str(projectWarning)},$,$,$,(${context}),${units})`,
   );
   const prop = (owner: string, name: string, key: string, value: string) => {
     const v = add(`IFCPROPERTYSINGLEVALUE(${str(key)},$,${value},$)`),
@@ -442,9 +465,9 @@ function planner(p: Project): string {
     ends = rows
       .map((n) => n.attributes["openaec::activity"].endExclusive)
       .sort();
-  if (!rows.length) throw Error("Geen planning");
+  if (!rows.length) throw Error(localized("Geen planning", "No schedule"));
   const work = add(
-    `IFCWORKPLAN(${g("/workplan")},$,${str(referenceTitle(label(p.nodes["/project"])))},${str(warning)},$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0] + "T00:00:00")},${str(ends.at(-1) + "T00:00:00")},.PLANNED.)`,
+    `IFCWORKPLAN(${g("/workplan")},$,${str(referenceTitle(label(p.nodes["/project"])))},${str(projectWarning)},$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0] + "T00:00:00")},${str(ends.at(-1) + "T00:00:00")},.PLANNED.)`,
   );
   const schedule = add(
     `IFCWORKSCHEDULE(${g("/schedule")},$,${str(localized("IFCX werkpakketten", "IFCX work packages"))},$,$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0] + "T00:00:00")},${str(ends.at(-1) + "T00:00:00")},.PLANNED.)`,
@@ -454,7 +477,9 @@ function planner(p: Project): string {
     const a = n.attributes["openaec::activity"];
     const days = (Date.parse(a.endExclusive) - Date.parse(a.start)) / 86400000;
     if (!Number.isInteger(days) || days <= 0)
-      throw Error("Ongeldig planningsvenster");
+      throw Error(
+        localized("Ongeldig planningsvenster", "Invalid schedule window"),
+      );
     const t = add(
       `IFCTASKTIME($,.PREDICTED.,$,.ELAPSEDTIME.,'P${days}D',${str(a.start + "T00:00:00")},${str(a.endExclusive + "T00:00:00")},$,$,$,$,$,$,.F.,$,$,$,$,$,$)`,
     );
@@ -479,7 +504,8 @@ function planner(p: Project): string {
   for (const n of rows) {
     const prev = n.attributes["openaec::activity"].predecessor;
     if (prev) {
-      if (!tasks.has(prev)) throw Error("Ontbrekende voorganger");
+      if (!tasks.has(prev))
+        throw Error(localized("Ontbrekende voorganger", "Missing predecessor"));
       add(
         `IFCRELSEQUENCE(${g(n.path + "dependency")},$,$,$,${tasks.get(prev)},${tasks.get(n.path)},$,.FINISH_START.,$)`,
       );

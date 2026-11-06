@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import * as THREE from "three";
 import {
   roomContext,
@@ -144,7 +145,7 @@ export class Scene {
     }
     if (!next.size)
       throw new Error(
-        "Geen ondersteunde geometrie; vorige scène blijft behouden.",
+        tr("Geen ondersteunde geometrie; vorige scène blijft behouden."),
       );
     for (const m of this.meshes.values()) {
       this.scene.remove(m);
@@ -249,7 +250,12 @@ export class Scene {
     }
     if (box.isEmpty()) return;
     const target = box.getCenter(new THREE.Vector3());
-    const foundationBeam = path && this.project?.nodes[path]?.attributes["openaec::element"]?.category === "Fundering" && this.project?.nodes[path]?.attributes["bsi::ifc::class"]?.code === "IfcBeam";
+    const foundationBeam =
+      path &&
+      this.project?.nodes[path]?.attributes["openaec::element"]?.category ===
+        "Fundering" &&
+      this.project?.nodes[path]?.attributes["bsi::ifc::class"]?.code ===
+        "IfcBeam";
     const direction = new THREE.Vector3(
       context ? 0.5 : 0.8,
       context ? -0.7 : -1.3,

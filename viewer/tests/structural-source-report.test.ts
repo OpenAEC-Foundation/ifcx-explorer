@@ -1,4 +1,4 @@
-import {selectionFor} from "../src/project.ts";
+import { selectionFor } from "../src/project.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -104,6 +104,16 @@ test("source shear failure is visible and translated; no blanket pass or invente
     "/structural/foundation-b10",
   );
   assert.match(html, /Shear does not comply/);
+  for (const path of Object.keys(p.nodes).filter((k) =>
+    k.startsWith("/calculations/cb21-lintel-"),
+  )) {
+    const translated = renderStructuralSourceReports(p, "", path);
+    assert.doesNotMatch(
+      translated,
+      /Catnic latei|voldoet volgens tabel leverancier/,
+    );
+    assert.match(translated, /meets the supplier table requirements/);
+  }
   assert.match(html, /0[.,]541/);
   assert.match(html, /0[.,]524/);
   const lintel = renderStructuralSourceReports(
@@ -135,15 +145,20 @@ test("reject invalid references, nonfinite rows and station/combination corrupti
   }
 });
 
-test("source-only report selection leaves the previous linked physical context",()=>{
- const p=fixture(),id="/elements/test";
- p.nodes[id]={path:id,attributes:{"openaec::element":{}}};
- const beam=p.nodes["/structural/foundation-b1"];
- beam.attributes["openaec::structuralSourceReport"].modelRefs=[id];
- p.links.push({source:beam.path,target:id,relation:"reports"});
- const path="/calculations/cb21-lintel-1000";
- assert.equal(selectionFor(p,path,id),path);
- const html=renderStructuralSourceReports(p,selectionFor(p,path,id),path);
- assert.match(html,new RegExp('data-report="'+path+'"'));
- assert.match(html,/CN96 C/);
+test("source-only report selection leaves the previous linked physical context", () => {
+  const p = fixture(),
+    id = "/elements/test";
+  p.nodes[id] = { path: id, attributes: { "openaec::element": {} } };
+  const beam = p.nodes["/structural/foundation-b1"];
+  beam.attributes["openaec::structuralSourceReport"].modelRefs = [id];
+  p.links.push({ source: beam.path, target: id, relation: "reports" });
+  const path = "/calculations/cb21-lintel-1000";
+  assert.equal(selectionFor(p, path, id), path);
+  const html = renderStructuralSourceReports(
+    p,
+    selectionFor(p, path, id),
+    path,
+  );
+  assert.match(html, new RegExp('data-report="' + path + '"'));
+  assert.match(html, /CN96 C/);
 });

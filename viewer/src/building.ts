@@ -1,4 +1,4 @@
-import {referenceLabel} from "./reference-label";
+import { referenceLabel } from "./reference-label";
 import { roomContext, roomDisplayPaths } from "./room-links";
 import { renderRoomConnections, renderRoomLink } from "./room-view";
 import "./room-links.css";
@@ -53,7 +53,7 @@ import {
   type Project,
   type Node,
 } from "./project";
-const label = (node:Node) => referenceLabel(project,node);
+const label = (node: Node) => referenceLabel(project, node);
 const preferences = {
   getItem: (key: string) => localStorage.getItem(key),
   setItem: (key: string, value: string) => localStorage.setItem(key, value),
@@ -368,7 +368,7 @@ function render(skipCad = false, refreshStudio = true) {
     if (e)
       rows.push(
         [tr("Bronklasse"), e.sourceClass],
-        [tr("Categorie"), e.category],
+        [tr("Categorie"), tr(e.category)],
         [tr("Verdieping"), label(project.nodes[e.storey])],
         [tr("Bouwfase"), e.phase],
         [tr("Rol"), e.role],
@@ -392,7 +392,11 @@ function render(skipCad = false, refreshStudio = true) {
           `${num(a["openaec::space"].areaM2)} m²`,
         ],
       );
-    if (label(n) !== sourceLabel(n)) rows.push([getLanguage()==="nl"?"Bronnaam":"Source name",sourceLabel(n)]);
+    if (label(n) !== sourceLabel(n))
+      rows.push([
+        getLanguage() === "nl" ? "Bronnaam" : "Source name",
+        sourceLabel(n),
+      ]);
     const qty = related("quantifies")[0]?.attributes["openaec::quantity"];
     if (qty) rows.push([tr("Hoeveelheid"), ui`${num(qty.value)} ${qty.unit}`]);
     el("inspector").innerHTML =
@@ -584,7 +588,11 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         },
       )}</div><p class="small muted">Eigengewichtformules gebruiken een aangenomen 25 kN/m³. Het bronraamwerk is een 2D-idealisatie met afwijkende lengten en richtingen: de objectkoppeling vraagt controle en bewijst geen geldige gebouwtoets.</p>`;
   }
-  if (tab === "checks" && (nodes("openaec::structuralReport").length || nodes("openaec::structuralSourceReport").length)) {
+  if (
+    tab === "checks" &&
+    (nodes("openaec::structuralReport").length ||
+      nodes("openaec::structuralSourceReport").length)
+  ) {
     html = renderStructuralReport(project, selected, structuralReportPath);
     if (tab === "checks" && related("calculates").length)
       html += `<h3>${tr("Illustratief eigengewicht")}</h3><div class="cards">${cards(
@@ -673,7 +681,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         nodes("openaec::space"),
         (n) => {
           const s = n.attributes["openaec::space"];
-          return ui`<strong>${num(s.areaM2)} m²</strong><span>${esc(s.use)}</span>`;
+          return ui`<strong>${num(s.areaM2)} m²</strong><span>${esc(tr(s.use))}</span>`;
         },
       )}</div>`;
   if (tab === "systems")
@@ -707,7 +715,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
     }
     html =
       heading(tr("Fundering en ondergrond"), tr("Bronvormen en GEF-metingen")) +
-      ui`<div class="domain-tools"><button id="show-foundation">Toon palen in 3D</button>${profiles.length ? ui`<label>Sondering<select id="sounding">${profiles.map((n) => ui`<option value="${esc(n.path)}" ${n.path === (sounding || profiles[0].path) ? "selected" : ""}>${esc(referenceTitle(label(n)))}</option>`).join("")}</select></label>` : ""}</div><p class="small">${piles.filter((n) => n.attributes["openaec::pile"].status === "planned").length} nieuwe en ${piles.filter((n) => n.attributes["openaec::pile"].status === "existing").length} bestaande palen · ${profiles.length} sonderingen</p>${graph}${s ? ui`<p class="small muted">${esc(s.name)} · bronmaaiveld ${num(s.groundElevationM)} m · ${s.samples.length} meetregels. Conusweerstand en wrijving in MPa; diepte in m. ${s.xy ? tr("XY uit bron beschikbaar.") : tr("Geen XY-coördinaten in deze GEF: geen ruimtelijke koppeling met individuele palen aangenomen.")}</p>` : ""}<p class="warning">Sondering 4 bevat bronhoogte +1,94 m, afwijkend van de andere profielen rond −2 m. Dit teken is behouden en vraagt controle. Paalpuntwaarden in NAP en IFC-hoogten worden niet zonder bevestigde datumtransformatie gelijkgesteld.</p><div class="register-grid">${cards(
+      ui`<div class="domain-tools"><button id="show-foundation">Toon palen in 3D</button>${profiles.length ? ui`<label>Sondering<select id="sounding">${profiles.map((n) => ui`<option value="${esc(n.path)}" ${n.path === (sounding || profiles[0].path) ? "selected" : ""}>${esc(referenceTitle(label(n)))}</option>`).join("")}</select></label>` : ""}</div><p class="small">${piles.filter((n) => n.attributes["openaec::pile"].status === "planned").length} nieuwe en ${piles.filter((n) => n.attributes["openaec::pile"].status === "existing").length} bestaande palen · ${profiles.length} sonderingen</p>${graph}${s ? ui`<p class="small muted">${esc(label(project.nodes[sounding] ?? profiles[0]))} · bronmaaiveld ${num(s.groundElevationM)} m · ${s.samples.length} meetregels. Conusweerstand en wrijving in MPa; diepte in m. ${s.xy ? tr("XY uit bron beschikbaar.") : tr("Geen XY-coördinaten in deze GEF: geen ruimtelijke koppeling met individuele palen aangenomen.")}</p>` : ""}<p class="warning">Sondering 4 bevat bronhoogte +1,94 m, afwijkend van de andere profielen rond −2 m. Dit teken is behouden en vraagt controle. Paalpuntwaarden in NAP en IFC-hoogten worden niet zonder bevestigde datumtransformatie gelijkgesteld.</p><div class="register-grid">${cards(
         piles,
         (n) => {
           const p = n.attributes["openaec::pile"];
@@ -880,12 +888,15 @@ document.addEventListener("click", (event) => {
   }
   if (b.dataset.structuralReport) {
     const node = project?.nodes[b.dataset.structuralReport];
-    const report = node?.attributes["openaec::structuralSourceReport"] ?? node?.attributes["openaec::structuralReport"];
+    const report =
+      node?.attributes["openaec::structuralSourceReport"] ??
+      node?.attributes["openaec::structuralReport"];
     if (report) {
       structuralReportPath = node!.path;
       if (report.kind) {
         if (!report.modelRefs.length) select(node!.path);
-        else if (!report.modelRefs.includes(selected)) select(report.modelRefs[0]);
+        else if (!report.modelRefs.includes(selected))
+          select(report.modelRefs[0]);
         else renderDomain();
       } else if (
         selected !== report.element &&
@@ -1097,9 +1108,11 @@ async function load(
         ),
       ]
         .sort()
-        .map((c) => ui`<option>${esc(c)}</option>`)
+        .map((c) => ui`<option value="${esc(c)}">${esc(tr(c))}</option>`)
         .join("");
-    const title = next.nodes["/project"] ? label(next.nodes["/project"]) : name;
+    const title = next.nodes["/project"]
+      ? sourceLabel(next.nodes["/project"])
+      : name;
     projectTitle = title;
     el("project-title").textContent = referenceTitle(title);
     el("view-title").textContent = referenceTitle(title);
@@ -1221,10 +1234,15 @@ function refreshLanguage() {
   themes.forEach(([, label], i) => (theme.options[i].textContent = tr(label)));
   theme.setAttribute("aria-label", tr("Thema"));
   el<HTMLInputElement>("search").placeholder = tr("Naam of IFC-klasse");
-  el<HTMLSelectElement>("level").options[0].textContent =
-    tr("Alle verdiepingen");
-  el<HTMLSelectElement>("category").options[0].textContent =
-    tr("Alle categorieën");
+  for (const option of el<HTMLSelectElement>("level").options)
+    option.textContent =
+      option.value && project?.nodes[option.value]
+        ? referenceTitle(label(project.nodes[option.value]))
+        : tr("Alle verdiepingen");
+  for (const option of el<HTMLSelectElement>("category").options)
+    option.textContent = option.value
+      ? tr(option.value)
+      : tr("Alle categorieën");
   el("cut").setAttribute("aria-label", tr("Hoogte horizontale snede"));
   const cut = Number(el<HTMLInputElement>("cut").value);
   el("cut-label").textContent = cut >= 10 ? tr("uit") : `${num(cut)} m`;

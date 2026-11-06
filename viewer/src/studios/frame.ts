@@ -2,6 +2,8 @@ import { getLanguage } from "../i18n/language";
 import type { Studio, StudioFile } from "./adapters";
 import type { StudioSession } from "./workspace";
 const protocol = "openaec-ifcx-embedded";
+const localized = (nl: string, en: string) =>
+  getLanguage() === "en" ? en : nl;
 const studioTheme = (theme: string) =>
   ["dark", "blueprint", "high-contrast-dark"].includes(theme)
     ? "dark"
@@ -55,7 +57,15 @@ export function createStudioFrame(
   };
   const retry = setInterval(initialize, 250),
     timer = setTimeout(
-      () => rejectReady(Error("Studio gaf geen laadbevestiging.")),
+      () =>
+        rejectReady(
+          Error(
+            localized(
+              "Studio gaf geen laadbevestiging.",
+              "Studio did not confirm loading.",
+            ),
+          ),
+        ),
       120000,
     );
   function receive(event: MessageEvent) {
@@ -129,12 +139,19 @@ export function createStudioFrame(
     },
     async select(selection) {
       await ready;
-      if (closed) throw Error("Studio gesloten");
+      if (closed) throw Error(localized("Studio gesloten", "Studio closed"));
       return new Promise<string>((resolve, reject) => {
         const id = String(++serial),
           timer = setTimeout(() => {
             pending.delete(id);
-            reject(Error("Studio selectie verlopen"));
+            reject(
+              Error(
+                localized(
+                  "Studio selectie verlopen",
+                  "Studio selection timed out",
+                ),
+              ),
+            );
           }, 15000);
         pending.set(id, { resolve, reject, timer });
         send("select", id, { selection });
@@ -142,12 +159,16 @@ export function createStudioFrame(
     },
     async exportFile() {
       await ready;
-      if (closed) throw Error("Studio gesloten");
+      if (closed) throw Error(localized("Studio gesloten", "Studio closed"));
       return new Promise<string>((resolve, reject) => {
         const id = String(++serial),
           timer = setTimeout(() => {
             pending.delete(id);
-            reject(Error("Studio export verlopen"));
+            reject(
+              Error(
+                localized("Studio export verlopen", "Studio export timed out"),
+              ),
+            );
           }, 60000);
         pending.set(id, { resolve, reject, timer });
         send("export", id);
@@ -159,10 +180,10 @@ export function createStudioFrame(
       closed = true;
       clearInterval(retry);
       clearTimeout(timer);
-      rejectReady(Error("Studio gesloten"));
+      rejectReady(Error(localized("Studio gesloten", "Studio closed")));
       for (const p of pending.values()) {
         clearTimeout(p.timer);
-        p.reject(Error("Studio gesloten"));
+        p.reject(Error(localized("Studio gesloten", "Studio closed")));
       }
       pending.clear();
       window.removeEventListener("message", receive);
@@ -183,7 +204,7 @@ function createCalc(
   const ready = (async () => {
     const url = new URL("studios/calc/isolated.js", document.baseURI);
     const api = await import(/* @vite-ignore */ url.href);
-    if (closed) throw Error("Studio gesloten");
+    if (closed) throw Error(localized("Studio gesloten", "Studio closed"));
     instance = api.mountIsolated(host, {
       src: new URL("studios/calc/index.html", document.baseURI).href,
       project: file.contents,
@@ -196,7 +217,7 @@ function createCalc(
     instance.iframe.className = "studio-frame";
     instance.iframe.dataset.studio = "calc";
     await instance.ready;
-    if (closed) throw Error("Studio gesloten");
+    if (closed) throw Error(localized("Studio gesloten", "Studio closed"));
     const read = JSON.parse(await instance.getProjectJson()),
       rows = read.items.filter((n: any) => n.rowType === "begrotingspost");
     const source = JSON.parse(file.contents),
@@ -210,7 +231,12 @@ function createCalc(
           !expected.some((s: any) => s.id === n.id && s.notes === n.notes),
       )
     )
-      throw Error("Calc bevestigde niet het verwachte project");
+      throw Error(
+        localized(
+          "Calc bevestigde niet het verwachte project",
+          "Calc did not confirm the expected project",
+        ),
+      );
     return `${rows.length} posten geladen`;
   })();
   void ready.catch(() => {});
@@ -218,12 +244,12 @@ function createCalc(
     ready,
     async select(selection) {
       await ready;
-      if (closed) throw Error("Studio gesloten");
+      if (closed) throw Error(localized("Studio gesloten", "Studio closed"));
       return instance.selectItems(selection);
     },
     async exportFile() {
       await ready;
-      if (closed) throw Error("Studio gesloten");
+      if (closed) throw Error(localized("Studio gesloten", "Studio closed"));
       return instance.getProjectJson();
     },
     updateLanguage(language) {

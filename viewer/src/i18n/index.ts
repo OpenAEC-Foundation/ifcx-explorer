@@ -2,7 +2,11 @@ import { english } from "./en";
 import { getLanguage } from "./language";
 export * from "./language";
 export function tr(source: string): string {
-  return getLanguage() === "en" ? (english[source] ?? source) : source;
+  return getLanguage() === "en"
+    ? Object.hasOwn(english, source)
+      ? english[source]
+      : source
+    : source;
 }
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const fragments = new RegExp(
@@ -44,6 +48,10 @@ export function ui(
 export function referenceTitle(source: string): string {
   if (getLanguage() !== "en") return source;
   const titles: Record<string, string> = {
+    "Begane grond": "Ground floor",
+    "Eerste verdieping": "First floor",
+    Dakniveau: "Roof level",
+    "Hoog dak": "Upper roof",
     Referentieschool: "Reference School",
     "OpenAEC Referentieschool": "OpenAEC Reference School",
     "Begane grond · BP-21 · Demo": "Ground floor · BP-21 · Demo",
@@ -55,4 +63,54 @@ export function referenceTitle(source: string): string {
     "Doorsneden A–B–C · BDS-21 · Demo": "Sections A–B–C · BDS-21 · Demo",
   };
   return Object.hasOwn(titles, source) ? titles[source] : source;
+}
+
+/** Exact curated room-name aliases, applied only to IfcSpace display labels. */
+export function referenceRoomTitle(source: string): string {
+  if (getLanguage() !== "en") return source;
+  const match = /^(\d+\.\d+ · )(.+)$/.exec(source);
+  if (!match) return source;
+  const names: Record<string, string> = {
+    Gang: "Corridor",
+    Speellokaal: "Playroom",
+    Berging: "Storage",
+    pantry: "Pantry",
+    Miva: "Accessible toilet",
+    Tochtportaal: "Entrance lobby",
+    Voorportaal: "Lobby",
+    Kantoor: "Office",
+    Trappenhuis: "Stairwell",
+    Leerplein: "Learning plaza",
+    Conciërge: "Caretaker",
+    Toiletten: "Toilets",
+    Teamkamer: "Staff room",
+    Directie: "Head office",
+    "Technische ruimte": "Technical room",
+    "CV ruimte (t.b.v. bestaande bouw)": "Heating room (existing building)",
+    "Groepsruimte 6a / Aula": "Classroom 6a / Hall",
+  };
+  const group = /^Groepsruimte (\d+)$/.exec(match[2]);
+  const translated = Object.hasOwn(names, match[2])
+    ? names[match[2]]
+    : group
+      ? `Classroom ${group[1]}`
+      : match[2];
+  return match[1] + translated;
+}
+
+/** Only generated reference work-package labels; never arbitrary model/type names. */
+export function referenceActivityTitle(source: string): string {
+  if (getLanguage() !== "en") return source;
+  const floors: Record<string, string> = {
+    ground: "Ground floor",
+    first: "First floor",
+    roof: "Roof",
+    "upper-roof": "Upper roof",
+  };
+  const [floor, category, ...rest] = source.split(" · ");
+  return !rest.length &&
+    Object.hasOwn(floors, floor) &&
+    Object.hasOwn(english, category)
+    ? `${floors[floor]} · ${tr(category)}`
+    : source;
 }

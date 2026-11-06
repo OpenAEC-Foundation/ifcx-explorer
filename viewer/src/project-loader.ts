@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import type { Project } from "./project";
 import type { NativeCadSource } from "./native-cad";
 
@@ -40,25 +41,26 @@ export class ProjectLoader {
       this.requests.delete(message.id);
       clearTimeout(request.timer);
       if (typeof message.error === "string")
-        request.reject(Error(message.error));
+        request.reject(Error(tr(message.error)));
       else if (typeof message.json !== "string")
-        request.reject(Error("Ongeldig antwoord van de pakketlezer."));
+        request.reject(Error(tr("Ongeldig antwoord van de pakketlezer.")));
       else request.resolve(message.json);
     };
     this.worker.onerror = (event) =>
-      this.close(Error(event.message || "Pakketlezer is gestopt."));
+      this.close(Error(event.message || tr("Pakketlezer is gestopt.")));
   }
   private request(
     op: "load" | "source" | "prepared",
     payload: any,
     transfer: Transferable[] = [],
   ): Promise<string> {
-    if (this.closed) return Promise.reject(Error("Projectsessie is gesloten."));
+    if (this.closed)
+      return Promise.reject(Error(tr("Projectsessie is gesloten.")));
     const id = ++this.serial;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.requests.delete(id);
-        reject(Error("Pakketlezer antwoordde niet op tijd."));
+        reject(Error(tr("Pakketlezer antwoordde niet op tijd.")));
       }, 300000);
       this.requests.set(id, { resolve, reject, timer });
       try {
@@ -71,34 +73,35 @@ export class ProjectLoader {
     });
   }
   async loadPrepared(): Promise<Project> {
-    if (this.started) throw Error("Projectsessie is al geladen.");
+    if (this.started) throw Error(tr("Projectsessie is al geladen."));
     this.started = true;
     const project: Project = JSON.parse(await this.request("prepared", {}));
-    if (this.closed) throw Error("Projectsessie is gesloten.");
+    if (this.closed) throw Error(tr("Projectsessie is gesloten."));
     this.project = project;
     owners.set(project, this);
     return project;
   }
   async load(bytes: ArrayBuffer): Promise<Project> {
-    if (this.started) throw Error("Projectsessie is al geladen.");
+    if (this.started) throw Error(tr("Projectsessie is al geladen."));
     this.started = true;
     const project: Project = JSON.parse(
       await this.request("load", { bytes }, [bytes]),
     );
-    if (this.closed) throw Error("Projectsessie is gesloten.");
+    if (this.closed) throw Error(tr("Projectsessie is gesloten."));
     this.project = project;
     owners.set(project, this);
     return project;
   }
   source(sheet: string): Promise<NativeCadSource> {
-    if (this.closed) return Promise.reject(Error("Projectsessie is gesloten."));
+    if (this.closed)
+      return Promise.reject(Error(tr("Projectsessie is gesloten.")));
     const metadata = this.project?.cadSources?.[sheet];
     if (!metadata)
-      return Promise.reject(Error("Geen tekenbron in dit project."));
+      return Promise.reject(Error(tr("Geen tekenbron in dit project.")));
     let source = this.sources.get(sheet);
     if (!source) {
       source = this.request("source", { sheet }).then((json) => {
-        if (this.closed) throw Error("Projectsessie is gesloten.");
+        if (this.closed) throw Error(tr("Projectsessie is gesloten."));
         const value = JSON.parse(json);
         if (
           !value ||
@@ -107,7 +110,7 @@ export class ProjectLoader {
           value.rich !== metadata.rich ||
           typeof value.data !== "string"
         )
-          throw Error("Tekenbron wijkt af van de gecontroleerde metadata.");
+          throw Error(tr("Tekenbron wijkt af van de gecontroleerde metadata."));
         return value as NativeCadSource;
       });
       this.sources.set(sheet, source);
@@ -115,7 +118,7 @@ export class ProjectLoader {
     }
     return source;
   }
-  close(error = Error("Projectsessie is gesloten.")) {
+  close(error = Error(tr("Projectsessie is gesloten."))) {
     if (this.closed) return;
     this.closed = true;
     this.worker.terminate();
@@ -141,5 +144,7 @@ export async function projectCadSource(
   const source = project.cadSources?.[sheet];
   if (source && typeof source.data === "string")
     return source as NativeCadSource;
-  throw Error("De projectsessie voor deze tekenbron is gesloten of ontbreekt.");
+  throw Error(
+    tr("De projectsessie voor deze tekenbron is gesloten of ontbreekt."),
+  );
 }

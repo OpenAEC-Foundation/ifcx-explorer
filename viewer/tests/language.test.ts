@@ -12,6 +12,8 @@ import {
   uiText,
   tr,
   referenceTitle,
+  referenceRoomTitle,
+  referenceActivityTitle,
 } from "../src/i18n/index";
 test("automatic language uses first supported browser language, with English fallback", () => {
   assert.equal(detectLanguage(["nl-BE", "en"]), "nl");
@@ -122,4 +124,79 @@ test("known reference titles translate while other names and source strings rema
   setLanguagePreference("nl", []);
   for (const source of Object.keys(names))
     assert.equal(referenceTitle(source), source);
+});
+
+test("all reference storeys, categories and space uses have English display names", () => {
+  setLanguagePreference("en", []);
+  for (const [nl, en] of Object.entries({
+    "Begane grond": "Ground floor",
+    "Eerste verdieping": "First floor",
+    Dakniveau: "Roof level",
+    "Hoog dak": "Upper roof",
+  }))
+    assert.equal(referenceTitle(nl), en);
+  for (const [nl, en] of Object.entries({
+    Daken: "Roofs",
+    Draagconstructie: "Structure",
+    Fundering: "Foundation",
+    "Gevels en kozijnen": "Facades and frames",
+    Installaties: "Building services",
+    "Overige bouwdelen": "Other elements",
+    "Trappen en leuningen": "Stairs and railings",
+    "Vloeren en afwerking": "Floors and finishes",
+    Wanden: "Walls",
+    Verkeersruimte: "Circulation space",
+    Verblijfsruimte: "Habitable room",
+    verblijfsruimte: "Habitable room",
+    Opslagruimte: "Storage space",
+    Bergruimte: "Storage space",
+    "Techniek ruimte": "Technical room",
+    "Technische ruimte": "Technical room",
+    Toiletruimte: "Toilet room",
+  }))
+    assert.equal(tr(nl), en);
+  assert.equal(
+    referenceRoomTitle("0.16 · Groepsruimte 7"),
+    "0.16 · Classroom 7",
+  );
+  assert.equal(
+    referenceRoomTitle("0.11 · Groepsruimte 6a / Aula"),
+    "0.11 · Classroom 6a / Hall",
+  );
+  assert.equal(referenceRoomTitle("1.03 · Teamkamer"), "1.03 · Staff room");
+  assert.equal(
+    referenceRoomTitle("1.06 · CV ruimte (t.b.v. bestaande bouw)"),
+    "1.06 · Heating room (existing building)",
+  );
+  assert.equal(referenceRoomTitle("0.03 · Gang"), "0.03 · Corridor");
+  assert.equal(
+    referenceActivityTitle("ground · Trappen en leuningen"),
+    "Ground floor · Stairs and railings",
+  );
+  assert.equal(tr("Ruimte"), "Room");
+  assert.equal(tr("constructor"), "constructor");
+  assert.equal(tr("toString"), "toString");
+  assert.equal(
+    tr("Ongeldige CAD-objectkoppeling"),
+    "Invalid CAD object association",
+  );
+  assert.equal(
+    tr("Projectsessie is gesloten."),
+    "The project session is closed.",
+  );
+  assert.equal(
+    uiText("Tarieven, werkdatums en eigengewichtformules zijn illustratief."),
+    "Rates, work dates and self weight formulae are illustrative.",
+  );
+  assert.equal(
+    referenceRoomTitle("0.03 · Gang privéproject"),
+    "0.03 · Gang privéproject",
+  );
+  setLanguagePreference("nl", []);
+  assert.equal(referenceTitle("Begane grond"), "Begane grond");
+  assert.equal(
+    referenceRoomTitle("0.16 · Groepsruimte 7"),
+    "0.16 · Groepsruimte 7",
+  );
+  assert.equal(tr("Trappen en leuningen"), "Trappen en leuningen");
 });

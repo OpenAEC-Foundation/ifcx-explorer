@@ -109,6 +109,13 @@ test("English Studio files translate curated project and work-package titles wit
     assert.match(planning, /sourceName/);
     const pile = JSON.parse(studioFile("pile", project).contents);
     assert.match(pile.metadata.name, /Reference School/);
+    assert.doesNotMatch(
+      pile.metadata.description,
+      /bronafgeleid|aangenomen|fictief/,
+    );
+    assert.match(pile.metadata.description, /source-derived/);
+    assert.match(pile.import_log[0].warnings[1], /Fictitious pile costs/);
+
     assert.match(pile.user_state.pile_plans[0].name, /TEST capacities/);
     assert.match(pile.inputs.load_points[0].name, /pile/);
   } finally {

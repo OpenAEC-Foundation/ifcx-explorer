@@ -1,12 +1,23 @@
 import { label, type Project, type Node } from "./project";
-import { getLanguage } from "./i18n/language";
+import {
+  getLanguage,
+  referenceTitle,
+  referenceRoomTitle,
+  referenceActivityTitle,
+} from "./i18n";
 const indexes = new WeakMap<Project, Map<string, number>>();
 /** A presentation alias from reviewed report correspondence, never a source edit. */
 export function referenceLabel(
   project: Project | undefined,
   node: Node,
 ): string {
-  if (!project || !node.attributes["openaec::element"]) return label(node);
+  if (node.attributes["openaec::activity"])
+    return referenceActivityTitle(label(node));
+  if (node.attributes["openaec::sounding"] && getLanguage() === "en")
+    return label(node).replace(/^Sondering (\d+)$/, "CPT $1");
+  if (node.attributes["openaec::space"]) return referenceRoomTitle(label(node));
+  if (!project || !node.attributes["openaec::element"])
+    return referenceTitle(label(node));
   let index = indexes.get(project);
   if (!index) {
     index = new Map();

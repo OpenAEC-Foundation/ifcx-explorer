@@ -38,3 +38,27 @@ test("reviewed foundation aliases preserve source identities and translate witho
   assert.equal(referenceLabel(stale, node), "Original source name");
   setLanguagePreference("nl", []);
 });
+
+test("typed room, storey, CPT and activity display aliases preserve original labels", () => {
+  const cases = [
+    ["openaec::space", "0.16 · Groepsruimte 7", "0.16 · Classroom 7"],
+    ["openaec::spatial", "Begane grond", "Ground floor"],
+    ["openaec::sounding", "Sondering 4", "CPT 4"],
+    [
+      "openaec::activity",
+      "ground · Trappen en leuningen",
+      "Ground floor · Stairs and railings",
+    ],
+  ];
+  for (const [kind, source, english] of cases) {
+    const node = {
+      path: "/test",
+      attributes: { [kind]: {}, "openaec::label": source },
+    };
+    setLanguagePreference("en", []);
+    assert.equal(referenceLabel(undefined, node), english);
+    assert.equal(node.attributes["openaec::label"], source);
+    setLanguagePreference("nl", []);
+    assert.equal(referenceLabel(undefined, node), source);
+  }
+});

@@ -60,3 +60,10 @@ Verification compared all 75820 CAD nodes with the prior package: native non-tex
 CalcSheet web status and GEF source availability are recorded separately in `calcsheet-web-status-2026-11-06.md` and `gef-source-availability.md`. CalcSheet's website is live; its supported read-only document/selection embedding contract remains absent, so the prior wait-for-support decision still applies.
 
 Final verification for the English drawing package: 30 Rust reference tests, 17 focused viewer/Studio tests and the production TypeScript/Vite build passed. No public deployment has been performed.
+
+
+## Explorer English presentation audit
+
+The English host UI now includes all four storeys, all nine physical categories, the 37 room names and room-use labels, generated work-package names, CPT display names, lintel source conclusions and host loading/CAD/Studio errors. Filter option values retain the original category strings and storey paths; switching languages preserves the selected filters and model selection. Unknown model/type/source names remain verbatim, including the explicit Source name inspector field and source JSON. No package bytes or engineering values changed.
+
+Browser checks used a Dutch browser with an explicit English Explorer preference, exercised both language directions, and inspected the overview, room register/inspector, services, calculations and all three Studio/reference tabs without page errors. Planner and Pile Plan still have independent native interface preferences: an English Explorer preference alone does not change an already-open native interface or rename its edited document. The video capture setup uses a fresh English browser context and explicit native startup preferences, as described above. No native Studio binary or corresponding-source archive changed in this audit.

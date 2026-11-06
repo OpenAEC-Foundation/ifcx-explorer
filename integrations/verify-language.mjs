@@ -69,6 +69,44 @@ try {
   );
   report.automatic.push({ browser: "en-GB", language: "en" });
   console.log("Automatic language and reference title verified");
+  assert.deepEqual(await page.locator("#level option").allTextContents(), [
+    "All storeys",
+    "Ground floor",
+    "First floor",
+    "Roof level",
+    "Upper roof",
+  ]);
+  const categories = await page.locator("#category option").allTextContents();
+  assert.equal(categories.length, 10);
+  assert.ok(categories.includes("Stairs and railings"));
+  await page.locator("#category").selectOption("Fundering");
+  await page.locator("#level").selectOption("/storeys/ground");
+  const filteredCount = await page.locator("#object-count").innerText();
+  await choosePreference("language", "nl");
+  assert.equal(
+    await page.locator("#category option:checked").innerText(),
+    "Fundering",
+  );
+  assert.equal(
+    await page.locator("#level option:checked").innerText(),
+    "Begane grond",
+  );
+  await choosePreference("language", "en");
+  assert.equal(await page.locator("#category").inputValue(), "Fundering");
+  assert.equal(await page.locator("#level").inputValue(), "/storeys/ground");
+  assert.equal(
+    await page.locator("#category option:checked").innerText(),
+    "Foundation",
+  );
+  assert.equal(
+    await page.locator("#level option:checked").innerText(),
+    "Ground floor",
+  );
+  assert.equal(await page.locator("#object-count").innerText(), filteredCount);
+  report.filterLabels = true;
+  await page.locator("#category").selectOption("");
+  await page.locator("#level").selectOption("");
+
   await page.locator("#search").fill("IfcWall");
   await page.locator("#objects .object").first().click();
   const selected = await page
@@ -140,7 +178,15 @@ try {
     await route.continue();
   });
   await page.locator('#inspector [data-studio-relation="costs"]').click();
-  await Promise.race([calcStarted, new Promise((_, reject) => setTimeout(() => reject(new Error("Calc frame request did not start")), 30000))]);
+  await Promise.race([
+    calcStarted,
+    new Promise((_, reject) =>
+      setTimeout(
+        () => reject(new Error("Calc frame request did not start")),
+        30000,
+      ),
+    ),
+  ]);
   const calc = await page.locator('iframe[data-studio="calc"]').elementHandle();
   await choosePreference("language", "nl");
   await page.waitForFunction(() => document.documentElement.lang === "nl");

@@ -1,3 +1,4 @@
+import { tr } from "./i18n";
 import type { Project } from "./project";
 export type Mapping = { entity: string; handle: string; layout: string };
 export type CadDocument = { sha256: string; data: string; mappings: Mapping[] };
@@ -12,11 +13,13 @@ export type Preview = CadDocument & {
 export function assertCadCacheCurrent(p: Project, sheet: string): void {
   if (p.nodes[sheet]?.attributes["ifccad::drawing"]?.lengthUnit !== "mm")
     throw Error(
-      "CAD-bron heeft een andere eenheid; genereer de preview opnieuw.",
+      tr("CAD-bron heeft een andere eenheid; genereer de preview opnieuw."),
     );
   if (p.warnings.some((w) => w.code === "STALE_DERIVATION" && w.node === sheet))
     throw Error(
-      "Verouderde CAD-weergave; de bron is gewijzigd. Genereer de tekening opnieuw.",
+      tr(
+        "Verouderde CAD-weergave; de bron is gewijzigd. Genereer de tekening opnieuw.",
+      ),
     );
 }
 export function validateCadPreview(
@@ -25,7 +28,7 @@ export function validateCadPreview(
   sheet: string,
 ): asserts v is Preview {
   const fail = (): never => {
-    throw Error("Ongeldige CAD-preview of objectkoppeling");
+    throw Error(tr("Ongeldige CAD-preview of objectkoppeling"));
   };
   if (
     !v ||
@@ -54,7 +57,7 @@ export function validateCadMappings(
   sheet: string,
 ): asserts mappings is Mapping[] {
   const fail = (): never => {
-    throw Error("Ongeldige CAD-objectkoppeling");
+    throw Error(tr("Ongeldige CAD-objectkoppeling"));
   };
   if (!Array.isArray(mappings) || !mappings.length || mappings.length > 50000)
     fail();
