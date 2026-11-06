@@ -15,6 +15,8 @@ mod room_contexts;
 mod ground_drawing;
 #[path="source_drawings.rs"]
 mod source_drawings;
+#[path="english_drawings.rs"]
+mod english_drawings;
 pub(super) const SCHEMA: &str = "urn:openaec:school:schema";
 pub(super) fn write(files: &mut Files, path: &str, id: &str, imports: &[&str], data: Vec<Value>) {
     let mut d = doc(id, imports, data);
@@ -385,6 +387,7 @@ pub fn building_files() -> Result<Files> {
     }
     ground_drawing::enrich(&mut files, &seed, &element_nodes)?;
     source_drawings::enrich(&mut files, &element_nodes)?;
+    english_drawings::enrich(&mut files)?;
     structural::add(&mut files, &element_nodes)?;
     environmental::add(&mut files, &element_nodes)?;
     room_contexts::add(&mut files, &element_nodes)?;

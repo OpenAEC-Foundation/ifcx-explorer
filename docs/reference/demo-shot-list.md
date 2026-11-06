@@ -39,7 +39,7 @@ Calc stays in its desktop grid in the isolated Explorer panel, including below i
 
 `integrations/demo-cad-capture.mjs` supplies the fresh-context capture preferences: browser locale en-US, Explorer en, Planner native `ops-locale=en`, Calc native `lang=en`, Pile Plan auto-detection from en-US, and OCS native `settings.language=en-US`. These are capture-context settings; they do not overwrite preferences in the user's own browser. Assert rendered English File controls in each web Studio and inspect the canvas-rendered OCS interface visually.
 
-English Studio exports use curated aliases for Reference School, work-package names and pile-plan names. Original technical/model labels and drawing annotations remain source data; original activity names are retained in native IFC task descriptions. Identifiers, quantities, dates, capacities and totals are unchanged. English source drawings have not been authored as part of this task.
+English Studio exports use curated aliases for Reference School, work-package names and pile-plan names. Original technical/model identities remain source data; original activity names are retained in native IFC task descriptions. The six demonstration drawings now contain derived English text from a reviewed exact-match catalogue; edited MTEXT retains original content and placement in demoTextEdit metadata. Identifiers, quantities, dates, capacities and totals are unchanged. Original Dutch drawing seeds and full archives remain untouched.
 
 An additional `11-pile-plan.png` records the English Pile Plan interface even though the main video story remains the foundation beam and room.
 
@@ -48,3 +48,15 @@ An additional `11-pile-plan.png` records the English Pile Plan interface even th
 The earlier OCS PNGs were unsuitable: an import/selection acknowledgement did not ensure a readable image. Both have been replaced and visually inspected. Each CAD capture now provides a 1876×886 native drawing viewport, an English UI and the confirmed linked selection. The beam is framed around its first source representation; all eight linked source handles are restored. Room 0.16 retains its four linked annotation handles. The normal native CLEANSCREEN view removes ribbon/palette clutter; no screenshot pixels are edited.
 
 Native browser checks confirm English interfaces in Calc, Planner and Pile Plan and English OCS startup preferences. The project title and curated activity names are English. All five Calc themes, linked CAD selections, Calc total (€397443.12) and Planner task identity passed again without browser errors. Seventeen focused language/adapter/session tests and the TypeScript/production Vite build passed. Pinned Studio binaries and their source-delivery archive were unchanged.
+
+## English drawing text and room-label cleanup
+
+The reference generator now applies an English demonstration presentation after reviewed drawing enrichment and before sealing. Catalogue: `crates/ifcx-reference/data/demo/english-text.json`; implementation: `src/english_drawings.rs` in that crate. The 457 exact-match entries include rendered words and source-authored drawing labels; numerical engineering values and sheet/technical marks are preserved. New package: 17244681 bytes, SHA-256 `bda8770493126e3b0f9e30e1b527961a1cb96b74f2caa05908522c37c2251765`.
+
+Room tags retain their separate linked CAD identities. They are given sufficient single-line width and explicit vertical spacing; the original top room-number anchor stays fixed. Room 0.16 shows `0.16`, `Group room 7`, `51.11 m²`, `Habitable room`, with the separate `total 28 pupils` note below it. The original texts and layout values remain in demo metadata; no room area or source geometry is recomputed.
+
+Verification compared all 75820 CAD nodes with the prior package: native non-text geometry, dimension definitions, measurements, child ownership and model links are unchanged. All six source seeds remain byte-identical. The only non-drawing domain update is the room-context derivation fingerprint closure; its spatial facts are unchanged. The generated package validates as 25 documents, 85621 nodes, 342236 links and zero warnings. Native OCS imports/selects the beam and room successfully; both screenshots were visually inspected. Latest dedicated captures: `.studio-dev/demo-english-text/`; the corresponding canonical demo-route images were refreshed too.
+
+CalcSheet web status and GEF source availability are recorded separately in `calcsheet-web-status-2026-11-06.md` and `gef-source-availability.md`. CalcSheet's website is live; its supported read-only document/selection embedding contract remains absent, so the prior wait-for-support decision still applies.
+
+Final verification for the English drawing package: 30 Rust reference tests, 17 focused viewer/Studio tests and the production TypeScript/Vite build passed. No public deployment has been performed.

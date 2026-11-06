@@ -29,37 +29,37 @@
       "id": "urn:openaec:school:drawing:bds21",
       "path": "drawings/bds21.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "9442db8f18c8f6805b30c6d6ae6b953b7af4dbcb7cd4e4f7255bdfcfb89111a5"
+      "sha256": "aebd0afbb329e2a5b3c99d3fc8350007f48b6f64bd3832f4855b543fca303f1d"
     },
     {
       "id": "urn:openaec:school:drawing:cp21",
       "path": "drawings/cp21.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "a2789faa309cc05748374580f80dca2b48c420195aad74fe081b16a65a3003dc"
+      "sha256": "ac69267e8ac8e59d71be055e714ddb10750f6ddea31f16cbca2376ae979dc9cf"
     },
     {
       "id": "urn:openaec:school:drawing:first",
       "path": "drawings/first.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "ea2ca5fe83d00a27884d8596fbdfd182eff08f3459fe16939b5a82b0e8d4d728"
+      "sha256": "5b03d672e09826af980525ca7b2ebf15de0d3d6555cca8fff87e7baa29b2784f"
     },
     {
       "id": "urn:openaec:school:drawing:ground",
       "path": "drawings/ground.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "3974d1006faa5cd230e3b54a15f9f7f055e5a6a6eea819a8eb779c8f771d6536"
+      "sha256": "ef207a0a918cdebf026d09c37224ee787cd849890faf29f3008d75025c752668"
     },
     {
       "id": "urn:openaec:school:drawing:pp21",
       "path": "drawings/pp21.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "2f5308cd4aa4d34ab3487332a8137436b87993d0b1e5fc9beb18744aa5763112"
+      "sha256": "8ae899582935506a1b8a24d3f89f34ca829dcdb298a465c93dcfb3af11d7dfce"
     },
     {
       "id": "urn:openaec:school:drawing:roof",
       "path": "drawings/roof.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "22d95cfee7866d18a780e81f3a9bda9b47f21bce4dc89200e7f98ab0565a2c45"
+      "sha256": "6f0255408cf29e8028ad6f01add33156a2aae9e1fc17e6cf917e767399c154b7"
     },
     {
       "id": "urn:openaec:school:ground",
@@ -95,7 +95,7 @@
       "id": "urn:openaec:school:space-context",
       "path": "models/space-context.ifcx",
       "profile": "openaec-building:0.1",
-      "sha256": "f06d4c234d5909e442355e8ade727cbde1692139c515a5abbce5eaba9eba8c0e"
+      "sha256": "bc987576370ffbcfe86953eecb248eec6c851f86363d9d020254b27632c6f21f"
     },
     {
       "id": "urn:openaec:school:planning",

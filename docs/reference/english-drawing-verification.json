@@ -1,0 +1,116 @@
+{
+  "changedFiles": [
+    "drawings/bds21.ifcx",
+    "drawings/cp21.ifcx",
+    "drawings/first.ifcx",
+    "drawings/ground.ifcx",
+    "drawings/pp21.ifcx",
+    "drawings/roof.ifcx",
+    "manifest.json",
+    "models/space-context.ifcx"
+  ],
+  "protectedCadNodes": 75820,
+  "cadTextObjects": 1851,
+  "packageSha256": "bda8770493126e3b0f9e30e1b527961a1cb96b74f2caa05908522c37c2251765",
+  "sourceSeedSha256": {
+    "crates/ifcx-reference/data/demo/bds21.ifcx.gz": "34ee2a1bf728baa7be65d39a3f92b876ab1f71b40b86322dd7dc6c5030022cfd",
+    "crates/ifcx-reference/data/demo/bp21.ifcx.gz": "68f5816acfa3f773cb6c830a66f7293ee8f55b48d182410c26aae227dc5d8eb6",
+    "crates/ifcx-reference/data/demo/bp22.ifcx.gz": "1bbd0ea4dfe86ee3cefc2357a26bdfc9449565a00f2a8f2877dcab3d1ca37494",
+    "crates/ifcx-reference/data/demo/bp23.ifcx.gz": "47c034ab9f4e61c6b9610f9f4adfb2db467baa7bea784d189802d785e67482e0",
+    "crates/ifcx-reference/data/demo/cp21.ifcx.gz": "a0db04503633a88c83e90a7b9851de2cedc2137d92df3f2ac35b4dfcdaf96e4a",
+    "crates/ifcx-reference/data/demo/pp21.ifcx.gz": "8e0fc54a383c59c0c8afaf3e59f0a0f7c73d65963f9128b4d6ff000294951c52"
+  },
+  "sourceSeedsChanged": false,
+  "geometryMeasurementsLinksChanged": false,
+  "nativeCadCaptures": {
+    "resolution": "native DPR1; no upscaling",
+    "language": "en-US",
+    "beam": {
+      "dpr": 1,
+      "locale": "en-US",
+      "preferences": "en-US",
+      "viewport": [
+        1876,
+        886
+      ],
+      "selection": [
+        "716",
+        "717",
+        "718",
+        "719",
+        "C3B",
+        "C3C",
+        "C3D",
+        "C3E"
+      ],
+      "documentId": 2,
+      "layout": "Model",
+      "camera": {
+        "distance": 13682.26171875,
+        "fov_y": 0.4710899591445923,
+        "pitch": 1.5707963705062866,
+        "projection": "Orthographic",
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "target": [
+          113189.6171875,
+          -670,
+          0
+        ],
+        "yaw": 0
+      }
+    },
+    "room": {
+      "dpr": 1,
+      "locale": "en-US",
+      "preferences": "en-US",
+      "viewport": [
+        1876,
+        886
+      ],
+      "selection": [
+        "41CF",
+        "41D0",
+        "41D1",
+        "41D2"
+      ],
+      "documentId": 3,
+      "layout": "Model",
+      "camera": {
+        "distance": 12460.3056640625,
+        "fov_y": 0.4710899591445923,
+        "pitch": 1.5707963705062866,
+        "projection": "Orthographic",
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "target": [
+          -37252.1484375,
+          -17811.3212890625,
+          0
+        ],
+        "yaw": 0
+      }
+    }
+  },
+  "independentReview": "No blocking issue; construction terminology reviewed. Original display strings are retained for edited MText; original drawing labels/titles also remain recoverable from unchanged reviewed source seeds.",
+  "packageBytes": 17244681,
+  "verification": {
+    "rustReferenceTests": 30,
+    "focusedViewerStudioTests": 17,
+    "nativeCadImportAndSelection": true,
+    "visuallyInspected": true,
+    "typeScriptAndProductionBuild": true,
+    "documents": 25,
+    "nodes": 85621,
+    "links": 342236,
+    "warnings": 0
+  }
+}
