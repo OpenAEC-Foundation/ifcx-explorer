@@ -15,11 +15,11 @@
   },
   "pile": {
     "url": "https://github.com/OpenAEC-Foundation/pile-plan-studio.git",
-    "commit": "70a7842c07ee272c179dc399d50941c8013a4ee1",
+    "commit": "9aa3ff0e4c23ec64eeef1e78010f050d446e0573",
     "path": ".studio-dev/pile",
     "appPath": "apps/pile-plan-studio",
     "port": 5176,
     "localSourceRequired": false,
-    "verifiedWasmSha256": "2deb4b24038ce2c8dfd525780f5a2c94251688567786e481818bb168ec295581"
+    "verifiedWasmSha256": "d45d6c5cb33af49f0bf951114fdd7bcb6e3e67eae8c275e70848de267d8de44c"
   }
 }

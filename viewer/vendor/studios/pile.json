@@ -1,40 +1,40 @@
 {
   "node": "v24.22.1",
-  "patchSha256": "fbdbcfc9641f5a2ae7aafa3b616b847435ee6ca6a0abd29b21d4b4108bae51d7",
+  "patchSha256": "f68a1503bdddaf939fe161f8bdaf3d163da3a0d04d2deb45ce0818d564d736d4",
   "receiverSha256": "4084efca3bd619598ae6715cbc5a8f9facc9dfdec1f4c6f5499002f071f07f77",
   "locks": [
     {
       "path": "Cargo.lock",
-      "sha256": "b89a194a78a88df2f7cba58d18ee31ec00602515ac16259ea190e3bbfc36e4a4"
+      "sha256": "35340e7a5295fb0805baa37b6d5de19e7770f8dff975b517ad5c4803414e7854"
     },
     {
       "path": "apps/pile-plan-studio/package-lock.json",
-      "sha256": "3a1f8862c4624cf81addf132859daec2e14e7e8ce600dc417e00cef7b353b743"
+      "sha256": "8c6e20171330d792c4a3e9c07319404e273e1e7ba47c7607c6b5e45b5a276648"
     }
   ],
   "repository": "https://github.com/OpenAEC-Foundation/pile-plan-studio.git",
-  "commit": "70a7842c07ee272c179dc399d50941c8013a4ee1",
+  "commit": "9aa3ff0e4c23ec64eeef1e78010f050d446e0573",
   "patch": "integrations/embedded/pile.patch",
-  "packedSha256": "359d1ce4236e46aa84fb4c95fd52c3463a957946d33fc18b5b13ddb0df771e85",
+  "packedSha256": "fd82a6541dc48dde7a59559d63ed2c3e2fe0b9adf4dd8c083eef423289d27cb7",
   "parts": [
     {
       "path": "pile.part000.gz",
-      "sha256": "79bac6a9e518818ec7922c806adb67f48403ceda7768ea21c6166d98ba224493"
+      "sha256": "0165ec5dee57c9cb984df477ac700fb1910b6a87af67ef31c9bedc9a5f583474"
     },
     {
       "path": "pile.part001.gz",
-      "sha256": "943587ed3a03f817dbf4d4765de667bac60c8fff72329a168b3b51f89b57d593"
+      "sha256": "3119c6f41e9571f958a4fbd82368e78faed2694fd96963791d72eaaa4092d7a3"
     },
     {
       "path": "pile.part002.gz",
-      "sha256": "ebdf90cdcc8a4658613816e93be0a02c60a85244177358d59b902e72fdacc0f6"
+      "sha256": "40de4b7a3dce8fea4fe5113047896b9657b130809537cc6729e1a9d753255616"
     }
   ],
   "files": [
     {
-      "path": "assets/app-D0JmyKAn.js",
+      "path": "assets/app-BnkFHhxb.js",
       "bytes": 255,
-      "sha256": "08ae5e44d336f2f3d9b5427403f44b7660469823f9db2ccbc0016532cf5d63f5"
+      "sha256": "cf8517d5b145b7ad50bcb382ae56d8a08f92c9b2a4cd283f1752a9042c8d8480"
     },
     {
       "path": "assets/cptAlgorithmDiagrams-CWxi0rO3.svg",
@@ -42,19 +42,19 @@
       "sha256": "8d8e70596df1f906450e63a6bc1e4d08555ea6a6f7887be9d1ba193b4d962bda"
     },
     {
-      "path": "assets/dist-js-CKiXnwOB.js",
+      "path": "assets/dist-js-B4uQbl8m.js",
       "bytes": 132,
-      "sha256": "231b681d7c226f50c1492a25d4b51c2f887be2de7281d1f4e65029fe91374d60"
+      "sha256": "3daa71d11fa0ff4004975af66dd2b66a0ce1b225752a26f5cec231fcab749fa1"
     },
     {
-      "path": "assets/dist-js-D79UqoeK.js",
+      "path": "assets/dist-js-B9ADRyFl.js",
       "bytes": 286,
-      "sha256": "a082c5b5b785c76234ddd8ca3b385848911aec10a7fc43d081b2c6afbde73886"
+      "sha256": "fc1486dfda7b956c758ec81410202544d6de296d93381bd9a473495dcfdeb89e"
     },
     {
-      "path": "assets/dist-js-TToN42OY.js",
+      "path": "assets/dist-js-BnN_fsen.js",
       "bytes": 261,
-      "sha256": "7cd9274508dc838b67cba001c4289394320ac646128408a8359990f9d3c50561"
+      "sha256": "00220ff28fb0a035ae31eed86c27cf0c291ea426fecf5c1003e9f8bbebf2cdbf"
     },
     {
       "path": "assets/highs-B_nfHoE0.wasm",
@@ -62,24 +62,24 @@
       "sha256": "528be4365bea1d4188988646b244263f50320df55782e14d6af5bce7cd45c840"
     },
     {
-      "path": "assets/ilpOptimization.worker-DCPE8dCh.js",
+      "path": "assets/ilpOptimization.worker-CAxjzfsQ.js",
       "bytes": 112145,
-      "sha256": "8f2681920843de81d4ad1d6aef7a7b50b7d83c7af3a277e37038434eeeb70d82"
+      "sha256": "bd0ddbdcfce29864b0aaa268922e46fba41d53f55ac4c163f0007c6b087b4e56"
     },
     {
-      "path": "assets/image-DrThmpHp.js",
+      "path": "assets/image-DVXtNb7Z.js",
       "bytes": 613,
-      "sha256": "abcd3c4634317b260b1ba23c842fa09da49b73cc6a1146e5c058de9da4599841"
+      "sha256": "798f980766e7bff9c5b68dfecc9936972132c361198c44ea42aea1d8ff0135cb"
     },
     {
-      "path": "assets/importPreview.worker-BS7MHnX4.js",
+      "path": "assets/importPreview.worker-zhRRTiDN.js",
       "bytes": 10068,
-      "sha256": "c171dfa6161c196379ba6009469c4e0d89cc068b08dce131b3ec499c686c0d9c"
+      "sha256": "e14376b00ba0529c3a01c324a422222cc85d61747ca074a93b5c0f8b187e7ce1"
     },
     {
-      "path": "assets/index-D56iPE6V.js",
-      "bytes": 2593247,
-      "sha256": "3e36d131d5d59217e1fdfda89caa8031017e48e4e9a34a7c70bf6910438f84aa"
+      "path": "assets/index-DfFDMqE8.js",
+      "bytes": 2593249,
+      "sha256": "c8124c69f297d4dc98c85da89d41b2b54e48db148be18c910cf6e28409b66285"
     },
     {
       "path": "assets/index-DffE_6q2.css",
@@ -177,9 +177,9 @@
       "sha256": "d0e98e9a2c046594c5021437273943be7e79e0fd980fde125279e22302212595"
     },
     {
-      "path": "assets/pile_plan_wasm_bg-DOST9jOI.wasm",
-      "bytes": 3968268,
-      "sha256": "2deb4b24038ce2c8dfd525780f5a2c94251688567786e481818bb168ec295581"
+      "path": "assets/pile_plan_wasm_bg-eldVdP72.wasm",
+      "bytes": 3970838,
+      "sha256": "d45d6c5cb33af49f0bf951114fdd7bcb6e3e67eae8c275e70848de267d8de44c"
     },
     {
       "path": "assets/pile-plan-proposals-Cd_NFM1w.svg",
@@ -217,14 +217,14 @@
       "sha256": "66a57ffa955eea9bea6b907def74a3263996fa4552766b26ed81f9c8c7a6ba97"
     },
     {
-      "path": "assets/webview-DuyMpuun.js",
+      "path": "assets/webview-M2FVA368.js",
       "bytes": 3244,
-      "sha256": "d5127851da945498c20b6e85481327a5c46891d8765a63843e1f8b3be3a6d434"
+      "sha256": "65b1efd593505e1fff1f07fbf55b5b9b527556d9aef8d16f4865ff3cce2499fb"
     },
     {
-      "path": "assets/window-e0o4R11z.js",
+      "path": "assets/window-B7q5YPik.js",
       "bytes": 12453,
-      "sha256": "99ffe5089563228fb44bf83888476fb62698743e9d2e676710505b45bd49fd70"
+      "sha256": "7be428fd604eda66c5f27e8dec0e39431af4d06b77d2c9b5cade5bd0a2d2a291"
     },
     {
       "path": "favicon.png",
@@ -234,7 +234,7 @@
     {
       "path": "index.html",
       "bytes": 485,
-      "sha256": "e3081b2ae57585f5bd864a15e3d22a1e3b005dae0a8848739ace7a1a3f4f4588"
+      "sha256": "eb9ec2c85402c6ef05df92178158cc86f3c325ea0a3baefbd125279d8bf368a5"
     },
     {
       "path": "pile-plan-studio-icon.png",

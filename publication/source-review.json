@@ -68,21 +68,21 @@
     {
       "name": "pile",
       "repository": "https://github.com/OpenAEC-Foundation/pile-plan-studio.git",
-      "commit": "70a7842c07ee272c179dc399d50941c8013a4ee1",
+      "commit": "9aa3ff0e4c23ec64eeef1e78010f050d446e0573",
       "patch": "integrations/embedded/pile.patch",
-      "patchSha256": "fbdbcfc9641f5a2ae7aafa3b616b847435ee6ca6a0abd29b21d4b4108bae51d7",
+      "patchSha256": "f68a1503bdddaf939fe161f8bdaf3d163da3a0d04d2deb45ce0818d564d736d4",
       "locks": [
         {
           "path": "Cargo.lock",
-          "sha256": "b89a194a78a88df2f7cba58d18ee31ec00602515ac16259ea190e3bbfc36e4a4"
+          "sha256": "35340e7a5295fb0805baa37b6d5de19e7770f8dff975b517ad5c4803414e7854"
         },
         {
           "path": "apps/pile-plan-studio/package-lock.json",
-          "sha256": "3a1f8862c4624cf81addf132859daec2e14e7e8ce600dc417e00cef7b353b743"
+          "sha256": "8c6e20171330d792c4a3e9c07319404e273e1e7ba47c7607c6b5e45b5a276648"
         }
       ],
       "lineEndings": "CRLF",
-      "publicSource": "https://github.com/OpenAEC-Foundation/pile-plan-studio/tree/70a7842c07ee272c179dc399d50941c8013a4ee1",
+      "publicSource": "https://github.com/OpenAEC-Foundation/pile-plan-studio/tree/9aa3ff0e4c23ec64eeef1e78010f050d446e0573",
       "patchApplies": true,
       "lockfilesMatch": true
     }

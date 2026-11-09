@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { studioFile } from "../viewer/src/studios/adapters.ts";
 import { referenceLabel } from "../viewer/src/reference-label.ts";
@@ -19,17 +22,30 @@ const model = JSON.parse(
 setLanguagePreference("en", []);
 const file = studioFile("pile", model),
   input = JSON.parse(file.contents);
-const core = await import(
-  "../.studio-dev/blueprint-embedded-sources/pile/apps/pile-plan-studio/src/core/wasm/pile-plan-wasm/pile_plan_wasm.js"
+const { pile: pin } = JSON.parse(
+  readFileSync(new URL("./pins.json", import.meta.url), "utf8"),
 );
-await core.default({
-  module_or_path: readFileSync(
-    new URL(
-      "../.studio-dev/blueprint-embedded-sources/pile/apps/pile-plan-studio/src/core/wasm/pile-plan-wasm/pile_plan_wasm_bg.wasm",
-      import.meta.url,
-    ),
-  ),
-});
+const app = resolve(
+  process.env.IFCX_STUDIO_SOURCE_ROOT ?? ".studio-dev/embedded-sources",
+  "pile",
+  pin.appPath,
+);
+const wasmDir = resolve(app, "src/core/wasm/pile-plan-wasm");
+const wasm = readFileSync(resolve(wasmDir, "pile_plan_wasm_bg.wasm"));
+assert.equal(
+  createHash("sha256").update(wasm).digest("hex"),
+  pin.verifiedWasmSha256,
+);
+const { version } = JSON.parse(
+  readFileSync(resolve(app, "package.json"), "utf8"),
+);
+const { files: branding } = JSON.parse(
+  readFileSync(resolve(app, "branding/generated-icons.json"), "utf8"),
+);
+const core = await import(
+  pathToFileURL(resolve(wasmDir, "pile_plan_wasm.js")).href
+);
+await core.default({ module_or_path: wasm });
 const native = core.read_project_document({ contents: file.contents }).project;
 assert.equal(input.schema_version, 5);
 assert.equal(native.schema_version, 8);
@@ -86,8 +102,9 @@ const first =
   input.user_state.pile_plans[0].selected_piles["1"].external_references[0]
     .global_id;
 const proof = {
-  sourceVersion: "2026.45.3",
-  sourceCommit: "70a7842c07ee272c179dc399d50941c8013a4ee1",
+  sourceVersion: version,
+  sourceCommit: pin.commit,
+  approvedLogoSha256: branding["public/pile-plan-studio-icon.png"],
   inputSchema: input.schema_version,
   nativeSchema: native.schema_version,
   loads: 36,

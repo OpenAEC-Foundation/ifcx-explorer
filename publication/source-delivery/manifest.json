@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "archiveSha256": "ed24e981e7b0c2ce0fc06f9af136869d06b470301af374257ec2e243e89f011d",
-  "archiveBytes": 395713006,
+  "archiveSha256": "900ef349fcb5517d22ae401ff7766d025fb302840f7a246f53742de8aaf34c18",
+  "archiveBytes": 395715753,
   "parts": [
     {
       "path": "source.part000.gz",
@@ -357,31 +357,31 @@
     },
     {
       "path": "source.part088.gz",
-      "sha256": "3931447d84409d1919092bc08bb3f74d42fef0751bc2b0cc033885cd5daf70eb"
+      "sha256": "06fd5870f791ed221875c47685f12f579b9564045db7535396b78634440e4280"
     },
     {
       "path": "source.part089.gz",
-      "sha256": "a7f6a89a84a15576bb50686d175c3d66c07a111efe6489f4272e136ad1d31ac6"
+      "sha256": "d4b9ef8b7eab987ed4a4a8cba0d543a86a31b3370c145e22df902644e8634ed9"
     },
     {
       "path": "source.part090.gz",
-      "sha256": "5fd5ff4337ba754dbe1558f424948dc6c340840b9fd8b7423caa74a32d143645"
+      "sha256": "6c2fdacb37c0365ea53beeb45a8b75fe52022b74aae14053d12bc6fac49cf50b"
     },
     {
       "path": "source.part091.gz",
-      "sha256": "4ff93b71f3b6ff68e5dff762802d4f2e6b66e978527b01a6b67df6ac57f90c35"
+      "sha256": "e1c88bcb023ce07b5652add25780addbe57ec176aee7966fc35fca6996cce6da"
     },
     {
       "path": "source.part092.gz",
-      "sha256": "a0b3b28da52e341c968148c2c1d65c770f1ec21d78a3922088f27db9623b98d4"
+      "sha256": "a35a682c30c2e70322f50eaa4c3ba60f2a8974be9afe2055ea4be8ca35cbca78"
     },
     {
       "path": "source.part093.gz",
-      "sha256": "81bfdf9560702b4e2621349c133d928a5ae93829868649849301cc6b009c5640"
+      "sha256": "82f0aa4714746dd26192b9094e7dfdf1eade24472a17e35df3692969b5ad4d4b"
     },
     {
       "path": "source.part094.gz",
-      "sha256": "a7c66abf6a071b9dcd85e8b8bc2f82028742a2d53ba355a838be6fad21ebe65c"
+      "sha256": "ae9dc51a53aaf57e84b21f5e3c597a859fb25ef45b34f2ee07a8a9c449cf24d2"
     }
   ],
   "inputs": [
@@ -399,7 +399,7 @@
     },
     {
       "path": "integrations/embedded/pile.patch",
-      "sha256": "fbdbcfc9641f5a2ae7aafa3b616b847435ee6ca6a0abd29b21d4b4108bae51d7"
+      "sha256": "f68a1503bdddaf939fe161f8bdaf3d163da3a0d04d2deb45ce0818d564d736d4"
     },
     {
       "path": "integrations/embedded/planner.patch",
@@ -407,7 +407,7 @@
     },
     {
       "path": "integrations/pins.json",
-      "sha256": "c4b21156018556901f01f9d69c0b69313ef58631898b59f4e727178bc6876756"
+      "sha256": "29647bd62b5d42a9e65cd84d9d7ccffb99909512e2429bcbd8456c9b55f88a97"
     },
     {
       "path": "viewer/vendor/ocs/manifest.json",
@@ -447,7 +447,7 @@
     },
     {
       "path": "viewer/vendor/studios/pile.json",
-      "sha256": "3522ed4660e71de6f6011560e8ce8ce0c7c47c8dbce4796aab2618c101209bb5"
+      "sha256": "f63c69038072380da89f6b4a2071b66af908a07a823384f323f9c512c2bb8a65"
     },
     {
       "path": "viewer/vendor/studios/planner.json",
@@ -500,17 +500,17 @@
     {
       "id": "pile",
       "repository": "https://github.com/OpenAEC-Foundation/pile-plan-studio.git",
-      "commit": "70a7842c07ee272c179dc399d50941c8013a4ee1",
-      "patchSha256": "fbdbcfc9641f5a2ae7aafa3b616b847435ee6ca6a0abd29b21d4b4108bae51d7",
+      "commit": "9aa3ff0e4c23ec64eeef1e78010f050d446e0573",
+      "patchSha256": "f68a1503bdddaf939fe161f8bdaf3d163da3a0d04d2deb45ce0818d564d736d4",
       "receiverSha256": "4084efca3bd619598ae6715cbc5a8f9facc9dfdec1f4c6f5499002f071f07f77",
       "locks": [
         {
           "path": "Cargo.lock",
-          "sha256": "b89a194a78a88df2f7cba58d18ee31ec00602515ac16259ea190e3bbfc36e4a4"
+          "sha256": "35340e7a5295fb0805baa37b6d5de19e7770f8dff975b517ad5c4803414e7854"
         },
         {
           "path": "apps/pile-plan-studio/package-lock.json",
-          "sha256": "3a1f8862c4624cf81addf132859daec2e14e7e8ce600dc417e00cef7b353b743"
+          "sha256": "8c6e20171330d792c4a3e9c07319404e273e1e7ba47c7607c6b5e45b5a276648"
         }
       ]
     },
@@ -547,7 +547,7 @@
     "nativeTrees": true,
     "npmIntegrity": true
   },
-  "inventorySha256": "f9aba4c8e7a52cac25f3ccd6090491fb469f541a507e3f6c1313ef5db1fae3ac",
+  "inventorySha256": "253e9104e26a0b96789e84f65aac6269fccd83bbdb5899aacddccda7c23728d0",
   "verification": {
     "nativeArchiveSha256": "a35e708f9216fb45152e5fa6eca360b2a50349e6f33025a5ec0780ce6a491026",
     "verifiedPublicSourceFiles": 61285,
@@ -636,11 +636,11 @@
       "unchanged": "Every source member outside the listed declared Calc/Planner/Pile frontend changes remains byte-identical; native engines, Cargo/npm dependencies and pinned revisions unchanged."
     },
     "pileBlueprintUpgrade": {
-      "commit": "70a7842c07ee272c179dc399d50941c8013a4ee1",
-      "version": "2026.45.3",
-      "inventoryFiles": 61481,
-      "archiveBytes": 395713006,
-      "archiveSha256": "ed24e981e7b0c2ce0fc06f9af136869d06b470301af374257ec2e243e89f011d",
+      "commit": "9aa3ff0e4c23ec64eeef1e78010f050d446e0573",
+      "version": "2026.46.0",
+      "inventoryFiles": 61482,
+      "archiveBytes": 395715753,
+      "archiveSha256": "900ef349fcb5517d22ae401ff7766d025fb302840f7a246f53742de8aaf34c18",
       "offlineCargoMetadata": true,
       "npmPackagesAdded": 0,
       "otherStudioAndEngineSources": "byte-identical"

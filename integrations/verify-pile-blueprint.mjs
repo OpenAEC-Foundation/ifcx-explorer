@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE || "playwright"
@@ -59,6 +60,45 @@ try {
     await pane.locator("iframe").elementHandle()
   ).contentFrame();
   await frame.locator("header.titlebar-blueprint").waitFor();
+  const assertLogo = async (selector) => {
+    await frame.waitForFunction(
+      (selector) => {
+        const img = document.querySelector(selector);
+        return (
+          img instanceof HTMLImageElement &&
+          img.complete &&
+          img.naturalWidth > 0
+        );
+      },
+      selector,
+      { timeout: 10000 },
+    );
+    const src = new URL(
+      await frame.locator(selector).getAttribute("src"),
+      frame.url(),
+    );
+    assert.equal(src.pathname, "/studios/pile/pile-plan-studio-icon.png");
+    const response = await page.request.get(src.href);
+    assert.ok(response.ok());
+    assert.equal(
+      createHash("sha256")
+        .update(await response.body())
+        .digest("hex"),
+      facts.approvedLogoSha256,
+    );
+  };
+  await pane.locator(".studio-stage").scrollIntoViewIfNeeded();
+  await assertLogo(".titlebar-icon img");
+  await frame.getByRole("button", { name: "File", exact: true }).click();
+  await frame.getByRole("button", { name: "About", exact: true }).click();
+  await assertLogo(".bs-about-heading img");
+  assert.ok(
+    (await frame.locator(".bs-about-panel").innerText()).includes(
+      facts.sourceVersion,
+    ),
+  );
+  await frame.locator(".backstage-back").click();
+  report.logoVerified = ["title bar", "About panel"];
   assert.equal(await frame.locator("html").getAttribute("lang"), "en");
   assert.equal(await frame.locator("[data-existing-pile-symbol]").count(), 35);
   assert.equal(await frame.locator(".viewer-existing-piles text").count(), 0);

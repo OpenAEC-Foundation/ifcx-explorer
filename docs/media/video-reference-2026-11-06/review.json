@@ -9,7 +9,7 @@
     "planner": "Beam identity, selected foundation task and predecessor are visible. Source JSON is collapsed. All activities remain available through Show all activities.",
     "roomReports": "Both reports identify model room 0.16 first. Ventilation source record 10 is secondary; source/model area differences are explicit.",
     "loadScheme": "Load arrows, values, member and spring supports are legible without text crossing the member.",
-    "pilePlan": "Optional English screenshot of the inline Blueprint map. Existing piles are neutral circle-cross symbols and the context summary leaves the map in view. The engineering properties panel starts closed."
+    "pilePlan": "Optional English screenshot of the inline Blueprint map. Existing piles are neutral circle-cross symbols and the context summary leaves the map in view. The engineering properties panel starts closed. The official Pile Plan logo is visible in the title bar."
   },
   "editingAdvice": [
     "The 11 primary images and the -full alternatives offer different amounts of application context for the video creator to choose from.",
@@ -164,15 +164,16 @@
       "file": "11-pile-plan.png",
       "width": 2736,
       "height": 1668,
-      "bytes": 207488,
-      "sha256": "768822997cdf7944a38739b9f7433991b50c4f04fea6ba8e60429f1335ae315f",
+      "bytes": 208695,
+      "sha256": "19b377d4f3986a6ee7d2e27864c03640e84cf80e22e06b64ced8dfe60691b053",
       "reviewed": true,
       "optional": true,
+      "officialLogoSha256": "ba4f607965cd00c2bd16a062ea54d84846e38ad9c4dbfc44cfab4666f2116b00",
       "capturedOn": "2026-11-09",
       "packageSha256": "c0f6680a677b3a70e56f2d85fe02cdb6a616bf4a27465e62a5befe38acc4c203",
-      "studioVersion": "2026.45.3",
-      "studioCommit": "70a7842c07ee272c179dc399d50941c8013a4ee1",
-      "studioBundleSha256": "359d1ce4236e46aa84fb4c95fd52c3463a957946d33fc18b5b13ddb0df771e85"
+      "studioVersion": "2026.46.0",
+      "studioCommit": "9aa3ff0e4c23ec64eeef1e78010f050d446e0573",
+      "studioBundleSha256": "fd82a6541dc48dde7a59559d63ed2c3e2fe0b9adf4dd8c083eef423289d27cb7"
     }
   ],
   "packageSha256": "de14c690b7280dc51c2315e08a5519ae4687e0dfc9f66c11cf7925e9b00bf526",
