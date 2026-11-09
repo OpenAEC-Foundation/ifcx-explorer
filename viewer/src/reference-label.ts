@@ -1,3 +1,4 @@
+import { readAttribute, studioAttributes } from "./studio-attributes";
 import { label, type Project, type Node } from "./project";
 import {
   getLanguage,
@@ -11,7 +12,7 @@ export function referenceLabel(
   project: Project | undefined,
   node: Node,
 ): string {
-  if (node.attributes["openaec::activity"])
+  if (readAttribute(node, studioAttributes.activity))
     return referenceActivityTitle(label(node));
   if (node.attributes["openaec::sounding"] && getLanguage() === "en")
     return label(node).replace(/^Sondering (\d+)$/, "CPT $1");

@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "date": "2026-11-06",
+  "checks": {
+    "viewerTypecheckAndProductionBuild": "passed",
+    "calcTypecheckAndNativeFrontendBuild": "passed",
+    "plannerFocusedContextTestTypecheckAndNativeFrontendBuild": "passed",
+    "hostAndNativeCadAdapterTests": {
+      "passed": 20,
+      "failed": 0
+    },
+    "referenceGeneratorLibraryTests": {
+      "passed": 13,
+      "failed": 0
+    },
+    "sourceReleaseTests": {
+      "passed": 6,
+      "failed": 0
+    },
+    "publicationGates": "resolved",
+    "englishNativeBrowserRoute": "passed; zero page errors",
+    "visualReview": "11 primary screenshots and 5 full-window alternatives inspected"
+  },
+  "preservation": "Original CAD seeds, geometry, dimensions, identities, source engineering values and model/CAD links retained. Only reviewed presentation changes in drawings.",
+  "delivery": "Local codex/demo-preparation worktree; no push or public deployment performed."
+}

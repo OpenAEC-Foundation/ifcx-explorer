@@ -15,6 +15,140 @@ index e36928e..91eec12 100644
      media.addEventListener('change', onChange);
      return () => media.removeEventListener('change', onChange);
    }, []);
+diff --git a/src/components/common/QuantityOriginCard.tsx b/src/components/common/QuantityOriginCard.tsx
+index dfeef0c..1a67efa 100644
+--- a/src/components/common/QuantityOriginCard.tsx
++++ b/src/components/common/QuantityOriginCard.tsx
+@@ -27,12 +27,13 @@ export function QuantityOriginCard({ item, onNavigate, allowNavigate = true }: {
+     <span className="oa-chip">{uiText(`origin.kind.${origin.source}`, origin.source)}</span>
+     {origin.verified === false && <p role="status" className="quantity-origin-warning">{uiText('revisions.unverified', 'Review source identity')}</p>}
+     {origin.status === 'manual' && <p>{uiText('origin.manual', 'Entered manually; no live source is linked.')}</p>}
++    {origin.source === 'ifcx' && <p>{uiText('origin.imported', 'Imported snapshot; values do not update automatically.')}</p>}
+     {origin.source === 'excel' && <p>{uiText('origin.externalExcel', 'External Excel reference. The source file has not been checked here.')}</p>}
+     {origin.status === 'missing' && origin.source !== 'excel' && <p role="alert" className="quantity-origin-warning">{uiText('origin.sourceMissing', 'The source is unavailable. The last known quantity has been retained.')}</p>}
+-    {origin.status === 'different' && <p role="status" className="quantity-origin-warning">{uiText('origin.different', 'The linked source currently returns {{value}} {{unit}}.', { value: number(origin.value), unit: origin.unit })}</p>}
++    {origin.status === 'different' && <p role="status" className="quantity-origin-warning">{origin.source === 'ifcx' ? uiText('origin.importedDifferent', 'The imported snapshot contains {{value}} {{unit}}; the estimate has been edited.', { value: number(origin.value), unit: origin.unit }) : uiText('origin.different', 'The linked source currently returns {{value}} {{unit}}.', { value: number(origin.value), unit: origin.unit })}</p>}
+     {origin.unitMismatch && <p role="alert" className="quantity-origin-warning">{uiText('origin.unitMismatch', 'Source unit {{source}} differs from row unit {{target}}. Check the units; no conversion is assumed.', { source: origin.unit, target: item.unit })}</p>}
+     {origin.label && <strong>{origin.label}</strong>}
+-    {!!origin.sources.length && <details open><summary>{uiText('origin.sources', 'Sources ({{count}})', { count: origin.sources.length })}</summary><ul>{origin.sources.map((source, index) => <li key={`${source.id}:${source.measurementId ?? index}`}>
++    {!!origin.sources.length && <details open={origin.source !== 'ifcx'}><summary>{uiText('origin.sources', 'Sources ({{count}})', { count: origin.sources.length })}</summary><ul>{origin.sources.map((source, index) => <li key={`${source.id}:${source.measurementId ?? index}`}>
+       <span>{source.name}{source.page ? ` · ${uiText('origin.page', 'Page {{page}}', { page: source.page })}` : ''}</span>
+       <code title={source.id}>{source.id}</code>
+       {source.quantityKey && <span>{source.quantityKey}</span>}
+@@ -40,7 +41,7 @@ export function QuantityOriginCard({ item, onNavigate, allowNavigate = true }: {
+       {allowNavigate && origin.source === 'pdf' && origin.status !== 'missing' && <button type="button" className="oa-button oa-button--quiet oa-button--compact" onClick={() => void navigate(index)}>{uiText('origin.open', 'Open source')}</button>}
+     </li>)}</ul></details>}
+     {origin.formula && <div><span className="oa-mono-label">{uiText('origin.formula', 'Calculation / reference')}</span><code>{origin.formula}</code></div>}
+-    {origin.captured?.capturedAt && <p className="oa-secondary">{uiText('origin.captured', 'Linked on {{date}} · source value {{value}} {{unit}}', { date: new Date(origin.captured.capturedAt).toLocaleString(i18n.language || 'en'), value: number(origin.captured.value), unit: origin.captured.unit })}</p>}
++    {origin.source !== 'ifcx' && origin.captured?.capturedAt && <p className="oa-secondary">{uiText('origin.captured', 'Linked on {{date}} · source value {{value}} {{unit}}', { date: new Date(origin.captured.capturedAt).toLocaleString(i18n.language || 'en'), value: number(origin.captured.value), unit: origin.captured.unit })}</p>}
+     {allowNavigate && item.quantityLink && origin.source !== 'pdf' && origin.status !== 'missing' && <button type="button" className="oa-button" onClick={() => void navigate(0)}>{uiText('origin.open', 'Open source')}</button>}
+     {error && <p role="alert">{error}</p>}
+   </section>;
+diff --git a/src/components/panels/PropertiesPanel.tsx b/src/components/panels/PropertiesPanel.tsx
+index 545b039..795d001 100644
+--- a/src/components/panels/PropertiesPanel.tsx
++++ b/src/components/panels/PropertiesPanel.tsx
+@@ -9,6 +9,7 @@ import type { FieldChange } from '@/types/costModel';
+ import './panels.css';
+ import { QuantityOriginCard } from '@/components/common/QuantityOriginCard';
+ import { PriceOriginCard } from '@/components/common/PriceOriginCard';
++import { uiText } from '@/i18n/uiText';
+ 
+ 
+ // OpenAEC section label style (JetBrains Mono, uppercase, amber on light)
+@@ -117,6 +118,14 @@ export const PropertiesPanel: React.FC = () => {
+   const rowItem = fromId ? undefined : getGridRows()[activeRow];
+   const item = fromId ?? (rowItem && !isFooterRow(rowItem.id) ? rowItem : undefined);
+ 
++  // Preserve editable machine notes for native roundtrips, but present the
++  // importer-provided human summary first instead of a wall of JSON.
++  let importedSummary: string | undefined;
++  if (item?.quantityOrigin?.source === 'ifcx') {
++    try { const metadata = JSON.parse(item.notes); if (typeof metadata.summary === 'string') importedSummary = metadata.summary; } catch { /* Plain user notes remain editable. */ }
++  }
++  const notesEditor = item && <textarea className="prop-textarea" value={item.notes} onChange={(e) => updateItem(item.id, 'notes', e.target.value)} placeholder={t('notesPlaceholder')} />;
++
+   return (
+     <div style={{ padding: 12, fontSize: 11 }}>
+       {/* Projectinformatie + kengetallen staan niet meer hier — die zitten in
+@@ -129,6 +138,7 @@ export const PropertiesPanel: React.FC = () => {
+             <div className="prop-label">{t('selectedItem')}</div>
+             <div className="prop-value" style={{ fontWeight: 600 }}>{item.description || t('noDescription')}</div>
+           </div>
++          {item.quantityOrigin?.source === 'ifcx' && !item.rowType.startsWith('staart_') && <QuantityOriginCard key={item.id} item={item} />}
+           <div style={{ marginBottom: 8 }}>
+             <div className="prop-label">{t('type')}</div>
+             {(() => {
+@@ -157,12 +167,10 @@ export const PropertiesPanel: React.FC = () => {
+           </div>
+           <div style={{ marginBottom: 8 }}>
+             <div className="prop-label">{t('notes')}</div>
+-            <textarea
+-              className="prop-textarea"
+-              value={item.notes}
+-              onChange={(e) => updateItem(item.id, 'notes', e.target.value)}
+-              placeholder={t('notesPlaceholder')}
+-            />
++            {importedSummary ? <>
++              <p>{importedSummary}</p>
++              <details><summary>{uiText('origin.importMetadata', 'Import metadata')}</summary>{notesEditor}</details>
++            </> : notesEditor}
+           </div>
+           <div style={{ marginBottom: 8, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+             <div>
+@@ -176,7 +184,7 @@ export const PropertiesPanel: React.FC = () => {
+           </div>
+ 
+           <ItemHistoryView history={item.history} />
+-          {!item.rowType.startsWith('staart_') && <QuantityOriginCard key={item.id} item={item} />}
++          {item.quantityOrigin?.source !== 'ifcx' && !item.rowType.startsWith('staart_') && <QuantityOriginCard key={item.id} item={item} />}
+           <PriceOriginCard item={item} />
+         </>
+       )}
+diff --git a/src/i18n/locales/en/common.json b/src/i18n/locales/en/common.json
+index ce94fb1..fcb9058 100644
+--- a/src/i18n/locales/en/common.json
++++ b/src/i18n/locales/en/common.json
+@@ -1057,6 +1057,9 @@
+       "overflow": "The proposed calculation exceeds the supported numeric range. No changes applied."
+     },
+     "origin": {
++      "imported": "Imported snapshot; values do not update automatically.",
++      "importedDifferent": "The imported snapshot contains {{value}} {{unit}}; the estimate has been edited.",
++      "importMetadata": "Import metadata",
+       "reloadIfc": "Model data is saved. Reopen the original IFC file in the 3D view to highlight its geometry.",
+       "title": "Quantity origin",
+       "manual": "Entered manually; no live source is linked.",
+@@ -1072,6 +1075,7 @@
+       "itemMissing": "The estimate row no longer exists.",
+       "documentChanged": "The active estimate changed. Open the source again.",
+       "kind": {
++        "ifcx": "Imported IFCX quantity",
+         "manual": "Manual entry",
+         "pdf": "PDF measurement",
+         "ifc": "IFC quantity",
+diff --git a/src/i18n/locales/nl/common.json b/src/i18n/locales/nl/common.json
+index 34f883b..319ca99 100644
+--- a/src/i18n/locales/nl/common.json
++++ b/src/i18n/locales/nl/common.json
+@@ -1057,6 +1057,9 @@
+       "overflow": "De voorgestelde berekening overschrijdt het ondersteunde getalbereik. Er zijn geen wijzigingen toegepast."
+     },
+     "origin": {
++      "imported": "Geïmporteerde momentopname; waarden worden niet automatisch bijgewerkt.",
++      "importedDifferent": "De geïmporteerde momentopname bevat {{value}} {{unit}}; de begroting is aangepast.",
++      "importMetadata": "Importgegevens",
+       "reloadIfc": "De modelgegevens zijn bewaard. Open het oorspronkelijke IFC-bestand opnieuw in de 3D-weergave om de geometrie te markeren.",
+       "title": "Herkomst hoeveelheid",
+       "manual": "Handmatig ingevoerd; er is geen actuele bron gekoppeld.",
+@@ -1072,6 +1075,7 @@
+       "itemMissing": "De begrotingsregel bestaat niet meer.",
+       "documentChanged": "De actieve begroting is gewijzigd. Open de bron opnieuw.",
+       "kind": {
++        "ifcx": "Geïmporteerde IFCX-hoeveelheid",
+         "manual": "Handmatige invoer",
+         "pdf": "PDF-meting",
+         "ifc": "IFC-hoeveelheid",
 diff --git a/src/lib/embed.css b/src/lib/embed.css
 index e23e043..38f115d 100644
 --- a/src/lib/embed.css
@@ -36,7 +170,7 @@ index e23e043..38f115d 100644
 +  overflow: hidden;
 +}
 diff --git a/src/lib/frame.ts b/src/lib/frame.ts
-index 6cdd86b..4632743 100644
+index 6cdd86b..7d37f34 100644
 --- a/src/lib/frame.ts
 +++ b/src/lib/frame.ts
 @@ -1,6 +1,15 @@
@@ -66,7 +200,7 @@ index 6cdd86b..4632743 100644
 +      const item=state.items.find(n=>n.id===id);
 +      if(!item)throw Error('Linked budget item no longer exists');
 +      const ancestors=new Set<string>();let parent=item.parentId;
-+      while(parent && !ancestors.has(parent)){ancestors.add(parent);parent=state.items.find(n=>n.id===parent)?.parentId;}
++      while(parent && !ancestors.has(parent)){ancestors.add(parent);parent=state.items.find(n=>n.id===parent)?.parentId ?? null;}
 +      useOpenCalcStore.setState({items:state.items.map(n=>ancestors.has(n.id)&&n.isCollapsed?{...n,isCollapsed:false}:n)});
 +      state.setActiveContentTab('grid');
 +      state.setGridView('st');
@@ -117,3 +251,93 @@ index 50755bc..f5bb67e 100644
      importBudget: (data, fileName) => request<void>('import', { data, fileName }),
      unmount() {
        if (disposed) return;
+diff --git a/src/services/quantity/quantityOrigin.ts b/src/services/quantity/quantityOrigin.ts
+index 8453781..0e0f9c1 100644
+--- a/src/services/quantity/quantityOrigin.ts
++++ b/src/services/quantity/quantityOrigin.ts
+@@ -3,7 +3,7 @@ import type { IfcQuantity } from '@/state/slices/linkableSourcesSlice';
+ import { createPdfQuantityResolver, type PdfQuantityResolver } from '@/services/pdf/pdfWorkspace';
+ 
+ export interface QuantityOrigin {
+-  source: 'manual' | 'spreadsheet' | 'pdf' | 'ifc' | 'excel';
++  source: 'manual' | 'spreadsheet' | 'pdf' | 'ifc' | 'excel' | 'ifcx';
+   label: string;
+   sources: { id: string; name: string; page?: number; measurementId?: string; elementIds?: number[]; quantityKey?: string }[];
+   formula: string;
+@@ -15,7 +15,7 @@ export interface QuantityOrigin {
+ const pdfOrigins = new WeakMap<PdfQuantityResolver, Map<string, QuantityOrigin | null>>();
+ 
+ export interface QuantityOriginContext { schedule: CostSchedule; subSheets: SubSheet[]; ifcQuantities?: IfcQuantity[]; /** Internal, batch-local PDF index. */ pdfResolver?: PdfQuantityResolver }
+-export interface QuantityOriginInfo extends QuantityOrigin { status: 'manual' | 'linked' | 'missing' | 'different'; currentValue: number | null; unitMismatch: boolean; captured?: QuantityOrigin }
++export interface QuantityOriginInfo extends QuantityOrigin { status: 'manual' | 'linked' | 'missing' | 'different' | 'imported'; currentValue: number | null; unitMismatch: boolean; captured?: QuantityOrigin }
+ 
+ /** Metadata only: never embed PDF bytes, model geometry or spreadsheet contents. */
+ export function resolveQuantityOrigin(link: QuantityLink, context: QuantityOriginContext): QuantityOrigin | null {
+@@ -59,6 +59,8 @@ export function captureQuantityOrigin(link: QuantityLink, context: QuantityOrigi
+ export function getQuantityOrigin(item: CostItem, context: QuantityOriginContext): QuantityOriginInfo {
+   const captured = item.quantityOrigin;
+   if (!item.quantityLink) {
++    // An IFCX handoff is a saved quantity snapshot, never a live takeoff link.
++    if (captured?.source === 'ifcx') return { ...captured, captured, status: captured.value !== item.quantity ? 'different' : 'imported', currentValue: item.quantity, unitMismatch: !!captured.unit && captured.unit !== item.unit };
+     if (item.excelLink) return { source: 'excel', label: `${item.excelLink.sheet}!${item.excelLink.cell}`, sources: [{ id: item.excelLink.filePath, name: item.excelLink.filePath }], formula: `${item.excelLink.sheet}!${item.excelLink.cell}`, value: item.quantity, unit: item.unit, status: 'missing', currentValue: item.quantity, unitMismatch: false };
+     return { source: 'manual', label: '', sources: [], formula: '', value: item.quantity, unit: item.unit, status: 'manual', currentValue: item.quantity, unitMismatch: false };
+   }
+diff --git a/src/test/ifcxQuantityOrigin.test.tsx b/src/test/ifcxQuantityOrigin.test.tsx
+new file mode 100644
+index 0000000..064d9bf
+--- /dev/null
++++ b/src/test/ifcxQuantityOrigin.test.tsx
+@@ -0,0 +1,53 @@
++import { beforeEach, describe, expect, it } from 'vitest';
++import { act } from 'react';
++import { createRoot } from 'react-dom/client';
++import { useAppStore } from '@/state/appStore';
++import { createDefaultItems } from '@/data/defaultBudget';
++import { getQuantityOrigin } from '@/services/quantity/quantityOrigin';
++import { serializeProject, deserializeProject } from '@/services/file/fileService';
++import { PropertiesPanel } from '@/components/panels/PropertiesPanel';
++import { changeLanguage } from '@/i18n/config';
++import type { CostItem } from '@/types/costModel';
++
++const initial = useAppStore.getState();
++const snapshot = { source: 'ifcx', label: 'Foundation beam 1', sources: [{ id: '/quantity/beam', name: 'IFCX reference project', quantityKey: 'openaec::quantity.value' }], formula: '', value: 2.1624, unit: 'm³' };
++const row = (): CostItem => ({ ...createDefaultItems()[0], id: '/cost/beam', parentId: null, description: 'Foundation beam 1', rowType: 'begrotingspost', unit: 'm³', quantity: 2.1624, unitPrice: 973.08 / 2.1624, normUnitPrice: 973.08 / 2.1624, total: 973.08, quantityLink: undefined, quantityOrigin: snapshot as CostItem['quantityOrigin'], notes: JSON.stringify({ summary: 'Illustrative estimate with synthetic rates; direct costs only.', sourceRate: 450, ifcx: { elements: ['/elements/beam'] } }) });
++beforeEach(async () => {
++  await changeLanguage('en'); useAppStore.setState(initial, true);
++  useAppStore.getState().addDocument({ id: 'ifcx-origin', items: [row()], schedule: { ...initial.schedule, directCostsOnly: true } });
++  useAppStore.getState().setActiveCell(0, 1, '/cost/beam');
++});
++
++describe('imported IFCX quantity snapshot', () => {
++  it('survives native save/open and stays imported without a live link', () => {
++    const state = useAppStore.getState(), parsed = deserializeProject(serializeProject(state.schedule, state.items)), item = parsed.items.find(item => item.id === '/cost/beam')!;
++    const info = getQuantityOrigin(item, { schedule: parsed.schedule, subSheets: [] });
++    expect(info).toMatchObject({ source: 'ifcx', status: 'imported', value: 2.1624, currentValue: 2.1624, unitMismatch: false });
++    expect(item.quantityOrigin).toEqual(snapshot); expect(item.quantityLink).toBeUndefined();
++    expect(item.quantity).toBe(2.1624); expect(item.normUnitPrice).toBeCloseTo(450, 10); expect(item.total).toBe(973.08);
++    expect(JSON.parse(item.notes).ifcx.elements).toEqual(['/elements/beam']);
++  });
++  it('retains the snapshot after a local quantity or unit edit and reports the difference', () => {
++    const item = { ...row(), quantity: 3, unit: 'm²' as const };
++    expect(getQuantityOrigin(item, useAppStore.getState())).toMatchObject({ source: 'ifcx', status: 'different', value: 2.1624, currentValue: 3, unitMismatch: true });
++  });
++  it('keeps an unlinked former live source manual instead of claiming an imported snapshot', () => {
++    const item = { ...row(), quantityOrigin: { ...snapshot, source: 'pdf' as const } };
++    expect(getQuantityOrigin(item, useAppStore.getState()).status).toBe('manual');
++  });
++  it('shows an honest imported origin and human notes, with machine metadata collapsed', async () => {
++    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
++    const node = document.createElement('div'); document.body.append(node); const root = createRoot(node);
++    try {
++      await act(async () => root.render(<PropertiesPanel />));
++      expect(node.textContent).toContain('Imported IFCX quantity');
++      expect(node.textContent).toContain('Imported snapshot; values do not update automatically.');
++      expect(node.textContent).toContain('Illustrative estimate with synthetic rates; direct costs only.');
++      expect(node.textContent).not.toContain('Entered manually');
++      const notes = node.querySelector<HTMLTextAreaElement>('textarea.prop-textarea')!;
++      expect(notes.value).toBe(row().notes);
++      expect(notes.closest('details')?.open).toBe(false);
++      expect(node.querySelector('.quantity-origin-card button')).toBeNull();
++    } finally { await act(async () => root.unmount()); node.remove(); }
++  });
++});

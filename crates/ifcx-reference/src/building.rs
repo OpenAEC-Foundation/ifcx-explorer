@@ -78,7 +78,17 @@ fn schemas() -> Value {
         ("properties", o()),
         ("parameters", o()),
         ("pile", o()),
-        ("pilePlanInput", o()),
+        ("foundation::pilePlan", o()),
+        (
+            "opps::planView",
+            object(&[
+                ("plan", r()),
+                ("symbolScalePercent", n()),
+                ("foregroundLayer", s()),
+                ("showGrid", b()),
+                ("showTipLevelRegions", b()),
+            ]),
+        ),
         ("appearance", o()),
         ("bounds", array(array(n()))),
         ("sourcePlacement", array(array(n()))),
@@ -93,7 +103,7 @@ fn schemas() -> Value {
             ]),
         ),
         (
-            "estimate",
+            "cost::estimateItem",
             object(&[
                 ("quantity", r()),
                 ("rate", n()),
@@ -177,9 +187,19 @@ pub fn building_files() -> Result<Files> {
     ] {
         files.insert(path.into(), bytes.to_vec());
     }
+    // The entrance fixture still exercises the original reference profile.
+    let mut reference_schema = super::schemas();
+    let attributes = reference_schema["schemas"].as_object_mut().unwrap();
+    for (legacy, canonical) in [
+        ("openaec::activity", "openaec::planning::activity"),
+        ("openaec::cost", "openaec::cost::costItem"),
+    ] {
+        let schema = attributes.remove(legacy).expect("reference attribute schema");
+        attributes.insert(canonical.into(), schema);
+    }
     files.insert(
         "schemas/openaec-reference.ifcx".into(),
-        serde_json::to_vec(&super::schemas()).unwrap(),
+        serde_json::to_vec(&reference_schema).unwrap(),
     );
     files.insert(
         "schemas/openaec-building.ifcx".into(),
@@ -370,7 +390,19 @@ pub fn building_files() -> Result<Files> {
         .collect();
     let pile_input: Value = serde_json::from_str(include_str!("../data/pile-integration.json")).expect("curated pile integration input");
     let links = pile_input["loads"].as_array().unwrap().iter().map(|l| link("loads", l["element"].as_str().unwrap())).collect();
-    ground.push(node("/ground/pile-plan-integration", "TESTPROJECT – synthetische draagkracht", json!({"openaec::pilePlanInput":pile_input,"openaec::provenance":provenance("synthetic-integration-test","/sources/plans","PP-21 loads are source-derived; ST-2 placement has an illustrative model anchor; capacities are fictional test values, not engineering advice.")}),links));
+    ground.push(node("/ground/pile-plan-integration", "TESTPROJECT – synthetische draagkracht", json!({"openaec::foundation::pilePlan":pile_input,"openaec::provenance":provenance("synthetic-integration-test","/sources/plans","PP-21 loads are source-derived; ST-2 placement has an illustrative model anchor; capacities are fictional test values, not engineering advice.")}),links));
+    ground.push(node(
+        "/studios/opps/plan-view",
+        "Pile Plan Studio plan view",
+        json!({"openaec::opps::planView": {
+            "plan": "/ground/pile-plan-integration",
+            "symbolScalePercent": 100,
+            "foregroundLayer": "load-points",
+            "showGrid": true,
+            "showTipLevelRegions": true
+        }}),
+        vec![],
+    ));
     ground.push(node("/ground/foundation","Funderings- en ondergrondmodel",json!({"openaec::foundation":{"piles":piles,"soundings":soundings,"sourceGroups":seed["pileGroups"]},"openaec::provenance":provenance("derived","/sources/plans","36 planned piles match source schedule; 35 existing piles retained separately. Source GEF profiles lack XY coordinates; no false nearest-sounding assignment.")}),vec![]));
     write(
         &mut files,

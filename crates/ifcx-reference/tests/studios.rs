@@ -3,7 +3,21 @@ use ifcx_reference::building_files;
 #[test]
 fn studio_pile_inputs_are_linked_and_synthetic_values_are_explicit() {
  let p=load_files(building_files().unwrap()).unwrap();
- let input=&p.nodes["/ground/pile-plan-integration"].attributes["openaec::pilePlanInput"];
+    let example = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../examples/reference-school");
+    for path in [
+        "schemas/openaec-building.ifcx",
+        "schemas/openaec-reference.ifcx",
+        "planning/work-packages.ifcx",
+        "cost/estimates.ifcx",
+        "ground/foundation.ifcx",
+        "drawings/pp21.ifcx",
+    ] {
+        let published = std::fs::read(example.join(path)).unwrap();
+        assert!(p.files[path] == published, "Generated Studio data differs from {path}");
+    }
+    assert!(p.warnings.is_empty(), "{:?}", p.warnings);
+ let input=&p.nodes["/ground/pile-plan-integration"].attributes["openaec::foundation::pilePlan"];
  assert_eq!(input["loads"].as_array().unwrap().len(),36);
  assert_eq!(input["excludedExistingPiles"],35);
  for l in input["loads"].as_array().unwrap(){assert_eq!(p.nodes[l["element"].as_str().unwrap()].attributes["openaec::pile"]["status"],"planned");assert!(l["designLoadKn"].as_f64().unwrap()>0.);}

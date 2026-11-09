@@ -1,0 +1,27 @@
+{
+  "changedFiles": [
+    "sources/planner/src/components/canvas/hooks/useGanttViewportCoordinator.ts",
+    "sources/planner/src/components/task-sections/TaskBasicFields.tsx",
+    "sources/planner/src/components/viewControls/fieldCatalog.ts",
+    "sources/planner/src/engine/view/filterEval.ts",
+    "sources/planner/src/i18n/locales/en/task.json",
+    "sources/planner/src/i18n/locales/nl/task.json",
+    "sources/planner/src/main.tsx",
+    "sources/planner/src/state/slices/viewSlice.ts",
+    "sources/planner/src/types/view.ts",
+    "sources/planner/src/utils/ganttViewport.ts",
+    "sources/calc/src/components/common/QuantityOriginCard.tsx",
+    "sources/calc/src/components/panels/PropertiesPanel.tsx",
+    "sources/calc/src/i18n/locales/en/common.json",
+    "sources/calc/src/i18n/locales/nl/common.json",
+    "sources/calc/src/lib/frame.ts",
+    "sources/calc/src/services/quantity/quantityOrigin.ts",
+    "sources/calc/src/test/ifcxQuantityOrigin.test.tsx",
+    "sources/planner/src/ifcx-linked-view.ts",
+    "sources/planner/tests/planning/check-ifcx-linked-view.ts"
+  ],
+  "inventoryFiles": 61185,
+  "archiveBytes": 390593527,
+  "archiveSha256": "feca409c74f2c0b41ac9ca7de1c716e2263c59edab528cfcaf76dd69f5c15c8d",
+  "unchanged": "Every source member outside the listed declared Calc/Planner/Pile frontend changes remains byte-identical; native engines, Cargo/npm dependencies and pinned revisions unchanged."
+}

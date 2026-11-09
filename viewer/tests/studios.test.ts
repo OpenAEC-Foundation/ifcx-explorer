@@ -2,6 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { studioFile } from "../src/studios/adapters.ts";
+import { validateProjection } from "../src/project.ts";
+
+const pilePath = "/ground/pile-plan-integration";
+const planViewPath = "/studios/opps/plan-view";
+const planViewKey = "openaec::opps::planView";
 const w = await import("../generated/ifcx_wasm.js");
 await w.default({
   module_or_path: readFileSync(
@@ -18,13 +23,20 @@ const project = JSON.parse(
 test("Calc exports once per priced leaf, exact total and persistent model identity", () => {
   const f = studioFile("calc", project),
     d = JSON.parse(f.contents);
-  assert.equal(d.version, "2.2.0");
+  assert.equal(d.version, "2.3.0");
   assert.equal(d.items.length, 2703);
   assert.equal(
     Math.round(d.items.reduce((s: any, i: any) => s + i.total, 0) * 100),
     39744312,
   );
   assert.equal(new Set(d.items.map((i: any) => i.ifcGuid)).size, 2703);
+  assert.ok(d.items.every((i: any) =>
+    i.quantityOrigin?.source === "ifcx" &&
+    i.quantityOrigin.value === i.quantity &&
+    i.quantityOrigin.unit === i.unit &&
+    !i.quantityLink &&
+    !!project.nodes[i.quantityOrigin.sources[0].id]?.attributes["openaec::quantity"]
+  ));
   assert.ok(d.schedule.directCostsOnly);
   assert.ok(
     d.items.every(
@@ -73,8 +85,25 @@ test("Pile Plan exports new source loads and explicitly synthetic complete matri
     36,
   );
   assert.match(d.metadata.description, /fictief/);
+  const planView = project.nodes[planViewPath];
+  const options = { ...planView.attributes[planViewKey], showGrid: false, foregroundLayer: "cpts" };
+  const custom = {
+    ...project,
+    nodes: {
+      ...project.nodes,
+      [planViewPath]: { ...planView, attributes: { ...planView.attributes, [planViewKey]: options } },
+    },
+  };
+  validateProjection(custom);
+  const customExport = JSON.parse(studioFile("pile", custom).contents);
+  assert.deepEqual(customExport, {
+    ...d,
+    settings: { ...d.settings, viewer: { ...d.settings.viewer, show_grid: false, foreground_layer: "cpts" } },
+  });
+  options.plan = "/ground/foundation";
+  assert.throws(() => validateProjection(custom), /openaec::opps::planView.plan/);
   const missing = { ...project, nodes: { ...project.nodes } };
-  delete missing.nodes["/ground/pile-plan-integration"];
+  delete missing.nodes[pilePath];
   assert.throws(() => studioFile("pile", missing), /paalinvoer/);
 });
 
@@ -121,4 +150,46 @@ test("English Studio files translate curated project and work-package titles wit
   } finally {
     setLanguagePreference("nl", []);
   }
+});
+
+test("new Studio namespaces preserve native handoffs from legacy reference packages", () => {
+  const oldKeys = {
+    "openaec::planning::activity": "openaec::activity",
+    "openaec::cost::estimateItem": "openaec::estimate",
+    "openaec::foundation::pilePlan": "openaec::pilePlanInput",
+  };
+  const legacy = {
+    ...project,
+    nodes: { ...project.nodes },
+    links: project.links.filter((link: { source: string }) => link.source !== planViewPath),
+  };
+  delete legacy.nodes[planViewPath];
+  for (const [canonical, old] of Object.entries(oldKeys)) {
+    let matches = 0;
+    for (const [path, node] of Object.entries(project.nodes) as [string, { path: string; attributes: Record<string, unknown> }][]) {
+      if (!Object.hasOwn(node.attributes, canonical)) continue;
+      assert.ok(!Object.hasOwn(node.attributes, old), `New package still writes ${old}`);
+      const attributes = { ...node.attributes, [old]: node.attributes[canonical] };
+      delete attributes[canonical];
+      legacy.nodes[path] = { ...node, attributes };
+      matches++;
+    }
+    assert.ok(matches > 0, `No ${canonical} records in new package`);
+  }
+  for (const studio of ["planner", "calc", "pile"] as const)
+    assert.deepEqual(studioFile(studio, project), studioFile(studio, legacy));
+
+  const preview = { ...project, nodes: { ...legacy.nodes } };
+  for (const [path, node] of Object.entries(legacy.nodes) as [string, { path: string; attributes: Record<string, unknown> }][]) {
+    if (!Object.hasOwn(node.attributes, "openaec::estimate")) continue;
+    const attributes = { ...node.attributes };
+    attributes["openaec::costing::estimateItem"] = attributes["openaec::estimate"];
+    delete attributes["openaec::estimate"];
+    preview.nodes[path] = { ...node, attributes };
+  }
+  assert.deepEqual(studioFile("calc", project), studioFile("calc", preview));
+  const intermediate = legacy.nodes[pilePath].attributes;
+  intermediate["openaec::foundation::pilePlanInput"] = intermediate["openaec::pilePlanInput"];
+  delete intermediate["openaec::pilePlanInput"];
+  assert.deepEqual(studioFile("pile", project), studioFile("pile", legacy));
 });

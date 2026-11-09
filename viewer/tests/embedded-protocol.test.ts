@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import api from "../../integrations/embedded-receiver";
 const token = "2d997d9c-f6b8-4c44-b420-68330409bd61";
-function fixture(load?: any, select?: any) {
+function fixture(load?: any, select?: any, setLanguage?: any) {
   const parent = {},
     sent: any[] = [];
   let receive: any,
@@ -25,6 +25,7 @@ function fixture(load?: any, select?: any) {
     },
     exportFile: async () => "native edited IFC",
     select,
+    setLanguage,
   });
   const message = (type: string, extra: any = {}, event: any = {}) =>
     receive({
@@ -124,4 +125,83 @@ test("disposed selection cannot acknowledge into a replaced project", async () =
   release("late selection");
   await pending;
   assert.equal(f.sent.filter((m) => m.type === "selected").length, 0);
+});
+
+test("embedded language follows authenticated init and live changes without importing again", async () => {
+  const languages: string[] = [];
+  const f = fixture(undefined, undefined, async (language: string) => {
+    languages.push(language);
+  });
+  await f.message("init", { language: "en" });
+  assert.deepEqual(languages, ["en"]);
+  for (const extra of [
+    { language: "de" },
+    { language: {} },
+    { language: "nl", token: "wrong" },
+  ])
+    await f.message("language", extra);
+  await f.message(
+    "language",
+    { language: "nl" },
+    { origin: "https://other.test" },
+  );
+  assert.deepEqual(languages, ["en"]);
+  await f.message("language", { language: "nl" });
+  assert.deepEqual(languages, ["en", "nl"]);
+  await f.message("export");
+  assert.equal(f.sent.at(-1).contents, "native edited IFC");
+  assert.equal(f.loads(), 1);
+  f.bridge.close();
+  await f.message("language", { language: "en" });
+  assert.deepEqual(languages, ["en", "nl"]);
+});
+
+test("latest host language wins while a native import is pending", async () => {
+  let release!: () => void;
+  const languages: string[] = [];
+  const f = fixture(
+    async () =>
+      new Promise<void>((resolve) => {
+        release = resolve;
+      }),
+    undefined,
+    async (language: string) => {
+      languages.push(language);
+    },
+  );
+  const pending = f.message("init", { language: "en" });
+  await Promise.resolve();
+  await f.message("language", { language: "nl" });
+  assert.deepEqual(languages, []);
+  release();
+  await pending;
+  assert.deepEqual(languages, ["nl"]);
+  assert.equal(f.loads(), 1);
+  f.bridge.close();
+});
+
+test("slow locale resources cannot overwrite a newer language request", async () => {
+  let release!: () => void;
+  let active = 0,
+    maximum = 0;
+  const languages: string[] = [];
+  const f = fixture(undefined, undefined, async (language: string) => {
+    maximum = Math.max(maximum, ++active);
+    if (language === "nl")
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+    languages.push(language);
+    active--;
+  });
+  await f.message("init", { language: "en" });
+  const older = f.message("language", { language: "nl" });
+  for (let i = 0; i < 5 && !release; i++) await Promise.resolve();
+  const newer = f.message("language", { language: "en" });
+  release();
+  await Promise.all([older, newer]);
+  assert.equal(maximum, 1);
+  assert.equal(languages.at(-1), "en");
+  assert.equal(f.loads(), 1);
+  f.bridge.close();
 });

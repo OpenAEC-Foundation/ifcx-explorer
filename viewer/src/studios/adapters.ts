@@ -1,7 +1,8 @@
+import { readAttribute, studioAttributes } from "../studio-attributes";
 import { getLanguage, referenceTitle, referenceActivityTitle } from "../i18n";
 import { referenceLabel } from "../reference-label";
 import { existingPiles } from "./pile-context";
-import { label, physicalTarget, type Project, type Node } from "../project";
+import { label, physicalTarget, relatedObjects, type Project, type Node } from "../project";
 export type Studio = "planner" | "calc" | "pile";
 export type StudioFile = {
   name: string;
@@ -10,7 +11,7 @@ export type StudioFile = {
   warning: string;
 };
 const nodes = (p: Project, key: string) =>
-  Object.values(p.nodes).filter((n) => n.attributes[key]);
+  Object.values(p.nodes).filter((n) => readAttribute(n, key));
 const mapping = (p: Project, n: Node) => ({
   project: p.manifest.projectId,
   document: n.path,
@@ -89,10 +90,14 @@ export function studioFile(studio: Studio, p: Project): StudioFile {
   };
 }
 function calc(p: Project) {
-  const rows = [...nodes(p, "openaec::cost"), ...nodes(p, "openaec::estimate")];
+  const rows = [
+    ...nodes(p, studioAttributes.costItem),
+    ...nodes(p, studioAttributes.estimateItem),
+  ];
   const items = rows.map((n, i) => {
     const c =
-        n.attributes["openaec::estimate"] ?? n.attributes["openaec::cost"],
+        readAttribute(n, studioAttributes.estimateItem) ??
+        readAttribute(n, studioAttributes.costItem),
       q = p.nodes[c.quantity]?.attributes["openaec::quantity"],
       target = physicalTarget(p, n.path);
     if (!q || !target)
@@ -127,11 +132,28 @@ function calc(p: Project) {
       total,
       isCollapsed: false,
       depth: 0,
+      quantityOrigin: {
+        source: "ifcx",
+        label: referenceLabel(p, p.nodes[target]),
+        sources: [{
+          id: c.quantity,
+          name: localized("IFCX-referentieproject", "IFCX reference project"),
+          quantityKey: "openaec::quantity.value",
+        }],
+        formula: "",
+        value: quantity,
+        unit: q.unit,
+      },
       notes: JSON.stringify({
+        summary: localized(
+          "Geïmporteerde IFCX-hoeveelheid; voorbeeldbegroting met fictieve tarieven. Uitsluitend directe kosten.",
+          "Imported IFCX quantity; illustrative estimate with synthetic rates. Direct costs only.",
+        ),
         status: "example",
         sourceName: label(p.nodes[target]),
         sourceRate: rate,
         sourceQuantity: quantity,
+        sourceQuantityFormula: q.formula ?? "",
         sourceRoundedAmount: total,
         rounding:
           "Native rate = rounded IFCX line amount / source quantity; original rate retained here.",
@@ -153,7 +175,7 @@ function calc(p: Project) {
     };
   });
   return {
-    version: "2.2.0",
+    version: "2.3.0",
     schedule: {
       id: "/cost",
       name: localized(
@@ -185,10 +207,8 @@ function calc(p: Project) {
   };
 }
 function pile(p: Project) {
-  const a =
-    p.nodes["/ground/pile-plan-integration"]?.attributes[
-      "openaec::pilePlanInput"
-    ];
+  const plan = p.nodes["/ground/pile-plan-integration"];
+  const a = readAttribute(plan, studioAttributes.pilePlan);
   if (
     !a ||
     a.status !== "synthetic-integration-test" ||
@@ -202,6 +222,8 @@ function pile(p: Project) {
         "Validated pile input is missing",
       ),
     );
+  const [viewNode] = relatedObjects(p, plan.path, studioAttributes.pilePlanView);
+  const view = readAttribute(viewNode, studioAttributes.pilePlanView);
   const existing = existingPiles(p);
   const refs = (id: string, description: string) => ({
     source_file: "IFCX project.ifcx",
@@ -336,10 +358,10 @@ function pile(p: Project) {
       },
       pile_head_level_m: -2,
       viewer: {
-        symbol_scale_percent: 100,
-        foreground_layer: "load-points",
-        show_grid: true,
-        show_tip_level_regions: true,
+        symbol_scale_percent: view?.symbolScalePercent ?? 100,
+        foreground_layer: view?.foregroundLayer ?? "load-points",
+        show_grid: view?.showGrid ?? true,
+        show_tip_level_regions: view?.showTipLevelRegions ?? true,
       },
     },
     user_state: {
@@ -457,13 +479,13 @@ function planner(p: Project): string {
       `IFCWORKCALENDAR(${g("/calendar")},$,'IFCX calendar days',$,$,$,(${time}),$,.USERDEFINED.)`,
     );
   prop(cal, "OPS_Calendar", "HoursPerDay", "IFCREAL(24.)");
-  const rows = nodes(p, "openaec::activity"),
+  const rows = nodes(p, studioAttributes.activity),
     tasks = new Map<string, string>();
   const starts = rows
-      .map((n) => n.attributes["openaec::activity"].start)
+      .map((n) => readAttribute(n, studioAttributes.activity).start)
       .sort(),
     ends = rows
-      .map((n) => n.attributes["openaec::activity"].endExclusive)
+      .map((n) => readAttribute(n, studioAttributes.activity).endExclusive)
       .sort();
   if (!rows.length) throw Error(localized("Geen planning", "No schedule"));
   const work = add(
@@ -474,7 +496,7 @@ function planner(p: Project): string {
   );
   add(`IFCRELAGGREGATES(${g("/schedules")},$,$,$,${work},(${schedule}))`);
   rows.forEach((n, i) => {
-    const a = n.attributes["openaec::activity"];
+    const a = readAttribute(n, studioAttributes.activity);
     const days = (Date.parse(a.endExclusive) - Date.parse(a.start)) / 86400000;
     if (!Number.isInteger(days) || days <= 0)
       throw Error(
@@ -502,7 +524,7 @@ function planner(p: Project): string {
     `IFCRELASSIGNSTOCONTROL(${g("/task-list")},$,$,$,(${[...tasks.values()].join(",")}),$,${schedule})`,
   );
   for (const n of rows) {
-    const prev = n.attributes["openaec::activity"].predecessor;
+    const prev = readAttribute(n, studioAttributes.activity).predecessor;
     if (prev) {
       if (!tasks.has(prev))
         throw Error(localized("Ontbrekende voorganger", "Missing predecessor"));

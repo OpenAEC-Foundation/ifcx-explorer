@@ -41,7 +41,7 @@ Calc stays in its desktop grid in the isolated Explorer panel, including below i
 
 English Studio exports use curated aliases for Reference School, work-package names and pile-plan names. Original technical/model identities remain source data; original activity names are retained in native IFC task descriptions. The six demonstration drawings now contain derived English text from a reviewed exact-match catalogue; edited MTEXT retains original content and placement in demoTextEdit metadata. Identifiers, quantities, dates, capacities and totals are unchanged. Original Dutch drawing seeds and full archives remain untouched.
 
-An additional `11-pile-plan.png` records the English Pile Plan interface even though the main video story remains the foundation beam and room.
+The optional `11-pile-plan.png` shows the English Blueprint interface in the lower Explorer pane, with the existing piles in a neutral context layer.
 
 ## Capture correction verified · 2026-11-06
 
@@ -66,4 +66,16 @@ Final verification for the English drawing package: 30 Rust reference tests, 17 
 
 The English host UI now includes all four storeys, all nine physical categories, the 37 room names and room-use labels, generated work-package names, CPT display names, lintel source conclusions and host loading/CAD/Studio errors. Filter option values retain the original category strings and storey paths; switching languages preserves the selected filters and model selection. Unknown model/type/source names remain verbatim, including the explicit Source name inspector field and source JSON. No package bytes or engineering values changed.
 
-Browser checks used a Dutch browser with an explicit English Explorer preference, exercised both language directions, and inspected the overview, room register/inspector, services, calculations and all three Studio/reference tabs without page errors. Planner and Pile Plan still have independent native interface preferences: an English Explorer preference alone does not change an already-open native interface or rename its edited document. The video capture setup uses a fresh English browser context and explicit native startup preferences, as described above. No native Studio binary or corresponding-source archive changed in this audit.
+Browser checks used a Dutch browser with an explicit English Explorer preference, exercised both language directions, and inspected the overview, room register/inspector, services, calculations and all three Studio/reference tabs without page errors. This audit initially identified independent native interface preferences in Planner and Pile Plan. The subsequent host-language integration below resolves that interface mismatch; edited document names remain document data. The video capture setup uses a fresh English browser context and explicit native startup preferences, as described above. No native Studio binary or corresponding-source archive changed in this audit.
+
+
+## Native Planner and Pile Plan language synchronization
+
+Both embedded apps now follow the resolved Explorer language at startup and during live changes, including hidden or still-loading panes. The authenticated bridge accepts only nl/en and serializes asynchronous native locale loading. Planner waits for its native locale startup; Pile skips its standalone saved-language startup only when embedded. Embedded native language pickers show IFCX Explorer ownership and cannot override it through preview, cancel, save or reset. Standalone language preferences are preserved.
+
+Native browser acceptance starts with a Dutch browser and saved Dutch Planner preference, then selects English in Explorer. Both native interfaces become English. A changed Planner task and changed Pile project name survive NL/EN switches, hiding/showing panels and native export. The settings Cancel/Save route preserves the Pile host language. Exactly one import was acknowledged per Studio and there were no browser page errors. Test: integrations/verify-studio-language.mjs. The pinned Studio source revisions, Rust/WASM engines and engineering data remain unchanged.
+
+
+## Reviewed video reference images
+
+The final English native screenshots, capture evidence and video-agent brief are preserved in [the 6 November reference set](../media/video-reference-2026-11-06/README.md). Open its index.html for the visual gallery.

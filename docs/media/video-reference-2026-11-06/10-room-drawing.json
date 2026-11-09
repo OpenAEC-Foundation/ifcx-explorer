@@ -1,0 +1,35 @@
+{
+  "dpr": 1,
+  "locale": "en-US",
+  "preferences": "en-US",
+  "viewport": [
+    1876,
+    806
+  ],
+  "selection": [
+    "41CF",
+    "41D0",
+    "41D1",
+    "41D2"
+  ],
+  "documentId": 3,
+  "layout": "Model",
+  "camera": {
+    "distance": 12468.6240234375,
+    "fov_y": 0.4710899591445923,
+    "pitch": 1.5707963705062866,
+    "projection": "Orthographic",
+    "rotation": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "target": [
+      -37252.1484375,
+      -17811.3212890625,
+      0
+    ],
+    "yaw": 0
+  }
+}

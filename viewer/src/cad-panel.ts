@@ -8,7 +8,8 @@ import {
   type NativeCadDocument,
   type NativeCadSource,
 } from "./native-cad";
-import { label, type Project } from "./project";
+import { label, drawingTargets, type Project } from "./project";
+import { renderSelectionContext } from "./selection-context";
 // @ts-expect-error local MPL-2.0 bridge has no TypeScript declarations
 import { createOcsSession } from "../vendor/ocs/ocs-messages.mjs";
 type Drawing = {
@@ -131,6 +132,28 @@ export class CadPanel {
     this.updateProgress();
     performance.mark("ifcx:cad-preload-complete");
   }
+  private context?: { project: Project; selected: string; sheet: string };
+  clearContext() {
+    this.context = undefined;
+    const target = this.host.querySelector<HTMLElement>("[data-cad-context]")!;
+    target.hidden = true;
+    target.innerHTML = "";
+  }
+  setContext(project: Project, selected: string, sheet: string) {
+    this.context = { project, selected, sheet };
+    const target = this.host.querySelector<HTMLElement>("[data-cad-context]")!;
+    const linked = drawingTargets(project, selected).some(
+      (t) => t.sheet === sheet,
+    );
+    target.innerHTML = linked
+      ? renderSelectionContext(project, {
+          object: selected,
+          records: [sheet],
+          kind: "drawing",
+        })
+      : "";
+    target.hidden = !target.innerHTML;
+  }
   private status: HTMLElement;
   private stage: HTMLElement;
   private statusMessage: () => string = () => "";
@@ -139,6 +162,12 @@ export class CadPanel {
     this.status.textContent = make();
   }
   refreshLanguage() {
+    if (this.context)
+      this.setContext(
+        this.context.project,
+        this.context.selected,
+        this.context.sheet,
+      );
     this.updateProgress();
     this.host.querySelector<HTMLButtonElement>(".cad-expand")!.textContent = tr(
       this.host.classList.contains("cad-expanded")
@@ -160,7 +189,7 @@ export class CadPanel {
     private activateSheet: (sheet: string) => void = () => {},
   ) {
     host.innerHTML = uiText(
-      '<div class="cad-toolbar"><strong>Open CAD Studio</strong><span class="cad-status" role="status"></span><button type="button" class="cad-expand" aria-pressed="false">Vergroten</button></div><div class="cad-stage"></div><p class="small muted">Eén blijvende Studio-werkruimte met meerdere tekenbladen. Documenten, zoomstand en bewerkingen blijven bij het wisselen behouden. Bewerkingen worden niet teruggeschreven naar het IFCX-pakket.</p>',
+      '<div class="cad-toolbar"><strong>Open CAD Studio</strong><span class="cad-status" role="status"></span><button type="button" class="cad-expand" aria-pressed="false">Vergroten</button></div><div data-cad-context hidden></div><div class="cad-stage"></div><p class="small muted">Eén blijvende Studio-werkruimte met meerdere tekenbladen. Documenten, zoomstand en bewerkingen blijven bij het wisselen behouden. Bewerkingen worden niet teruggeschreven naar het IFCX-pakket.</p>',
     );
     this.status = host.querySelector(".cad-status")!;
     this.stage = host.querySelector(".cad-stage")!;
@@ -172,6 +201,7 @@ export class CadPanel {
     };
   }
   reset() {
+    this.clearContext();
     this.backgroundGeneration++;
     this.backgroundRunning = false;
     this.warming = false;
@@ -224,6 +254,7 @@ export class CadPanel {
     handles: string[],
     layout: string,
   ) {
+    this.clearContext();
     this.serial++;
     this.active = value.key;
     this.current = value;
@@ -336,6 +367,7 @@ export class CadPanel {
     }
     if (this.project && this.project !== project) this.reset();
     this.project = project;
+    this.clearContext();
     this.visible = true;
     this.host.inert = false;
     this.host.hidden = false;
@@ -367,6 +399,7 @@ export class CadPanel {
       if (serial !== this.serial) return;
       assertNativeCadSource(bytes, project, sheet);
       this.setStatus(() => tr("Tekening in Studio openen…"));
+      let hasMappings = false;
       await workspace.controller.show(
         key,
         bytes,
@@ -397,6 +430,7 @@ export class CadPanel {
                 "Geen selecteerbare CAD-objecten voor dit bouwdeel op dit blad.",
               ),
             );
+          hasMappings = mappings.length > 0;
           return mappings;
         },
         focus,
@@ -405,6 +439,7 @@ export class CadPanel {
       if (this.current?.key !== key)
         throw Error(tr("Studio-document is niet bevestigd."));
       this.display(this.current);
+      if (hasMappings) this.setContext(project, selected, sheet);
     } catch (error) {
       if (serial === this.serial)
         this.setStatus(

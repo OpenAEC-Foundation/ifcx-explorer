@@ -88,7 +88,7 @@ pub(super) fn enrich(files: &mut Files, elements: &BTreeMap<String, Value>) -> R
                     .is_some()
             {
                 let a = &n["attributes"]["openaec::annotation"];
-                let load = pile_node["attributes"]["openaec::pilePlanInput"]["loads"]
+                let load = pile_node["attributes"]["openaec::foundation::pilePlan"]["loads"]
                     .as_array()
                     .unwrap()
                     .iter()

@@ -65,11 +65,74 @@ fn widen(t: &mut Value) {
     let width = (h * (count + 3.0) * 1.1).max(t["wrapWidth"].as_f64().unwrap_or(0.0));
     t["wrapWidth"] = json!(width);
 }
+fn separate_curated_dimension_text(nodes: &mut [Value]) {
+    // Two reviewed 240 mm labels touch the following 160/90 mm label in the
+    // demo focus views. Move only the text; retain every line and measurement.
+    for path in ["/cad/d8/e8657", "/cad/d1/e14659"] {
+        let Some(dimension) = nodes.iter().position(|n| n["path"] == path) else {
+            continue;
+        };
+        let a = &nodes[dimension]["attributes"];
+        if a["openaec::annotation"]["demoDimensionTextEdit"].is_object()
+            || a["openaec::measurement"]["value"]
+                .as_f64()
+                .is_none_or(|v| (v - 240.0).abs() > 0.001)
+        {
+            continue;
+        }
+        let picture_path = format!("{path}/graphics/p7");
+        let Some(picture) = nodes.iter().position(|n| n["path"] == picture_path) else {
+            continue;
+        };
+        let pa = &nodes[picture]["attributes"];
+        if text_value(&pa["ifccad::mText"]) != "240"
+            || pa["ifccad::mText"]["attachment"] != "topLeft"
+        {
+            continue;
+        }
+        let original_text = pa["ifccad::mText"].clone();
+        let original_place = pa["ifccad::geom::placement"].clone();
+        let Some(x) = original_place["origin"][0].as_f64() else {
+            continue;
+        };
+        let Some(y) = original_place["origin"][1].as_f64() else {
+            continue;
+        };
+        let original_placement = a["ifccad::dimension"]["textPlacement"].clone();
+        let mut placement = original_placement.clone();
+        if placement["kind"] == "explicit" {
+            let Some(px) = placement["position"][0].as_f64() else {
+                continue;
+            };
+            placement["position"][0] = json!(px - 180.0);
+        } else {
+            // The source snapshot supplies the existing top-left text anchor.
+            // Explicit placement is supported by the native IFCX reader.
+            placement = json!({"kind":"explicit","position":[x - 180.0,y],"rotation":0.0,"attachment":"topLeft"});
+        }
+        let attrs = nodes[dimension]["attributes"].as_object_mut().unwrap();
+        attrs.get_mut("ifccad::dimension").unwrap()["textPlacement"] = placement;
+        annotation(attrs).insert("demoDimensionTextEdit".into(), json!({
+            "status":"derived-demonstration-presentation",
+            "method":"Separate adjacent short dimension labels; text only, shifted left in the dimension plane.",
+            "offsetMm":[-180.0,0.0],
+            "sourceTextPlacement":original_placement,
+            "graphicsText":picture_path
+        }));
+        let attrs = nodes[picture]["attributes"].as_object_mut().unwrap();
+        retain_source(attrs, &original_text, &original_place);
+        attrs.get_mut("ifccad::geom::placement").unwrap()["origin"][0] = json!(x - 180.0);
+        annotation(attrs).get_mut("demoTextEdit").unwrap()["layout"] = json!({
+            "method":"dimension text separation","dimension":path,"offsetMm":[-180.0,0.0]
+        });
+    }
+}
 fn present(document: &mut Value) {
     let translations = catalogue();
     let Some(nodes) = document["data"].as_array_mut() else {
         return;
     };
+    separate_curated_dimension_text(nodes);
     let mut rooms: BTreeMap<String, Vec<usize>> = BTreeMap::new();
     for (index, node) in nodes.iter_mut().enumerate() {
         let Some(attrs) = node["attributes"].as_object_mut() else {
@@ -198,7 +261,7 @@ mod tests {
         let mut d = json!({"data":[label("/label","Groepsruimte 7",0.0),{"path":"/line","attributes":{"ifccad::geom::lineSegment":{"start":[0,0],"end":[8180,0]},"ifccad::dimension":{"value":8180}}}]});
         let before = d.clone();
         present(&mut d);
-        assert_eq!(text(&d["data"][0]), "Group room 7");
+        assert_eq!(text(&d["data"][0]), "Classroom 7");
         let once = d.clone();
         present(&mut d);
         assert_eq!(d, once, "presentation must be idempotent");
@@ -211,6 +274,59 @@ mod tests {
             d["data"][0]["attributes"]["openaec::annotation"]["demoTextEdit"]["sourceText"],
             "Groepsruimte 7"
         );
+    }
+    #[test]
+    fn curated_short_dimension_text_moves_without_changing_measurements_or_lines() {
+        for (path, placement) in [
+            ("/cad/d8/e8657", json!({"kind":"styleDriven"})),
+            (
+                "/cad/d1/e14659",
+                json!({"kind":"explicit","position":[-190.0,126.0],"rotation":0.0,"attachment":"topLeft"}),
+            ),
+        ] {
+            let mut d = json!({"data":[
+                {"path":path,"children":{"graphics":format!("{path}/graphics")},"attributes":{
+                    "ifccad::dimension":{"definition":{"kind":"linear","firstPoint":[-240,90,0],"secondPoint":[0,90,0],"dimensionLinePoint":[0,0],"directionAngle":0.0},"textPlacement":placement,"label":{"kind":"generated"}},
+                    "openaec::measurement":{"value":240.0,"unit":"mm"},"openaec::links":[{"relation":"measures","target":"/elements/wall"}],"ifccad::geom::placement":{"origin":[1000,2000,0]}}},
+                {"path":format!("{path}/graphics/p7"),"attributes":{"ifccad::dimensionGraphicsPart":{},"ifccad::mText":{"height":125.0,"wrapWidth":303.0,"attachment":"topLeft","content":[{"inlines":[{"kind":"run","text":"240"}]}]},"ifccad::geom::placement":{"origin":[-246.0,210.0,0.0],"xAxis":[1,0,0],"yAxis":[0,1,0]}}},
+                {"path":format!("{path}/graphics/p0"),"attributes":{"ifccad::geom::lineSegment":{"start":[0,0,0],"end":[240,0,0]}}}
+            ]});
+            let before = d.clone();
+            present(&mut d);
+            assert_eq!(
+                d["data"][1]["attributes"]["ifccad::geom::placement"]["origin"][0],
+                -426.0
+            );
+            assert_eq!(text(&d["data"][1]), "240");
+            assert_eq!(d["data"][2], before["data"][2]);
+            for key in [
+                "openaec::measurement",
+                "openaec::links",
+                "ifccad::geom::placement",
+            ] {
+                assert_eq!(
+                    d["data"][0]["attributes"][key],
+                    before["data"][0]["attributes"][key]
+                );
+            }
+            assert_eq!(
+                d["data"][0]["attributes"]["ifccad::dimension"]["definition"],
+                before["data"][0]["attributes"]["ifccad::dimension"]["definition"]
+            );
+            assert_eq!(
+                d["data"][0]["attributes"]["openaec::annotation"]["demoDimensionTextEdit"]
+                    ["sourceTextPlacement"],
+                placement
+            );
+            assert_eq!(
+                d["data"][1]["attributes"]["openaec::annotation"]["demoTextEdit"]
+                    ["sourcePlacement"],
+                before["data"][1]["attributes"]["ifccad::geom::placement"]
+            );
+            let once = d.clone();
+            present(&mut d);
+            assert_eq!(d, once);
+        }
     }
     #[test]
     fn english_drawings_room_labels_have_single_line_width_and_clear_vertical_spacing() {

@@ -1,3 +1,8 @@
+import {
+  canonicalAttributeKey,
+  readAttribute,
+  studioAttributes,
+} from "./studio-attributes";
 import { validateSpaceContext, validateSpaceRegistration } from "./room-links";
 import {
   validateEnvironmentalReport,
@@ -34,7 +39,7 @@ export function validateProjection(project: Project): void {
     if (
       typeof path !== "string" ||
       !Object.hasOwn(project.nodes, path) ||
-      !project.nodes[path].attributes[kind]
+      !readAttribute(project.nodes[path], kind)
     )
       fail(`${where}: verwacht ${kind}`);
   };
@@ -59,11 +64,11 @@ export function validateProjection(project: Project): void {
       numbers: ["value"],
       strings: ["unit", "formula", "status"],
     },
-    "openaec::cost": {
+    [studioAttributes.costItem]: {
       numbers: ["rateEurPerKg", "totalEur"],
       strings: ["quantity", "status"],
     },
-    "openaec::activity": { strings: ["start", "endExclusive", "status"] },
+    [studioAttributes.activity]: { strings: ["start", "endExclusive", "status"] },
     "openaec::calculation": {
       numbers: ["unityCheck"],
       strings: ["method", "combination", "status"],
@@ -89,7 +94,7 @@ export function validateProjection(project: Project): void {
       strings: ["number", "use", "storey", "boundaryStatus"],
     },
     "openaec::spatial": { strings: ["kind"] },
-    "openaec::estimate": {
+    [studioAttributes.estimateItem]: {
       numbers: ["rate", "total"],
       strings: ["quantity", "unit", "currency", "status", "assumption"],
     },
@@ -113,6 +118,7 @@ export function validateProjection(project: Project): void {
       strings: ["unit", "method"],
     },
   };
+  const pilePlanViews = new Set<string>();
   for (const node of Object.values(project.nodes)) {
     const attrs = node.attributes,
       where = node.path;
@@ -217,9 +223,10 @@ export function validateProjection(project: Project): void {
       if (bounds[0].some((x: number, i: number) => x > bounds[1][i]))
         fail(`${where}: bounds`);
     }
-    for (const [key, spec] of Object.entries(specs))
-      if (Object.hasOwn(attrs, key)) {
-        const value = record(attrs[key], `${where}: ${key}`);
+    for (const [key, spec] of Object.entries(specs)) {
+      const input = readAttribute(node, key);
+      if (input !== undefined) {
+        const value = record(input, `${where}: ${key}`);
         for (const field of spec.numbers ?? [])
           finite(value[field], `${where}: ${key}.${field}`);
         for (const field of spec.strings ?? [])
@@ -231,6 +238,24 @@ export function validateProjection(project: Project): void {
           if (value[field] !== undefined)
             text(value[field], `${where}: ${key}.${field}`);
       }
+    }
+    const pilePlan = readAttribute(node, studioAttributes.pilePlan);
+    if (pilePlan !== undefined)
+      record(pilePlan, `${where}: ${studioAttributes.pilePlan}`);
+    const planView = readAttribute(node, studioAttributes.pilePlanView);
+    if (planView !== undefined) {
+      const context = `${where}: ${studioAttributes.pilePlanView}`;
+      const view = record(planView, context);
+      target(view.plan, studioAttributes.pilePlan, `${context}.plan`);
+      if (pilePlanViews.has(view.plan)) fail(`${context}.plan: ${view.plan}`);
+      pilePlanViews.add(view.plan);
+      if (!Number.isInteger(view.symbolScalePercent) || view.symbolScalePercent < 10 || view.symbolScalePercent > 200)
+        fail(`${context}.symbolScalePercent`);
+      if (view.foregroundLayer !== "load-points" && view.foregroundLayer !== "cpts")
+        fail(`${context}.foregroundLayer`);
+      for (const field of ["showGrid", "showTipLevelRegions"])
+        if (typeof view[field] !== "boolean") fail(`${context}.${field}`);
+    }
     if (Object.hasOwn(attrs, "openaec::analysisNode")) {
       const a = record(attrs["openaec::analysisNode"], where);
       vector(a.position, 2, `${where}: position`);
@@ -312,9 +337,11 @@ export function validateProjection(project: Project): void {
         refs.forEach((r: any) => target(r, kind, where));
       }
     }
-    if (attrs["openaec::cost"] || attrs["openaec::estimate"]) {
+    const cost = readAttribute(node, studioAttributes.costItem) ??
+      readAttribute(node, studioAttributes.estimateItem);
+    if (cost) {
       target(
-        (attrs["openaec::cost"] ?? attrs["openaec::estimate"]).quantity,
+        cost.quantity,
         "openaec::quantity",
         `${where}: quantity`,
       );
@@ -328,10 +355,11 @@ export function validateProjection(project: Project): void {
       )
         fail(`${where}: costs vereist een modelobject`);
     }
-    if (attrs["openaec::activity"]?.predecessor !== undefined)
+    const activity = readAttribute(node, studioAttributes.activity);
+    if (activity?.predecessor !== undefined)
       target(
-        attrs["openaec::activity"].predecessor,
-        "openaec::activity",
+        activity.predecessor,
+        studioAttributes.activity,
         `${where}: predecessor`,
       );
     if (attrs["openaec::source"]) {
@@ -362,8 +390,8 @@ export function validateProjection(project: Project): void {
     analyses: "openaec::analysisMember",
     checks: "openaec::calculation",
     quantifies: "openaec::quantity",
-    costs: "openaec::cost",
-    schedules: "openaec::activity",
+    costs: studioAttributes.costItem,
+    schedules: studioAttributes.activity,
     documents: "openaec::source",
     sourceCheck: "openaec::calculation",
     calculates: "openaec::formula",
@@ -384,8 +412,8 @@ export function validateProjection(project: Project): void {
         ].some((k) => project.nodes[link.source]?.attributes[k]))
         ? undefined
         : link.relation === "costs" &&
-            project.nodes[link.source]?.attributes["openaec::estimate"]
-          ? target(link.source, "openaec::estimate", link.source)
+            readAttribute(project.nodes[link.source], studioAttributes.estimateItem)
+          ? target(link.source, studioAttributes.estimateItem, link.source)
           : link.relation === "reports" && project.nodes[link.source]?.attributes["openaec::structuralSourceReport"]
             ? target(link.source, "openaec::structuralSourceReport", link.source)
           : target(
@@ -439,8 +467,8 @@ export function drawingTargets(p: Project, selected: string) {
 export function costItems(p: Project): Node[] {
   const index = projectIndex(p).byAttribute;
   return [
-    ...(index.get("openaec::cost") ?? []),
-    ...(index.get("openaec::estimate") ?? []),
+    ...(index.get(studioAttributes.costItem) ?? []),
+    ...(index.get(studioAttributes.estimateItem) ?? []),
   ];
 }
 export function costLinkTarget(
@@ -451,7 +479,7 @@ export function costLinkTarget(
   const node = relatedObjects(p, selected, relation)[0];
   if (!node) return;
   const cost =
-    node.attributes["openaec::cost"] ?? node.attributes["openaec::estimate"];
+    readAttribute(node, studioAttributes.costItem) ?? readAttribute(node, studioAttributes.estimateItem);
   const quantity: string =
     relation === "quantifies" ? node.path : cost?.quantity;
   const row =
@@ -459,7 +487,7 @@ export function costLinkTarget(
       ? node
       : costItems(p).find(
           (n) =>
-            (n.attributes["openaec::cost"] ?? n.attributes["openaec::estimate"])
+            (readAttribute(n, studioAttributes.costItem) ?? readAttribute(n, studioAttributes.estimateItem))
               .quantity === quantity &&
             (projectIndex(p).outgoing.get(n.path) ?? []).some(
               (l) => l.relation === "costs" && l.target === selected,
@@ -473,8 +501,8 @@ export function costTotal(p: Project): number {
       Object.values(p.nodes).reduce(
         (sum, n) =>
           sum +
-          (n.attributes["openaec::cost"]?.totalEur ??
-            n.attributes["openaec::estimate"]?.total ??
+          (readAttribute(n, studioAttributes.costItem)?.totalEur ??
+            readAttribute(n, studioAttributes.estimateItem)?.total ??
             0),
         0,
       ) * 100,
@@ -569,7 +597,9 @@ export function projectIndex(p: Project) {
   };
   for (const n of Object.values(p.nodes)) {
     if (isPhysical(n)) index.physical.push(n);
-    for (const key of Object.keys(n.attributes)) {
+    for (const attribute of Object.keys(n.attributes)) {
+      const key = canonicalAttributeKey(attribute);
+      if (attribute !== key && Object.hasOwn(n.attributes, key)) continue;
       const list = index.byAttribute.get(key) ?? [];
       list.push(n);
       index.byAttribute.set(key, list);

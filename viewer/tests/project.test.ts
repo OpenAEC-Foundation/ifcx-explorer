@@ -152,7 +152,7 @@ test("complete published six-sheet OCS session transfers metadata once and suppl
       assert.equal(Object.hasOwn(descriptor as object, "data"), false);
     assert.doesNotThrow(() => validateProjection(full));
     assert.equal(physicalObjects(full).length, 2848);
-    assert.equal(Object.keys(full.nodes).length, 85621);
+    assert.equal(Object.keys(full.nodes).length, 85622);
     assert.equal(
       Object.values(full.nodes).filter(
         (n: any) => n.attributes["openaec::environmentalReport"],
@@ -161,7 +161,7 @@ test("complete published six-sheet OCS session transfers metadata once and suppl
     );
     assert.ok(full.nodes["/structural/foundation-b1"]);
     assert.equal(full.nodes["/analysis/m1"], undefined);
-    assert.equal(full.links.length, 342236);
+    assert.equal(full.links.length, 342237);
     assert.equal(full.warnings.length, 0);
     const source = JSON.parse(session.cad_source("/cad/d1"));
     assert.equal(source.sha256, full.cadSources["/cad/d1"].sha256);
@@ -178,4 +178,14 @@ test("complete published six-sheet OCS session transfers metadata once and suppl
   } finally {
     session.free();
   }
+});
+
+test("mixed namespaced and legacy activity records retain predecessor links", () => {
+  const mixed = structuredClone(project);
+  const activity = mixed.nodes["/planning/steel"].attributes;
+  activity["openaec::planning::activity"] = activity["openaec::activity"];
+  delete activity["openaec::activity"];
+  validateProjection(mixed);
+  activity["openaec::activity"] = { ...activity["openaec::planning::activity"], status: "conflict" };
+  assert.throws(() => validateProjection(mixed), /gebruik één attribuut.*openaec::planning::activity/);
 });

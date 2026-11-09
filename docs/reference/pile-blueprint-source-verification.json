@@ -1,0 +1,10 @@
+{
+  "commit": "70a7842c07ee272c179dc399d50941c8013a4ee1",
+  "version": "2026.45.3",
+  "inventoryFiles": 61481,
+  "archiveBytes": 395713006,
+  "archiveSha256": "ed24e981e7b0c2ce0fc06f9af136869d06b470301af374257ec2e243e89f011d",
+  "offlineCargoMetadata": true,
+  "npmPackagesAdded": 0,
+  "otherStudioAndEngineSources": "byte-identical"
+}

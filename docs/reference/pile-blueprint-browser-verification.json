@@ -1,0 +1,49 @@
+{
+  "sourceVersion": "2026.45.3",
+  "sourceCommit": "70a7842c07ee272c179dc399d50941c8013a4ee1",
+  "inputSchema": 5,
+  "nativeSchema": 8,
+  "loads": 36,
+  "cpts": 6,
+  "capacities": 108,
+  "existingPiles": 35,
+  "validSelectedPiles": 36,
+  "existingEngineeringValues": "explicit null; excluded from load inputs",
+  "plannedModelId": "/elements/94c7bafa344655c2af388723537f0d93",
+  "plannedModelLabel": "NLRS_17_SF_funderingspaal:-20",
+  "existingModelId": "/elements/0690e23c22305d928e6135cb5e8312a7",
+  "optionalVideoMaterial": true,
+  "errors": [],
+  "imports": 1,
+  "inlinePanel": {
+    "desktop": {
+      "stageHeight": 760,
+      "mapHeight": 550.890625,
+      "contextHeight": 22.59375
+    },
+    "narrowDesktop": {
+      "stageHeight": 760,
+      "mapHeight": 550.890625,
+      "contextHeight": 22.59375
+    }
+  },
+  "screenshot": {
+    "file": "11-pile-plan.png",
+    "width": 2736,
+    "height": 1668,
+    "bytes": 207488,
+    "sha256": "768822997cdf7944a38739b9f7433991b50c4f04fea6ba8e60429f1335ae315f",
+    "reviewed": true,
+    "optional": true,
+    "capturedOn": "2026-11-09",
+    "packageSha256": "c0f6680a677b3a70e56f2d85fe02cdb6a616bf4a27465e62a5befe38acc4c203",
+    "studioVersion": "2026.45.3",
+    "studioCommit": "70a7842c07ee272c179dc399d50941c8013a4ee1",
+    "studioBundleSha256": "359d1ce4236e46aa84fb4c95fd52c3463a957946d33fc18b5b13ddb0df771e85",
+    "path": "docs/media/video-reference-2026-11-06/11-pile-plan.png"
+  },
+  "hostThemeLanguageSwitches": "light/en â†’ dark/nl â†’ light/en; same native session",
+  "existingIdleLabels": 0,
+  "existingSelectedLabels": 1,
+  "wheelContainment": true
+}

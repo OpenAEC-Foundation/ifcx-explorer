@@ -261,3 +261,29 @@ test("room drawing destinations include actual room annotations, deduplicated pe
     { sheet: "/cad/d1", entities: ["/text1", "/text2"] },
   ]);
 });
+
+test("linked ventilation title identifies the model room while original source number stays secondary", async () => {
+  const { renderEnvironmentalReports } = await import(
+    "../src/environmental-report.ts"
+  );
+  const p = await fixture();
+  setLanguagePreference("en", []);
+  const node = Object.values(p.nodes).find(
+    (n: any) =>
+      n.attributes["openaec::environmentalReport"]?.kind === "ventilation" &&
+      n.attributes["openaec::environmentalReport"].room === "/spaces/0.16",
+  )!;
+  p.nodes["/spaces/0.16"].attributes["openaec::label"] =
+    "0.16 · Groepsruimte 7";
+  const before = JSON.stringify(p);
+  const html = renderEnvironmentalReports(
+    p,
+    "ventilation",
+    "/spaces/0.16",
+    node.path,
+  );
+  assert.match(html, /<h3>0\.16 · Classroom 7<\/h3>/);
+  assert.match(html, /Source record[^<]*10/);
+  assert.equal(JSON.stringify(p), before);
+  setLanguagePreference("nl", []);
+});

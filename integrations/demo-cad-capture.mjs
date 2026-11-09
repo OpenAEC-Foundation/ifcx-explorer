@@ -143,11 +143,9 @@ export async function captureEnglishCad(browser, base, out, report) {
       .click();
     await page.locator('[data-tab="checks"]').click();
     await page.locator('[data-calculation-view="daylight"]').click();
-    await page
-      .locator(
-        '[data-environmental-report="/environmental/daylight/ground/0.16"]',
-      )
-      .click();
+    const daylight = page.locator('[data-environmental-report="/environmental/daylight/ground/0.16"]');
+  if (await daylight.isVisible()) await daylight.click();
+  else assert.equal(await daylight.getAttribute("aria-current"), "true");
     await page
       .locator("[data-environmental-detail] [data-drawing-sheet]")
       .first()

@@ -1,4 +1,5 @@
 import type { Project, Node } from "./project";
+import { referenceLabel } from "./reference-label";
 import { drawingTargets } from "./project";
 import { getLanguage, getLocale } from "./i18n/language";
 export type EnvironmentalKind = "daylight" | "ventilation";
@@ -232,8 +233,16 @@ export function renderEnvironmentalReports(
   const r = chosen.attributes["openaec::environmentalReport"];
   const room = r.room ? p.nodes[r.room] : undefined;
   const area = room?.attributes["openaec::space"].areaM2;
+  const number = room?.attributes["openaec::space"].number;
+  const sourceHeading = `${r.sourceNumber} · ${name(r.sourceName)}`;
+  const modelHeading =
+    room && number
+      ? referenceLabel(p, room).startsWith(number + " · ")
+        ? referenceLabel(p, room)
+        : `${number} · ${name(r.sourceName)}`
+      : sourceHeading;
   const target = r.room ? drawingTargets(p, r.room) : [];
-  html += `<article class="environmental-detail" data-environmental-detail="${h(chosen.path)}"><h3>${h(r.sourceNumber)} · ${h(name(r.sourceName))}</h3><p class="small muted">${h(p.nodes[r.source].attributes["openaec::source"].document)} · ${h(r.date)} · ${t("pagina", "page")} ${f(r.page)} · ${t("Overgenomen bronuitvoer", "Recorded source output")}</p><div class="structural-actions">${room ? `<button data-select="${h(r.room)}">${t("Ruimte", "Room")} ${h(room.attributes["openaec::space"].number)}</button>` : ""}${room ? `<button data-show-room="${h(r.room)}">${t("Toon in 3D", "Show in 3D")} ↗</button>` : ""}${target.map((d) => `<button data-drawing-sheet="${h(d.sheet)}">${t("Toon op tekening", "Show in drawing")} ↗</button>`).join("")}</div>`;
+  html += `<article class="environmental-detail" data-environmental-detail="${h(chosen.path)}"><h3>${h(modelHeading)}</h3><p class="small muted environmental-source-record">${t("Bronrecord", "Source record")}: ${h(sourceHeading)}</p><p class="small muted">${h(p.nodes[r.source].attributes["openaec::source"].document)} · ${h(r.date)} · ${t("pagina", "page")} ${f(r.page)} · ${t("Overgenomen bronuitvoer", "Recorded source output")}</p><div class="structural-actions">${room ? `<button data-select="${h(r.room)}">${t("Ruimte", "Room")} ${h(room.attributes["openaec::space"].number)}</button>` : ""}${room ? `<button data-show-room="${h(r.room)}">${t("Toon in 3D", "Show in 3D")} ↗</button>` : ""}${target.map((d) => `<button data-drawing-sheet="${h(d.sheet)}">${t("Toon op tekening", "Show in drawing")} ↗</button>`).join("")}</div>`;
   if (r.mappingStatus === "review-required" || r.mappingStatus === "unmapped")
     html += `<p class="environmental-note">${h(getLanguage() === "nl" ? r.noteNl : r.noteEn)}</p>`;
   html += `<div class="structural-summary"><div><small>${t("Oppervlakte in berekening", "Area in calculation")}</small><strong>${f(r.areaM2)} m²</strong></div><div><small>${t("Huidige ruimte", "Current room")}</small><strong>${f(area)} ${area !== undefined ? "m²" : ""}</strong></div>`;
@@ -245,6 +254,6 @@ export function renderEnvironmentalReports(
   return (
     html +
     "</article>" +
-    `<details class="environmental-overview" open><summary>${t("Alle bronruimten", "All source rooms")} (${reports.length})</summary>${overview}</details></section>`
+    `<details class="environmental-overview"><summary>${t("Alle bronruimten", "All source rooms")} (${reports.length})</summary>${overview}</details></section>`
   );
 }

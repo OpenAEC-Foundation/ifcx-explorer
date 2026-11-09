@@ -1,0 +1,63 @@
+{
+  "verifiedOn": "2026-11-06",
+  "browser": {
+    "browser": "nl-NL",
+    "initialHost": "en",
+    "apps": {
+      "planner": {
+        "initialEnglish": true,
+        "liveSwitch": true,
+        "editedExportPreserved": true,
+        "hiddenSwitch": true
+      },
+      "pile": {
+        "initialEnglish": true,
+        "liveSwitch": true,
+        "editedExportPreserved": true,
+        "hiddenSwitch": true
+      }
+    },
+    "errors": [],
+    "pileSettingsPreserveHostLanguage": true,
+    "standalonePlannerPreferencePreserved": true,
+    "loads": {
+      "planner": 1,
+      "pile": 1
+    }
+  },
+  "source": {
+    "changedFiles": [
+      "sources/pile/apps/pile-plan-studio/src/components/template/settings/SettingsDialog.tsx",
+      "sources/pile/apps/pile-plan-studio/src/ifcx-embedded-receiver.ts",
+      "sources/planner/src/components/settings/settingControls.tsx",
+      "sources/planner/src/ifcx-embedded-receiver.ts",
+      "sources/planner/src/main.tsx",
+      "sources/pile/apps/pile-plan-studio/src/App.tsx",
+      "sources/pile/apps/pile-plan-studio/src/app/session/AppSession.tsx",
+      "sources/pile/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/ExistingPileLayer.tsx",
+      "sources/pile/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/PilePlanViewer.tsx",
+      "sources/pile/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/ViewerStage.tsx",
+      "sources/pile/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/existingPiles.css",
+      "sources/pile/apps/pile-plan-studio/src/components/domain/pile-plan-viewer/useViewerViewport.ts",
+      "sources/pile/apps/pile-plan-studio/src/domain/project/projectState.ts",
+      "sources/pile/apps/pile-plan-studio/src/domain/source-data/existingPiles.test.ts",
+      "sources/pile/apps/pile-plan-studio/src/domain/source-data/existingPiles.ts",
+      "sources/pile/apps/pile-plan-studio/src/domain/workspace/viewerInteractions.test.ts",
+      "sources/pile/apps/pile-plan-studio/src/domain/workspace/viewerInteractions.ts",
+      "sources/pile/apps/pile-plan-studio/src/i18n/locales/en/common.json",
+      "sources/pile/apps/pile-plan-studio/src/i18n/locales/nl/common.json"
+    ],
+    "inventoryFiles": 61182,
+    "archiveBytes": 390583561,
+    "archiveSha256": "0535472f0e7dd967417ff3e329db116a2815bbad3bddaf0be04510ef1a7c303a",
+    "unchanged": "Every source member outside the listed Planner/Pile frontend changes remains byte-identical; native engines, Cargo/npm dependencies and pinned revisions unchanged."
+  },
+  "checks": {
+    "focusedLanguageAndSessionTests": 21,
+    "sourceSafetyTests": 6,
+    "plannerNativeTypecheck": "passed",
+    "pileNativeTypecheck": "passed",
+    "viewerTypecheckAndProductionBuild": "passed",
+    "publicationConsistency": "passed"
+  }
+}

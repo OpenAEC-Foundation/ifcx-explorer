@@ -1,0 +1,184 @@
+{
+  "reviewDate": "2026-11-06",
+  "status": "visually reviewed; suitable as video reference",
+  "scope": "11 native English application views; full-window alternatives preserve application context.",
+  "visualChecks": {
+    "model": "Building, highlighted beam and classroom are visible. Room view hides piles. Selection is orange.",
+    "cad": "Both native OCS canvases contain real drawing geometry and selected handles, not blank ribbon screenshots. IFCX physical identity remains visible above each drawing. Reviewed 240/160 and 240/90 labels are separated. Classroom 7 label is readable.",
+    "calc": "Beam row, imported-snapshot quantity origin, exact source quantity/rate/reference amount and complete estimate total are visible. JSON metadata is collapsed.",
+    "planner": "Beam identity, selected foundation task and predecessor are visible. Source JSON is collapsed. All activities remain available through Show all activities.",
+    "roomReports": "Both reports identify model room 0.16 first. Ventilation source record 10 is secondary; source/model area differences are explicit.",
+    "loadScheme": "Load arrows, values, member and spring supports are legible without text crossing the member.",
+    "pilePlan": "Optional English screenshot of the inline Blueprint map. Existing piles are neutral circle-cross symbols and the context summary leaves the map in view. The engineering properties panel starts closed."
+  },
+  "editingAdvice": [
+    "The 11 primary images and the -full alternatives offer different amounts of application context for the video creator to choose from.",
+    "Planner has empty canvas below its two visible rows. A closer framing around the timeline and properties is one possible treatment.",
+    "The structural close-up says Member 1. A title or adjacent model view could connect it visually to Foundation beam 1.",
+    "OCS retains its native dark drawing canvas and selection highlight. An OpenAEC frame could help it sit alongside the lighter application views.",
+    "Peripheral drawing annotations and technical abbreviations remain visible. A closer framing could emphasize the selected beam or classroom.",
+    "Calc retains source-model names and native decimal formatting in other rows. The reviewed beam alias and English reference summary provide a clear point of attention."
+  ],
+  "runtime": {
+    "calc": {
+      "commit": "5a3060c49d9f9e59d9a7359e19bd95f7fb9a2bc8",
+      "patchSha256": "efd748836560bc592254ea997426f7a6bcd9d41f4e0591f0ddfb2dd1b69c3b34",
+      "packedSha256": "aa2d74c204ff0b2d5d8447ce0df0043d99d317fca231613a7cdd0a2fe60b2e61",
+      "receiverSha256": null
+    },
+    "planner": {
+      "commit": "17759b9d87e8421b5ea09fe310942625c04c039e",
+      "patchSha256": "25112684b6c9fadea3df269a2cca3edbd9a958da49255f96645ba22871740b33",
+      "packedSha256": "03581d1ebb3121d293ed7e76106ce7b59ef0e0c8a16532140f4e85216f168a5a",
+      "receiverSha256": "4084efca3bd619598ae6715cbc5a8f9facc9dfdec1f4c6f5499002f071f07f77"
+    },
+    "pile": {
+      "commit": "9bed1714a95df56ae84f296943fbcb7da0fd7671",
+      "patchSha256": "c95bafc5e1d856ae993d90eebd90c73db717b1543cafef3cf7a1bc2aca712c64",
+      "packedSha256": "689633881456a4f3f9ec0948fa68a1a8239f699cd528fbab0fac91b31557e854",
+      "receiverSha256": "4084efca3bd619598ae6715cbc5a8f9facc9dfdec1f4c6f5499002f071f07f77"
+    }
+  },
+  "screenshots": [
+    {
+      "file": "01-building-full.png",
+      "width": 3840,
+      "height": 2160,
+      "bytes": 647707,
+      "sha256": "72543793ffdb213dc9dc581952ae7fa3b481c52d283a9c4531bc4026275216a5",
+      "reviewed": true
+    },
+    {
+      "file": "01-building.png",
+      "width": 2800,
+      "height": 1146,
+      "bytes": 319290,
+      "sha256": "1ee6d838a99167dc2a22b2a830993891ce489d69bea1b5abd31ae80ea3d2cc2a",
+      "reviewed": true
+    },
+    {
+      "file": "02-foundation-beam-full.png",
+      "width": 3840,
+      "height": 2160,
+      "bytes": 1249541,
+      "sha256": "5420fa234b80d49f7ec8919bf1a9d1dbf00b7a1ac91e894145596200eb014771",
+      "reviewed": true
+    },
+    {
+      "file": "02-foundation-beam.png",
+      "width": 2800,
+      "height": 1146,
+      "bytes": 888804,
+      "sha256": "ec2990a9849d75a033c07b8c39f21f9bd61691802042d81b49677cdf035aa118",
+      "reviewed": true
+    },
+    {
+      "file": "03-beam-drawing.png",
+      "width": 1904,
+      "height": 1064,
+      "bytes": 121532,
+      "sha256": "eec98c8865aa06a31e8a85e5ed7f88cfede2973ca5c89b2f13dc34ab13e614db",
+      "reviewed": true
+    },
+    {
+      "file": "04-beam-loads.png",
+      "width": 2240,
+      "height": 930,
+      "bytes": 100963,
+      "sha256": "7fbf13337e5bbd637ba6f128473e14cc5b2ac9f0049df7a85083d55cc1ccada8",
+      "reviewed": true
+    },
+    {
+      "file": "05-beam-cost-full.png",
+      "width": 3840,
+      "height": 2160,
+      "bytes": 631574,
+      "sha256": "cdf2ffa02cbd06e23fe4dec22c2b7aace245e8fa55e70a5c5182875dfb5e1ed6",
+      "reviewed": true
+    },
+    {
+      "file": "05-beam-cost.png",
+      "width": 3756,
+      "height": 2076,
+      "bytes": 610883,
+      "sha256": "3246dd0a166851339c6f17732673535d7083027531b06a6a24cc0105444ec491",
+      "reviewed": true
+    },
+    {
+      "file": "06-beam-planning-full.png",
+      "width": 3840,
+      "height": 2160,
+      "bytes": 338853,
+      "sha256": "d81f80214ec747ef785aebee19c557979e0c50e959a25d3ffeb711e32212c81a",
+      "reviewed": true
+    },
+    {
+      "file": "06-beam-planning.png",
+      "width": 3756,
+      "height": 2076,
+      "bytes": 317660,
+      "sha256": "59c299cf63bd04916700e2673f9cc79830ba2bcd9ffd5bf703149da0a2eafa1e",
+      "reviewed": true
+    },
+    {
+      "file": "07-room-full.png",
+      "width": 3840,
+      "height": 2160,
+      "bytes": 1004252,
+      "sha256": "09ced9679c69b34f3661aee4b941773d445ea1434e13f996d142fe2354610663",
+      "reviewed": true
+    },
+    {
+      "file": "07-room.png",
+      "width": 2800,
+      "height": 1146,
+      "bytes": 495297,
+      "sha256": "9f1c6a16e72bd5bc5b1ec75a626aacadfe7f0bf26ee7813cd2a0d10364d69087",
+      "reviewed": true
+    },
+    {
+      "file": "08-room-daylight.png",
+      "width": 2240,
+      "height": 746,
+      "bytes": 83100,
+      "sha256": "29f49bfc7261c2bf705d4d5d44167b39d78289f58ade62d51ba54c62f925475e",
+      "reviewed": true
+    },
+    {
+      "file": "09-room-ventilation.png",
+      "width": 2240,
+      "height": 726,
+      "bytes": 72730,
+      "sha256": "4e07a85e98844cbd3adaf3139b0f60a21807924d613af0abf21f60b5f975b5a0",
+      "reviewed": true
+    },
+    {
+      "file": "10-room-drawing.png",
+      "width": 1904,
+      "height": 1064,
+      "bytes": 180748,
+      "sha256": "da595ded7fd1478fe9d452c0b72270af530988ae57cf0aaf2ee2bc18518cfbf6",
+      "reviewed": true
+    },
+    {
+      "file": "11-pile-plan.png",
+      "width": 2736,
+      "height": 1668,
+      "bytes": 207488,
+      "sha256": "768822997cdf7944a38739b9f7433991b50c4f04fea6ba8e60429f1335ae315f",
+      "reviewed": true,
+      "optional": true,
+      "capturedOn": "2026-11-09",
+      "packageSha256": "c0f6680a677b3a70e56f2d85fe02cdb6a616bf4a27465e62a5befe38acc4c203",
+      "studioVersion": "2026.45.3",
+      "studioCommit": "70a7842c07ee272c179dc399d50941c8013a4ee1",
+      "studioBundleSha256": "359d1ce4236e46aa84fb4c95fd52c3463a957946d33fc18b5b13ddb0df771e85"
+    }
+  ],
+  "packageSha256": "de14c690b7280dc51c2315e08a5519ae4687e0dfc9f66c11cf7925e9b00bf526",
+  "sourceDelivery": {
+    "inventoryFiles": 61185,
+    "archiveBytes": 390593527,
+    "archiveSha256": "feca409c74f2c0b41ac9ca7de1c716e2263c59edab528cfcaf76dd69f5c15c8d"
+  }
+}

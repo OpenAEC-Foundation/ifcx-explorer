@@ -28,6 +28,7 @@ export function createStudioFrame(
     origin: location.origin,
   }).toString();
   let currentTheme = theme;
+  let currentLanguage = getLanguage();
   let closed = false,
     loaded = false,
     serial = 0,
@@ -53,7 +54,11 @@ export function createStudioFrame(
     );
   const initialize = () => {
     if (!closed && !loaded)
-      send("init", "init", { file, theme: studioTheme(currentTheme) });
+      send("init", "init", {
+        file,
+        theme: studioTheme(currentTheme),
+        language: currentLanguage,
+      });
   };
   const retry = setInterval(initialize, 250),
     timer = setTimeout(
@@ -136,6 +141,10 @@ export function createStudioFrame(
       currentTheme = theme;
       if (loaded && !closed)
         send("theme", "theme", { theme: studioTheme(theme) });
+    },
+    updateLanguage(language) {
+      currentLanguage = language;
+      if (!closed) send("language", "language", { language });
     },
     async select(selection) {
       await ready;

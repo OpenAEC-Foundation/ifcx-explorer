@@ -1,3 +1,4 @@
+import { readAttribute, studioAttributes } from "../studio-attributes";
 import { existingPiles } from "./pile-context";
 import { costLinkTarget, relatedObjects, type Project } from "../project";
 import type { Studio } from "./adapters";
@@ -25,10 +26,10 @@ export function studioSelection(
     const ids = relatedObjects(p, element, relation).map((n) => n.path);
     if (ids.length) return { app: "planner", selection: { ids } };
   } else if (relation === "pile") {
-    const loads =
-      p.nodes["/ground/pile-plan-integration"]?.attributes[
-        "openaec::pilePlanInput"
-      ]?.loads;
+    const loads = readAttribute(
+      p.nodes["/ground/pile-plan-integration"],
+      studioAttributes.pilePlan,
+    )?.loads;
     const load = loads?.find((n: any) => n.element === element);
     if (load) return { app: "pile", selection: { ids: [String(load.number)] } };
     if (

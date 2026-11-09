@@ -1,3 +1,5 @@
+import { readAttribute, studioAttributes } from "./studio-attributes";
+import { renderSelectionContext } from "./selection-context";
 import { referenceLabel } from "./reference-label";
 import { roomContext, roomDisplayPaths } from "./room-links";
 import { renderRoomConnections, renderRoomLink } from "./room-view";
@@ -145,10 +147,17 @@ const cadHost = document.createElement("div");
 cadHost.id = "cad-panel";
 cadHost.hidden = true;
 el("domain-content").after(cadHost);
-const cadPanel = new CadPanel(cadHost, select, (nextSheet) => {
-  sheet = nextSheet;
-  renderDomain(true);
-});
+const cadPanel = new CadPanel(
+  cadHost,
+  (path, fromCad) => {
+    select(path, fromCad);
+    if (fromCad && project) cadPanel.setContext(project, selected, sheet);
+  },
+  (nextSheet) => {
+    sheet = nextSheet;
+    renderDomain(true);
+  },
+);
 const studioHost = document.createElement("div");
 studioHost.id = "studio-panels";
 studioHost.hidden = true;
@@ -399,8 +408,21 @@ function render(skipCad = false, refreshStudio = true) {
       ]);
     const qty = related("quantifies")[0]?.attributes["openaec::quantity"];
     if (qty) rows.push([tr("Hoeveelheid"), ui`${num(qty.value)} ${qty.unit}`]);
+    const primaryKeys = new Set([
+      tr("IFC-klasse"),
+      tr("Categorie"),
+      tr("Verdieping"),
+      tr("Profiel"),
+      tr("Lengte"),
+      tr("Profielmassa"),
+      tr("Ruimte"),
+      getLanguage() === "nl" ? "Bronoppervlakte" : "Source area",
+      tr("Hoeveelheid"),
+    ]);
+    const primaryRows = rows.filter(([key]) => primaryKeys.has(key));
+    const sourceRows = rows.filter(([key]) => !primaryKeys.has(key));
     el("inspector").innerHTML =
-      ui`<h2>${esc(label(n))}</h2><code class="path">${esc(n.path)}</code><span class="status derived">${esc(a["openaec::provenance"]?.status ?? tr("Projectgegeven"))}</span><dl>${rows.map(([key, value]) => ui`<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join("")}</dl><h3>Verbonden gegevens</h3><div class="connections">${[
+      ui`<h2>${esc(label(n))}</h2><span class="status derived">${esc(a["openaec::provenance"]?.status ?? tr("Projectgegeven"))}</span><dl>${primaryRows.map(([key, value]) => ui`<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join("")}</dl><h3>Verbonden gegevens</h3><div class="connections">${[
         ["depicts", tr("Tekening"), "drawing"],
         ["room", tr("Ruimte"), "spaces"],
         ["analyses", tr("Rekenstaven"), "checks"],
@@ -425,7 +447,7 @@ function render(skipCad = false, refreshStudio = true) {
         })
         .join(
           "",
-        )}${studioSelection(project!, selected, "pile") ? uiText('<button data-studio-relation="pile"><span>Paal in Pile Plan</span><b>1</b><span>↗</span></button>') : ""}</div><h3>Herkomst</h3><p class="small muted">${esc(a["openaec::provenance"]?.note)}</p>${a["openaec::provenance"]?.source ? ui`<button data-select="${esc(a["openaec::provenance"].source)}" data-domain="data">Bronregistratie ↗</button>` : ""}${d.path !== n.path ? ui`<div class="detail"><h3>${esc(label(d))}</h3><code class="path">${esc(d.path)}</code><pre>${esc(jsonSummary(d))}</pre></div>` : ""}`;
+        )}${studioSelection(project!, selected, "pile") ? uiText('<button data-studio-relation="pile"><span>Paal in Pile Plan</span><b>1</b><span>↗</span></button>') : ""}</div><details class="source-details"><summary>${getLanguage() === "nl" ? "Brongegevens en technische details" : "Source data and technical details"}</summary><code class="path">${esc(n.path)}</code><dl>${sourceRows.map(([key, value]) => ui`<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join("")}</dl><h3>Herkomst</h3><p class="small muted">${esc(a["openaec::provenance"]?.note)}</p>${a["openaec::provenance"]?.source ? ui`<button data-select="${esc(a["openaec::provenance"].source)}" data-domain="data">Bronregistratie ↗</button>` : ""}${d.path !== n.path ? ui`<div class="detail"><h3>${esc(label(d))}</h3><code class="path">${esc(d.path)}</code><pre>${esc(jsonSummary(d))}</pre></div>` : ""}</details>`;
     el("inspector").insertAdjacentHTML(
       "beforeend",
       renderRoomConnections(project, selected),
@@ -520,7 +542,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         [
           "planning",
           "Planning",
-          ui`${nodes("openaec::activity").length} werkpakketten`,
+          ui`${nodes(studioAttributes.activity).length} werkpakketten`,
         ],
         [
           "foundation",
@@ -641,7 +663,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
       (project.nodes[detail]?.attributes["openaec::quantity"] &&
       !related("costs").some(
         (n) =>
-          (n.attributes["openaec::cost"] ?? n.attributes["openaec::estimate"])
+          (readAttribute(n, studioAttributes.costItem) ?? readAttribute(n, studioAttributes.estimateItem))
             .quantity === detail,
       )
         ? ui`<div class="unpriced-quantity" data-quantity-path="${esc(detail)}" tabindex="-1"><strong>${esc(label(project.nodes[selected]))} · hoeveelheid</strong><p>${num(project.nodes[detail].attributes["openaec::quantity"].value)} ${esc(project.nodes[detail].attributes["openaec::quantity"].unit)}</p><p class="small muted">${esc(project.nodes[detail].attributes["openaec::quantity"].formula)} · Geen gekoppelde kostenpost.</p></div>`
@@ -650,8 +672,8 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         .slice(costPage * 80, costPage * 80 + 80)
         .map((n) => {
           const c =
-              n.attributes["openaec::estimate"] ??
-              n.attributes["openaec::cost"],
+              readAttribute(n, studioAttributes.estimateItem) ??
+              readAttribute(n, studioAttributes.costItem),
             q = project!.nodes[c.quantity].attributes["openaec::quantity"],
             target = physicalTarget(project!, n.path)!;
           return ui`<tr data-select="${esc(n.path)}" data-cost-path="${esc(n.path)}" tabindex="0" class="${target === selected ? "selected-row" : ""}"><td><button data-select="${esc(n.path)}">${esc(label(project!.nodes[target]))} ↗</button></td><td data-quantity-path="${esc(c.quantity)}" tabindex="-1" class="${detail === c.quantity ? "selected-quantity" : ""}">${num(q.value)} ${esc(q.unit)}</td><td>${euro(c.rate ?? c.rateEurPerKg)} / ${esc(q.unit)}</td><td>${euro(c.total ?? c.totalEur)}</td></tr>`;
@@ -665,10 +687,10 @@ function renderDomain(skipCad = false, refreshStudio = true) {
       heading(tr("Werkpakketten per bouwdeel"), tr("Voorbeelddatums")) +
       ui`<div class="timeline">${(related("schedules").length
         ? related("schedules")
-        : nodes("openaec::activity")
+        : nodes(studioAttributes.activity)
       )
         .map((n) => {
-          const a = n.attributes["openaec::activity"];
+          const a = readAttribute(n, studioAttributes.activity);
           return ui`<button data-select="${esc(n.path)}"><span class="timeline-dot"></span><span><strong>${esc(label(n))}</strong><small>${esc(a.start)} → ${esc(a.endExclusive)} (einddatum exclusief)</small>${a.predecessor ? ui`<small>Na: ${esc(label(project!.nodes[a.predecessor]))}</small>` : ""}</span><b>↗</b></button>`;
         })
         .join(
@@ -738,6 +760,30 @@ function renderDomain(skipCad = false, refreshStudio = true) {
       ) +
       ui`<p class="small path">${esc(project.manifest.projectId)}</p><p class="small muted">Imports, checksums en getypeerde verwijzingen worden door de Rust-loader gecontroleerd. De viewer controleert aanvullend de vormen die hij gebruikt. Eigen OpenAEC-uitbreidingen zijn experimenteel; dit is geen definitieve IFC5-specificatie.</p>${(coverage?.issues ?? []).map((i: any) => ui`<p class="warning">${esc(i.code)} · ${esc(i.note)}</p>`).join("")}${project.warnings.map((w) => ui`<p class="warning">${esc(w.code)} · ${esc(w.node)} · ${esc(w.message)}</p>`).join("")}<h3>Bronregister</h3><div class="cards">${cards(nodes("openaec::source"), (n) => ui`<span>${esc(n.attributes["openaec::source"].document)}</span><span>Origineel niet opgenomen</span>`)}</div><h3>${esc(label(d))}</h3><pre>${esc(jsonSummary(d))}</pre>`;
   }
+  if (tab === "checks" && project.nodes[selected]) {
+    const records = related("reports").filter((n) =>
+      calculationView === "structure"
+        ? n.attributes["openaec::structuralSourceReport"] ||
+          n.attributes["openaec::structuralReport"]
+        : n.attributes["openaec::environmentalReport"]?.kind ===
+          calculationView,
+    );
+    const preferred = records.find(
+      (n) =>
+        n.path ===
+        (calculationView === "structure"
+          ? structuralReportPath
+          : environmentalReportPath),
+    );
+    html =
+      renderSelectionContext(project, {
+        object: selected,
+        records: (preferred ? [preferred] : records.slice(0, 1)).map(
+          (n) => n.path,
+        ),
+        kind: "checks",
+      }) + html;
+  }
   const studio: Studio | undefined =
     tab === "planning"
       ? "planner"
@@ -755,7 +801,12 @@ function renderDomain(skipCad = false, refreshStudio = true) {
       const selection =
         studioIntent?.app === studio ? studioIntent.selection : undefined;
       studioIntent = undefined;
-      void studioPanels.show(studio, project, selection);
+      void studioPanels.show(
+        studio,
+        project,
+        selection,
+        selection ? selected : undefined,
+      );
     } else studioPanels.hide();
   }
   document.querySelectorAll<HTMLButtonElement>("[data-studio-view]").forEach(

@@ -1,5 +1,44 @@
 use ifcx_project::{load_files, load_zip};
 use ifcx_reference::building_files;
+use serde_json::Value;
+
+fn studio_keys_match_archive(path: &str, old: &[u8], current: &[u8]) -> bool {
+    let renames: &[(&str, &str)] = match path {
+        "cost/estimates.ifcx" => &[("openaec::estimate", "openaec::cost::estimateItem")],
+        "ground/foundation.ifcx" => &[("openaec::pilePlanInput", "openaec::foundation::pilePlan")],
+        "planning/work-packages.ifcx" => &[("openaec::activity", "openaec::planning::activity")],
+        "schemas/openaec-reference.ifcx" => &[
+            ("openaec::activity", "openaec::planning::activity"),
+            ("openaec::cost", "openaec::cost::costItem"),
+        ],
+        _ => return old == current,
+    };
+    let mut old: Value = serde_json::from_slice(old).unwrap();
+    let mut current: Value = serde_json::from_slice(current).unwrap();
+    if path == "schemas/openaec-reference.ifcx" {
+        let schemas = old["schemas"].as_object_mut().unwrap();
+        for (before, after) in renames {
+            let schema = schemas.remove(*before).unwrap();
+            assert!(schemas.insert((*after).into(), schema).is_none());
+        }
+    } else {
+        let (before, after) = renames[0];
+        for node in old["data"].as_array_mut().unwrap() {
+            let attributes = node["attributes"].as_object_mut().unwrap();
+            if let Some(value) = attributes.remove(before) {
+                assert!(attributes.insert(after.into(), value).is_none());
+            }
+        }
+    }
+    if path == "ground/foundation.ifcx" {
+        current["data"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|node| node["path"] != "/studios/opps/plan-view");
+    }
+    old == current
+}
+
 #[test]
 fn compact_defaults_keep_archive_lineage_all_domains_and_six_linked_source_sheets() {
  let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -13,7 +52,15 @@ fn compact_defaults_keep_archive_lineage_all_domains_and_six_linked_source_sheet
    if let Some(block)=node.attributes.get("ifccad::blockDefinition") {assert!(!block["name"].as_str().unwrap().contains("3D"));}
   }
  }
- for (path,bytes) in &archive.files {if !path.starts_with("drawings/")&&path!="manifest.json"&&path!="project.ifcx" && !["analysis/entrance.ifcx","calculations/illustrations.ifcx","schemas/openaec-building.ifcx","sources/register.ifcx"].contains(&path.as_str()) {assert_eq!(&files[path],bytes,"Non-drawing domain changed: {path}");}}
+    for (path, bytes) in &archive.files {
+        if path.starts_with("drawings/") || [
+            "manifest.json", "project.ifcx", "analysis/entrance.ifcx",
+            "calculations/illustrations.ifcx", "schemas/openaec-building.ifcx", "sources/register.ifcx",
+        ].contains(&path.as_str()) {
+            continue;
+        }
+        assert!(studio_keys_match_archive(path, bytes, &files[path]), "Non-drawing domain changed: {path}");
+    }
  assert!(!files.contains_key("analysis/entrance.ifcx"));
  assert!(files.contains_key("analysis/foundation.ifcx"));
  assert_eq!(p.nodes.values().filter(|n|n.attributes.contains_key("openaec::formula")).count(),27);

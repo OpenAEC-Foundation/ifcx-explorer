@@ -178,7 +178,7 @@ pub(super) fn add(
         );
         if e["phase"] != "existing" {
             let r = rate(category, unit);
-            costs.push(node(&format!("/estimates/{suffix}"),&format!("Voorbeeldpost · {}",e["name"].as_str().unwrap()),json!({"openaec::estimate":{"quantity":qpath,"rate":r,"unit":format!("EUR/{unit}"),"currency":"EUR","total":(value*r*100.0).round()/100.0,"status":"example","assumption":"Fictief categorietarief; geen projectbegroting of normatieve meetstaat. Onbekende fasen illustratief als werkpakket opgenomen; bekende bestaande delen uitgesloten."},"openaec::derivation":super::super::derivation(&[&q],"Hoeveelheid × fictief categorietarief; fysieke bladen eenmaal.")}),vec![link("costs",id)]));
+            costs.push(node(&format!("/estimates/{suffix}"),&format!("Voorbeeldpost · {}",e["name"].as_str().unwrap()),json!({"openaec::cost::estimateItem":{"quantity":qpath,"rate":r,"unit":format!("EUR/{unit}"),"currency":"EUR","total":(value*r*100.0).round()/100.0,"status":"example","assumption":"Fictief categorietarief; geen projectbegroting of normatieve meetstaat. Onbekende fasen illustratief als werkpakket opgenomen; bekende bestaande delen uitgesloten."},"openaec::derivation":super::super::derivation(&[&q],"Hoeveelheid × fictief categorietarief; fysieke bladen eenmaal.")}),vec![link("costs",id)]));
             groups
                 .entry((e["storey"].as_str().unwrap().into(), category.into()))
                 .or_default()
@@ -213,7 +213,7 @@ pub(super) fn add(
                 activity["predecessor"] = json!(p);
             }
         }
-        planning.push(node(&id,&format!("{level} · {category}"),json!({"openaec::activity":activity,"openaec::provenance":provenance("example","/sources/building-ifc","Illustratieve werkpakketten per bronverdieping/categorie; geen bronplanning.")}),ids.iter().map(|s|link("schedules",s)).collect()));
+        planning.push(node(&id,&format!("{level} · {category}"),json!({"openaec::planning::activity":activity,"openaec::provenance":provenance("example","/sources/building-ifc","Illustratieve werkpakketten per bronverdieping/categorie; geen bronplanning.")}),ids.iter().map(|s|link("schedules",s)).collect()));
         previous = Some(id);
     }
     write(

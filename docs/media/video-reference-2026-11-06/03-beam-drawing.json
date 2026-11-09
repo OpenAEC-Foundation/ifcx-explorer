@@ -1,0 +1,39 @@
+{
+  "dpr": 1,
+  "locale": "en-US",
+  "preferences": "en-US",
+  "viewport": [
+    1876,
+    806
+  ],
+  "selection": [
+    "716",
+    "717",
+    "718",
+    "719",
+    "C3B",
+    "C3C",
+    "C3D",
+    "C3E"
+  ],
+  "documentId": 2,
+  "layout": "Model",
+  "camera": {
+    "distance": 12446.841796875,
+    "fov_y": 0.4710899591445923,
+    "pitch": 1.5707963705062866,
+    "projection": "Orthographic",
+    "rotation": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "target": [
+      113189.6171875,
+      -670,
+      0
+    ],
+    "yaw": 0
+  }
+}

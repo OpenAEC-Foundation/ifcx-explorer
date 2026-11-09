@@ -1,6 +1,6 @@
 {
-  "reviewedOn": "2026-10-30",
-  "method": "Unauthenticated retrieval of pinned upstream files, patch application and build lockfile checksums. Windows checkout CRLF bytes reproduced for Studio lockfiles. No native runtime rebuild.",
+  "reviewedOn": "2026-11-06",
+  "method": "Pinned upstream revisions, exact reviewed frontend patches, reverse patch-application checks, unchanged dependency lockfiles and byte-verified corresponding-source inventory. Calc and Planner frontend runtimes rebuilt; native Rust/WASM engines unchanged.",
   "components": [
     {
       "name": "ocs",
@@ -36,7 +36,7 @@
       "repository": "https://github.com/OpenAEC-Foundation/open-calc-studio.git",
       "commit": "5a3060c49d9f9e59d9a7359e19bd95f7fb9a2bc8",
       "patch": "integrations/embedded/calc.patch",
-      "patchSha256": "ca762468be2af173a427d25124968871e028d24cfa3573e821a5c551e8fe9d18",
+      "patchSha256": "efd748836560bc592254ea997426f7a6bcd9d41f4e0591f0ddfb2dd1b69c3b34",
       "locks": [
         {
           "path": "package-lock.json",
@@ -53,7 +53,7 @@
       "repository": "https://github.com/OpenAEC-Foundation/open-planner-studio.git",
       "commit": "17759b9d87e8421b5ea09fe310942625c04c039e",
       "patch": "integrations/embedded/planner.patch",
-      "patchSha256": "b5c0c5f47f15cbf482f24815a87f66f3dac49bcfe2f7aff7d5a5b34ca57cf725",
+      "patchSha256": "25112684b6c9fadea3df269a2cca3edbd9a958da49255f96645ba22871740b33",
       "locks": [
         {
           "path": "package-lock.json",
@@ -68,21 +68,21 @@
     {
       "name": "pile",
       "repository": "https://github.com/OpenAEC-Foundation/pile-plan-studio.git",
-      "commit": "9bed1714a95df56ae84f296943fbcb7da0fd7671",
+      "commit": "70a7842c07ee272c179dc399d50941c8013a4ee1",
       "patch": "integrations/embedded/pile.patch",
-      "patchSha256": "730b669547cedc27fa49142169bed9ee3383802dab3a50d6fb7d742241afd103",
+      "patchSha256": "fbdbcfc9641f5a2ae7aafa3b616b847435ee6ca6a0abd29b21d4b4108bae51d7",
       "locks": [
         {
           "path": "Cargo.lock",
-          "sha256": "09a161e3f2c0e8b09858557b226cf4e2456fc2b34b55a996427c12f1e8778a64"
+          "sha256": "b89a194a78a88df2f7cba58d18ee31ec00602515ac16259ea190e3bbfc36e4a4"
         },
         {
           "path": "apps/pile-plan-studio/package-lock.json",
-          "sha256": "a120f732f29a96eeb776b0e43aad60585919f9df8c36eee4821f8c13df2ea5b1"
+          "sha256": "3a1f8862c4624cf81addf132859daec2e14e7e8ce600dc417e00cef7b353b743"
         }
       ],
       "lineEndings": "CRLF",
-      "publicSource": "https://github.com/OpenAEC-Foundation/pile-plan-studio/tree/9bed1714a95df56ae84f296943fbcb7da0fd7671",
+      "publicSource": "https://github.com/OpenAEC-Foundation/pile-plan-studio/tree/70a7842c07ee272c179dc399d50941c8013a4ee1",
       "patchApplies": true,
       "lockfilesMatch": true
     }
@@ -133,5 +133,6 @@
     "reviewedOn": "2026-11-05",
     "commit": "5a3060c49d9f9e59d9a7359e19bd95f7fb9a2bc8",
     "method": "Pinned upstream LICENSE, COPYING, NOTICE.md and both package declarations verified against immutable Git bytes. Exact patched source rebuilt with Vite. Whole source transport decompressed and every inventory member verified; non-Calc source bytes preserved. Native import/export, linked selection, five themes, finite frame scrolling and desktop layout at 600/700px verified in Edge."
-  }
+  },
+  "studioLanguageSync": "Planner/Pile frontend-only hooks reviewed, built from exact declared patches and typechecked. Whole source inventory verified; runtime/source consistency passed. Native engine and dependency sources unchanged."
 }

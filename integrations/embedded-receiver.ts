@@ -22,6 +22,7 @@ export function connectEmbedded(
     load(file: EmbeddedFile, guard: EmbeddedGuard): Promise<string>;
     exportFile(): Promise<string>;
     setTheme?(theme: string): void;
+    setLanguage?(language: "nl" | "en"): void | Promise<void>;
     select?(selection: {
       ids: string[];
       column?: "quantity" | "description";
@@ -32,10 +33,29 @@ export function connectEmbedded(
   let disposed = false,
     state = "waiting",
     summary = "";
+  let language: "nl" | "en" | undefined;
+  let languageQueue = Promise.resolve();
   const guard = {
     assertActive() {
       if (disposed) throw Error("Studio session closed");
     },
+  };
+  // Native locale bundles can load asynchronously. Apply changes in order and
+  // converge on the latest host choice before reporting the document ready.
+  const applyLanguage = () => {
+    languageQueue = languageQueue
+      .catch(() => {})
+      .then(async () => {
+        guard.assertActive();
+        let next = language;
+        while (next) {
+          await handlers.setLanguage?.(next);
+          guard.assertActive();
+          if (next === language) break;
+          next = language;
+        }
+      });
+    return languageQueue;
   };
   const send = (message: Record<string, unknown>) => {
     if (!disposed && config)
@@ -69,7 +89,12 @@ export function connectEmbedded(
       return;
     }
     try {
-      if (m.type === "init") {
+      if (m.type === "language") {
+        if (m.language === "nl" || m.language === "en") {
+          language = m.language;
+          if (state === "loaded") await applyLanguage();
+        }
+      } else if (m.type === "init") {
         if (state !== "waiting") {
           if (state === "loaded") send({ type: "loaded", id: m.id, summary });
           return;
@@ -83,8 +108,12 @@ export function connectEmbedded(
           typeof f.warning !== "string"
         )
           throw Error("Invalid native project payload");
+        if (!language && (m.language === "nl" || m.language === "en"))
+          language = m.language;
         state = "loading";
         summary = await handlers.load(f, guard);
+        guard.assertActive();
+        await applyLanguage();
         guard.assertActive();
         state = "loaded";
         if (["light", "dark"].includes(m.theme)) handlers.setTheme?.(m.theme);

@@ -1,3 +1,177 @@
+diff --git a/src/components/canvas/hooks/useGanttViewportCoordinator.ts b/src/components/canvas/hooks/useGanttViewportCoordinator.ts
+index c6fef6e..604c5f9 100644
+--- a/src/components/canvas/hooks/useGanttViewportCoordinator.ts
++++ b/src/components/canvas/hooks/useGanttViewportCoordinator.ts
+@@ -310,12 +310,28 @@ export function useGanttViewportCoordinator(
+       + (hourMode ? 0 : current.view.zoom);
+     const durationDays = (finishContentX - startContentX) / current.view.zoom;
+     const middleDayOffset = (startContentX + finishContentX) / (2 * current.view.zoom);
++    // De selectie blijft gecentreerd; optionele directe buren begrenzen alleen de zoom.
++    // Zelfde gedeelde tijdas en eindeconventie als de geselecteerde balk hierboven.
++    let contextRadiusDays = 0;
++    const contextIds = new Set(current.view.pendingFocusTaskContextIds);
++    for (const contextTask of current.tasks) {
++      if (!contextIds.has(contextTask.id)) continue;
++      const contextStart = shownStart(contextTask), contextFinish = shownFinish(contextTask);
++      if (!contextStart || !contextFinish) continue;
++      const contextHourMode = contextStart.includes('T') || contextFinish.includes('T');
++      const left = sharedAxis.dateToX(contextHourMode ? parseInstant(contextStart) : parseDate(contextStart)) + current.view.scrollX;
++      const right = sharedAxis.dateToX(contextHourMode ? finishInstant(contextFinish) : parseDate(contextFinish))
++        + current.view.scrollX + (contextHourMode ? 0 : current.view.zoom);
++      contextRadiusDays = Math.max(contextRadiusDays,
++        Math.abs(left / current.view.zoom - middleDayOffset),
++        Math.abs(right / current.view.zoom - middleDayOffset));
++    }
+     const horizontal = current.view.pendingFocusTaskPreserveZoom
+       ? {
+           zoom: current.view.zoom,
+           scrollX: Math.max(0, middleDayOffset * current.view.zoom - usableWidth / 2),
+         }
+-      : computeFocusTaskHorizontal(durationDays, middleDayOffset, usableWidth);
++      : computeFocusTaskHorizontal(durationDays, middleDayOffset, usableWidth, contextRadiusDays);
+     const rowIndex = current.rows.findIndex(
+       row => row.kind === 'task' && row.task.id === taskId,
+     );
+diff --git a/src/components/settings/settingControls.tsx b/src/components/settings/settingControls.tsx
+index f5aad81..ea341fe 100644
+--- a/src/components/settings/settingControls.tsx
++++ b/src/components/settings/settingControls.tsx
+@@ -1,4 +1,5 @@
+ import type { CSSProperties, ReactNode } from 'react';
++import { embeddedConfig } from '../../ifcx-embedded-receiver';
+ import { useTranslation } from 'react-i18next';
+ import { LANGUAGE_LABELS, supportedLanguages, setLocale, type Locale } from '@/i18n/config';
+ import type { ResolvedUITheme } from '@/state/slices/types';
+@@ -17,6 +18,7 @@ export const THEME_LABEL_KEYS = {
+ } as const satisfies Record<ResolvedUITheme, string>;
+ 
+ function applyLocale(locale: Locale): void {
++  if (embeddedConfig(window)) return;
+   void setLocale(locale);
+   void saveLocale(locale);
+ }
+@@ -33,7 +35,8 @@ export function LanguageSelect() {
+   const { t, i18n } = useTranslation('common');
+   return (
+     <Select
+-      aria-label={t('settings.language')}
++      aria-label={t('settings.language') + (embeddedConfig(window) ? ' · IFCX Explorer' : '')}
++      disabled={!!embeddedConfig(window)}
+       value={i18n.language}
+       onChange={v => applyLocale(v as Locale)}
+       options={LANGUAGE_OPTIONS}
+diff --git a/src/components/task-sections/TaskBasicFields.tsx b/src/components/task-sections/TaskBasicFields.tsx
+index 3381152..2cdaefc 100644
+--- a/src/components/task-sections/TaskBasicFields.tsx
++++ b/src/components/task-sections/TaskBasicFields.tsx
+@@ -5,6 +5,8 @@ import { Task } from '@/types/task';
+ import { Select } from '@/components/common/Select';
+ import { TaskTypeField } from './TaskTypeField';
+ import { Field, Input } from './shared';
++import { embeddedConfig } from '@/ifcx-embedded-receiver';
++import { isLinkedTaskContextFilter, linkedTaskMetadata } from '@/ifcx-linked-view';
+ 
+ /**
+  * Naam / WBS-code / omschrijving / type / kalender (sectie van
+@@ -36,6 +38,12 @@ export function TaskBasicFields({ task, onChange, onCalendarChange, hideName, ma
+   const pendingTaskNameFocusId = useAppStore(s => s.ui.pendingTaskNameFocusId);
+   const setUI = useAppStore(s => s.setUI);
+   const nameInputRef = useRef<HTMLInputElement>(null);
++  const filter = useAppStore(s => s.view.filter);
++  const setFilter = useAppStore(s => s.setFilter);
++  const taskCount = useAppStore(s => s.tasks.length);
++  const visibleTaskCount = useAppStore(s => s.viewRows.filter(row => row.kind === 'task' && !row.dimmed).length);
++  const embedded = !!embeddedConfig(window);
++  const metadata = embedded ? linkedTaskMetadata(task.description) : null;
+ 
+   useEffect(() => {
+     if (hideName || pendingTaskNameFocusId !== task.id) return;
+@@ -48,6 +56,14 @@ export function TaskBasicFields({ task, onChange, onCalendarChange, hideName, ma
+ 
+   return (
+     <>
++      {!hideName && embedded && isLinkedTaskContextFilter(filter) && (
++        <div className="rounded border border-border p-2 text-small leading-4" data-ifcx-linked-context>
++          <p>{t('ifcx.linkedContext', { shown: visibleTaskCount, total: taskCount })}</p>
++          <button className="btn btn--sm mt-2" onClick={() => setFilter(null)} data-ifcx-show-all>
++            {t('ifcx.showAll')}
++          </button>
++        </div>
++      )}
+       {!hideName && (
+         <Field label={t('properties.name')}>
+           <Input ref={nameInputRef} value={task.name} required onChange={v => onChange({ name: v })} />
+@@ -66,11 +82,26 @@ export function TaskBasicFields({ task, onChange, onCalendarChange, hideName, ma
+       </Field>
+ 
+       <Field label={t('properties.description')}>
+-        <textarea
++        {metadata && (
++          <p className="text-small leading-4" data-ifcx-description-summary>
++            {t('ifcx.description', { elements: metadata.elementCount })}
++          </p>
++        )}
++        {metadata ? (
++          <details key={task.id} data-ifcx-source-details>
++            <summary className="cursor-pointer text-small leading-4">{t('ifcx.sourceDetails')}</summary>
++            <textarea
++              aria-label={t('ifcx.sourceDetails')}
++              value={task.description}
++              onChange={e => onChange({ description: e.target.value })}
++              className="input !text-small !leading-4 !px-2.5 !py-1.5 h-32 resize-y mt-1"
++            />
++          </details>
++        ) : <textarea
+           value={task.description}
+           onChange={e => onChange({ description: e.target.value })}
+           className="input !text-small !leading-4 !px-2.5 !py-1.5 h-16 resize-none"
+-        />
++        />}
+       </Field>
+ 
+       <TaskTypeField task={task} onChange={onChange} materializeProjectType={materializeTaskType} />
+diff --git a/src/components/viewControls/fieldCatalog.ts b/src/components/viewControls/fieldCatalog.ts
+index b9a516a..f8e1ff0 100644
+--- a/src/components/viewControls/fieldCatalog.ts
++++ b/src/components/viewControls/fieldCatalog.ts
+@@ -15,7 +15,7 @@ export interface FieldCatalogCtx {
+   customFieldDefs: CustomFieldDef[];
+   resources: Resource[];
+   /** Vertaalde builtin-veldlabels, keyed op BuiltinFieldKey (uit task:table.*). */
+-  builtinLabels: Record<BuiltinFieldKey, string>;
++  builtinLabels: Record<Exclude<BuiltinFieldKey, 'taskId'>, string>;
+   /** Vertaalde taskType-labels (uit task:taskType.*), voor het taskType-select-veld. */
+   taskTypeLabels: Record<string, string>;
+   resourceLabel: string; // t('column.resource')
+@@ -110,7 +110,7 @@ export function groupFieldList(
+ 
+ export function fieldLabel(field: FieldRef, ctx: FieldCatalogCtx): string {
+   switch (field.src) {
+-    case 'builtin': return ctx.builtinLabels[field.key] ?? field.key;
++    case 'builtin': return field.key === 'taskId' ? 'ID' : ctx.builtinLabels[field.key] ?? field.key;
+     case 'activityCode': return ctx.activityCodeTypes.find(t => t.id === field.typeId)?.name ?? field.typeId;
+     case 'customField': return ctx.customFieldDefs.find(d => d.id === field.defId)?.name ?? field.defId;
+     case 'resource': return ctx.resourceLabel;
+@@ -148,6 +148,7 @@ export type FieldKind = 'text' | 'number' | 'date' | 'boolean' | 'select' | 'mul
+ export function fieldKind(field: FieldRef, ctx: FieldCatalogCtx): FieldKind {
+   if (field.src === 'builtin') {
+     switch (field.key) {
++      case 'taskId':
+       case 'name':
+       case 'wbsCode':
+         return 'text';
+diff --git a/src/engine/view/filterEval.ts b/src/engine/view/filterEval.ts
+index d0a0f6d..6ae3865 100644
+--- a/src/engine/view/filterEval.ts
++++ b/src/engine/view/filterEval.ts
+@@ -128,6 +128,7 @@ export function resolveField(field: FieldRef, task: Task, ctx: ViewContext): Fie
+   switch (field.src) {
+     case 'builtin':
+       switch (field.key) {
++        case 'taskId': return task.id;
+         case 'name': return task.name;
+         case 'wbsCode': return task.wbsCode;
+         case 'duration': return task.time.scheduleDuration;
 diff --git a/src/hooks/useRecoveryRestore.ts b/src/hooks/useRecoveryRestore.ts
 index 1fb95fc..7192d64 100644
 --- a/src/hooks/useRecoveryRestore.ts
@@ -15,24 +189,111 @@ index 1fb95fc..7192d64 100644
      if (recoveryChecked.current) return;
      recoveryChecked.current = true;
  
+diff --git a/src/i18n/locales/en/task.json b/src/i18n/locales/en/task.json
+index 7d3a9c2..9e15017 100644
+--- a/src/i18n/locales/en/task.json
++++ b/src/i18n/locales/en/task.json
+@@ -654,5 +654,11 @@
+     "timeHint": "Empty: the start or end of the workday. With a time: exactly that moment.",
+     "later": "A quarter of an hour later",
+     "earlier": "A quarter of an hour earlier"
++  },
++  "ifcx": {
++    "linkedContext": "Linked activity and direct dependencies · {{shown}} of {{total}} activities",
++    "showAll": "Show all activities",
++    "description": "Illustrative work package · linked model elements: {{elements}}",
++    "sourceDetails": "Source details (JSON)"
+   }
+ }
+diff --git a/src/i18n/locales/nl/task.json b/src/i18n/locales/nl/task.json
+index 48dd672..36ca9f5 100644
+--- a/src/i18n/locales/nl/task.json
++++ b/src/i18n/locales/nl/task.json
+@@ -654,5 +654,11 @@
+     "timeHint": "Leeg: het begin of einde van de werkdag. Met een tijd: precies dat moment.",
+     "later": "Een kwartier later",
+     "earlier": "Een kwartier eerder"
++  },
++  "ifcx": {
++    "linkedContext": "Gekoppelde activiteit en directe relaties · {{shown}} van {{total}} activiteiten",
++    "showAll": "Alle activiteiten tonen",
++    "description": "Illustratief werkpakket · gekoppelde modelelementen: {{elements}}",
++    "sourceDetails": "Brongegevens (JSON)"
+   }
+ }
+diff --git a/src/ifcx-linked-view.ts b/src/ifcx-linked-view.ts
+new file mode 100644
+index 0000000..6ad99c3
+--- /dev/null
++++ b/src/ifcx-linked-view.ts
+@@ -0,0 +1,37 @@
++import type { Sequence } from './types/sequence';
++import type { FilterNode } from './types/view';
++
++type LinkedTaskContextFilter = Extract<FilterNode, { kind: 'rule' }> & { value: string[] };
++
++/** Alleen directe buren, steeds tegen de actuele native relaties en stabiele taak-id's. */
++export function linkedTaskContextFilter(ids: readonly string[], sequences: readonly Sequence[]): LinkedTaskContextFilter {
++  const selected = new Set(ids);
++  const context = new Set(ids);
++  for (const sequence of sequences) {
++    if (selected.has(sequence.predecessorId)) context.add(sequence.successorId);
++    if (selected.has(sequence.successorId)) context.add(sequence.predecessorId);
++  }
++  return { kind: 'rule', field: { src: 'builtin', key: 'taskId' }, operator: 'in', value: [...context] };
++}
++
++export function isLinkedTaskContextFilter(filter: FilterNode | null): boolean {
++  return filter?.kind === 'rule' && filter.field.src === 'builtin'
++    && filter.field.key === 'taskId' && filter.operator === 'in';
++}
++
++/** Presentatie-only: de originele omschrijving blijft de bron voor bewerken en IFC-opslag. */
++export function linkedTaskMetadata(description: string): { elementCount: number } | null {
++  try {
++    const data: unknown = JSON.parse(description);
++    if (!data || typeof data !== 'object' || !('ifcx' in data)) return null;
++    const ifcx = data.ifcx;
++    if (!ifcx || typeof ifcx !== 'object'
++      || !('project' in ifcx) || typeof ifcx.project !== 'string'
++      || !('document' in ifcx) || typeof ifcx.document !== 'string'
++      || !('elements' in ifcx) || !Array.isArray(ifcx.elements)
++      || !ifcx.elements.every((element: unknown) => typeof element === 'string')) return null;
++    return { elementCount: ifcx.elements.length };
++  } catch {
++    return null;
++  }
++}
 diff --git a/src/main.tsx b/src/main.tsx
-index 98aece4..1962378 100644
+index 98aece4..0384927 100644
 --- a/src/main.tsx
 +++ b/src/main.tsx
-@@ -51,3 +51,35 @@ initLocale()
+@@ -42,7 +42,7 @@ if (qaScene) {
+ 
+ // Wacht tot de actieve taal geladen is voordat we renderen (voorkomt een Engelse flits).
+ // Faalt de taal-load, dan valt i18next terug op de eager 'en'-resources en renderen we alsnog.
+-initLocale()
++const embeddedStartup = initLocale()
+   .catch(() => { /* taal-load faalde → en-fallback; toch renderen */ })
+   .finally(() => {
+     ReactDOM.createRoot(document.getElementById('root')!).render(
+@@ -51,3 +51,41 @@ initLocale()
        </React.StrictMode>
      );
    });
 +
 +import { connectEmbedded, embeddedConfig } from './ifcx-embedded-receiver';
-+if(embeddedConfig(window))window.openaecHost={...window.openaecHost,skipWelcome:true};
++if(embeddedConfig(window))window.openaecHost=Object.assign({},window.openaecHost,{skipWelcome:true});
 +import { useAppStore as embeddedStore } from './state/appStore';
 +import { readIFCWithXerReconstruction } from './services/formatRegistry';
 +import { writeIFC } from './services/ifc/ifcWriter';
 +import { applyTheme as embeddedTheme } from './components/settings/applySetting';
 +import { buildWriteIFCInput } from './state/ifcSaveInput';
++import { setLocale as embeddedLocale } from './i18n/config';
++import { linkedTaskContextFilter } from './ifcx-linked-view';
 +connectEmbedded(window, 'planner', {
 + setTheme(theme){embeddedTheme(theme as 'light'|'dark');},
++ async setLanguage(language){await embeddedStartup;await embeddedLocale(language);},
 + async load(file, guard) {
 +  if (!file.name.endsWith('.ifc')) throw Error('IFC expected');
 +  const parsed = await readIFCWithXerReconstruction(file.contents);guard.assertActive();
@@ -46,12 +307,145 @@ index 98aece4..1962378 100644
 +  const state=embeddedStore.getState();
 +  if(selection.ids.some(id=>!state.tasks.some(t=>t.id===id)))throw Error('Linked activity no longer exists');
 +  state.setUI({activeRibbonTab:'start',showResourcePanel:false,showPropertiesPanel:true});
-+  state.setFilter(null);
-+  selection.ids.forEach(id=>state.expandAncestorsOf(id));
-+  state.focusOnTask(selection.ids[0]);
++  state.setGroup([]);
++  state.setSort([]);
++  const contextFilter=linkedTaskContextFilter(selection.ids,state.sequences);
++  state.setFilter(contextFilter);
++  contextFilter.value.forEach(id=>state.expandAncestorsOf(id));
++  state.focusOnTask(selection.ids[0],{contextTaskIds:contextFilter.value});
 +  state.selectTasks(selection.ids,false,selection.ids[0]);
 +  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 +  return selection.ids.map(id=>state.tasks.find(t=>t.id===id)!.name).join(' / ');
 + },
 + async exportFile(){return writeIFC(buildWriteIFCInput(embeddedStore.getState()));}
 +});
+diff --git a/src/state/slices/viewSlice.ts b/src/state/slices/viewSlice.ts
+index c69b2b1..d4eab45 100644
+--- a/src/state/slices/viewSlice.ts
++++ b/src/state/slices/viewSlice.ts
+@@ -69,7 +69,7 @@ export interface ViewSlice {
+    *  GanttCanvas kent de canvas-afmetingen en de bijgewerkte `viewRows` (ná het uitklappen) en
+    *  voert daar de echte zoom-/scrollberekening uit (`computeFocusTaskHorizontal`/
+    *  `computeFocusTaskScrollY` in `ganttViewport.ts`). */
+-  focusOnTask: (taskId: string, opts?: { preserveZoom?: boolean }) => void;
++  focusOnTask: (taskId: string, opts?: { preserveZoom?: boolean; contextTaskIds?: string[] }) => void;
+   /** Wis het `pendingFocusTaskId`-signaal (door GanttCanvas aangeroepen nadat de sprong is
+    *  uitgevoerd). */
+   clearPendingFocusTask: () => void;
+@@ -250,6 +250,7 @@ export const createViewSlice = (runtime: StoreRuntime): AppSlice<ViewSlice> => (
+     set((s) => {
+       s.view.pendingFocusTaskId = taskId;
+       s.view.pendingFocusTaskPreserveZoom = opts?.preserveZoom;
++      s.view.pendingFocusTaskContextIds = opts?.contextTaskIds;
+     });
+   },
+ 
+@@ -257,6 +258,7 @@ export const createViewSlice = (runtime: StoreRuntime): AppSlice<ViewSlice> => (
+     set((s) => {
+       s.view.pendingFocusTaskId = undefined;
+       s.view.pendingFocusTaskPreserveZoom = undefined;
++      s.view.pendingFocusTaskContextIds = undefined;
+     }),
+ 
+   setHistogramResource: (resourceId) =>
+diff --git a/src/types/view.ts b/src/types/view.ts
+index 21d8127..644b2c9 100644
+--- a/src/types/view.ts
++++ b/src/types/view.ts
+@@ -35,6 +35,8 @@ export type BarSplitMode = 'never' | 'selection' | 'always';
+ 
+ // --- Eén veldreferentie voor filter, groep én sort ---
+ export type BuiltinFieldKey =
++  // Interne, stabiele filterreferentie voor gekoppelde activiteiten; geen losse UI-keuze.
++  | 'taskId'
+   | 'name' | 'wbsCode' | 'duration' | 'start' | 'finish'
+   | 'totalFloat' | 'isCritical' | 'completion' | 'taskType' | 'isMilestone'
+   // Analysevelden.
+@@ -199,4 +201,6 @@ export interface ViewState {
+   pendingFocusTaskId?: string;
+   /** Houd de huidige zoom vast tijdens een focusverzoek (nieuwe taak); alleen de scroll beweegt. */
+   pendingFocusTaskPreserveZoom?: boolean;
++  /** Optionele native taak-id's die bij de sprong ook horizontaal in beeld moeten blijven. */
++  pendingFocusTaskContextIds?: string[];
+ }
+diff --git a/src/utils/ganttViewport.ts b/src/utils/ganttViewport.ts
+index 804c77a..b2acb57 100644
+--- a/src/utils/ganttViewport.ts
++++ b/src/utils/ganttViewport.ts
+@@ -424,10 +424,14 @@ export function computeFocusTaskHorizontal(
+   durationDays: number,
+   midDayOffset: number,
+   timelineWidth: number,
++  contextRadiusDays?: number,
+ ): FocusTaskHorizontal {
+   const duration = Math.max(1, durationDays);
+   const rawZoom = (timelineWidth * FOCUS_TASK_WIDTH_FRACTION) / duration;
+-  const zoom = Math.max(FOCUS_TASK_MIN_ZOOM, Math.min(FOCUS_TASK_MAX_ZOOM, rawZoom));
++  const contextZoom = contextRadiusDays && contextRadiusDays > 0
++    ? timelineWidth * 0.45 / contextRadiusDays
++    : FOCUS_TASK_MAX_ZOOM;
++  const zoom = Math.max(FOCUS_TASK_MIN_ZOOM, Math.min(FOCUS_TASK_MAX_ZOOM, rawZoom, contextZoom));
+   const scrollX = Math.max(0, midDayOffset * zoom - timelineWidth / 2);
+   return { zoom, scrollX };
+ }
+diff --git a/tests/planning/check-ifcx-linked-view.ts b/tests/planning/check-ifcx-linked-view.ts
+new file mode 100644
+index 0000000..b989406
+--- /dev/null
++++ b/tests/planning/check-ifcx-linked-view.ts
+@@ -0,0 +1,55 @@
++import { strict as assert } from 'node:assert';
++import { linkedTaskContextFilter, linkedTaskMetadata } from '@/ifcx-linked-view';
++import { evaluate, type ViewContext } from '@/engine/view/filterEval';
++import { computeViewRows } from '@/engine/view/visibleRows';
++import { buildNewTask, createDefaultTaskTime } from '@/utils/taskDefaults';
++import { computeFocusTaskHorizontal } from '@/utils/ganttViewport';
++import type { Sequence } from '@/types/sequence';
++
++const tasks = ['earlier', 'predecessor', 'selected', 'successor', 'later', 'unrelated'].map(id =>
++  buildNewTask({ name: 'Dezelfde naam', wbsCode: '1' }, {
++    id, parentId: null, parentTask: undefined, constructionMode: true,
++    time: createDefaultTaskTime('2027-03-01', 7),
++  }));
++const sequences: Sequence[] = [
++  ['earlier', 'predecessor'], ['predecessor', 'selected'],
++  ['selected', 'successor'], ['successor', 'later'],
++].map(([predecessorId, successorId], i) => ({
++  id: `sequence-${i}`, predecessorId, successorId, type: 'FINISH_START', lagDays: 0,
++}));
++const ctx: ViewContext = { activityCodeTypes: [], customFieldDefs: [], resources: [], assignments: [], noneLabel: '' };
++const before = JSON.stringify({ tasks, sequences });
++const filter = linkedTaskContextFilter(['selected'], sequences);
++assert.deepEqual(tasks.filter(task => evaluate(filter, task, ctx)).map(task => task.id),
++  ['predecessor', 'selected', 'successor']);
++assert.equal(JSON.stringify({ tasks, sequences }), before, 'context is een weergave, geen documentmutatie');
++
++// Namen en WBS-codes mogen botsen of wijzigen; alleen de blijvende id bepaalt zichtbaarheid.
++tasks[2].name = 'Gewijzigde naam';
++tasks[2].wbsCode = '99';
++assert.deepEqual(tasks.filter(task => evaluate(filter, task, ctx)).map(task => task.id),
++  ['predecessor', 'selected', 'successor']);
++const opts = { filter, group: [], sort: [], collapsedTaskIds: new Set<string>(), collapsedGroupKeys: new Set<string>() };
++assert.equal(computeViewRows(tasks, opts, ctx).length, 3);
++assert.equal(computeViewRows(tasks, { ...opts, filter: null }, ctx).length, 6, 'native wissen toont alle taken weer');
++assert.deepEqual(linkedTaskContextFilter(['selected', 'unrelated'], sequences), {
++  kind: 'rule', field: { src: 'builtin', key: 'taskId' }, operator: 'in',
++  value: ['selected', 'unrelated', 'predecessor', 'successor'],
++});
++
++// Werk-8: de geselecteerde week blijft middenin, de voorganger van een maand eerder past erbij.
++const focus = computeFocusTaskHorizontal(7, 62, 800, 32);
++assert.ok(Math.abs(62 * focus.zoom - focus.scrollX - 400) < 0.001);
++assert.ok((62 - 32) * focus.zoom - focus.scrollX >= 39);
++assert.ok((62 + 32) * focus.zoom - focus.scrollX <= 761);
++
++const description = JSON.stringify({ status: 'example', sourceName: 'ground · Fundering',
++  ifcx: { project: 'reference', document: '/planning/work-8', elements: ['/elements/a', '/elements/b'] },
++  extra: { retained: true } });
++assert.deepEqual(linkedTaskMetadata(description), { elementCount: 2 });
++assert.equal(JSON.parse(description).extra.retained, true, 'presentatie bewaart alle originele metadata');
++for (const ordinary of ['Gewone omschrijving', '{', 'null', '{"ifcx":{"elements":[]}}',
++  '{"ifcx":{"project":"x","document":"y","elements":[1]}}']) {
++  assert.equal(linkedTaskMetadata(ordinary), null, 'onbekende omschrijvingen blijven gewone invoervelden');
++}
++console.log('check-ifcx-linked-view: stabiele context, native wissen, viewport en metadatapresentatie groen');

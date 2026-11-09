@@ -169,12 +169,18 @@ mod regeneration_tests {
         let (elements, _) = inputs();
         let mut files = Files::new();
         enrich(&mut files, &Value::Null, &elements).unwrap();
+        // Published demonstration drawings include the final English presentation pass.
+        super::super::english_drawings::enrich(&mut files).unwrap();
         let published = std::fs::read(
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("../../examples/reference-school/drawings/ground.ifcx"),
         )
         .unwrap();
-        assert_eq!(files["drawings/ground.ifcx"], published);
+        assert_eq!(
+            format!("{:x}", Sha256::digest(&files["drawings/ground.ifcx"])),
+            format!("{:x}", Sha256::digest(&published)),
+            "regenerated English demonstration must match the published drawing exactly"
+        );
     }
     #[test]
     fn changed_room_facts_require_rechecking_source_annotation_bindings() {

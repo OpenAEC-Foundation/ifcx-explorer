@@ -8,6 +8,14 @@ De knoppen **Hoeveelheid**, **Kostenpost** en **Activiteiten** bij een geselecte
 
 Een geaccepteerd vervangend IFCX-project sluit de oude native sessies; een afgewezen pakket laat ze intact. Download het actuele Studiobestand om bewerkingen buiten de sessie te bewaren. Laadfouten tonen een knop om opnieuw te proberen. De oorspronkelijke native download blijft beschikbaar naast de export van de bewerkte Studio-sessie.
 
+## IFCX-namen voor Studio-gegevens
+
+Gedeelde gegevens volgen `openaec::<domein>::<begrip>`. De referentieschool schrijft activiteiten als `openaec::planning::activity`, begrotingsposten als `openaec::cost::estimateItem` en het uitgewerkte palenplan als `openaec::foundation::pilePlan`. Voor de kostenposten per kilogram uit het historische testpakket kent de lezer ook de canonieke naam `openaec::cost::costItem`. Hoeveelheden blijven gedeelde modelgegevens onder `openaec::quantity`. Bestaande IFC- en IFCCAD-schema's hebben hun eigen namespaces.
+
+De Explorer leest ook de oudere sleutels `openaec::activity`, `openaec::estimate`, `openaec::cost`, `openaec::pilePlanInput` en `openaec::foundation::pilePlanInput`. Een object kan één spelling per attribuut bevatten. De generator schrijft de nieuwe spelling. Het pad van een object blijft zijn identiteit.
+
+Voor projectspecifieke Studio-instellingen is `openaec::<app>::<begrip>` bedoeld, bijvoorbeeld `openaec::ops::ganttView` voor een opgeslagen Planner-weergave. De referentieschool bewaart de kaartweergave van Pile Plan onder `openaec::opps::planView`, als apart object met een verwijzing naar het palenplan. De 36 paalkeuzes en hun bron- en testgegevens blijven bij het gedeelde plan. Persoonlijke voorkeuren blijven bij de gebruiker. De adapters gebruiken de native uitwisselingsformaten van de Studio's.
+
 ## Native toepassingen
 
 - Calc: upstream isolated loader en frame, met Nederlandse taal en thema. Het startpaneel is standaard dicht in de embedded build. Native import/export blijft de gewone `.ifcCalc` reader/writer.
@@ -34,7 +42,7 @@ De selectie-uitbreiding is apart vastgelegd in [het selectieverificatieregister]
 
 ## Bestaande palen
 
-De 35 bestaande modelpalen worden als contextlaag binnen de native Pile Plan-viewer getoond en blijven buiten berekeningen en optimalisatie. De 36 nieuwe belastingspunten, 108 fictieve draagkrachten en hun paalkeuzes blijven behouden. B-01..B-35 zijn afgeleide weergavenamen; de oorspronkelijke IFCX-objectpaden blijven de gekoppelde identiteit. XY is het midden van de bronmeshbegrenzing in wereldcoördinaten, omgezet van m naar mm.
+De 35 bestaande modelpalen worden als contextlaag binnen de native Pile Plan-viewer getoond en blijven buiten berekeningen en optimalisatie. De 36 nieuwe belastingspunten, 108 fictieve draagkrachten en hun paalkeuzes blijven behouden. B-01..B-35 zijn afgeleide weergavenamen; de oorspronkelijke IFCX-objectpaden blijven de gekoppelde identiteit. XY is het midden van de bronmeshbegrenzing in wereldcoördinaten, omgezet van m naar mm. De kaart toont bestaande palen als neutrale cirkels met een kruisje. Alleen de geselecteerde bestaande paal krijgt een label en toont zijn status en onbekende waarden in de compacte strook onder de kaart. Het eigenschappenpaneel start binnen de Explorer ingeklapt en opent via **Paalopties** in het lint.
 
 De bestaande IFCPP5-structuur bewaart deze objecten in `metadata.external_references` met `entity: IfcPile` en een JSON-omschrijving met namespace `openaec:existing-pile:1`. Belasting en draagkracht zijn expliciet `null`. De Rust-reader/writer bewaart die verwijzingen bij export/heropenen. De aangepaste native interface tekent/selecteert ze als context, zonder extra belastingspunten of nulwaarden te introduceren. Tijdens actieve sonderings- of vergrendelingsbewerkingen is contextselectie geblokkeerd. De selectie is tijdelijke sessiestatus; de contextgegevens zijn projectinhoud.
 
