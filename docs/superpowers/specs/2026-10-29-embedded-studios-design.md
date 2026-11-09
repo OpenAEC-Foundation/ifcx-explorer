@@ -1,9 +1,0 @@
-# Embedded project Studios
-
-User approved inline implementation of Calc first, then Planner and Pile Plan. The explorer owns the reference IFCX and hosts one persistent, lazily opened panel per Studio. Real native imports and readbacks establish success. Accepted replacement packages dispose all Studio documents; rejected packages preserve them. CAD and physical/model identity remain intact. No automatic IFCX writeback or public deployment.
-
-Use Calc's existing isolated embed package with its packaged frame and official loader. Planner/Pile use pinned native web builds and a small same-origin parent bridge, maintained as integration patches rather than forked application logic. Native `.ifcCalc`, planning IFC and IFCPP adapters remain authoritative. Build/copy only pinned artifacts with checksums, licences, source revisions and patches; no local server dependency in release. Native data, edits and documents survive domain tab switches. Show synthetic inputs explicitly. Preserve external Studio links/downloads and the existing selection-aware reference data as a secondary view.
-
-Approaches: public-site iframe embedding depends on unshipped handoff support and independently changing releases; a monolithic merged application duplicates ownership and creates CSS/store coupling. Selected: independently built versioned frames served with the explorer, following OCS, reusing Calc's supported isolated API. Each app starts on first demand and retains its own runtime.
-
-Scope: load, native acknowledgement, readback/download, persistence, fullscreen, theme propagation where supported, lifecycle/error handling. Existing model links remain in native exports. Automatic bidirectional selection inside all three Studio UIs is a later extension; existing reference navigation remains available. Builds/bridges must be tested from static production assets as well as development. Local source copies and original repositories are preserved.

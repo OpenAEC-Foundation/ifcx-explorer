@@ -25,6 +25,7 @@ Thumbs.db
 
 # Reference viewer and per-plan scratch
 .superpowers/
+/docs/superpowers/
 **/node_modules/
 viewer/dist/
 viewer/generated/
