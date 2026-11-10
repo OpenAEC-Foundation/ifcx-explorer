@@ -454,6 +454,27 @@ export type Project = {
 export function physicalObjects(p: Project): Node[] {
   return projectIndex(p).physical;
 }
+export function compareDrawingLabels(a: Node, b: Node, locale: string): number {
+  return label(a).localeCompare(label(b), locale, { numeric: true });
+}
+export function drawingSheets(p: Project, locale: string): Node[] {
+  const sheets = projectIndex(p).byAttribute.get("openaec::drawing") ?? [];
+  return [...sheets].sort((a, b) => compareDrawingLabels(a, b, locale));
+}
+export function projectPresentation(p: Project, locale: string) {
+  const physical = physicalObjects(p);
+  const firstSheet = drawingSheets(p, locale)[0];
+  const first = physical[0] ?? firstSheet;
+  if (!first) return;
+  const wall = physical.find(
+    (n) => n.attributes["usd::usdgeom::mesh"] && n.attributes["bsi::ifc::class"]?.code === "IfcWall",
+  );
+  return {
+    kind: physical.length ? "building" : "drawings",
+    initialSelection: (wall ?? first).path,
+    initialSheet: firstSheet?.path ?? "",
+  };
+}
 export function relatedObjects(
   p: Project,
   path: string,

@@ -129,7 +129,7 @@ export class Scene {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
   }
-  load(p: Project): string[] {
+  load(p: Project, allowEmpty = false): string[] {
     const next = new Map<string, THREE.Mesh>();
     const errors = [];
     for (const n of physicalObjects(p)) {
@@ -169,7 +169,7 @@ export class Scene {
         errors.push(String(e));
       }
     }
-    if (!next.size)
+    if (!next.size && !allowEmpty)
       throw new Error(
         tr("Geen ondersteunde geometrie; vorige scène blijft behouden."),
       );

@@ -416,6 +416,23 @@
   border-color: var(--accent);
 }
 
+.drawing-project .viewport-wrap,
+.drawing-project .filters > label:not(:first-child),
+.drawing-project [data-tab]:not([data-tab="drawing"]):not([data-tab="data"]),
+.drawing-project .inspector h3:has(+ .connections),
+.drawing-project .inspector .connections,
+.download[hidden] {
+  display: none;
+}
+.drawing-project .workspace {
+  display: flex;
+  flex-direction: column;
+}
+.drawing-project .domain {
+  flex: 1;
+  min-height: 0;
+}
+
 #studio-panels {
   padding: 0 16px 14px;
 }

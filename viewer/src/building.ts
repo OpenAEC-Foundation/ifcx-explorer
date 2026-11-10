@@ -44,10 +44,13 @@ import {
   costTotal,
   costItems,
   costLinkTarget,
+  compareDrawingLabels,
   drawingCorrespondence,
+  drawingSheets,
   drawingTargets,
   label as sourceLabel,
   physicalTarget,
+  projectPresentation,
   selectionFor,
   validateProjection,
   projectIndex,
@@ -155,10 +158,7 @@ const cadPanel = new CadPanel(
     select(path, fromCad);
     if (fromCad && project) cadPanel.setContext(project, selected, sheet);
   },
-  (nextSheet) => {
-    sheet = nextSheet;
-    renderDomain(true);
-  },
+  (nextSheet) => changeSheet(nextSheet, true),
 );
 const drawingEvidenceHost = document.createElement("details");
 drawingEvidenceHost.id = "drawing-evidence";
@@ -195,10 +195,30 @@ function filter() {
   };
 }
 function visible() {
+  if (project && drawingOnly()) {
+    const query = filter().query.trim().toLocaleLowerCase(getLocale());
+    return drawingSheets(project, getLocale()).filter((n) =>
+      label(n).toLocaleLowerCase(getLocale()).includes(query),
+    );
+  }
   return project ? filteredObjects(project, filter()) : [];
+}
+function drawingOnly() {
+  return !!project && !physicalObjects(project).length;
+}
+function changeSheet(nextSheet: string, skipCad = false) {
+  sheet = nextSheet;
+  if (drawingOnly()) {
+    selected = detail = sheet;
+    render(skipCad);
+  } else renderDomain(skipCad);
 }
 function applyFilters(frame = false) {
   if (!project) return;
+  if (drawingOnly()) {
+    renderTree();
+    return;
+  }
   const cut = Number(el<HTMLInputElement>("cut").value);
   el("cut-label").textContent = cut >= 10 ? tr("uit") : ui`${num(cut)} m`;
   scene.filter(
@@ -238,6 +258,11 @@ function select(path: string, skipCad = false, detailPath = path) {
     return;
   }
   if (!project || !project.nodes[path]) return;
+  if (drawingOnly() && project.nodes[path].attributes["openaec::drawing"]) {
+    tab = "drawing";
+    changeSheet(path, skipCad);
+    return;
+  }
   environmentalReportPath = undefined;
   selected = selectionFor(project, path, selected);
   detail = detailPath;
@@ -295,16 +320,18 @@ function renderTree() {
   const list = visible();
   const max = Math.max(0, Math.ceil(list.length / 60) - 1);
   treePage = Math.min(treePage, max);
-  el("object-count").textContent =
-    ui`${list.length} van ${physicalObjects(project).length} bouwdelen · pagina ${treePage + 1}/${max + 1}`;
+  const drawings = drawingOnly();
+  el("object-count").textContent = drawings
+    ? ui`${list.length} ${tr(list.length === 1 ? "tekenblad" : "tekenbladen")}`
+    : ui`${list.length} van ${physicalObjects(project).length} bouwdelen · pagina ${treePage + 1}/${max + 1}`;
   el("objects").innerHTML =
     list
       .slice(treePage * 60, treePage * 60 + 60)
       .map(
         (n) =>
-          ui`<button class="object ${n.path === selected ? "selected" : ""}" data-select="${esc(n.path)}"><span class="object-icon">◇</span><span>${esc(label(n))}<small>${esc(n.attributes["bsi::ifc::class"]?.code ?? "Object")} ${n.attributes["openaec::element"]?.role === "assembly" ? uiText("· samenstelling") : ""}</small></span><span class="chevron">›</span></button>`,
+          ui`<button class="object ${n.path === selected ? "selected" : ""}" data-select="${esc(n.path)}"><span class="object-icon">◇</span><span>${esc(label(n))}<small>${esc(drawings ? tr("Tekenblad") : n.attributes["bsi::ifc::class"]?.code ?? "Object")} ${n.attributes["openaec::element"]?.role === "assembly" ? uiText("· samenstelling") : ""}</small></span><span class="chevron">›</span></button>`,
       )
-      .join("") || empty(tr("Geen bouwdelen bij deze filters."));
+      .join("") || empty(tr(drawings ? "Geen tekenbladen gevonden." : "Geen bouwdelen bij deze filters."));
   el("tree-pager").innerHTML =
     list.length > 60
       ? ui`<button data-tree-page="-1" ${treePage === 0 ? "disabled" : ""}>Vorige</button><button data-tree-page="1" ${treePage === max ? "disabled" : ""}>Volgende</button>`
@@ -363,7 +390,9 @@ function hasDrawingEvidence(p: Project, entities: string[]) {
 }
 function drawingChoices() {
   const current = project!;
+  const locale = getLocale();
   return drawingTargets(current, selected)
+    .sort((a, b) => compareDrawingLabels(current.nodes[a.sheet], current.nodes[b.sheet], locale))
     .map(
       (target) =>
         ui`<button data-drawing-sheet="${esc(target.sheet)}"><span>${esc(referenceTitle(label(current.nodes[target.sheet])))}</span><small>${target.entities.length} CAD-objecten${hasDrawingEvidence(current, target.entities) ? ` · ${tr("Met toelichting")}` : ""}</small></button>`,
@@ -533,8 +562,14 @@ function render(skipCad = false, refreshStudio = true) {
       renderRoomConnections(project, selected),
     );
   }
-  el("stats").innerHTML =
-    ui`<div><strong>${physicalObjects(project).length}</strong> bouwdelen</div><div><strong>${project.documents.length}</strong> IFCX-documenten</div><div><strong>${project.links.length}</strong> relaties</div>`;
+  const drawings = drawingOnly();
+  const drawingCount = drawings ? nodes("openaec::drawing").length : 0;
+  el("stats").innerHTML = drawings
+    ? ui`<div><strong>${drawingCount}</strong> ${tr(drawingCount === 1 ? "tekenblad" : "tekenbladen")}</div><div><strong>${project.documents.length}</strong> IFCX-documenten</div>`
+    : ui`<div><strong>${physicalObjects(project).length}</strong> bouwdelen</div><div><strong>${project.documents.length}</strong> IFCX-documenten</div><div><strong>${project.links.length}</strong> relaties</div>`;
+  document.querySelector<HTMLElement>(".tree-info")!.innerHTML = drawings
+    ? uiText('<span class="dot"></span> Eén verbonden dossier<p>Tekeningen en hun oorspronkelijke bronnen.</p>')
+    : uiText('<span class="dot"></span> Eén verbonden project<p>Alle domeinen verwijzen naar dezelfde bouwdelen.</p>');
   document
     .querySelectorAll<HTMLElement>("[data-tab]")
     .forEach((b) =>
@@ -638,7 +673,9 @@ function renderDomain(skipCad = false, refreshStudio = true) {
           "",
         )}</div><p class="small muted">${building ? tr("De volledige beschikbare brongeometrie: architectuur, constructie, installaties en fundering. Ruimten zijn bronannotaties zonder verzonnen grenzen.") : tr("Een gecureerd model uit het geopende pakket.")} Tarieven, werkdatums en eigengewichtformules zijn illustratief. Constructieve bronresultaten zijn geregistreerd, niet herberekend of automatisch geldig verklaard voor het gebouwmodel.</p>`;
   if (tab === "drawing") {
-    const sheets = nodes("openaec::drawing");
+    const drawings = drawingOnly();
+    const sheets = drawingSheets(project, getLocale());
+    const linkedSheets = drawings ? [] : drawingTargets(project, selected);
     const rich = project.cadSources?.[sheet]?.rich;
     const report =
       project.nodes[sheet]?.attributes["openaec::annotation"]?.report;
@@ -654,14 +691,16 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         ? tr(
             "BP-21: oorspronkelijke maatvoering, stramienen, ruimteteksten en symbolen. Tekening in broncoördinaten (mm), gecontroleerd gekoppeld aan het IFC-model. Papierweergave BG-01 op 1:50. Klik een CAD-object voor brongegevens en beschikbare modelkoppelingen.",
           )
-        : ui`${referenceTitle(label(project.nodes[sheet]))}: native IFCX-tekening in broncoördinaten. Klik een CAD-object voor beschikbare modelkoppelingen.`;
+        : project.nodes[sheet]
+          ? ui`${referenceTitle(label(project.nodes[sheet]))}: ${drawings ? tr("IFCX-tekening in broncoördinaten. Klik een CAD-object voor brongegevens.") : tr("native IFCX-tekening in broncoördinaten. Klik een CAD-object voor beschikbare modelkoppelingen.")}`
+          : "";
     html =
       heading(
-        tr("Tekeningen · dezelfde bouwdelen"),
+        tr(drawings ? "Tekeningen" : "Tekeningen · dezelfde bouwdelen"),
         rich ? tr("Brontekening · mm") : tr("Afgeleid · mm"),
       ) +
       (sheets.length
-        ? ui`<div class="domain-tools"><label>Tekenblad<select id="sheet">${sheets.map((n) => ui`<option value="${esc(n.path)}" ${n.path === sheet ? "selected" : ""}>${esc(referenceTitle(label(n)))}</option>`).join("")}</select></label>${drawingTargets(project, selected).length > 1 ? ui`<details class="drawing-choices"><summary>Bladen bij selectie (${drawingTargets(project, selected).length})</summary><div>${drawingChoices()}</div></details>` : ui`<button id="selection-sheet" ${drawingTargets(project, selected).length ? "" : "disabled"}>Blad bij selectie</button>`}</div>`
+        ? ui`<div class="domain-tools"><label>Tekenblad<select id="sheet">${sheets.map((n) => ui`<option value="${esc(n.path)}" ${n.path === sheet ? "selected" : ""}>${esc(referenceTitle(label(n)))}</option>`).join("")}</select></label>${drawings ? "" : linkedSheets.length > 1 ? ui`<details class="drawing-choices"><summary>Bladen bij selectie (${linkedSheets.length})</summary><div>${drawingChoices()}</div></details>` : ui`<button id="selection-sheet" ${linkedSheets.length ? "" : "disabled"}>Blad bij selectie</button>`}</div>`
         : "") +
       (project.cadSources?.[sheet]?.rich ? "" : cadDiagram()) +
       ui`<p class="small muted">${rich ? esc(sourceDescription) : building ? tr("Werkelijke driehoeksdoorsneden uit het gebouwmodel. De horizontale snijhoogten zijn 1,20 / 4,52 / 7,10 / 8,76 m; verticale sneden X=15 m en Y=−30 m. Klik een lijn voor het bouwdeel.") : tr("Lijnprojectie uit het geopende pakket.")}</p>` +
@@ -831,6 +870,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
       project.nodes[detail] ??
       project.nodes[selected] ??
       project.nodes["/project"] ??
+      project.nodes[sheet] ??
       physicalObjects(project)[0];
     const coverage =
       nodes("openaec::coverage")[0]?.attributes["openaec::coverage"];
@@ -947,10 +987,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
   } else cadPanel.hide();
   const sheetSelect = el<HTMLSelectElement>("sheet");
   if (sheetSelect)
-    sheetSelect.onchange = () => {
-      sheet = sheetSelect.value;
-      renderDomain();
-    };
+    sheetSelect.onchange = () => changeSheet(sheetSelect.value);
   const sheetButton = el("selection-sheet");
   if (sheetButton)
     sheetButton.onclick = () => {
@@ -1201,9 +1238,11 @@ async function load(
       return false;
     }
     validateProjection(next);
-    if (!physicalObjects(next).length)
-      throw new Error(tr("Geen ondersteunde fysieke objecten in pakket."));
-    const errors = scene.load(next);
+    const presentation = projectPresentation(next, getLocale());
+    if (!presentation)
+      throw new Error(tr("Geen ondersteunde bouwdelen of tekeningen in pakket."));
+    const drawings = presentation.kind === "drawings";
+    const errors = scene.load(next, drawings);
     const previousLoader = activeLoader;
     activeLoader = candidate;
     if (pendingLoader === candidate) pendingLoader = undefined;
@@ -1214,24 +1253,21 @@ async function load(
     structuralReportPath = undefined;
     environmentalReportPath = undefined;
     calculationView = "structure";
-    selected =
-      physicalObjects(next).find(
-        (n) =>
-          n.attributes["usd::usdgeom::mesh"] &&
-          n.attributes["bsi::ifc::class"]?.code === "IfcWall",
-      )?.path ?? physicalObjects(next)[0].path;
+    selected = presentation.initialSelection;
     detail = selected;
-    sheet = nodes("openaec::drawing")[0]?.path ?? "";
+    sheet = presentation.initialSheet;
     sounding = "";
     treePage = 0;
     costPage = 0;
-    tab = "model";
+    tab = drawings ? "drawing" : "model";
+    document.body.classList.toggle("drawing-project", drawings);
     selectedCosts = false;
     revealCost = undefined;
     focusCad = false;
     el("isolate").setAttribute("aria-pressed", "false");
     el<HTMLInputElement>("piles").checked = false;
     el<HTMLInputElement>("search").value = "";
+    el<HTMLInputElement>("search").placeholder = tr(drawings ? "Bladnaam" : "Naam of IFC-klasse");
     el<HTMLInputElement>("cut").value = "10";
     el<HTMLSelectElement>("level").innerHTML =
       uiText('<option value="">Alle verdiepingen</option>') +
@@ -1269,9 +1305,10 @@ async function load(
     applyFilters(true);
     scene.select(selected);
     render();
+    const drawingCount = drawings ? nodes("openaec::drawing").length : 0;
     notice(
       () =>
-        ui`${reference ? tr("Volledig referentiegebouw") : name} · ${next.documents.length} documenten · ${physicalObjects(next).length} bouwdelen gecontroleerd${errors.length ? " · " + errors.length + uiText(" geometrieën niet ondersteund") : ""}${next.warnings.length ? " · " + next.warnings.length + uiText(" meldingen") : ""}`,
+        ui`${reference ? tr("Volledig referentiegebouw") : name} · ${next.documents.length} documenten · ${drawings ? ui`${drawingCount} ${tr(drawingCount === 1 ? "tekenblad gecontroleerd" : "tekenbladen gecontroleerd")}` : ui`${physicalObjects(next).length} bouwdelen gecontroleerd`}${errors.length ? " · " + errors.length + uiText(" geometrieën niet ondersteund") : ""}${next.warnings.length ? " · " + next.warnings.length + uiText(" meldingen") : ""}`,
       errors.length > 0,
     );
     performance.mark("ifcx:model-ready");
@@ -1382,7 +1419,7 @@ function refreshLanguage() {
   const theme = el<HTMLSelectElement>("theme");
   themes.forEach(([, label], i) => (theme.options[i].textContent = tr(label)));
   theme.setAttribute("aria-label", tr("Thema"));
-  el<HTMLInputElement>("search").placeholder = tr("Naam of IFC-klasse");
+  el<HTMLInputElement>("search").placeholder = tr(drawingOnly() ? "Bladnaam" : "Naam of IFC-klasse");
   for (const option of el<HTMLSelectElement>("level").options)
     option.textContent =
       option.value && project?.nodes[option.value]

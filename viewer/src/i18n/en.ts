@@ -77,6 +77,7 @@ export const english: Readonly<Record<string, string>> = {
   "Referentiegebouw laden": "Load reference building",
   Zoeken: "Search",
   "Naam of IFC-klasse": "Name or IFC class",
+  Bladnaam: "Sheet name",
   Verdieping: "Storey",
   Categorie: "Category",
   "Alle verdiepingen": "All storeys",
@@ -86,6 +87,8 @@ export const english: Readonly<Record<string, string>> = {
   "Hoogte horizontale snede": "Horizontal section height",
   uit: "off",
   "Eén verbonden project": "One connected project",
+  "Eén verbonden dossier": "One connected archive",
+  "Tekeningen en hun oorspronkelijke bronnen.": "Drawings and their original sources.",
   "Alle domeinen verwijzen naar dezelfde bouwdelen.":
     "All domains refer to the same building elements.",
   "↓ Voorbeeldpakket downloaden": "↓ Download example package",
@@ -184,6 +187,15 @@ export const english: Readonly<Record<string, string>> = {
   "Brontekening · mm": "Source drawing · mm",
   "Afgeleid · mm": "Derived · mm",
   Tekenblad: "Sheet",
+  tekenblad: "sheet",
+  tekenbladen: "sheets",
+  "tekenblad gecontroleerd": "sheet checked",
+  "tekenbladen gecontroleerd": "sheets checked",
+  "Geen tekenbladen gevonden.": "No sheets found.",
+  "IFCX-tekening in broncoördinaten. Klik een CAD-object voor brongegevens.":
+    "IFCX drawing in source coordinates. Click a CAD object for source data.",
+  "Geen ondersteunde bouwdelen of tekeningen in pakket.":
+    "No supported building elements or drawings in the package.",
   "Bladen bij selectie": "Sheets for selection",
   "Blad bij selectie": "Sheet for selection",
   Tekeningkoppelingen: "Drawing links",
