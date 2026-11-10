@@ -16,6 +16,31 @@ type SceneColors = {
   accent: string;
   object: string;
 };
+
+export function createModelGrid(
+  bounds: THREE.Box3,
+  gridColor: THREE.ColorRepresentation,
+  axisColor: THREE.ColorRepresentation,
+) {
+  const center = bounds.getCenter(new THREE.Vector3());
+  const size = bounds.getSize(new THREE.Vector3());
+  const span = Math.max(size.x, size.y, 10);
+  const step = Math.max(2, 2 ** Math.ceil(Math.log2(span / 90)));
+  const margin = Math.max(2 * step, span * 0.06);
+  const halfSteps = Math.ceil((span / 2 + margin) / step);
+  const x = Math.round(center.x / step) * step;
+  const y = Math.round(center.y / step) * step;
+  const grid = new THREE.GridHelper(
+    2 * halfSteps * step,
+    2 * halfSteps,
+    x === 0 && y === 0 ? axisColor : gridColor,
+    gridColor,
+  );
+  grid.rotation.x = Math.PI / 2;
+  grid.position.set(x, y, -0.06);
+  return grid;
+}
+
 export class Scene {
   renderer: THREE.WebGLRenderer;
   camera = new THREE.PerspectiveCamera(38, 1, 0.001, 10000);
@@ -28,6 +53,7 @@ export class Scene {
   private project?: Project;
   private cut = new THREE.Plane(new THREE.Vector3(0, 0, -1), 100);
   private grid?: THREE.GridHelper;
+  private modelBounds = new THREE.Box3();
   private roomMarkers = new Map<
     string,
     THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>
@@ -159,7 +185,12 @@ export class Scene {
     }
     this.roomMarkers.clear();
     this.meshes = next;
-    for (const m of next.values()) this.scene.add(m);
+    this.modelBounds.makeEmpty();
+    for (const m of next.values()) {
+      this.scene.add(m);
+      this.modelBounds.expandByObject(m);
+    }
+    this.updateGrid();
     this.project = p;
     this.allowed = undefined;
     this.cut.constant = 100;
@@ -290,20 +321,20 @@ export class Scene {
   theme(colors: SceneColors) {
     this.colors = colors;
     this.scene.background = new THREE.Color(colors.background);
+    this.updateGrid();
+    this.select(this.selected);
+  }
+  private updateGrid() {
     if (this.grid) {
       this.scene.remove(this.grid);
       this.grid.geometry.dispose();
       this.grid.material.dispose();
     }
-    this.grid = new THREE.GridHelper(
-      100,
-      50,
-      new THREE.Color(colors.axis),
-      new THREE.Color(colors.grid),
+    this.grid = createModelGrid(
+      this.modelBounds,
+      this.colors.grid,
+      this.colors.axis,
     );
-    this.grid.rotation.x = Math.PI / 2;
-    this.grid.position.set(10, -30, -0.06);
     this.scene.add(this.grid);
-    this.select(this.selected);
   }
 }
