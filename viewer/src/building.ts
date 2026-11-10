@@ -44,6 +44,7 @@ import {
   costTotal,
   costItems,
   costLinkTarget,
+  drawingCorrespondence,
   drawingTargets,
   label as sourceLabel,
   physicalTarget,
@@ -54,6 +55,7 @@ import {
   selectionAboveCut,
   type Project,
   type Node,
+  type DrawingCorrespondence,
 } from "./project";
 const label = (node: Node) => referenceLabel(project, node);
 const preferences = {
@@ -158,10 +160,17 @@ const cadPanel = new CadPanel(
     renderDomain(true);
   },
 );
+const drawingEvidenceHost = document.createElement("details");
+drawingEvidenceHost.id = "drawing-evidence";
+drawingEvidenceHost.hidden = true;
+const drawingEvidenceTitle = document.createElement("summary");
+const drawingEvidenceBody = document.createElement("div");
+drawingEvidenceHost.append(drawingEvidenceTitle, drawingEvidenceBody);
+cadHost.after(drawingEvidenceHost);
 const studioHost = document.createElement("div");
 studioHost.id = "studio-panels";
 studioHost.hidden = true;
-cadHost.after(studioHost);
+drawingEvidenceHost.after(studioHost);
 const studioPanels = new StudioPanels(studioHost);
 document
   .querySelectorAll(".view-actions button")
@@ -223,7 +232,7 @@ function clearSelection() {
   scene.select("");
   render();
 }
-function select(path: string, skipCad = false) {
+function select(path: string, skipCad = false, detailPath = path) {
   if (path === "") {
     clearSelection();
     return;
@@ -231,7 +240,7 @@ function select(path: string, skipCad = false) {
   if (!project || !project.nodes[path]) return;
   environmentalReportPath = undefined;
   selected = selectionFor(project, path, selected);
-  detail = path;
+  detail = detailPath;
   const cut = Number(el<HTMLInputElement>("cut").value);
   if (cut < 10 && selectionAboveCut(project, selected, cut)) {
     el<HTMLInputElement>("cut").value = "10";
@@ -328,25 +337,96 @@ function jsonSummary(n: Node) {
     2,
   );
 }
+const correspondenceLabels: Record<DrawingCorrespondence["kind"], string> = {
+  difference: "Gemeten verschil",
+  alternatives: "Meerdere kandidaten",
+  "model-parts": "Eén contour, meerdere IFC-delen",
+  "drawing-part": "Getekend deel van een IFC-geheel",
+};
+const correspondenceCounts: Record<
+  DrawingCorrespondence["kind"],
+  [string, string]
+> = {
+  "drawing-part": ["getekend deel", "getekende delen"],
+  "model-parts": [
+    "contour met meerdere IFC-delen",
+    "contouren met meerdere IFC-delen",
+  ],
+  difference: ["gemeten verschil", "gemeten verschillen"],
+  alternatives: [
+    "contour met meerdere kandidaten",
+    "contouren met meerdere kandidaten",
+  ],
+};
+function hasDrawingEvidence(p: Project, entities: string[]) {
+  return entities.some((path) => drawingCorrespondence(p, path));
+}
 function drawingChoices() {
-  return drawingTargets(project!, selected)
+  const current = project!;
+  return drawingTargets(current, selected)
     .map(
       (target) =>
-        ui`<button data-drawing-sheet="${esc(target.sheet)}"><span>${esc(referenceTitle(label(project!.nodes[target.sheet])))}</span><small>${target.entities.length} gekoppelde CAD-objecten</small></button>`,
+        ui`<button data-drawing-sheet="${esc(target.sheet)}"><span>${esc(referenceTitle(label(current.nodes[target.sheet])))}</span><small>${target.entities.length} CAD-objecten${hasDrawingEvidence(current, target.entities) ? ` · ${tr("Met toelichting")}` : ""}</small></button>`,
     )
     .join("");
 }
-function openDrawing(target: string) {
+function openDrawing(target: string, cad = selected) {
   if (
     !project ||
     !drawingTargets(project, selected).some((t) => t.sheet === target)
   )
     return;
   sheet = target;
-  detail = selected;
+  detail = cad;
   tab = "drawing";
   focusCad = true;
   render();
+}
+function renderDrawingEvidence(p: Project) {
+  const exact =
+    p.nodes[detail]?.attributes["openaec::drawingRef"] === sheet &&
+    drawingCorrespondence(p, detail);
+  const entities = exact
+    ? [detail]
+    : (drawingTargets(p, selected).find((t) => t.sheet === sheet)?.entities ??
+      []);
+  const entries = entities.flatMap((path) => {
+    const evidence = drawingCorrespondence(p, path);
+    return evidence ? [{ path, evidence }] : [];
+  });
+  if (!entries.length || drawingEvidenceHost.dataset.sheet !== sheet)
+    drawingEvidenceHost.open = false;
+  drawingEvidenceHost.dataset.sheet = sheet;
+  drawingEvidenceHost.hidden = !entries.length;
+  drawingEvidenceTitle.textContent = tr(
+    "Onderdelen, kandidaten en meetdetails",
+  );
+  drawingEvidenceBody.innerHTML = entries
+    .map(
+      ({ path, evidence }) =>
+        ui`<article><h3>${tr(correspondenceLabels[evidence.kind])}</h3><small>DWG ${evidence.sourceHandle} · ${evidence.candidates.length} ${tr(evidence.candidates.length === 1 ? "bouwdeel" : "bouwdelen")}</small><p>${esc(evidence.reason)}</p>${exact ? "" : ui`<button type="button" data-drawing-sheet="${esc(sheet)}" data-drawing-entity="${esc(path)}">Toon contour op blad ↗</button>`}<ul>${evidence.candidates
+          .map(
+            ({ target, note }) =>
+              ui`<li><button type="button" data-correspondence-model="${esc(target)}" data-drawing-entity="${esc(path)}" ${target === selected ? 'aria-current="true"' : ""}>${esc(label(p.nodes[target]))} ↗</button>${note ? ui`<small>${esc(note)}</small>` : ""}</li>`,
+          )
+          .join("")}</ul></article>`,
+    )
+    .join("");
+  if (!entries.length) return "";
+  const counts = new Map<DrawingCorrespondence["kind"], number>();
+  for (const { evidence } of entries)
+    counts.set(evidence.kind, (counts.get(evidence.kind) ?? 0) + 1);
+  const summary = (
+    Object.keys(correspondenceCounts) as DrawingCorrespondence["kind"][]
+  )
+    .flatMap((kind) => {
+      const count = counts.get(kind);
+      return count
+        ? [`${count} ${tr(correspondenceCounts[kind][count === 1 ? 0 : 1])}`]
+        : [];
+    })
+    .join(" · ");
+  return ui`<div class="drawing-evidence-summary"><strong>Tekeningkoppelingen</strong><span>${esc(summary)}</span><button type="button" id="drawing-evidence-jump" aria-controls="drawing-evidence">Bekijk details ↓</button></div>`;
 }
 function render(skipCad = false, refreshStudio = true) {
   if (!project) return;
@@ -441,7 +521,7 @@ function render(skipCad = false, refreshStudio = true) {
             const targets = drawingTargets(project!, selected);
             if (targets.length > 1)
               return ui`<details class="connection-choices"><summary><span>${tr(name)}</span><b>${targets.length}</b><span>⌄</span></summary><div>${drawingChoices()}</div></details>`;
-            return ui`<button data-drawing-sheet="${esc(targets[0]?.sheet ?? "")}" ${targets.length ? "" : "disabled"}><span>${tr(name)}</span><b>${targets.length}</b><span>↗</span></button>`;
+            return ui`<button data-drawing-sheet="${esc(targets[0]?.sheet ?? "")}" ${targets.length ? "" : "disabled"}><span>${tr(name)}${targets[0] && hasDrawingEvidence(project!, targets[0].entities) ? ` · ${tr("Met toelichting")}` : ""}</span><b>${targets.length}</b><span>↗</span></button>`;
           }
           return ui`<button data-domain="${t}" ${["quantifies", "costs", "schedules"].includes(r) ? ui`data-studio-relation="${r}" ${count ? "" : "disabled"}` : ""}><span>${tr(name)}</span><b>${count}</b><span>↗</span></button>`;
         })
@@ -584,7 +664,8 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         ? ui`<div class="domain-tools"><label>Tekenblad<select id="sheet">${sheets.map((n) => ui`<option value="${esc(n.path)}" ${n.path === sheet ? "selected" : ""}>${esc(referenceTitle(label(n)))}</option>`).join("")}</select></label>${drawingTargets(project, selected).length > 1 ? ui`<details class="drawing-choices"><summary>Bladen bij selectie (${drawingTargets(project, selected).length})</summary><div>${drawingChoices()}</div></details>` : ui`<button id="selection-sheet" ${drawingTargets(project, selected).length ? "" : "disabled"}>Blad bij selectie</button>`}</div>`
         : "") +
       (project.cadSources?.[sheet]?.rich ? "" : cadDiagram()) +
-      ui`<p class="small muted">${rich ? esc(sourceDescription) : building ? tr("Werkelijke driehoeksdoorsneden uit het gebouwmodel. De horizontale snijhoogten zijn 1,20 / 4,52 / 7,10 / 8,76 m; verticale sneden X=15 m en Y=−30 m. Klik een lijn voor het bouwdeel.") : tr("Lijnprojectie uit het geopende pakket.")}</p>`;
+      ui`<p class="small muted">${rich ? esc(sourceDescription) : building ? tr("Werkelijke driehoeksdoorsneden uit het gebouwmodel. De horizontale snijhoogten zijn 1,20 / 4,52 / 7,10 / 8,76 m; verticale sneden X=15 m en Y=−30 m. Klik een lijn voor het bouwdeel.") : tr("Lijnprojectie uit het geopende pakket.")}</p>` +
+      renderDrawingEvidence(project);
   }
   if (tab === "checks") {
     const checks = [...related("checks"), ...related("sourceCheck")];
@@ -795,6 +876,17 @@ function renderDomain(skipCad = false, refreshStudio = true) {
   el("domain-content").innerHTML =
     (studio ? studioToolbar(studio) : "") +
     (studio && !studioReference[studio] ? "" : html);
+  if (tab !== "drawing") {
+    drawingEvidenceHost.hidden = true;
+    drawingEvidenceHost.open = false;
+  }
+  const evidenceJump = el<HTMLButtonElement>("drawing-evidence-jump");
+  if (evidenceJump)
+    evidenceJump.onclick = () => {
+      drawingEvidenceHost.open = true;
+      drawingEvidenceTitle.focus({ preventScroll: true });
+      drawingEvidenceHost.scrollIntoView({ block: "start" });
+    };
   // A language refresh must not cancel a pending native linked selection.
   if (refreshStudio) {
     if (studio && !studioReference[studio]) {
@@ -893,7 +985,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
 }
 document.addEventListener("click", (event) => {
   const b = (event.target as Element).closest<HTMLElement>(
-    "[data-show-room],[data-room-view],[data-calculation-view],[data-environmental-report],[data-structural-report],[data-studio-relation],[data-select],[data-domain],[data-tab],[data-tree-page],[data-cost-page],[data-drawing-sheet]",
+    "[data-show-room],[data-room-view],[data-calculation-view],[data-environmental-report],[data-structural-report],[data-studio-relation],[data-select],[data-domain],[data-tab],[data-tree-page],[data-cost-page],[data-drawing-sheet],[data-correspondence-model]",
   );
   if (!b) return;
   if (b.dataset.showRoom || b.dataset.roomView) {
@@ -961,7 +1053,13 @@ document.addEventListener("click", (event) => {
   if (b.dataset.structuralContext)
     structuralReportPath = b.dataset.structuralContext;
   if (b.dataset.drawingSheet) {
-    openDrawing(b.dataset.drawingSheet);
+    openDrawing(b.dataset.drawingSheet, b.dataset.drawingEntity);
+    if (b.dataset.drawingEntity) cadHost.scrollIntoView({ block: "start" });
+    return;
+  }
+  if (b.dataset.correspondenceModel && project) {
+    select(b.dataset.correspondenceModel, true, b.dataset.drawingEntity);
+    cadPanel.setContext(project, selected, sheet);
     return;
   }
   if (b.dataset.studioRelation) {

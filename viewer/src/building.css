@@ -373,6 +373,48 @@
 .drawing-choices summary {
   cursor: pointer;
 }
+.drawing-evidence-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+.drawing-evidence-summary span {
+  color: var(--sub);
+}
+#drawing-evidence {
+  margin: 0 16px 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 4px;
+}
+#drawing-evidence summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#drawing-evidence article {
+  margin-block-start: 10px;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 8px;
+}
+#drawing-evidence h3 {
+  margin-block: 0 4px;
+}
+#drawing-evidence small {
+  display: block;
+  color: var(--sub);
+}
+#drawing-evidence ul {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 20px;
+}
+#drawing-evidence button[aria-current="true"] {
+  font-weight: 700;
+  border-color: var(--accent);
+}
 
 #studio-panels {
   padding: 0 16px 14px;

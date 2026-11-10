@@ -124,7 +124,7 @@ export function mappedSelections(
         .filter(
           (l) =>
             l.target === target &&
-            ["depicts", "annotates"].includes(l.relation),
+            ["depicts", "annotates", "drawingCandidate"].includes(l.relation),
         )
         .map((l) => l.source),
     );

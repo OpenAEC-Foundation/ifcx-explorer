@@ -119,6 +119,7 @@ export function validateProjection(project: Project): void {
     },
   };
   const pilePlanViews = new Set<string>();
+  const drawingEvidence = new Map<string, Set<string>>();
   for (const node of Object.values(project.nodes)) {
     const attrs = node.attributes,
       where = node.path;
@@ -307,6 +308,11 @@ export function validateProjection(project: Project): void {
     }
     if (Object.hasOwn(attrs, "openaec::drawingRef"))
       target(attrs["openaec::drawingRef"], "openaec::drawing", where);
+    if (Object.hasOwn(attrs["openaec::annotation"] ?? {}, "drawingCorrespondence")) {
+      const evidence = drawingCorrespondence(project, where) ??
+        fail(`${where}: drawingCorrespondence`);
+      drawingEvidence.set(where, new Set(evidence.candidates.map((item) => item.target)));
+    }
     if (attrs["openaec::provenance"]?.source !== undefined)
       target(attrs["openaec::provenance"].source, "openaec::source", where);
     if (attrs["openaec::appearance"]) {
@@ -384,6 +390,21 @@ export function validateProjection(project: Project): void {
         fail(`${where}: gebogen/brede polylijnen worden nog niet ondersteund`);
     }
   }
+  const linkedDrawingEvidence = new Map<string, Set<string>>();
+  for (const link of project.links) {
+    if (link.relation !== "drawingCandidate" && link.relation !== "depicts") continue;
+    const declared = drawingEvidence.get(link.source);
+    if (link.relation === "drawingCandidate" && !declared?.has(link.target))
+      fail(`${link.source}: ${link.relation}`);
+    if (declared?.has(link.target)) {
+      const linked = linkedDrawingEvidence.get(link.source) ?? new Set<string>();
+      linked.add(link.target);
+      linkedDrawingEvidence.set(link.source, linked);
+    }
+  }
+  for (const [source, declared] of drawingEvidence)
+    if (linkedDrawingEvidence.get(source)?.size !== declared.size)
+      fail(`${source}: drawingCorrespondence zonder bijbehorende relatie`);
   // A relation used by a panel must actually point at that panel's supported record type.
   const kinds: Record<string, string> = {
     depicts: "ifccad::geom::lineSegment",
@@ -446,11 +467,58 @@ export function relatedObjects(
     ),
   ].map((k) => p.nodes[k]);
 }
+export type DrawingCorrespondence = {
+  kind: "difference" | "alternatives" | "model-parts" | "drawing-part";
+  reason: string;
+  sourceHandle: number;
+  candidates: { target: string; note: string }[];
+};
+export function drawingCorrespondence(
+  p: Project,
+  source: string,
+): DrawingCorrespondence | undefined {
+  const attrs = p.nodes[source]?.attributes;
+  const evidence = attrs?.["openaec::annotation"]?.drawingCorrespondence;
+  if (
+    !evidence ||
+    !attrs?.["ifccad::entity"] ||
+    !p.nodes[attrs["openaec::drawingRef"]]?.attributes["openaec::drawing"] ||
+    !["difference", "alternatives", "model-parts", "drawing-part"].includes(
+      evidence.kind,
+    ) ||
+    typeof evidence.reason !== "string" ||
+    !Number.isSafeInteger(evidence.sourceHandle) ||
+    evidence.sourceHandle <= 0 ||
+    !Array.isArray(evidence.candidates) ||
+    !evidence.candidates.length ||
+    !evidence.candidates.every(
+      (c: any) =>
+        typeof c?.target === "string" &&
+        isPhysical(p.nodes[c.target]) &&
+        typeof c.note === "string",
+    )
+  )
+    return;
+  const plural =
+    evidence.kind === "alternatives" || evidence.kind === "model-parts";
+  const targets = new Set(
+    evidence.candidates.map(
+      (candidate: { target: string }) => candidate.target,
+    ),
+  );
+  if (
+    (plural && targets.size < 2) ||
+    targets.size !== evidence.candidates.length
+  )
+    return;
+  return evidence;
+}
 /** One destination per sheet; individual CAD entities remain attached to that destination. */
 export function drawingTargets(p: Project, selected: string) {
   const sheets = new Map<string, string[]>();
   const representations = new Map(
-    relatedObjects(p, selected, "depicts").map((n) => [n.path, n]),
+    [...relatedObjects(p, selected, "depicts"), ...relatedObjects(p, selected, "drawingCandidate")]
+      .map((n) => [n.path, n]),
   );
   if (p.nodes[selected]?.attributes["openaec::space"])
     for (const n of relatedObjects(p, selected, "annotates"))
@@ -546,7 +614,7 @@ export function label(n: Node): string {
 export function physicalTarget(p: Project, path: string): string | undefined {
   if (isPhysical(p.nodes[path])) return path;
   return (projectIndex(p).outgoing.get(path) ?? []).find(
-    (l) => l.source === path && isPhysical(p.nodes[l.target]),
+    (l) => l.source === path && l.relation !== "drawingCandidate" && isPhysical(p.nodes[l.target]),
   )?.target;
 }
 export function selectionFor(
