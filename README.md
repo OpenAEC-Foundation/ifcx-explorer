@@ -14,7 +14,7 @@ Alle **37 ruimten** zijn bovendien met afgeleide relaties verbonden aan bestaand
 
 ## Relatie met ifcx-rs
 
-Dit is de zelfstandige private referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [ifcx-rs](https://github.com/OpenAEC-Foundation/ifcx-rs), vastgezet op commit `35df7389708b8ef7671b38be208118291f8a81fd` (branch `ifcx-reference-compat`). Die algemene kernuitbreiding bewaart onbekende IFCX-velden en nullable relaties. De kern wordt hier niet gekopieerd. Toegang tot die private dependency is nodig om opnieuw te bouwen.
+Dit is de zelfstandige private referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [ifcx-rs](https://github.com/OpenAEC-Foundation/ifcx-rs), vastgezet op commit `ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b` van de publieke `main`. De kern bewaart onbekende IFCX-velden en ondersteunt `null` in relaties.
 
 Deze repository beheert `ifcx-project` (het experimentele pakketprofiel), `ifcx-reference` (de generator), de kleine WASM-pakketbrug en de viewer. Algemene verbeteringen aan parsing, documentmodel en kernvalidatie horen in ifcx-rs; referentiegegevens, projectdomeinen en appkoppelingen horen hier. De meegeleverde codec/CAD-afhankelijkheden houden hun eigen herkomst en licenties; zie THIRD_PARTY_NOTICES.md.
 

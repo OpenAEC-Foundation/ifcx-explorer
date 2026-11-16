@@ -4,7 +4,7 @@ Repository: `OpenAEC-Foundation/ifcx-explorer`. Beoogde website: https://ifcx-ex
 
 ## Bouwcommando's
 
-Tooling: Node24, pnpm11.25.0, Python3.12+, Rust met target `wasm32-unknown-unknown`, wasm-pack0.15.0 en `tar`. CI heeft leestoegang nodig tot de gepinde private `ifcx-rs`-dependency; zie `Cargo.lock`.
+Tooling: Node24, pnpm11.25.0, Python3.12+, Rust met target `wasm32-unknown-unknown`, wasm-pack0.15.0 en `tar`. CI haalt de gepinde `ifcx-rs`-revisie op via publieke HTTPS.
 
 Vanuit de repositoryroot:
 
@@ -58,7 +58,7 @@ De hosting is ingericht op <https://ifcx-explorer.open-aec.com/>. Een push naar 
 
 DNS verwijst naar `167.235.54.105`; HTTP verwijst permanent door naar HTTPS. Tot de eerste geslaagde deployment geeft de server een tijdelijke HTTP503-melding. De deployjob vervangt die serverconfiguratie automatisch door `deploy/nginx.conf` en activeert de gebouwde website. Bij falende tests wordt niets gepubliceerd. Zodra de applicatiefixes op `main` staan en alle controles slagen, is geen verdere DNS- of serveraanpassing nodig.
 
-Deze repository heeft een eigen bouw-/deployworkflow omdat de gedeelde `deploy-site.yml` geen aparte sleutel voor private Cargo-dependencies en geen overdracht van een gecontroleerd bouwarchief ondersteunt. De bouw gebruikt `IFCX_SOURCE_SSH_KEY`, een alleen-lezen deploy key van `ifcx-rs`. Alleen de deployjob ontvangt de bestaande organisatie-secret `DEPLOY_SSH_KEY`. Host, poort, gebruiker en vastgelegde SSH-hostsleutels staan in repositoryvariabelen.
+De eigen bouw- en deployworkflow draagt een gecontroleerd bouwarchief over aan de deployjob. Die job ontvangt de organisatie-secret `DEPLOY_SSH_KEY`. Host, poort, gebruiker en de SSH-hostsleutels voor de publicatieserver staan in repositoryvariabelen.
 
 `deploy/nginx.conf` gebruikt het bestaande wildcardcertificaat van `open-aec.com`, correcte WASM/MJS-typen, herbevestiging van vaste assetnamen en echte 404-antwoorden. De workflow uploadt naar een nieuwe commitmap, wisselt daarna de webroot-symlink en verwijdert de vorige uitgifte na een geslaagde HTTP-controle. De server bewaart geen repository, brondossiers of bouwsleutels in de webroot.
 

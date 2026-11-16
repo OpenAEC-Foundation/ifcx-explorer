@@ -671,7 +671,7 @@ dependencies = [
 [[package]]
 name = "ifcx-core"
 version = "0.1.0"
-source = "git+https://github.com/OpenAEC-Foundation/ifcx-rs.git?rev=35df7389708b8ef7671b38be208118291f8a81fd#35df7389708b8ef7671b38be208118291f8a81fd"
+source = "git+https://github.com/OpenAEC-Foundation/ifcx-rs.git?rev=ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b#ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b"
 dependencies = [
  "hecs",
  "memmap2",

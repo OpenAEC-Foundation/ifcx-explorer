@@ -25,18 +25,6 @@ jobs:
       - uses: pnpm/action-setup@v4
         with:
           version: "11.25.0"
-      - name: Read the pinned private IFCX dependency
-        uses: webfactory/ssh-agent@v0.10.0
-        with:
-          ssh-private-key: ${{ secrets.IFCX_SOURCE_SSH_KEY }}
-      - name: Trust GitHub
-        env:
-          SOURCE_KNOWN_HOSTS: ${{ vars.SOURCE_KNOWN_HOSTS }}
-        run: |
-          test -n "$SOURCE_KNOWN_HOSTS"
-          printf '%s\n' "$SOURCE_KNOWN_HOSTS" >> ~/.ssh/known_hosts
-      - name: Verify access to the pinned IFCX source
-        run: git -c core.sshCommand='ssh -v' ls-remote https://github.com/OpenAEC-Foundation/ifcx-rs.git HEAD
       - name: Install WASM build tools
         run: |
           rustup target add wasm32-unknown-unknown

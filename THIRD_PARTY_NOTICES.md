@@ -43,7 +43,7 @@ Gecureerde feitelijke gegevens zijn gebaseerd op de privé aangeleverde construc
 
 ## Externe IFCX-kern
 
-De referentie gebruikt `ifcx-core` als externe Cargo git-afhankelijkheid van `OpenAEC-Foundation/ifcx-rs`, commit `35df7389708b8ef7671b38be208118291f8a81fd` op de private compatibiliteitsbranch `ifcx-reference-compat` (MIT OR LGPL-3.0-or-later volgens de upstream crate). De parser-/documentkern is niet in deze repository gekopieerd. De lockfile legt de exacte bron vast.
+De referentie gebruikt `ifcx-core` als externe Cargo git-afhankelijkheid van `OpenAEC-Foundation/ifcx-rs`, commit `ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b` op de publieke `main` (MIT OR LGPL-3.0-or-later volgens de upstream crate). De parser-/documentkern is niet in deze repository gekopieerd. De lockfile legt de exacte bron vast.
 
 ## Ingebouwde Calc, Planner en Pile Plan
 
