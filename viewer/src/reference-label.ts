@@ -1,5 +1,6 @@
 import { readAttribute, studioAttributes } from "./studio-attributes";
 import { label, type Project, type Node } from "./project";
+import { isReferenceElement } from "./model-elements";
 import {
   getLanguage,
   referenceTitle,
@@ -17,7 +18,7 @@ export function referenceLabel(
   if (node.attributes["openaec::sounding"] && getLanguage() === "en")
     return label(node).replace(/^Sondering (\d+)$/, "CPT $1");
   if (node.attributes["openaec::space"]) return referenceRoomTitle(label(node));
-  if (!project || !node.attributes["openaec::element"])
+  if (!project || !isReferenceElement(node))
     return referenceTitle(label(node));
   let index = indexes.get(project);
   if (!index) {

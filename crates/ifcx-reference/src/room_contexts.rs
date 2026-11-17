@@ -55,7 +55,7 @@ mod tests {
   let contexts:Vec<_>=p.nodes.values().filter_map(|n|n.attributes.get("openaec::spaceContext")).collect();assert_eq!(contexts.len(),37);
   let mut counts=BTreeMap::new();for c in contexts {
    assert_eq!(c["status"],"derived-spatial-context");let room=&p.nodes[c["room"].as_str().unwrap()];assert!(!room.attributes.contains_key("usd::usdgeom::mesh"));
-   for member in c["members"].as_array().unwrap(){let id=member["element"].as_str().unwrap();assert!(p.nodes[id].attributes.contains_key("openaec::element"));*counts.entry(id.to_owned()).or_insert(0)+=1;}
+   for member in c["members"].as_array().unwrap(){let id=member["element"].as_str().unwrap();assert!(p.nodes[id].attributes.contains_key("openaec::reference::elementRole"));*counts.entry(id.to_owned()).or_insert(0)+=1;}
   }
   assert!(counts.values().any(|n|*n>1));
   let proof=&p.nodes["/space-context/display-partition"].attributes["openaec::derivation"]["inputs"];

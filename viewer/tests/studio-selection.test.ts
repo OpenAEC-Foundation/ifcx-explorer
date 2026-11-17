@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { studioSelection } from "../src/studios/selection.ts";
 const nodes: any = {
-  "/e": { path: "/e", attributes: { "openaec::element": {} } },
+  "/e": { path: "/e", attributes: { "openaec::reference::elementRole": "component" } },
   "/q": { path: "/q", attributes: { "openaec::quantity": {} } },
   "/c": { path: "/c", attributes: { "openaec::estimate": { quantity: "/q" } } },
   "/task": { path: "/task", attributes: { "openaec::activity": {} } },

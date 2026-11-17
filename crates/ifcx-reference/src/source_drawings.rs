@@ -137,7 +137,7 @@ mod tests {
         let value = node(
             "/elements/p",
             "Paal",
-            json!({"openaec::element":{"status":"source"}}),
+            json!({"openaec::reference::elementRole":"component"}),
             vec![],
         );
         let fingerprint = derivation(&[&value], "test")["inputs"][0]["fingerprint"].clone();
@@ -157,7 +157,7 @@ mod tests {
         let mut nodes=BTreeMap::new();
         for name in ["architecture","services","foundation","context"] {
             let d: Value=serde_json::from_slice(&std::fs::read(root.join(format!("models/{name}.ifcx"))).unwrap()).unwrap();
-            for n in d["data"].as_array().unwrap() {if n["attributes"].get("openaec::element").is_some() || n["attributes"].get("openaec::space").is_some() {nodes.insert(n["path"].as_str().unwrap().to_owned(),n.clone());}}
+            for n in d["data"].as_array().unwrap() {if n["attributes"].get("openaec::reference::elementRole").is_some() || n["attributes"].get("openaec::space").is_some() {nodes.insert(n["path"].as_str().unwrap().to_owned(),n.clone());}}
         }
         let review:Value=serde_json::from_str(include_str!("../data/demo/bp22-bindings.json")).unwrap();
         let room=review["bindings"].as_object().unwrap().keys().find(|p|p.starts_with("/spaces/1.")).unwrap();

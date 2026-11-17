@@ -1,3 +1,4 @@
+import { isReferenceElement } from "./model-elements";
 import {renderMemberDiagrams} from "./structural-diagram";
 import type { Project, Node } from "./project";
 import { getLanguage, getLocale, tr } from "./i18n";
@@ -75,7 +76,7 @@ export function validateStructuralSourceReport(
   const ids = arr(r.modelRefs);
   if (new Set(ids).size !== ids.length) bad();
   for (const id of ids) {
-    ref(id, "openaec::element");
+    if (!isReferenceElement(p.nodes[text(id)])) bad();
     if (
       !p.links.some(
         (l) => l.source === path && l.target === id && l.relation === "reports",

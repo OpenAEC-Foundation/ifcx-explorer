@@ -24,7 +24,7 @@ const fixture = (): Project => ({
     "/wall": {
       path: "/wall",
       attributes: {
-        "openaec::element": { storey: "/storeys/ground" },
+        "openaec::element": { sourceClass: "IfcWall", role: "component", storey: "/storeys/ground" },
         "openaec::bounds": [
           [2, -2, 0],
           [2.2, 2, 3],
@@ -34,7 +34,7 @@ const fixture = (): Project => ({
     "/floor": {
       path: "/floor",
       attributes: {
-        "openaec::element": { storey: "/storeys/ground" },
+        "openaec::element": { sourceClass: "IfcWall", role: "component", storey: "/storeys/ground" },
         "openaec::bounds": [
           [-20, -20, -0.2],
           [20, 20, 0],
@@ -245,7 +245,7 @@ test("registration rejects non-numeric and non-finite model placement cells", as
   const p = fixture();
   p.nodes["/control3"] = {
     path: "/control3",
-    attributes: { "openaec::element": {} },
+    attributes: { "openaec::reference::elementRole": "component" },
   };
   const reg = p.nodes["/reg"].attributes["openaec::spaceRegistration"];
   reg.controls = [
@@ -271,7 +271,7 @@ test("room view includes shared surfaces on another storey while respecting expl
   const p = fixture();
   p.nodes["/ceiling"] = {
     path: "/ceiling",
-    attributes: { "openaec::element": { storey: "/storeys/first" } },
+    attributes: { "openaec::element": { sourceClass: "IfcWall", role: "component", storey: "/storeys/first" } },
   };
   p.nodes["/ctx/a"].attributes["openaec::spaceContext"].members.push({
     element: "/ceiling",

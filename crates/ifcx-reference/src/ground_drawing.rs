@@ -130,7 +130,7 @@ mod regeneration_tests {
             )
             .unwrap();
             for n in doc["data"].as_array().unwrap() {
-                if n["attributes"].get("openaec::element").is_some() || n["attributes"].get("openaec::space").is_some() {
+                if n["attributes"].get("openaec::reference::elementRole").is_some() || n["attributes"].get("openaec::space").is_some() {
                     elements.insert(n["path"].as_str().unwrap().to_owned(), n.clone());
                 }
             }

@@ -20,7 +20,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Path::new(&args[1]).join(format!("models/{name}.ifcx")),
         )?)?;
         for n in d["data"].as_array().ok_or("Model data")? {
-            if n["attributes"].get("openaec::element").is_some() || n["attributes"].get("openaec::space").is_some() {
+            if n["attributes"].get("openaec::reference::elementRole").is_some() || n["attributes"].get("openaec::space").is_some() {
                 model.insert(n["path"].as_str().unwrap().to_owned(), n.clone());
             }
         }

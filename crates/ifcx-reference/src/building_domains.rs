@@ -146,7 +146,7 @@ pub(super) fn add(
     let mut formulas = vec![];
     let mut groups: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
     for e in seed["elements"].as_array().unwrap() {
-        if e["role"] == "assembly" {
+        if !e["billable"].as_bool().expect("curated quantity selection") {
             continue;
         }
         let id = e["id"].as_str().unwrap();

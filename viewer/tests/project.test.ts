@@ -8,7 +8,9 @@ import {
   triangles,
   selectionFor,
   validateProjection,
+  filteredObjects,
 } from "../src/project.ts";
+import { elementDetails } from "../src/model-elements.ts";
 const wasm = await import("../generated/ifcx_wasm.js");
 await wasm.default({
   module_or_path: readFileSync(
@@ -161,7 +163,15 @@ test("complete published six-sheet OCS session transfers metadata once and suppl
     );
     assert.ok(full.nodes["/structural/foundation-b1"]);
     assert.equal(full.nodes["/analysis/m1"], undefined);
-    assert.equal(full.links.length, 342237);
+    assert.ok(!Object.values(full.nodes).some((n: any) => "openaec::element" in n.attributes));
+    assert.equal(full.links.filter((l: any) => l.relation === "quantifies").length, 2746);
+    assert.equal(full.links.filter((l: any) => l.relation === "costs").length, 2703);
+    const beam = full.nodes[full.nodes["/structural/foundation-b1"].attributes["openaec::structuralReport"].element];
+    const details = elementDetails(full, beam);
+    assert.ok(details?.storey);
+    assert.ok(filteredObjects(full, { storey: details.storey }).includes(beam));
+    assert.ok(details.materials.length);
+    assert.ok(relatedObjects(full, beam.path, "reports").length);
     assert.equal(full.warnings.length, 0);
     const source = JSON.parse(session.cad_source("/cad/d1"));
     assert.equal(source.sha256, full.cadSources["/cad/d1"].sha256);

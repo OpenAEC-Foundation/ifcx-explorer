@@ -8,7 +8,7 @@ const project: Project = {
   manifest: { projectId: "reference-school" }, documents: [], warnings: [],
   nodes: {
     "/project": { path: "/project", attributes: { "openaec::project": { name: "Referentieschool" } } },
-    "/elements/beam": { path: "/elements/beam", attributes: { "openaec::label": "Funderingsbalk 1", "openaec::element": { ifcType: "IfcBeam" } } },
+    "/elements/beam": { path: "/elements/beam", attributes: { "openaec::label": "Funderingsbalk 1", "openaec::reference::elementRole": "component" } },
     "/reports/foundation": { path: "/reports/foundation", attributes: { "openaec::structuralSourceReport": { kind: "foundation-group", modelRefs: ["/elements/beam"], payload: { group: { beamNumber: 1 } } } } },
     "/quantity/beam": { path: "/quantity/beam", attributes: { "openaec::quantity": { value: 2.1624, unit: "m³", formula: "length × width × height" } } },
     "/cost/beam": { path: "/cost/beam", attributes: { "openaec::estimate": { quantity: "/quantity/beam", rate: 450, total: 973.08 } } },

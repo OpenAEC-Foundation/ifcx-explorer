@@ -11,6 +11,18 @@ import {
 import { validateStructuralSourceReport } from "./structural-source-report";
 import { validateStructuralReport } from "./structural-report";
 import { validateCadPreview } from "./cad-state";
+import {
+  assignedMaterials,
+  elementCategory,
+  elementStorey,
+  elementType,
+  isReferenceElement,
+  legacyElement,
+  materialLayerSet,
+  referenceCategory,
+  referenceElementRole,
+  referencePhase,
+} from "./model-elements";
 export type Node = {
   path: string;
   attributes: Record<string, any>;
@@ -77,18 +89,11 @@ export function validateProjection(project: Project): void {
       numbers: ["value"],
       strings: ["unit", "combination", "status"],
     },
-    "openaec::provenance": { strings: ["status", "note"] },
-    "openaec::source": { strings: ["document"] },
-    "openaec::element": {
-      strings: [
-        "sourceClass",
-        "category",
-        "storey",
-        "role",
-        "phase",
-        "representation",
-      ],
+    "openaec::provenance": {
+      strings: ["status", "note"],
+      optionalStrings: ["sourceClass", "representation"],
     },
+    "openaec::source": { strings: ["document"] },
     "openaec::space": {
       numbers: ["areaM2"],
       strings: ["number", "use", "storey", "boundaryStatus"],
@@ -268,12 +273,35 @@ export function validateProjection(project: Project): void {
           "openaec::analysisNode",
           `${where}: ${field}`,
         );
-    if (attrs["openaec::element"]) {
-      const e = attrs["openaec::element"];
-      target(e.storey, "openaec::spatial", where);
-      if (!Array.isArray(e.materials)) fail(where);
-      e.materials.forEach((r: any) => target(r, "openaec::material", where));
-      if (e.type !== undefined) target(e.type, "openaec::type", where);
+    const olderElement = legacyElement(node);
+    if (olderElement) {
+      for (const key of ["sourceClass", "category", "storey", "role", "phase", "representation"] as const)
+        text(olderElement[key], where);
+      target(olderElement.storey, "openaec::spatial", where);
+      if (!Array.isArray(olderElement.materials)) fail(where);
+      olderElement.materials.forEach((r) => target(r, "openaec::material", where));
+      if (olderElement.type !== undefined) target(olderElement.type, "openaec::type", where);
+      if (olderElement.materialSet !== undefined)
+        target(olderElement.materialSet, "openaec::materialLayers", where);
+    }
+    for (const key of [referenceElementRole, referenceCategory, referencePhase])
+      if (Object.hasOwn(attrs, key)) text(attrs[key], where);
+    if (Object.hasOwn(attrs, referenceElementRole) && elementStorey(project, node) === null)
+      fail(String(where) + ": multiple storeys");
+    if (Object.hasOwn(attrs, elementType)) target(attrs[elementType], "openaec::type", where);
+    if (Object.hasOwn(attrs, materialLayerSet)) target(attrs[materialLayerSet], "openaec::materialLayers", where);
+    if (Object.hasOwn(attrs, assignedMaterials)) {
+      if (!Array.isArray(attrs[assignedMaterials])) fail(where);
+      attrs[assignedMaterials].forEach((r: unknown) => target(r, "openaec::material", where));
+    }
+    if (Object.hasOwn(attrs, "openaec::materialLayers")) {
+      const layers = record(attrs["openaec::materialLayers"], where).layers;
+      if (!Array.isArray(layers)) fail(where);
+      for (const value of layers) {
+        const layer = record(value, where);
+        target(layer.material, "openaec::material", where);
+        finite(layer.thicknessM, where);
+      }
     }
     if (attrs["openaec::space"])
       target(attrs["openaec::space"].storey, "openaec::spatial", where);
@@ -664,7 +692,7 @@ export function selectionFor(
   );
 }
 export const isPhysical = (n: Node | undefined): boolean =>
-  !!(n?.attributes["openaec::member"] || n?.attributes["openaec::element"]);
+  !!n?.attributes["openaec::member"] || isReferenceElement(n);
 type Link = Project["links"][number];
 const indexes = new WeakMap<
   Project,
@@ -718,10 +746,9 @@ export function filteredObjects(
 ): Node[] {
   const q = (filter.query ?? "").toLocaleLowerCase();
   return physicalObjects(p).filter((n) => {
-    const e = n.attributes["openaec::element"];
     return (
-      (!filter.storey || e?.storey === filter.storey) &&
-      (!filter.category || e?.category === filter.category) &&
+      (!filter.storey || elementStorey(p, n) === filter.storey) &&
+      (!filter.category || elementCategory(n) === filter.category) &&
       (!q ||
         `${label(n)} ${n.attributes["bsi::ifc::class"]?.code ?? ""}`
           .toLocaleLowerCase()

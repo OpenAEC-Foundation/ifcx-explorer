@@ -9,9 +9,9 @@ const fixture = (): api.Project => ({
     [
       {
         path: "/pile",
-        attributes: { "openaec::element": {}, "openaec::label": "Paal 1" },
+        attributes: { "openaec::reference::elementRole": "component", "openaec::label": "Paal 1" },
       },
-      { path: "/other", attributes: { "openaec::element": {} } },
+      { path: "/other", attributes: { "openaec::reference::elementRole": "component" } },
       {
         path: "/cad/a",
         attributes: { "openaec::drawing": {}, "openaec::label": "Palenplan" },

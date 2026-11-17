@@ -25,7 +25,7 @@ const fixture = (): Project => {
     nodes[id] = {
       path: id,
       attributes: {
-        "openaec::element": {},
+        "openaec::reference::elementRole": "component",
         "openaec::bounds": [
           [0.47, -41.43, -1.03],
           [0.87, -32.42, -0.43],

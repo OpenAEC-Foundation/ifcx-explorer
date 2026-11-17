@@ -41,7 +41,7 @@ test("drawing-only packages start on their first drawing without creating model 
 
 test("model packages retain physical selection and source-only packages have no presentation", () => {
   const project = fixture();
-  project.nodes["/wall"] = { path: "/wall", attributes: { "openaec::element": {} } };
+  project.nodes["/wall"] = { path: "/wall", attributes: { "openaec::reference::elementRole": "component" } };
   assert.deepEqual(projectPresentation(project, "nl-NL"), {
     kind: "building", initialSelection: "/wall", initialSheet: "/cad/W1",
   });

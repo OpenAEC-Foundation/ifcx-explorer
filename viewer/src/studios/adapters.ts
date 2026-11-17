@@ -3,6 +3,7 @@ import { getLanguage, referenceTitle, referenceActivityTitle } from "../i18n";
 import { referenceLabel } from "../reference-label";
 import { existingPiles } from "./pile-context";
 import { label, physicalTarget, relatedObjects, type Project, type Node } from "../project";
+import { isReferenceElement } from "../model-elements";
 export type Studio = "planner" | "calc" | "pile";
 export type StudioFile = {
   name: string;
@@ -19,7 +20,7 @@ const mapping = (p: Project, n: Node) => ({
     .filter(
       (l) =>
         l.source === n.path &&
-        !!p.nodes[l.target]?.attributes["openaec::element"],
+        isReferenceElement(p.nodes[l.target]),
     )
     .map((l) => l.target),
 });

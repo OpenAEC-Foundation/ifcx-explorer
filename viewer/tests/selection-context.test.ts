@@ -20,7 +20,7 @@ const fixture = (): any => ({
       path: "/elements/beam",
       attributes: {
         "openaec::label": "Original model beam",
-        "openaec::element": {},
+        "openaec::reference::elementRole": "component",
       },
     },
     "/source": {

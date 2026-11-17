@@ -144,6 +144,34 @@ test("building assemblies remain physical identities; rooms are separate; filter
   assert.equal(filteredObjects(p, { query: "absent" }).length, 0);
   assert.equal(projectIndex(p), projectIndex(p));
 });
+test("explicit reference roles keep legacy building navigation and distinguish Suite authoring data", () => {
+  const p = fixture();
+  for (const path of ["/wall", "/assembly"]) {
+    const a = p.nodes[path].attributes;
+    const old = a["openaec::element"];
+    delete a["openaec::element"];
+    a["bsi::ifc::class"] = { code: old.sourceClass };
+    a["openaec::reference::elementRole"] = old.role;
+    a["openaec::reference::category"] = old.category;
+    a["openaec::reference::phase"] = old.phase;
+    a["openaec::provenance"] = {
+      status: "source", note: "Fixture", sourceClass: old.sourceClass,
+      representation: old.representation,
+    };
+  }
+  p.nodes["/level"].children = { wall: "/wall", assembly: "/assembly" };
+  p.nodes["/suite"] = {
+    path: "/suite",
+    attributes: { "openaec::element": [{ type: "Wall", parameters: {} }] },
+  };
+  validateProjection(p);
+  assert.deepEqual(physicalObjects(p).map((n) => n.path), ["/wall", "/assembly"]);
+  assert.deepEqual(filteredObjects(p, { storey: "/level", category: "Wanden" }).map((n) => n.path), ["/wall"]);
+  assert.equal(physicalTarget(p, "/cad"), "/wall");
+  assert.equal(selectionFor(p, "/cost", "/wall"), "/wall");
+  assert.ok(Array.isArray(p.nodes["/suite"].attributes["openaec::element"]));
+});
+
 test("indexed reverse relations and generic unit costs preserve shared identity", () => {
   const p = fixture();
   assert.equal(physicalTarget(p, "/cad"), "/wall");

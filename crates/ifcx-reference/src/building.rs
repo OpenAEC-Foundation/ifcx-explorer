@@ -35,21 +35,12 @@ fn schemas() -> Value {
     let o = || desc("Object");
     let mut d = doc(SCHEMA, &[], vec![]);
     for (name, value) in [
-        (
-            "element",
-            object(&[
-                ("sourceClass", s()),
-                ("category", s()),
-                ("storey", r()),
-                ("role", s()),
-                ("phase", s()),
-                ("representation", s()),
-                ("billable", b()),
-                ("type", optional(r())),
-                ("materialSet", optional(r())),
-                ("materials", array(r())),
-            ]),
-        ),
+        ("reference::elementRole", s()),
+        ("reference::category", s()),
+        ("reference::phase", s()),
+        ("elementType", r()),
+        ("materialLayerSet", r()),
+        ("assignedMaterials", array(r())),
         (
             "spatial",
             object(&[("kind", s()), ("elevationM", optional(n()))]),
@@ -190,6 +181,10 @@ pub fn building_files() -> Result<Files> {
     // The entrance fixture still exercises the original reference profile.
     let mut reference_schema = super::schemas();
     let attributes = reference_schema["schemas"].as_object_mut().unwrap();
+    let origin = &mut attributes.get_mut("openaec::provenance").unwrap()["value"]
+        ["objectRestrictions"]["values"];
+    origin["sourceClass"] = optional(desc("String"));
+    origin["representation"] = optional(desc("String"));
     for (legacy, canonical) in [
         ("openaec::activity", "openaec::planning::activity"),
         ("openaec::cost", "openaec::cost::costItem"),
@@ -255,7 +250,12 @@ pub fn building_files() -> Result<Files> {
             vec![],
         ));
     }
+    let mut material_sets = BTreeMap::new();
     for set in seed["materialSets"].as_array().unwrap() {
+        let layers: Vec<_> = set["layers"].as_array().unwrap().iter()
+            .map(|layer| &layer["material"])
+            .collect();
+        material_sets.insert(set["id"].as_str().unwrap(), layers);
         context.push(node(
             set["id"].as_str().unwrap(),
             "Materiaalopbouw",
@@ -277,13 +277,37 @@ pub fn building_files() -> Result<Files> {
     let mut element_nodes = BTreeMap::new();
     for e in seed["elements"].as_array().unwrap() {
         let id = e["id"].as_str().unwrap();
-        let mut element = json!({"sourceClass":e["class"],"category":e["category"],"storey":format!("/storeys/{}",e["storey"].as_str().unwrap()),"role":e["role"],"phase":e["phase"],"representation":e["geometryStatus"],"billable":e["billable"],"materials":e["materials"]});
-        for key in ["type", "materialSet"] {
-            if !e[key].is_null() {
-                element[key] = e[key].clone();
+        let mut origin = provenance("source","/sources/building-ifc","Source model geometry tessellated with openings in world coordinates, metres; source class retained and selected technical semantics mapped explicitly.");
+        origin["sourceClass"] = e["class"].clone();
+        origin["representation"] = e["geometryStatus"].clone();
+        let class = e["ifcClass"].as_str().unwrap();
+        let mut attrs = json!({
+            "bsi::ifc::class": {
+                "code": class,
+                "uri": format!("https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/{class}")
+            },
+            "openaec::reference::elementRole": e["role"],
+            "openaec::reference::category": e["category"],
+            "openaec::reference::phase": e["phase"],
+            "openaec::properties": e["properties"],
+            "openaec::provenance": origin
+        });
+        for (field, relation) in [
+            ("type", "openaec::elementType"),
+            ("materialSet", "openaec::materialLayerSet"),
+        ] {
+            if let Some(path) = e[field].as_str() {
+                attrs[relation] = json!(path);
             }
         }
-        let mut attrs = json!({"bsi::ifc::class":{"code":e["ifcClass"],"uri":format!("https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/{}",e["ifcClass"].as_str().unwrap())},"openaec::element":element,"openaec::properties":e["properties"],"openaec::provenance":provenance("source","/sources/building-ifc","Source model geometry tessellated with openings in world coordinates, metres; source class retained and selected technical semantics mapped explicitly.")});
+        let assignments = e["materials"].as_array().unwrap();
+        let represented_by_layers = e["materialSet"]
+            .as_str()
+            .and_then(|path| material_sets.get(path))
+            .is_some_and(|layers| layers.iter().copied().eq(assignments));
+        if !represented_by_layers && (e["materialSet"].is_string() || !assignments.is_empty()) {
+            attrs["openaec::assignedMaterials"] = e["materials"].clone();
+        }
         for (source, target) in [
             ("mesh", "usd::usdgeom::mesh"),
             ("bounds", "openaec::bounds"),

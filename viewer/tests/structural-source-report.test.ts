@@ -148,7 +148,7 @@ test("reject invalid references, nonfinite rows and station/combination corrupti
 test("source-only report selection leaves the previous linked physical context", () => {
   const p = fixture(),
     id = "/elements/test";
-  p.nodes[id] = { path: id, attributes: { "openaec::element": {} } };
+  p.nodes[id] = { path: id, attributes: { "openaec::reference::elementRole": "component" } };
   const beam = p.nodes["/structural/foundation-b1"];
   beam.attributes["openaec::structuralSourceReport"].modelRefs = [id];
   p.links.push({ source: beam.path, target: id, relation: "reports" });

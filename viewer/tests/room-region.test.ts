@@ -48,9 +48,9 @@ test("room highlighting excludes shared floors but physical slab selection keeps
           },
         },
       },
-      "/floor": { path: "/floor", attributes: { "openaec::element": {} } },
-      "/wall": { path: "/wall", attributes: { "openaec::element": {} } },
-      "/ceiling": { path: "/ceiling", attributes: { "openaec::element": {} } },
+      "/floor": { path: "/floor", attributes: { "openaec::reference::elementRole": "component" } },
+      "/wall": { path: "/wall", attributes: { "openaec::reference::elementRole": "component" } },
+      "/ceiling": { path: "/ceiling", attributes: { "openaec::reference::elementRole": "component" } },
     },
     links: [],
   };

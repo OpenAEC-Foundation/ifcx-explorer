@@ -44,7 +44,7 @@ function fixture() {
     p.nodes[r.element] = {
       path: r.element,
       attributes: {
-        "openaec::element": {},
+        "openaec::reference::elementRole": "component",
         "openaec::bounds": [
           [0.47, -41.43, -1.03],
           [0.87, -32.42, -0.43],
@@ -69,7 +69,7 @@ function fixture() {
       p.nodes[s.element] = {
         path: s.element,
         attributes: {
-          "openaec::element": {},
+          "openaec::reference::elementRole": "component",
           "openaec::pile": {},
           "openaec::bounds": [
             [0.56, y - 0.11, -20],

@@ -18,7 +18,7 @@ fn foundation_report_replaces_the_retired_entrance_and_keeps_source_output() {
     assert!(!p.nodes.contains_key("/calculations/beam"));
     assert!(!p.nodes.contains_key("/results/beam-moment"));
     assert!(p.nodes.values().all(|n|n.attributes.get("openaec::calculation").is_none()));
-    assert_eq!(p.nodes.values().filter(|n|n.attributes.contains_key("openaec::element")).count(),2848);
+    assert_eq!(p.nodes.values().filter(|n|n.attributes.contains_key("openaec::reference::elementRole")).count(),2848);
     assert!(p.warnings.is_empty(), "{:?}", p.warnings);
 }
 

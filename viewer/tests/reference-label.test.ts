@@ -6,7 +6,7 @@ test("reviewed foundation aliases preserve source identities and translate witho
   const node: any = {
     path: "/elements/beam",
     attributes: {
-      "openaec::element": {},
+      "openaec::reference::elementRole": "component",
       "openaec::label": "Original source name",
     },
   };

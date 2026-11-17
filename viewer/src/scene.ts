@@ -9,6 +9,7 @@ import {
 import { regionGeometry, regionBounds } from "./room-region";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { physicalObjects, triangles, type Project } from "./project";
+import { elementCategory } from "./model-elements";
 type SceneColors = {
   background: string;
   grid: string;
@@ -283,7 +284,7 @@ export class Scene {
     const target = box.getCenter(new THREE.Vector3());
     const foundationBeam =
       path &&
-      this.project?.nodes[path]?.attributes["openaec::element"]?.category ===
+      elementCategory(this.project?.nodes[path]) ===
         "Fundering" &&
       this.project?.nodes[path]?.attributes["bsi::ifc::class"]?.code ===
         "IfcBeam";

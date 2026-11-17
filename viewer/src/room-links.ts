@@ -1,3 +1,4 @@
+import { elementStorey, isReferenceElement } from "./model-elements";
 import { validateDisplayRegion, type DisplayRegion } from "./room-region";
 import type { Project, Node } from "./project";
 export type RoomMember = {
@@ -217,7 +218,7 @@ export function validateSpaceContext(
   const ids = new Set();
   for (const m of c.members) {
     if (!m || typeof m !== "object" || Array.isArray(m)) bad();
-    ref(m.element, "openaec::element");
+    if (typeof m.element !== "string" || !isReferenceElement(p.nodes[m.element])) bad();
     if (
       ids.has(m.element) ||
       !roles.has(m.role) ||
@@ -237,7 +238,7 @@ export function validateSpaceContext(
     const n = p.nodes[m.element];
     if (
       m.evidence === "section-rays" &&
-      n.attributes["openaec::element"].storey !==
+      elementStorey(p, n) !==
         p.nodes[c.room].attributes["openaec::space"].storey
     )
       bad();
@@ -298,7 +299,7 @@ export function validateSpaceRegistration(p: Project, v: any): void {
     if (
       !c ||
       seen.has(c.element) ||
-      !p.nodes[c.element]?.attributes["openaec::element"] ||
+      !isReferenceElement(p.nodes[c.element]) ||
       !Array.isArray(c.sourceMm) ||
       c.sourceMm.length !== 2 ||
       !Array.isArray(c.modelM) ||
@@ -374,7 +375,7 @@ export function roomDisplayPaths(
       filter.storey === p.nodes[selected].attributes["openaec::space"].storey)
   )
     for (const id of selectionPaths(p, selected))
-      if (p.nodes[id]?.attributes["openaec::element"]) result.add(id);
+      if (isReferenceElement(p.nodes[id])) result.add(id);
   return result;
 }
 

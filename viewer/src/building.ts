@@ -35,6 +35,7 @@ import "./building.css";
 import { readPackageResponse } from "./package-response";
 import { themes, readTheme, saveTheme, type ThemeName } from "./theme";
 import { Scene } from "./scene";
+import { elementCategory, elementDetails, elementRole, isReferenceElement } from "./model-elements";
 import { CadPanel } from "./cad-panel";
 import { StudioPanels } from "./studios/panel";
 import { studioSelection, type StudioDestination } from "./studios/selection";
@@ -329,7 +330,7 @@ function renderTree() {
       .slice(treePage * 60, treePage * 60 + 60)
       .map(
         (n) =>
-          ui`<button class="object ${n.path === selected ? "selected" : ""}" data-select="${esc(n.path)}"><span class="object-icon">◇</span><span>${esc(label(n))}<small>${esc(drawings ? tr("Tekenblad") : n.attributes["bsi::ifc::class"]?.code ?? "Object")} ${n.attributes["openaec::element"]?.role === "assembly" ? uiText("· samenstelling") : ""}</small></span><span class="chevron">›</span></button>`,
+          ui`<button class="object ${n.path === selected ? "selected" : ""}" data-select="${esc(n.path)}"><span class="object-icon">◇</span><span>${esc(label(n))}<small>${esc(drawings ? tr("Tekenblad") : n.attributes["bsi::ifc::class"]?.code ?? "Object")} ${elementRole(n) === "assembly" ? uiText("· samenstelling") : ""}</small></span><span class="chevron">›</span></button>`,
       )
       .join("") || empty(tr(drawings ? "Geen tekenbladen gevonden." : "Geen bouwdelen bij deze filters."));
   el("tree-pager").innerHTML =
@@ -473,7 +474,7 @@ function render(skipCad = false, refreshStudio = true) {
   } else {
     const a = n.attributes,
       m = a["openaec::member"],
-      e = a["openaec::element"];
+      e = elementDetails(project, n);
     const rows: [string, unknown][] = [
       [tr("IFC-klasse"), a["bsi::ifc::class"]?.code],
     ];
@@ -486,8 +487,8 @@ function render(skipCad = false, refreshStudio = true) {
     if (e)
       rows.push(
         [tr("Bronklasse"), e.sourceClass],
-        [tr("Categorie"), tr(e.category)],
-        [tr("Verdieping"), label(project.nodes[e.storey])],
+        [tr("Categorie"), e.category && tr(e.category)],
+        [tr("Verdieping"), e.storey && label(project.nodes[e.storey])],
         [tr("Bouwfase"), e.phase],
         [tr("Rol"), e.role],
         [
@@ -631,7 +632,7 @@ function heading(title: string, status = "") {
 function renderDomain(skipCad = false, refreshStudio = true) {
   if (!project) return;
   let html = "";
-  const building = nodes("openaec::element").length > 0;
+  const building = physicalObjects(project).some(isReferenceElement);
   if (tab === "model")
     html =
       heading(
@@ -1288,8 +1289,8 @@ async function load(
       [
         ...new Set(
           physicalObjects(next)
-            .map((n) => n.attributes["openaec::element"]?.category)
-            .filter(Boolean),
+            .map(elementCategory)
+            .filter((category): category is string => !!category),
         ),
       ]
         .sort()

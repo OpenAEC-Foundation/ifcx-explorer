@@ -7,9 +7,16 @@ fn full_building_keeps_the_complete_source_inventory_and_real_hierarchy() {
     let elements: Vec<_> = p
         .nodes
         .values()
-        .filter(|n| n.attributes.contains_key("openaec::element"))
+        .filter(|n| n.attributes.contains_key("openaec::reference::elementRole"))
         .collect();
     assert_eq!(elements.len(), 2848);
+    assert!(!p.nodes.values().any(|node| node.attributes.contains_key("openaec::element")));
+    let schemas: serde_json::Value = serde_json::from_slice(&p.files["schemas/openaec-building.ifcx"]).unwrap();
+    assert!(schemas["schemas"].get("openaec::element").is_none());
+    assert!(elements.iter().any(|node| {
+        node.attributes["bsi::ifc::class"]["code"] != node.attributes["openaec::provenance"]["sourceClass"]
+    }));
+
     assert_eq!(
         elements
             .iter()
@@ -20,7 +27,7 @@ fn full_building_keeps_the_complete_source_inventory_and_real_hierarchy() {
     assert_eq!(
         elements
             .iter()
-            .filter(|n| n.attributes["openaec::element"]["role"] == "assembly")
+            .filter(|n| n.attributes["openaec::reference::elementRole"] == "assembly")
             .count(),
         102
     );
@@ -100,9 +107,9 @@ fn domains_cover_physical_leaves_without_billing_assemblies_or_existing_piles() 
             "duplicate estimate for {}",
             link.target
         );
-        let element = &p.nodes[&link.target].attributes["openaec::element"];
-        assert_ne!(element["role"], "assembly");
-        assert_ne!(element["phase"], "existing");
+        let attrs = &p.nodes[&link.target].attributes;
+        assert_ne!(attrs["openaec::reference::elementRole"], "assembly");
+        assert_ne!(attrs["openaec::reference::phase"], "existing");
     }
     assert!(billed.len() > 2000);
     let drawings: Vec<_> = p

@@ -1,3 +1,4 @@
+import { isReferenceElement } from "./model-elements";
 import { renderStructuralSourceReports } from "./structural-source-report";
 import type { Project } from "./project";
 import { getLanguage, getLocale } from "./i18n/language";
@@ -57,8 +58,8 @@ export function validateStructuralReport(
     "effectiveEMpa",
   ])
     positive(r[key]);
+  if (!isReferenceElement(p.nodes[string(r.element)])) bad();
   for (const [key, kind] of [
-    ["element", "openaec::element"],
     ["member", "openaec::analysisMember"],
     ["drawing", "openaec::drawing"],
     ["source", "openaec::source"],

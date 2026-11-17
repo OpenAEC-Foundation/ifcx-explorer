@@ -16,6 +16,14 @@ Het project bevat 23 IFCX-documenten; de actuele node-/relatieaantallen staan bi
 
 Dit zijn gegevenscontracten en viewerprojecties voor de applicaties, geen reeds gebouwde koppelingen in al die applicaties. Identiteiten en getypeerde verwijzingen maken de gewenste aansluiting concreet en bespreekbaar.
 
+## Bouwdeelgegevens in het IFCX-pakket
+
+De IFC-klasse staat in `bsi::ifc::class`. `openaec::provenance` bewaart de oorspronkelijke IFC-klasse en de herkomst van de zichtbare vorm. De referentieschool gebruikt `openaec::reference::elementRole`, `openaec::reference::category` en `openaec::reference::phase` voor de rol, weergavecategorie en bouwfase in het voorbeeld.
+
+De verdieping volgt uit `children` van de bouwlaag. `openaec::elementType` en `openaec::materialLayerSet` verwijzen naar het type en de geordende lagen. `openaec::assignedMaterials` legt materiaaltoewijzingen vast die niet identiek zijn aan de laagopbouw. De bestaande `quantifies`- en `costs`-relaties leggen vast welke bouwdelen zijn meegenomen in de meetstaat en begroting.
+
+Eerdere pakketten met de gegroepeerde bouwdeelgegevens onder `openaec::element` blijven leesbaar.
+
 ## Herkomst en aannames
 
 Ieder fysiek object verwijst naar het bronregister. Klasseherinterpretatie is zichtbaar: bron-IfcSlab-funderingspalen worden IfcPile, WallStandardCase wordt Wall en oudere Door/WindowStyle-typen worden Type. Niet alle mogelijke toekomstige IFC5-betekenissen zijn hiermee vastgelegd.
