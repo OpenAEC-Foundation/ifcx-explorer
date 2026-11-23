@@ -1,0 +1,424 @@
+{
+  "date": "2026-11-23",
+  "sourceCommit": "a11bd7067af0f1655ee1b20202e4143819d1c91e",
+  "trialCount": 120,
+  "repetitions": 3,
+  "formats": {
+    "cbor-zstd": {
+      "bytes": 12429406,
+      "cases": {
+        "full": {
+          "medianMs": 845.6251999596134,
+          "minMs": 844.2886000266299,
+          "maxMs": 852.7829000959173,
+          "medianProcessWallMs": 1353.3662999980152,
+          "medianPeakCommitBytes": 888418304,
+          "medianPeakWorkingSetBytes": 897376256,
+          "nodeCount": 85622
+        },
+        "beam": {
+          "medianMs": 1290.7023000298068,
+          "minMs": 1282.292899908498,
+          "maxMs": 1291.7911000549793,
+          "medianProcessWallMs": 1440.40139997378,
+          "medianPeakCommitBytes": 919977984,
+          "medianPeakWorkingSetBytes": 928464896,
+          "nodeCount": 22
+        },
+        "floor": {
+          "medianMs": 1233.0701999599114,
+          "minMs": 1227.8984000440687,
+          "maxMs": 1276.1227999581024,
+          "medianProcessWallMs": 1453.6795999156311,
+          "medianPeakCommitBytes": 920055808,
+          "medianPeakWorkingSetBytes": 928718848,
+          "nodeCount": 1518
+        },
+        "drawing": {
+          "medianMs": 987.4041000148281,
+          "minMs": 970.6204000394791,
+          "maxMs": 993.7081000534818,
+          "medianProcessWallMs": 1176.6151000047103,
+          "medianPeakCommitBytes": 889049088,
+          "medianPeakWorkingSetBytes": 897798144,
+          "nodeCount": 18084
+        }
+      }
+    },
+    "json-zstd": {
+      "bytes": 13461900,
+      "cases": {
+        "full": {
+          "medianMs": 546.6178000206128,
+          "minMs": 546.0550999268889,
+          "maxMs": 567.1796000096947,
+          "medianProcessWallMs": 1023.5622000182047,
+          "medianPeakCommitBytes": 2116210688,
+          "medianPeakWorkingSetBytes": 1132732416,
+          "nodeCount": 85622
+        },
+        "beam": {
+          "medianMs": 906.3258999958634,
+          "minMs": 900.8098000194877,
+          "maxMs": 912.8309999359772,
+          "medianProcessWallMs": 1061.5015999646857,
+          "medianPeakCommitBytes": 2116206592,
+          "medianPeakWorkingSetBytes": 1132752896,
+          "nodeCount": 22
+        },
+        "floor": {
+          "medianMs": 856.1035000020638,
+          "minMs": 845.8674000576138,
+          "maxMs": 859.7202999517322,
+          "medianProcessWallMs": 1072.8073000209406,
+          "medianPeakCommitBytes": 2115903488,
+          "medianPeakWorkingSetBytes": 1132470272,
+          "nodeCount": 1518
+        },
+        "drawing": {
+          "medianMs": 670.5202999291942,
+          "minMs": 654.2576999636367,
+          "maxMs": 678.4962000092492,
+          "medianProcessWallMs": 854.4741000514477,
+          "medianPeakCommitBytes": 2116149248,
+          "medianPeakWorkingSetBytes": 1132695552,
+          "nodeCount": 18084
+        }
+      }
+    },
+    "parquet-cbor-zstd": {
+      "bytes": 16438520,
+      "cases": {
+        "full": {
+          "medianMs": 1768.3094999520108,
+          "minMs": 1748.07079997845,
+          "maxMs": 1768.6903000576422,
+          "medianProcessWallMs": 2303.518500062637,
+          "medianPeakCommitBytes": 1195073536,
+          "medianPeakWorkingSetBytes": 1128718336,
+          "nodeCount": 85622
+        },
+        "beam": {
+          "medianMs": 116.6656999848783,
+          "minMs": 114.7243999876082,
+          "maxMs": 118.91199997626245,
+          "medianProcessWallMs": 276.376299909316,
+          "medianPeakCommitBytes": 123641856,
+          "medianPeakWorkingSetBytes": 108388352,
+          "nodeCount": 22
+        },
+        "floor": {
+          "medianMs": 256.6849000286311,
+          "minMs": 254.79719997383654,
+          "maxMs": 279.6971999341622,
+          "medianProcessWallMs": 480.0634999992326,
+          "medianPeakCommitBytes": 298770432,
+          "medianPeakWorkingSetBytes": 305537024,
+          "nodeCount": 1518
+        },
+        "drawing": {
+          "medianMs": 252.55970004945993,
+          "minMs": 247.15379998087883,
+          "maxMs": 255.7645000051707,
+          "medianProcessWallMs": 451.1011999566108,
+          "medianPeakCommitBytes": 299405312,
+          "medianPeakWorkingSetBytes": 257945600,
+          "nodeCount": 18084
+        }
+      }
+    },
+    "source-directory": {
+      "bytes": 112400163,
+      "cases": {
+        "full": {
+          "medianMs": 590.5994999920949,
+          "minMs": 590.5293000396341,
+          "maxMs": 591.5623999899253,
+          "medianProcessWallMs": 1064.4104999955744,
+          "medianPeakCommitBytes": 1005285376,
+          "medianPeakWorkingSetBytes": 733073408,
+          "nodeCount": 85622
+        },
+        "beam": {
+          "medianMs": 851.7369999317452,
+          "minMs": 845.5565000185743,
+          "maxMs": 858.0619000131264,
+          "medianProcessWallMs": 1004.0045999921858,
+          "medianPeakCommitBytes": 1005195264,
+          "medianPeakWorkingSetBytes": 733057024,
+          "nodeCount": 22
+        },
+        "floor": {
+          "medianMs": 281.697699916549,
+          "minMs": 281.27160004805773,
+          "maxMs": 282.4461000273004,
+          "medianProcessWallMs": 495.6093999790028,
+          "medianPeakCommitBytes": 714129408,
+          "medianPeakWorkingSetBytes": 442597376,
+          "nodeCount": 1518
+        },
+        "drawing": {
+          "medianMs": 67.1247000573203,
+          "minMs": 65.45230001211166,
+          "maxMs": 67.33300001360476,
+          "medianProcessWallMs": 271.0190999787301,
+          "medianPeakCommitBytes": 254844928,
+          "medianPeakWorkingSetBytes": 141307904,
+          "nodeCount": 18084
+        }
+      }
+    },
+    "source-zip": {
+      "bytes": 17229476,
+      "cases": {
+        "full": {
+          "medianMs": 698.5767000587657,
+          "minMs": 694.3631001049653,
+          "maxMs": 700.0847000163049,
+          "medianProcessWallMs": 1167.744499980472,
+          "medianPeakCommitBytes": 1005408256,
+          "medianPeakWorkingSetBytes": 733315072,
+          "nodeCount": 85622
+        },
+        "beam": {
+          "medianMs": 949.3288999656215,
+          "minMs": 948.8273999886587,
+          "maxMs": 962.1260000858456,
+          "medianProcessWallMs": 1104.2701000114903,
+          "medianPeakCommitBytes": 1005281280,
+          "medianPeakWorkingSetBytes": 733319168,
+          "nodeCount": 22
+        },
+        "floor": {
+          "medianMs": 344.3230999400839,
+          "minMs": 343.0688999360427,
+          "maxMs": 344.37129995785654,
+          "medianProcessWallMs": 556.7799999844283,
+          "medianPeakCommitBytes": 714264576,
+          "medianPeakWorkingSetBytes": 442785792,
+          "nodeCount": 1518
+        },
+        "drawing": {
+          "medianMs": 66.6216000681743,
+          "minMs": 65.16939995344728,
+          "maxMs": 68.48469993565232,
+          "medianProcessWallMs": 246.28730001859367,
+          "medianPeakCommitBytes": 255340544,
+          "medianPeakWorkingSetBytes": 141529088,
+          "nodeCount": 18084
+        }
+      }
+    },
+    "sqlite-cbor-zstd": {
+      "bytes": 71675904,
+      "cases": {
+        "full": {
+          "medianMs": 1883.5496000247076,
+          "minMs": 1869.5964000653476,
+          "maxMs": 1945.0765000656247,
+          "medianProcessWallMs": 2400.088099995628,
+          "medianPeakCommitBytes": 811937792,
+          "medianPeakWorkingSetBytes": 820596736,
+          "nodeCount": 85622
+        },
+        "beam": {
+          "medianMs": 6.524700089357793,
+          "minMs": 6.202199961990118,
+          "maxMs": 6.9700999883934855,
+          "medianProcessWallMs": 153.94550003111362,
+          "medianPeakCommitBytes": 19460096,
+          "medianPeakWorkingSetBytes": 31055872,
+          "nodeCount": 22
+        },
+        "floor": {
+          "medianMs": 169.7229000274092,
+          "minMs": 166.68730007950217,
+          "maxMs": 171.707300003618,
+          "medianProcessWallMs": 386.52689999435097,
+          "medianPeakCommitBytes": 159838208,
+          "medianPeakWorkingSetBytes": 170168320,
+          "nodeCount": 1518
+        },
+        "drawing": {
+          "medianMs": 199.64190002065152,
+          "minMs": 196.83060003444552,
+          "maxMs": 202.33109989203513,
+          "medianProcessWallMs": 389.90060007199645,
+          "medianPeakCommitBytes": 119099392,
+          "medianPeakWorkingSetBytes": 129683456,
+          "nodeCount": 18084
+        }
+      }
+    },
+    "sqlite-json": {
+      "bytes": 141729792,
+      "cases": {
+        "full": {
+          "medianMs": 1146.5270000044256,
+          "minMs": 1138.4802999673411,
+          "maxMs": 1147.5181999849156,
+          "medianProcessWallMs": 1617.0716000488028,
+          "medianPeakCommitBytes": 675893248,
+          "medianPeakWorkingSetBytes": 684695552,
+          "nodeCount": 85622
+        },
+        "beam": {
+          "medianMs": 6.362300016917288,
+          "minMs": 6.33090001065284,
+          "maxMs": 6.620300002396107,
+          "medianProcessWallMs": 144.75749991834164,
+          "medianPeakCommitBytes": 20033536,
+          "medianPeakWorkingSetBytes": 31117312,
+          "nodeCount": 22
+        },
+        "floor": {
+          "medianMs": 121.44250003620982,
+          "minMs": 119.67049993108958,
+          "maxMs": 122.82809999305755,
+          "medianProcessWallMs": 333.32830003928393,
+          "medianPeakCommitBytes": 155729920,
+          "medianPeakWorkingSetBytes": 166006784,
+          "nodeCount": 1518
+        },
+        "drawing": {
+          "medianMs": 94.08020006958395,
+          "minMs": 93.96389999892563,
+          "maxMs": 95.36469995509833,
+          "medianProcessWallMs": 279.77130003273487,
+          "medianPeakCommitBytes": 90284032,
+          "medianPeakWorkingSetBytes": 101433344,
+          "nodeCount": 18084
+        }
+      }
+    },
+    "tables-deflate": {
+      "bytes": 17922180,
+      "cases": {
+        "full": {
+          "medianMs": 1425.8845000294968,
+          "minMs": 1389.8744999896735,
+          "maxMs": 1462.1598001103848,
+          "medianProcessWallMs": 1940.5405999859795,
+          "medianPeakCommitBytes": 1208356864,
+          "medianPeakWorkingSetBytes": 1021411328,
+          "nodeCount": 85622
+        },
+        "beam": {
+          "medianMs": 841.1330999806523,
+          "minMs": 831.6439000191167,
+          "maxMs": 850.903799990192,
+          "medianProcessWallMs": 994.1987000638619,
+          "medianPeakCommitBytes": 1208565760,
+          "medianPeakWorkingSetBytes": 615493632,
+          "nodeCount": 22
+        },
+        "floor": {
+          "medianMs": 815.2803999837488,
+          "minMs": 810.6051000067964,
+          "maxMs": 820.9513000911102,
+          "medianProcessWallMs": 1040.6505999853835,
+          "medianPeakCommitBytes": 1208451072,
+          "medianPeakWorkingSetBytes": 615456768,
+          "nodeCount": 1518
+        },
+        "drawing": {
+          "medianMs": 798.7201999640092,
+          "minMs": 793.4230000246316,
+          "maxMs": 813.4340998949483,
+          "medianProcessWallMs": 993.9804999157786,
+          "medianPeakCommitBytes": 1208545280,
+          "medianPeakWorkingSetBytes": 615440384,
+          "nodeCount": 18084
+        }
+      }
+    },
+    "tables-store": {
+      "bytes": 158496392,
+      "cases": {
+        "full": {
+          "medianMs": 1290.614000055939,
+          "minMs": 1275.7108000805601,
+          "maxMs": 1304.7161999857053,
+          "medianProcessWallMs": 1810.634299996309,
+          "medianPeakCommitBytes": 1208541184,
+          "medianPeakWorkingSetBytes": 1021464576,
+          "nodeCount": 85622
+        },
+        "beam": {
+          "medianMs": 755.4744000080973,
+          "minMs": 754.7603000421077,
+          "maxMs": 757.975900080055,
+          "medianProcessWallMs": 906.3667999580503,
+          "medianPeakCommitBytes": 1208303616,
+          "medianPeakWorkingSetBytes": 615399424,
+          "nodeCount": 22
+        },
+        "floor": {
+          "medianMs": 724.4980999967083,
+          "minMs": 724.2155000567436,
+          "maxMs": 726.9982000580058,
+          "medianProcessWallMs": 943.3381000999361,
+          "medianPeakCommitBytes": 1208475648,
+          "medianPeakWorkingSetBytes": 615342080,
+          "nodeCount": 1518
+        },
+        "drawing": {
+          "medianMs": 768.6931000789627,
+          "minMs": 768.6324999667704,
+          "maxMs": 803.606600034982,
+          "medianProcessWallMs": 964.075900032185,
+          "medianPeakCommitBytes": 1208217600,
+          "medianPeakWorkingSetBytes": 615288832,
+          "nodeCount": 18084
+        }
+      }
+    },
+    "sqlite-blocks-zstd": {
+      "bytes": 33878016,
+      "cases": {
+        "full": {
+          "medianMs": 1153.8148999679834,
+          "minMs": 1142.2994999447837,
+          "maxMs": 1165.2492000721395,
+          "medianProcessWallMs": 1646.9185999594629,
+          "medianPeakCommitBytes": 831070208,
+          "medianPeakWorkingSetBytes": 840032256,
+          "nodeCount": 85622
+        },
+        "beam": {
+          "medianMs": 30.5612999945879,
+          "minMs": 28.478499967604876,
+          "maxMs": 31.209700042381883,
+          "medianProcessWallMs": 176.91519996151328,
+          "medianPeakCommitBytes": 33550336,
+          "medianPeakWorkingSetBytes": 44539904,
+          "nodeCount": 22
+        },
+        "floor": {
+          "medianMs": 150.97990003414452,
+          "minMs": 147.699800087139,
+          "maxMs": 158.88150001410395,
+          "medianProcessWallMs": 358.4917999105528,
+          "medianPeakCommitBytes": 157708288,
+          "medianPeakWorkingSetBytes": 168054784,
+          "nodeCount": 1518
+        },
+        "drawing": {
+          "medianMs": 142.67309999559075,
+          "minMs": 141.24040002934635,
+          "maxMs": 143.4527999954298,
+          "medianProcessWallMs": 323.613699991256,
+          "medianPeakCommitBytes": 120164352,
+          "medianPeakWorkingSetBytes": 131584000,
+          "nodeCount": 18084
+        }
+      }
+    }
+  },
+  "otherRunnerOwnersObserved": [],
+  "minimumAvailablePhysicalBytes": 18555092992,
+  "systemBusyPercentMedian": 13.10461192350956,
+  "systemBusyPercentMax": 66.66666666666667,
+  "quietWindow": "2026-11-23T12:09:00Z/2026-11-23T12:12:54Z",
+  "method": "Fresh Python processes, warm OS cache, random case order, shared 11/16 CPU pool. Storage decoding/materialization only, not rendering or semantic graph composition."
+}

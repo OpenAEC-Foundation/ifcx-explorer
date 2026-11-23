@@ -1,0 +1,9 @@
+{
+  "costHeadUnchanged": true,
+  "costPath": "/estimates/af985e46c47254ef82e212d9aaf52181",
+  "proposalRetainedForReview": true,
+  "quantityChangedAfterProposal": true,
+  "quantityPath": "/quantities/af985e46c47254ef82e212d9aaf52181",
+  "rejectedFor": "stale-input: /quantities/af985e46c47254ef82e212d9aaf52181",
+  "sameCostBaseRevision": true
+}

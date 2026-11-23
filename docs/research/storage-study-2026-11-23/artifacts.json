@@ -1,0 +1,38 @@
+{
+  "formats": {
+    "cbor-zstd": {
+      "bytes": 12429406
+    },
+    "json-zstd": {
+      "bytes": 13461900
+    },
+    "parquet-cbor-zstd": {
+      "bytes": 16438520
+    },
+    "source-directory": {
+      "bytes": 112400163
+    },
+    "source-zip": {
+      "bytes": 17229476
+    },
+    "sqlite-cbor-zstd": {
+      "bytes": 71675904
+    },
+    "sqlite-json": {
+      "bytes": 141729792
+    },
+    "tables-deflate": {
+      "bytes": 17922180,
+      "indexRawBytes": 63887214,
+      "tableCount": 75,
+      "tablesRawBytes": 94600660
+    },
+    "tables-store": {
+      "bytes": 158496392,
+      "indexRawBytes": 63887214,
+      "tableCount": 75,
+      "tablesRawBytes": 94600660
+    }
+  },
+  "preparationSeconds": 27.225237700040452
+}

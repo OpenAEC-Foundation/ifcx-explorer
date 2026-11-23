@@ -1,0 +1,4 @@
+cbor2==6.3.0
+zstandard==0.25.0
+orjson==3.13.0
+pyarrow==26.0.1

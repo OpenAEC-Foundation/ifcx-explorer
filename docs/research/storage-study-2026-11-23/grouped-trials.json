@@ -1,0 +1,1085 @@
+{
+  "status": "complete",
+  "trials": [
+    {
+      "case": "beam",
+      "format": "sqlite-blocks-zstd",
+      "hostAfter": {
+        "availablePhysicalBytes": 18840219648,
+        "cpuTicks": [
+          26889397343750,
+          29024262343750,
+          4700985937500
+        ]
+      },
+      "hostBefore": {
+        "availablePhysicalBytes": 18859790336,
+        "cpuTicks": [
+          26889395000000,
+          29024259218750,
+          4700984843750
+        ]
+      },
+      "memoryBefore": {
+        "peakCommitBytes": 16781312,
+        "peakWorkingSetBytes": 26558464,
+        "privateAtEndBytes": 16781312
+      },
+      "memoryLoaded": {
+        "peakCommitBytes": 33796096,
+        "peakWorkingSetBytes": 44580864,
+        "privateAtEndBytes": 32575488
+      },
+      "operationMs": 31.209700042381883,
+      "processWallMs": 195.76329994015396,
+      "proof": {
+        "nodes": 22,
+        "sha256": "d58c0885b4224beee8be53c0bbd19fdd61fb8976fe0b17d9c6222eb9c2f5c4d8"
+      },
+      "repetition": 0,
+      "runner": {
+        "active_count": 1,
+        "available_gib": 17.58,
+        "cpu_pool": {
+          "affinity_mask": 2047,
+          "aggregate_cpu_ceiling_percent": 68.75,
+          "pool_mask": 2047,
+          "pool_processors": 11,
+          "system_processors": 16
+        },
+        "limits": {
+          "cpu_percent": 70,
+          "priority": "below_normal"
+        },
+        "minimum_free_gib": 6.0,
+        "owner": {
+          "cpu_pool": {
+            "affinity_mask": 2047,
+            "aggregate_cpu_ceiling_percent": 68.75,
+            "pool_mask": 2047,
+            "pool_processors": 11,
+            "system_processors": 16
+          },
+          "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+          "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+          "limits": {
+            "cpu_percent": 70,
+            "priority": "below_normal"
+          },
+          "pid": 35296,
+          "started_utc": "2026-11-23T12:12:18.283538+00:00"
+        },
+        "owners": [
+          {
+            "cpu_pool": {
+              "affinity_mask": 2047,
+              "aggregate_cpu_ceiling_percent": 68.75,
+              "pool_mask": 2047,
+              "pool_processors": 11,
+              "system_processors": 16
+            },
+            "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+            "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+            "limits": {
+              "cpu_percent": 70,
+              "priority": "below_normal"
+            },
+            "pid": 35296,
+            "started_utc": "2026-11-23T12:12:18.283538+00:00"
+          }
+        ],
+        "state": "ready"
+      }
+    },
+    {
+      "case": "floor",
+      "format": "sqlite-blocks-zstd",
+      "hostAfter": {
+        "availablePhysicalBytes": 18754527232,
+        "cpuTicks": [
+          26889453437500,
+          29024325625000,
+          4700993125000
+        ]
+      },
+      "hostBefore": {
+        "availablePhysicalBytes": 18847248384,
+        "cpuTicks": [
+          26889434687500,
+          29024304687500,
+          4700989375000
+        ]
+      },
+      "memoryBefore": {
+        "peakCommitBytes": 16613376,
+        "peakWorkingSetBytes": 26427392,
+        "privateAtEndBytes": 16490496
+      },
+      "memoryLoaded": {
+        "peakCommitBytes": 157118464,
+        "peakWorkingSetBytes": 167731200,
+        "privateAtEndBytes": 155537408
+      },
+      "operationMs": 158.88150001410395,
+      "processWallMs": 385.6154000386596,
+      "proof": {
+        "nodes": 1518,
+        "sha256": "9455e656a8a77b4173bda4c5266e528ab27aafd7c3558979648a1568fdc24db6"
+      },
+      "repetition": 0,
+      "runner": {
+        "active_count": 1,
+        "available_gib": 17.56,
+        "cpu_pool": {
+          "affinity_mask": 2047,
+          "aggregate_cpu_ceiling_percent": 68.75,
+          "pool_mask": 2047,
+          "pool_processors": 11,
+          "system_processors": 16
+        },
+        "limits": {
+          "cpu_percent": 70,
+          "priority": "below_normal"
+        },
+        "minimum_free_gib": 6.0,
+        "owner": {
+          "cpu_pool": {
+            "affinity_mask": 2047,
+            "aggregate_cpu_ceiling_percent": 68.75,
+            "pool_mask": 2047,
+            "pool_processors": 11,
+            "system_processors": 16
+          },
+          "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+          "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+          "limits": {
+            "cpu_percent": 70,
+            "priority": "below_normal"
+          },
+          "pid": 35296,
+          "started_utc": "2026-11-23T12:12:18.283538+00:00"
+        },
+        "owners": [
+          {
+            "cpu_pool": {
+              "affinity_mask": 2047,
+              "aggregate_cpu_ceiling_percent": 68.75,
+              "pool_mask": 2047,
+              "pool_processors": 11,
+              "system_processors": 16
+            },
+            "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+            "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+            "limits": {
+              "cpu_percent": 70,
+              "priority": "below_normal"
+            },
+            "pid": 35296,
+            "started_utc": "2026-11-23T12:12:18.283538+00:00"
+          }
+        ],
+        "state": "ready"
+      }
+    },
+    {
+      "case": "full",
+      "format": "sqlite-blocks-zstd",
+      "hostAfter": {
+        "availablePhysicalBytes": 18098585600,
+        "cpuTicks": [
+          26889655156250,
+          29024543437500,
+          4701009843750
+        ]
+      },
+      "hostBefore": {
+        "availablePhysicalBytes": 18885050368,
+        "cpuTicks": [
+          26889497812500,
+          29024373437500,
+          4700997031250
+        ]
+      },
+      "memoryBefore": {
+        "peakCommitBytes": 16887808,
+        "peakWorkingSetBytes": 26648576,
+        "privateAtEndBytes": 16887808
+      },
+      "memoryLoaded": {
+        "peakCommitBytes": 831070208,
+        "peakWorkingSetBytes": 840032256,
+        "privateAtEndBytes": 808550400
+      },
+      "operationMs": 1142.2994999447837,
+      "processWallMs": 1646.9185999594629,
+      "proof": {
+        "documents": 25,
+        "nodes": 85622
+      },
+      "repetition": 0,
+      "runner": {
+        "active_count": 1,
+        "available_gib": 17.59,
+        "cpu_pool": {
+          "affinity_mask": 2047,
+          "aggregate_cpu_ceiling_percent": 68.75,
+          "pool_mask": 2047,
+          "pool_processors": 11,
+          "system_processors": 16
+        },
+        "limits": {
+          "cpu_percent": 70,
+          "priority": "below_normal"
+        },
+        "minimum_free_gib": 6.0,
+        "owner": {
+          "cpu_pool": {
+            "affinity_mask": 2047,
+            "aggregate_cpu_ceiling_percent": 68.75,
+            "pool_mask": 2047,
+            "pool_processors": 11,
+            "system_processors": 16
+          },
+          "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+          "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+          "limits": {
+            "cpu_percent": 70,
+            "priority": "below_normal"
+          },
+          "pid": 35296,
+          "started_utc": "2026-11-23T12:12:18.283538+00:00"
+        },
+        "owners": [
+          {
+            "cpu_pool": {
+              "affinity_mask": 2047,
+              "aggregate_cpu_ceiling_percent": 68.75,
+              "pool_mask": 2047,
+              "pool_processors": 11,
+              "system_processors": 16
+            },
+            "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+            "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+            "limits": {
+              "cpu_percent": 70,
+              "priority": "below_normal"
+            },
+            "pid": 35296,
+            "started_utc": "2026-11-23T12:12:18.283538+00:00"
+          }
+        ],
+        "state": "ready"
+      }
+    },
+    {
+      "case": "drawing",
+      "format": "sqlite-blocks-zstd",
+      "hostAfter": {
+        "availablePhysicalBytes": 18792767488,
+        "cpuTicks": [
+          26889759375000,
+          29024656875000,
+          4701020312500
+        ]
+      },
+      "hostBefore": {
+        "availablePhysicalBytes": 18887991296,
+        "cpuTicks": [
+          26889739062500,
+          29024634843750,
+          4701018125000
+        ]
+      },
+      "memoryBefore": {
+        "peakCommitBytes": 16797696,
+        "peakWorkingSetBytes": 26533888,
+        "privateAtEndBytes": 16797696
+      },
+      "memoryLoaded": {
+        "peakCommitBytes": 120127488,
+        "peakWorkingSetBytes": 131457024,
+        "privateAtEndBytes": 118640640
+      },
+      "operationMs": 142.67309999559075,
+      "processWallMs": 339.91430001333356,
+      "proof": {
+        "nodes": 18084,
+        "sha256": "2d6bf7fdad179e6256f12bb979b982e40b85bd57cb9df8c4bf673994f8ab6fd9"
+      },
+      "repetition": 0,
+      "runner": {
+        "active_count": 1,
+        "available_gib": 17.6,
+        "cpu_pool": {
+          "affinity_mask": 2047,
+          "aggregate_cpu_ceiling_percent": 68.75,
+          "pool_mask": 2047,
+          "pool_processors": 11,
+          "system_processors": 16
+        },
+        "limits": {
+          "cpu_percent": 70,
+          "priority": "below_normal"
+        },
+        "minimum_free_gib": 6.0,
+        "owner": {
+          "cpu_pool": {
+            "affinity_mask": 2047,
+            "aggregate_cpu_ceiling_percent": 68.75,
+            "pool_mask": 2047,
+            "pool_processors": 11,
+            "system_processors": 16
+          },
+          "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+          "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+          "limits": {
+            "cpu_percent": 70,
+            "priority": "below_normal"
+          },
+          "pid": 35296,
+          "started_utc": "2026-11-23T12:12:18.283538+00:00"
+        },
+        "owners": [
+          {
+            "cpu_pool": {
+              "affinity_mask": 2047,
+              "aggregate_cpu_ceiling_percent": 68.75,
+              "pool_mask": 2047,
+              "pool_processors": 11,
+              "system_processors": 16
+            },
+            "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+            "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+            "limits": {
+              "cpu_percent": 70,
+              "priority": "below_normal"
+            },
+            "pid": 35296,
+            "started_utc": "2026-11-23T12:12:18.283538+00:00"
+          }
+        ],
+        "state": "ready"
+      }
+    },
+    {
+      "case": "drawing",
+      "format": "sqlite-blocks-zstd",
+      "hostAfter": {
+        "availablePhysicalBytes": 18788737024,
+        "cpuTicks": [
+          26889819843750,
+          29024722968750,
+          4701023906250
+        ]
+      },
+      "hostBefore": {
+        "availablePhysicalBytes": 18894176256,
+        "cpuTicks": [
+          26889799062500,
+          29024700000000,
+          4701022812500
+        ]
+      },
+      "memoryBefore": {
+        "peakCommitBytes": 16752640,
+        "peakWorkingSetBytes": 26664960,
+        "privateAtEndBytes": 16752640
+      },
+      "memoryLoaded": {
+        "peakCommitBytes": 120164352,
+        "peakWorkingSetBytes": 131584000,
+        "privateAtEndBytes": 117297152
+      },
+      "operationMs": 143.4527999954298,
+      "processWallMs": 323.613699991256,
+      "proof": {
+        "nodes": 18084,
+        "sha256": "2d6bf7fdad179e6256f12bb979b982e40b85bd57cb9df8c4bf673994f8ab6fd9"
+      },
+      "repetition": 1,
+      "runner": {
+        "active_count": 1,
+        "available_gib": 17.6,
+        "cpu_pool": {
+          "affinity_mask": 2047,
+          "aggregate_cpu_ceiling_percent": 68.75,
+          "pool_mask": 2047,
+          "pool_processors": 11,
+          "system_processors": 16
+        },
+        "limits": {
+          "cpu_percent": 70,
+          "priority": "below_normal"
+        },
+        "minimum_free_gib": 6.0,
+        "owner": {
+          "cpu_pool": {
+            "affinity_mask": 2047,
+            "aggregate_cpu_ceiling_percent": 68.75,
+            "pool_mask": 2047,
+            "pool_processors": 11,
+            "system_processors": 16
+          },
+          "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+          "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+          "limits": {
+            "cpu_percent": 70,
+            "priority": "below_normal"
+          },
+          "pid": 35296,
+          "started_utc": "2026-11-23T12:12:18.283538+00:00"
+        },
+        "owners": [
+          {
+            "cpu_pool": {
+              "affinity_mask": 2047,
+              "aggregate_cpu_ceiling_percent": 68.75,
+              "pool_mask": 2047,
+              "pool_processors": 11,
+              "system_processors": 16
+            },
+            "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+            "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+            "limits": {
+              "cpu_percent": 70,
+              "priority": "below_normal"
+            },
+            "pid": 35296,
+            "started_utc": "2026-11-23T12:12:18.283538+00:00"
+          }
+        ],
+        "state": "ready"
+      }
+    },
+    {
+      "case": "beam",
+      "format": "sqlite-blocks-zstd",
+      "hostAfter": {
+        "availablePhysicalBytes": 18876809216,
+        "cpuTicks": [
+          26889863750000,
+          29024771718750,
+          4701026562500
+        ]
+      },
+      "hostBefore": {
+        "availablePhysicalBytes": 18892722176,
+        "cpuTicks": [
+          26889858906250,
+          29024766562500,
+          4701026250000
+        ]
+      },
+      "memoryBefore": {
+        "peakCommitBytes": 16633856,
+        "peakWorkingSetBytes": 26476544,
+        "privateAtEndBytes": 16633856
+      },
+      "memoryLoaded": {
+        "peakCommitBytes": 33550336,
+        "peakWorkingSetBytes": 44539904,
+        "privateAtEndBytes": 33099776
+      },
+      "operationMs": 28.478499967604876,
+      "processWallMs": 174.4651000481099,
+      "proof": {
+        "nodes": 22,
+        "sha256": "d58c0885b4224beee8be53c0bbd19fdd61fb8976fe0b17d9c6222eb9c2f5c4d8"
+      },
+      "repetition": 1,
+      "runner": {
+        "active_count": 1,
+        "available_gib": 17.59,
+        "cpu_pool": {
+          "affinity_mask": 2047,
+          "aggregate_cpu_ceiling_percent": 68.75,
+          "pool_mask": 2047,
+          "pool_processors": 11,
+          "system_processors": 16
+        },
+        "limits": {
+          "cpu_percent": 70,
+          "priority": "below_normal"
+        },
+        "minimum_free_gib": 6.0,
+        "owner": {
+          "cpu_pool": {
+            "affinity_mask": 2047,
+            "aggregate_cpu_ceiling_percent": 68.75,
+            "pool_mask": 2047,
+            "pool_processors": 11,
+            "system_processors": 16
+          },
+          "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+          "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+          "limits": {
+            "cpu_percent": 70,
+            "priority": "below_normal"
+          },
+          "pid": 35296,
+          "started_utc": "2026-11-23T12:12:18.283538+00:00"
+        },
+        "owners": [
+          {
+            "cpu_pool": {
+              "affinity_mask": 2047,
+              "aggregate_cpu_ceiling_percent": 68.75,
+              "pool_mask": 2047,
+              "pool_processors": 11,
+              "system_processors": 16
+            },
+            "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+            "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+            "limits": {
+              "cpu_percent": 70,
+              "priority": "below_normal"
+            },
+            "pid": 35296,
+            "started_utc": "2026-11-23T12:12:18.283538+00:00"
+          }
+        ],
+        "state": "ready"
+      }
+    },
+    {
+      "case": "full",
+      "format": "sqlite-blocks-zstd",
+      "hostAfter": {
+        "availablePhysicalBytes": 18106568704,
+        "cpuTicks": [
+          26890059375000,
+          29024979218750,
+          4701041875000
+        ]
+      },
+      "hostBefore": {
+        "availablePhysicalBytes": 18892357632,
+        "cpuTicks": [
+          26889895625000,
+          29024807187500,
+          4701028281250
+        ]
+      },
+      "memoryBefore": {
+        "peakCommitBytes": 16695296,
+        "peakWorkingSetBytes": 26492928,
+        "privateAtEndBytes": 16695296
+      },
+      "memoryLoaded": {
+        "peakCommitBytes": 830746624,
+        "peakWorkingSetBytes": 839651328,
+        "privateAtEndBytes": 804687872
+      },
+      "operationMs": 1153.8148999679834,
+      "processWallMs": 1644.5033999625593,
+      "proof": {
+        "documents": 25,
+        "nodes": 85622
+      },
+      "repetition": 1,
+      "runner": {
+        "active_count": 1,
+        "available_gib": 17.59,
+        "cpu_pool": {
+          "affinity_mask": 2047,
+          "aggregate_cpu_ceiling_percent": 68.75,
+          "pool_mask": 2047,
+          "pool_processors": 11,
+          "system_processors": 16
+        },
+        "limits": {
+          "cpu_percent": 70,
+          "priority": "below_normal"
+        },
+        "minimum_free_gib": 6.0,
+        "owner": {
+          "cpu_pool": {
+            "affinity_mask": 2047,
+            "aggregate_cpu_ceiling_percent": 68.75,
+            "pool_mask": 2047,
+            "pool_processors": 11,
+            "system_processors": 16
+          },
+          "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+          "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+          "limits": {
+            "cpu_percent": 70,
+            "priority": "below_normal"
+          },
+          "pid": 35296,
+          "started_utc": "2026-11-23T12:12:18.283538+00:00"
+        },
+        "owners": [
+          {
+            "cpu_pool": {
+              "affinity_mask": 2047,
+              "aggregate_cpu_ceiling_percent": 68.75,
+              "pool_mask": 2047,
+              "pool_processors": 11,
+              "system_processors": 16
+            },
+            "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+            "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+            "limits": {
+              "cpu_percent": 70,
+              "priority": "below_normal"
+            },
+            "pid": 35296,
+            "started_utc": "2026-11-23T12:12:18.283538+00:00"
+          }
+        ],
+        "state": "ready"
+      }
+    },
+    {
+      "case": "floor",
+      "format": "sqlite-blocks-zstd",
+      "hostAfter": {
+        "availablePhysicalBytes": 18755919872,
+        "cpuTicks": [
+          26890164375000,
+          29025091718750,
+          4701051093750
+        ]
+      },
+      "hostBefore": {
+        "availablePhysicalBytes": 18894319616,
+        "cpuTicks": [
+          26890143906250,
+          29025070156250,
+          4701049531250
+        ]
+      },
+      "memoryBefore": {
+        "peakCommitBytes": 16670720,
+        "peakWorkingSetBytes": 26292224,
+        "privateAtEndBytes": 16539648
+      },
+      "memoryLoaded": {
+        "peakCommitBytes": 157708288,
+        "peakWorkingSetBytes": 168198144,
+        "privateAtEndBytes": 156098560
+      },
+      "operationMs": 147.699800087139,
+      "processWallMs": 356.1326999915764,
+      "proof": {
+        "nodes": 1518,
+        "sha256": "9455e656a8a77b4173bda4c5266e528ab27aafd7c3558979648a1568fdc24db6"
+      },
+      "repetition": 1,
+      "runner": {
+        "active_count": 1,
+        "available_gib": 17.6,
+        "cpu_pool": {
+          "affinity_mask": 2047,
+          "aggregate_cpu_ceiling_percent": 68.75,
+          "pool_mask": 2047,
+          "pool_processors": 11,
+          "system_processors": 16
+        },
+        "limits": {
+          "cpu_percent": 70,
+          "priority": "below_normal"
+        },
+        "minimum_free_gib": 6.0,
+        "owner": {
+          "cpu_pool": {
+            "affinity_mask": 2047,
+            "aggregate_cpu_ceiling_percent": 68.75,
+            "pool_mask": 2047,
+            "pool_processors": 11,
+            "system_processors": 16
+          },
+          "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+          "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+          "limits": {
+            "cpu_percent": 70,
+            "priority": "below_normal"
+          },
+          "pid": 35296,
+          "started_utc": "2026-11-23T12:12:18.283538+00:00"
+        },
+        "owners": [
+          {
+            "cpu_pool": {
+              "affinity_mask": 2047,
+              "aggregate_cpu_ceiling_percent": 68.75,
+              "pool_mask": 2047,
+              "pool_processors": 11,
+              "system_processors": 16
+            },
+            "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+            "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+            "limits": {
+              "cpu_percent": 70,
+              "priority": "below_normal"
+            },
+            "pid": 35296,
+            "started_utc": "2026-11-23T12:12:18.283538+00:00"
+          }
+        ],
+        "state": "ready"
+      }
+    },
+    {
+      "case": "floor",
+      "format": "sqlite-blocks-zstd",
+      "hostAfter": {
+        "availablePhysicalBytes": 18755325952,
+        "cpuTicks": [
+          26890230156250,
+          29025160625000,
+          4701056718750
+        ]
+      },
+      "hostBefore": {
+        "availablePhysicalBytes": 18896113664,
+        "cpuTicks": [
+          26890208125000,
+          29025137500000,
+          4701055000000
+        ]
+      },
+      "memoryBefore": {
+        "peakCommitBytes": 16576512,
+        "peakWorkingSetBytes": 26370048,
+        "privateAtEndBytes": 16576512
+      },
+      "memoryLoaded": {
+        "peakCommitBytes": 157847552,
+        "peakWorkingSetBytes": 168054784,
+        "privateAtEndBytes": 156237824
+      },
+      "operationMs": 150.97990003414452,
+      "processWallMs": 358.4917999105528,
+      "proof": {
+        "nodes": 1518,
+        "sha256": "9455e656a8a77b4173bda4c5266e528ab27aafd7c3558979648a1568fdc24db6"
+      },
+      "repetition": 2,
+      "runner": {
+        "active_count": 1,
+        "available_gib": 17.6,
+        "cpu_pool": {
+          "affinity_mask": 2047,
+          "aggregate_cpu_ceiling_percent": 68.75,
+          "pool_mask": 2047,
+          "pool_processors": 11,
+          "system_processors": 16
+        },
+        "limits": {
+          "cpu_percent": 70,
+          "priority": "below_normal"
+        },
+        "minimum_free_gib": 6.0,
+        "owner": {
+          "cpu_pool": {
+            "affinity_mask": 2047,
+            "aggregate_cpu_ceiling_percent": 68.75,
+            "pool_mask": 2047,
+            "pool_processors": 11,
+            "system_processors": 16
+          },
+          "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+          "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+          "limits": {
+            "cpu_percent": 70,
+            "priority": "below_normal"
+          },
+          "pid": 35296,
+          "started_utc": "2026-11-23T12:12:18.283538+00:00"
+        },
+        "owners": [
+          {
+            "cpu_pool": {
+              "affinity_mask": 2047,
+              "aggregate_cpu_ceiling_percent": 68.75,
+              "pool_mask": 2047,
+              "pool_processors": 11,
+              "system_processors": 16
+            },
+            "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+            "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+            "limits": {
+              "cpu_percent": 70,
+              "priority": "below_normal"
+            },
+            "pid": 35296,
+            "started_utc": "2026-11-23T12:12:18.283538+00:00"
+          }
+        ],
+        "state": "ready"
+      }
+    },
+    {
+      "case": "full",
+      "format": "sqlite-blocks-zstd",
+      "hostAfter": {
+        "availablePhysicalBytes": 18079588352,
+        "cpuTicks": [
+          26890431718750,
+          29025371875000,
+          4701083906250
+        ]
+      },
+      "hostBefore": {
+        "availablePhysicalBytes": 18899410944,
+        "cpuTicks": [
+          26890275625000,
+          29025209062500,
+          4701059531250
+        ]
+      },
+      "memoryBefore": {
+        "peakCommitBytes": 16670720,
+        "peakWorkingSetBytes": 26570752,
+        "privateAtEndBytes": 16670720
+      },
+      "memoryLoaded": {
+        "peakCommitBytes": 831213568,
+        "peakWorkingSetBytes": 840155136,
+        "privateAtEndBytes": 809168896
+      },
+      "operationMs": 1165.2492000721395,
+      "processWallMs": 1662.9070000490174,
+      "proof": {
+        "documents": 25,
+        "nodes": 85622
+      },
+      "repetition": 2,
+      "runner": {
+        "active_count": 1,
+        "available_gib": 17.6,
+        "cpu_pool": {
+          "affinity_mask": 2047,
+          "aggregate_cpu_ceiling_percent": 68.75,
+          "pool_mask": 2047,
+          "pool_processors": 11,
+          "system_processors": 16
+        },
+        "limits": {
+          "cpu_percent": 70,
+          "priority": "below_normal"
+        },
+        "minimum_free_gib": 6.0,
+        "owner": {
+          "cpu_pool": {
+            "affinity_mask": 2047,
+            "aggregate_cpu_ceiling_percent": 68.75,
+            "pool_mask": 2047,
+            "pool_processors": 11,
+            "system_processors": 16
+          },
+          "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+          "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+          "limits": {
+            "cpu_percent": 70,
+            "priority": "below_normal"
+          },
+          "pid": 35296,
+          "started_utc": "2026-11-23T12:12:18.283538+00:00"
+        },
+        "owners": [
+          {
+            "cpu_pool": {
+              "affinity_mask": 2047,
+              "aggregate_cpu_ceiling_percent": 68.75,
+              "pool_mask": 2047,
+              "pool_processors": 11,
+              "system_processors": 16
+            },
+            "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+            "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+            "limits": {
+              "cpu_percent": 70,
+              "priority": "below_normal"
+            },
+            "pid": 35296,
+            "started_utc": "2026-11-23T12:12:18.283538+00:00"
+          }
+        ],
+        "state": "ready"
+      }
+    },
+    {
+      "case": "beam",
+      "format": "sqlite-blocks-zstd",
+      "hostAfter": {
+        "availablePhysicalBytes": 18897104896,
+        "cpuTicks": [
+          26890511250000,
+          29025458281250,
+          4701103281250
+        ]
+      },
+      "hostBefore": {
+        "availablePhysicalBytes": 18915590144,
+        "cpuTicks": [
+          26890505625000,
+          29025452500000,
+          4701102968750
+        ]
+      },
+      "memoryBefore": {
+        "peakCommitBytes": 16601088,
+        "peakWorkingSetBytes": 26427392,
+        "privateAtEndBytes": 16601088
+      },
+      "memoryLoaded": {
+        "peakCommitBytes": 33525760,
+        "peakWorkingSetBytes": 44474368,
+        "privateAtEndBytes": 33402880
+      },
+      "operationMs": 30.5612999945879,
+      "processWallMs": 176.91519996151328,
+      "proof": {
+        "nodes": 22,
+        "sha256": "d58c0885b4224beee8be53c0bbd19fdd61fb8976fe0b17d9c6222eb9c2f5c4d8"
+      },
+      "repetition": 2,
+      "runner": {
+        "active_count": 1,
+        "available_gib": 17.59,
+        "cpu_pool": {
+          "affinity_mask": 2047,
+          "aggregate_cpu_ceiling_percent": 68.75,
+          "pool_mask": 2047,
+          "pool_processors": 11,
+          "system_processors": 16
+        },
+        "limits": {
+          "cpu_percent": 70,
+          "priority": "below_normal"
+        },
+        "minimum_free_gib": 6.0,
+        "owner": {
+          "cpu_pool": {
+            "affinity_mask": 2047,
+            "aggregate_cpu_ceiling_percent": 68.75,
+            "pool_mask": 2047,
+            "pool_processors": 11,
+            "system_processors": 16
+          },
+          "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+          "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+          "limits": {
+            "cpu_percent": 70,
+            "priority": "below_normal"
+          },
+          "pid": 35296,
+          "started_utc": "2026-11-23T12:12:18.283538+00:00"
+        },
+        "owners": [
+          {
+            "cpu_pool": {
+              "affinity_mask": 2047,
+              "aggregate_cpu_ceiling_percent": 68.75,
+              "pool_mask": 2047,
+              "pool_processors": 11,
+              "system_processors": 16
+            },
+            "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+            "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+            "limits": {
+              "cpu_percent": 70,
+              "priority": "below_normal"
+            },
+            "pid": 35296,
+            "started_utc": "2026-11-23T12:12:18.283538+00:00"
+          }
+        ],
+        "state": "ready"
+      }
+    },
+    {
+      "case": "drawing",
+      "format": "sqlite-blocks-zstd",
+      "hostAfter": {
+        "availablePhysicalBytes": 18799185920,
+        "cpuTicks": [
+          26890561562500,
+          29025511562500,
+          4701110156250
+        ]
+      },
+      "hostBefore": {
+        "availablePhysicalBytes": 18908794880,
+        "cpuTicks": [
+          26890545312500,
+          29025494218750,
+          4701107187500
+        ]
+      },
+      "memoryBefore": {
+        "peakCommitBytes": 16920576,
+        "peakWorkingSetBytes": 26628096,
+        "privateAtEndBytes": 16920576
+      },
+      "memoryLoaded": {
+        "peakCommitBytes": 120393728,
+        "peakWorkingSetBytes": 131706880,
+        "privateAtEndBytes": 119058432
+      },
+      "operationMs": 141.24040002934635,
+      "processWallMs": 312.5139999901876,
+      "proof": {
+        "nodes": 18084,
+        "sha256": "2d6bf7fdad179e6256f12bb979b982e40b85bd57cb9df8c4bf673994f8ab6fd9"
+      },
+      "repetition": 2,
+      "runner": {
+        "active_count": 1,
+        "available_gib": 17.61,
+        "cpu_pool": {
+          "affinity_mask": 2047,
+          "aggregate_cpu_ceiling_percent": 68.75,
+          "pool_mask": 2047,
+          "pool_processors": 11,
+          "system_processors": 16
+        },
+        "limits": {
+          "cpu_percent": 70,
+          "priority": "below_normal"
+        },
+        "minimum_free_gib": 6.0,
+        "owner": {
+          "cpu_pool": {
+            "affinity_mask": 2047,
+            "aggregate_cpu_ceiling_percent": 68.75,
+            "pool_mask": 2047,
+            "pool_processors": 11,
+            "system_processors": 16
+          },
+          "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+          "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+          "limits": {
+            "cpu_percent": 70,
+            "priority": "below_normal"
+          },
+          "pid": 35296,
+          "started_utc": "2026-11-23T12:12:18.283538+00:00"
+        },
+        "owners": [
+          {
+            "cpu_pool": {
+              "affinity_mask": 2047,
+              "aggregate_cpu_ceiling_percent": 68.75,
+              "pool_mask": 2047,
+              "pool_processors": 11,
+              "system_processors": 16
+            },
+            "cwd": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer\\.worktrees\\storage-investigation",
+            "label": "IFCX storage benchmark: grouped database supplement within the agreed window",
+            "limits": {
+              "cpu_percent": 70,
+              "priority": "below_normal"
+            },
+            "pid": 35296,
+            "started_utc": "2026-11-23T12:12:18.283538+00:00"
+          }
+        ],
+        "state": "ready"
+      }
+    }
+  ]
+}

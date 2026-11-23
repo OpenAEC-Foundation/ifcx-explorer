@@ -1,0 +1,36 @@
+{
+  "acceptedHash": "1527952780694bcef6e55e9297e45a539673cad7d14bbb9dadbc44af8eb9a0df",
+  "baseHash": "2fde4fba81abecafcc19e8aa81ace8d72fa83c5da0ba68f7763fccfec7535b5e",
+  "costPath": "/estimates/af985e46c47254ef82e212d9aaf52181",
+  "flatRewrites": [
+    {
+      "format": "source-zip",
+      "rewrittenArtifactBytes": 17174367,
+      "saveMs": 1003.0106999911368
+    },
+    {
+      "format": "json-zstd",
+      "rewrittenArtifactBytes": 13461897,
+      "saveMs": 346.6009999392554
+    },
+    {
+      "format": "cbor-zstd",
+      "rewrittenArtifactBytes": 12429417,
+      "saveMs": 1153.0312999384478
+    },
+    {
+      "format": "tables-deflate",
+      "rewrittenArtifactBytes": 17922183,
+      "saveMs": 5443.498400039971
+    }
+  ],
+  "sqlite": {
+    "acceptMs": 1.0414000134915113,
+    "allOtherSourceDocumentsUnchanged": true,
+    "baseRetained": true,
+    "proposalInvisibleUntilAccepted": true,
+    "proposalMs": 3.7076000589877367,
+    "staleBaseConflictDetected": true,
+    "walBytes": 20632
+  }
+}

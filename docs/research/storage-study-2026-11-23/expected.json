@@ -1,0 +1,62 @@
+{
+  "documentFingerprints": {
+    "analysis/building-physics.ifcx": "09fe04a880f8c80f165a8933a52115360912578f0892abeec21b08acc2ce7572",
+    "analysis/foundation.ifcx": "9b45807e03c5f2912a7686a01b8df7d178cc9981d6f9d402803ae630c35dd4fb",
+    "calculations/illustrations.ifcx": "bc6d074058a7b8952c1b021b31506a5704e02ed99d09931b6ce3a6699abb29ee",
+    "cost/estimates.ifcx": "6e1b760694fe6b17a2deded21e69b567026c4c02115fdf0914dfde45d3730102",
+    "drawings/bds21.ifcx": "41787027691e77ccea7ad699ad72d53337560def7b966d45226cf6814fc4a286",
+    "drawings/cp21.ifcx": "8c53f49ef1a4b7c58f821d2052f416a5cb32b18dcd785a4858baa4d77955cb2f",
+    "drawings/first.ifcx": "4181535c2dac2d0e22f3cd4f65eb1f60c4a4cf4cff6be360bb9a8f1608073836",
+    "drawings/ground.ifcx": "e186af312c6491f2da6b4c302e1763bf4aaa1a67068311a1d8e5da22f175ea5f",
+    "drawings/pp21.ifcx": "7347fefd65fe23ecda3cf6087ef170eb137848c8ca06b5d2861744e01e3977c1",
+    "drawings/roof.ifcx": "89cf5c3ef27cb9ec7203d1dc1b7a2239ee34a1be7ee89c49acf02972c11afca9",
+    "ground/foundation.ifcx": "c19845a2a8b90c9d826bd3a85a128bc5cd7c7bec3d4bdae745b51fa06f362a89",
+    "manifest.json": "f24227de6b2d07ce30a81ca4ae79fd31c714907ebef34074391219ef102e75d7",
+    "models/architecture.ifcx": "62791647b8551a85bc1105dc280f516dd2b9435953c9f98dc13a84765d294b75",
+    "models/context.ifcx": "c14c96b1be220f83c576499be9f5e839c88f6f486c1402d8d07656ead0bd43a0",
+    "models/foundation.ifcx": "349a8c0d5e21c84f2f3db3fafd1defc63ab128dfe3d291cfc56edc2a6068e8af",
+    "models/services.ifcx": "f53cf61d4e682d89b45ba049629b4b2e68b6a9bc3d3c0bbe0834c806a26070c1",
+    "models/space-context.ifcx": "1fc415712e2b0f8ab3cf16a27a3fc23e696b751a734cebfdd8a756a98726e10c",
+    "planning/work-packages.ifcx": "a6ab289dbf68d20192506a6ccfea499d490bddecce49cb07591cbb85560bd516",
+    "project.ifcx": "9f6e83f2c6e2604c1cad3bcf99c7383a1e00dfd9e92f2f519744944e184b5a04",
+    "quantities/elements.ifcx": "5020958bb4fa014cebce9d8bdfb5b36f1ef071392bee8249239739288e6cc69b",
+    "schemas/ifc-core-v5a.ifcx": "50196e6f685eb101178a564ed71df49a4a3b836c78ffbc17eeb0298f4c7c3453",
+    "schemas/ifccad-profile-0.1.0.ifcx": "d35d7338cd3478fd39f44684e4e007c8b6bb534c7d479092b93b5b0b6700dd33",
+    "schemas/openaec-building.ifcx": "071ab2be45ab1b30c2c4fe4fdcae0a86b846ef227b0ea1290b7c6bc6c8ab4170",
+    "schemas/openaec-reference.ifcx": "3688e5acfea9bfee62a4f0f1ff0345b3a12e7a14d6b32eb8dd2e9478ccb4d9fe",
+    "schemas/usd-v1.ifcx": "04922f56c63bf15d37d523076f9938cea8c98c9e533d518c801eb61ffb86cda5",
+    "sources/register.ifcx": "b58573b3ef86ff0301eedac11715a7e7db7a957e7e70232acc6711459ba44a6d"
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processors": 16,
+    "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+    "sqlite": "3.50.4"
+  },
+  "queries": {
+    "beam": {
+      "jsonBytes": 51410,
+      "nodes": 22,
+      "sha256": "d58c0885b4224beee8be53c0bbd19fdd61fb8976fe0b17d9c6222eb9c2f5c4d8"
+    },
+    "drawing": {
+      "jsonBytes": 13305715,
+      "nodes": 18084,
+      "sha256": "2d6bf7fdad179e6256f12bb979b982e40b85bd57cb9df8c4bf673994f8ab6fd9"
+    },
+    "floor": {
+      "jsonBytes": 20173969,
+      "nodes": 1518,
+      "sha256": "9455e656a8a77b4173bda4c5266e528ab27aafd7c3558979648a1568fdc24db6"
+    }
+  },
+  "request": {
+    "beam": "/elements/af985e46c47254ef82e212d9aaf52181",
+    "cost": "/estimates/af985e46c47254ef82e212d9aaf52181",
+    "drawingDocument": "drawings/ground.ifcx",
+    "storey": "/storeys/ground"
+  },
+  "sourceDocuments": 25,
+  "sourceNodes": 85622,
+  "sourceZipSha256": "c03bb95d45dced63b0f3e99f108a2ce796b0493b0e58e71ff749ed8e6a7643cd"
+}

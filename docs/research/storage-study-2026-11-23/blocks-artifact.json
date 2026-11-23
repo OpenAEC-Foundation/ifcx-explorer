@@ -1,0 +1,10 @@
+{
+  "blockCount": 354,
+  "bytes": 33878016,
+  "maxNodesPerBlock": 256,
+  "order": [
+    "document",
+    "storey",
+    "ordinal"
+  ]
+}

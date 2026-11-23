@@ -1,0 +1,106 @@
+[
+  {
+    "repository": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer",
+    "ref": "codex/automatic-model-grid",
+    "commit": "49fa676d2fa0cbe06b99a5f3a180111c24216d94",
+    "commitsOutsideMain": 0,
+    "disposition": "Retained: other task, no removal authorization; task ownership and unique local files must be resolved before deletion.",
+    "worktree": null,
+    "remoteTaskBranch": "Not present in fetched remote refs; only origin/main was present at audit.",
+    "openPullRequest": "No open Explorer PR found at initial task audit.",
+    "dependencyPin": "Not cleared for deletion; pin/ownership check remains required for other tasks."
+  },
+  {
+    "repository": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer",
+    "ref": "codex/drawing-correspondences",
+    "commit": "44ed148b835964ed19d2dfded6ee7c8610f87f86",
+    "commitsOutsideMain": 0,
+    "disposition": "Retained: other task, no removal authorization; task ownership and unique local files must be resolved before deletion.",
+    "worktree": null,
+    "remoteTaskBranch": "Not present in fetched remote refs; only origin/main was present at audit.",
+    "openPullRequest": "No open Explorer PR found at initial task audit.",
+    "dependencyPin": "Not cleared for deletion; pin/ownership check remains required for other tasks."
+  },
+  {
+    "repository": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer",
+    "ref": "codex/drawing-package-parity",
+    "commit": "10917460b67133891870d354b75221d714d63022",
+    "commitsOutsideMain": 0,
+    "disposition": "Retained: other task, no removal authorization; task ownership and unique local files must be resolved before deletion.",
+    "worktree": null,
+    "remoteTaskBranch": "Not present in fetched remote refs; only origin/main was present at audit.",
+    "openPullRequest": "No open Explorer PR found at initial task audit.",
+    "dependencyPin": "Not cleared for deletion; pin/ownership check remains required for other tasks."
+  },
+  {
+    "repository": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer",
+    "ref": "codex/demo-preparation",
+    "commit": "4c31d32e2b4a917f0e586edef44d28d6305cf056",
+    "commitsOutsideMain": 0,
+    "disposition": "Retained: other task, no removal authorization; task ownership and unique local files must be resolved before deletion.",
+    "worktree": "C:/Users/bjorn/Documents/OpenAEC/IFCX Explorer/.worktrees/demo-preparation",
+    "localStatus": [
+      "?? docs/superpowers/plans/2026-11-06-pile-blueprint-and-quiet-context.md",
+      "?? docs/superpowers/plans/2026-11-06-studio-language-sync.md",
+      "?? docs/superpowers/plans/2026-11-06-video-polish-and-handoff.md"
+    ],
+    "remoteTaskBranch": "Not present in fetched remote refs; only origin/main was present at audit.",
+    "openPullRequest": "No open Explorer PR found at initial task audit.",
+    "dependencyPin": "Not cleared for deletion; pin/ownership check remains required for other tasks."
+  },
+  {
+    "repository": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer",
+    "ref": "codex/planner-sequence-opps",
+    "commit": "10917460b67133891870d354b75221d714d63022",
+    "commitsOutsideMain": 0,
+    "disposition": "Retained: other task, no removal authorization; task ownership and unique local files must be resolved before deletion.",
+    "worktree": "C:/Users/bjorn/Documents/OpenAEC/IFCX Explorer/.worktrees/planner-sequence-opps",
+    "localStatus": [
+      " M crates/ifcx-reference/src/building.rs",
+      " M crates/ifcx-reference/src/building_domains.rs",
+      " M crates/ifcx-reference/src/source_drawings.rs",
+      " M crates/ifcx-reference/tests/compact_drawings.rs",
+      " M crates/ifcx-reference/tests/studios.rs",
+      " M docs/reference/embedded-studios.md",
+      " M examples/reference-school.ifcx.zip",
+      " M examples/reference-school/drawings/pp21.ifcx",
+      " M examples/reference-school/ground/foundation.ifcx",
+      " M examples/reference-school/manifest.json",
+      " M examples/reference-school/planning/work-packages.ifcx",
+      " M examples/reference-school/schemas/openaec-building.ifcx",
+      " M examples/reference-school/schemas/openaec-reference.ifcx",
+      " M viewer/src/building.ts",
+      " M viewer/src/i18n/en.ts",
+      " M viewer/src/project.ts",
+      " M viewer/src/studio-attributes.ts",
+      " M viewer/src/studios/adapters.ts",
+      " M viewer/tests/project.test.ts",
+      " M viewer/tests/studios.test.ts",
+      "?? integrations/verify-opps-ifcpp.mjs",
+      "?? viewer/src/planning-sequences.ts"
+    ],
+    "remoteTaskBranch": "Not present in fetched remote refs; only origin/main was present at audit.",
+    "openPullRequest": "No open Explorer PR found at initial task audit.",
+    "dependencyPin": "Not cleared for deletion; pin/ownership check remains required for other tasks."
+  },
+  {
+    "repository": "C:\\Users\\bjorn\\Documents\\OpenAEC\\IFCX Explorer",
+    "ref": "codex/van-der-helm-w1",
+    "commit": "ae3aba5c9c5df41b78d3673f10ac65fd874047d2",
+    "commitsOutsideMain": 0,
+    "disposition": "Retained: other task, no removal authorization; task ownership and unique local files must be resolved before deletion.",
+    "worktree": "C:/Users/bjorn/Documents/OpenAEC/IFCX Explorer/.studio-dev/local-archive/2026-11-11-chatgpt-ifcx/werkmappen/van-der-helm-explorer",
+    "localStatus": [
+      " M viewer/src/building.css",
+      " M viewer/src/building.ts",
+      " M viewer/src/project.ts",
+      " M viewer/src/scene.ts",
+      "?? viewer/public/.gitignore",
+      "?? viewer/tests/drawing-project.test.ts",
+      "?? viewer/tests/startup-package.test.ts"
+    ],
+    "remoteTaskBranch": "Not present in fetched remote refs; only origin/main was present at audit.",
+    "openPullRequest": "No open Explorer PR found at initial task audit.",
+    "dependencyPin": "Not cleared for deletion; pin/ownership check remains required for other tasks."
+  }
+]

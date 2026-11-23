@@ -1,0 +1,20 @@
+{
+  "cliSha256": "49e3cc89be84f1569ef84cc939146c7f735994702ec12c46adef8844fd5db27a",
+  "runs": [
+    {
+      "input": "examples/reference-school.ifcx.zip",
+      "stdout": "urn:openaec:reference:school: 25 documents, 85622 nodes, 338715 links, 0 warnings",
+      "elapsedMs": 3224.735699943267
+    },
+    {
+      "input": ".studio-dev/storage-restored",
+      "stdout": "urn:openaec:reference:school: 25 documents, 85622 nodes, 338715 links, 0 warnings",
+      "elapsedMs": 3107.562299934216
+    },
+    {
+      "input": ".studio-dev/storage-data/updated-source.zip",
+      "stdout": "urn:openaec:reference:school: 25 documents, 85622 nodes, 338715 links, 0 warnings",
+      "elapsedMs": 3254.1075999615714
+    }
+  ]
+}
