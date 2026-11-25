@@ -1,0 +1,71 @@
+.calcsheet-checks {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 20px;
+}
+.calcsheet-checks h3,
+.calcsheet-checks p {
+  margin: 0;
+}
+.calcsheet-check {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.calcsheet-check header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.calcsheet-check dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.calcsheet-check dl > div {
+  display: grid;
+  gap: 2px;
+}
+.calcsheet-check dt,
+.calcsheet-check dd {
+  text-align: left;
+}
+.calcsheet-check dt {
+  color: var(--sub);
+  font-size: 12px;
+}
+.calcsheet-check dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.calcsheet-check ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+.calcsheet-check li span {
+  color: var(--sub);
+}
+.calcsheet-status {
+  padding: 2px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.calcsheet-status--pass {
+  color: var(--oa-success, #047857);
+}
+.calcsheet-status--fail {
+  color: var(--oa-error, #b91c1c);
+}
+.calcsheet-status--unchecked {
+  color: var(--sub);
+  border-style: dashed;
+}
