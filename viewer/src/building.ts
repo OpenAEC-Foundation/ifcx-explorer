@@ -11,6 +11,13 @@ import {
 } from "./environmental-report";
 import "./environmental-report.css";
 import { renderStructuralReport } from "./structural-report";
+import {
+  calcSheetChecksFor,
+  readCalcSheetDocument,
+  renderCalcSheetChecks,
+  type CalcSheetDocument,
+} from "./calcsheet-check";
+import "./calcsheet-check.css";
 import "./structural-report.css";
 import {
   ui,
@@ -99,7 +106,7 @@ const tabs = [
   ["data", "IFCX-gegevens"],
 ];
 el("app").innerHTML =
-  ui`<header><div class="brand"><span class="app-brand" aria-label="OpenAEC"><img class="app-mark" src="/blueprint/openaec-symbol-transparent-3x.png" alt="" width="36" height="36" /><span class="brand-wordmark">Open<span>AEC</span></span></span><span class="divider"></span><strong>IFCX Explorer</strong><span class="badge">ALPHA</span></div><div class="header-actions"><button id="settings-open" class="oa-button" aria-haspopup="dialog" aria-controls="settings">Instellingen</button><button id="open" class="oa-button oa-button--primary">Pakket openen</button><input id="file" type="file" accept=".zip" hidden></div></header><dialog id="settings" class="settings-panel" aria-labelledby="settings-title"><div class="settings-heading"><h2 id="settings-title">Instellingen</h2><button id="settings-close" type="button">Sluiten</button></div><div class="settings-fields"><label class="setting-control"><span id="language-label">Taal</span><select id="language" aria-label="Taal"><option value="auto">Automatisch</option><option value="nl">Nederlands</option><option value="en">English</option></select></label><label class="setting-control"><span id="theme-label">Thema</span><select id="theme" aria-label="Thema">${themes.map(([v, n]) => ui`<option value="${v}">${tr(n)}</option>`).join("")}</select></label></div></dialog>
+  ui`<header><div class="brand"><span class="app-brand" aria-label="OpenAEC"><img class="app-mark" src="/blueprint/openaec-symbol-transparent-3x.png" alt="" width="36" height="36" /><span class="brand-wordmark">Open<span>AEC</span></span></span><span class="divider"></span><strong>IFCX Explorer</strong><span class="badge">ALPHA</span></div><div class="header-actions"><button id="settings-open" class="oa-button" aria-haspopup="dialog" aria-controls="settings">Instellingen</button><button id="open" class="oa-button oa-button--primary">Pakket openen</button><input id="file" type="file" accept=".zip" hidden><input id="calcsheet-file" type="file" accept=".ifccalculation,.ifcx,.json" hidden></div></header><dialog id="settings" class="settings-panel" aria-labelledby="settings-title"><div class="settings-heading"><h2 id="settings-title">Instellingen</h2><button id="settings-close" type="button">Sluiten</button></div><div class="settings-fields"><label class="setting-control"><span id="language-label">Taal</span><select id="language" aria-label="Taal"><option value="auto">Automatisch</option><option value="nl">Nederlands</option><option value="en">English</option></select></label><label class="setting-control"><span id="theme-label">Thema</span><select id="theme" aria-label="Thema">${themes.map(([v, n]) => ui`<option value="${v}">${tr(n)}</option>`).join("")}</select></label></div></dialog>
 <div id="message" role="status">Gebouw laden en controleren…</div><main><aside class="tree"><div class="eyebrow">PROJECT</div><h1 id="project-title">Referentieschool</h1><button id="reference" class="project-switch">Referentiegebouw laden</button><div class="filters"><label><span id="search-label">Zoeken</span><input id="search" placeholder="Naam of IFC-klasse" type="search"></label><label><span id="level-label">Verdieping</span><select id="level"><option value="">Alle verdiepingen</option></select></label><label><span id="category-label">Categorie</span><select id="category"><option value="">Alle categorieën</option></select></label><label><input id="piles" type="checkbox"><span id="piles-label"> Palen zichtbaar</span></label><label><span id="cut-field-label">Horizontale snede</span> <output id="cut-label">uit</output><input id="cut" type="range" min="-2" max="10" step="0.1" value="10" aria-label="Hoogte horizontale snede"></label></div><div id="object-count" class="object-count"></div><div id="objects"></div><div id="tree-pager" class="pager"></div><div class="tree-info"><span class="dot"></span> Eén verbonden project<p>Alle domeinen verwijzen naar dezelfde bouwdelen.</p></div><div id="stats"></div><a id="download" class="download" href="/reference-school.ifcx.zip" download>↓ Voorbeeldpakket downloaden</a></aside>
 <section class="workspace"><div class="viewport-wrap"><div class="view-heading"><div><span class="eyebrow">MODEL CENTRAAL</span><h2 id="view-title">OpenAEC Referentieschool</h2></div><div class="view-actions"><button id="frame">Alles in beeld</button><button id="focus">Focus</button><button id="isolate" aria-pressed="false">Isoleren</button></div></div><div id="viewport"></div><div class="viewport-note">Slepen: draaien · scrollen: zoomen · klik: selecteren</div><span class="axis">Z ↑ &nbsp; X → &nbsp; m</span></div><section class="domain"><nav id="tabs" aria-label="Projectdomeinen">${tabs.map(([id, name]) => ui`<button data-tab="${id}" aria-selected="${id === "model"}">${tr(name)}</button>`).join("")}</nav><div id="domain-content"></div></section></section><aside class="inspector"><div class="eyebrow">SELECTIE</div><div id="inspector"></div></aside></main><footer><span id="cad-preload-status" role="status" aria-live="polite"></span><span id="footer-status">Rust / WASM · lokaal laden</span><span id="footer-reference">OpenAEC IFCX-referentie · experimenteel</span>${
     (
@@ -124,6 +131,8 @@ let project: Project | undefined,
 let revealCost: ReturnType<typeof costLinkTarget>;
 let focusCad = false;
 let structuralReportPath: string | undefined;
+/** A CalcSheet project opened beside the package; read-only, replaced on every open. */
+let calcSheet: { document: CalcSheetDocument; fileName: string } | undefined;
 let calculationView: "structure" | EnvironmentalKind = "structure";
 let environmentalReportPath: string | undefined;
 let studioIntent: StudioDestination | undefined;
@@ -629,6 +638,19 @@ function cadDiagram() {
 function heading(title: string, status = "") {
   return ui`<div class="section-heading"><h2>${esc(title)}</h2>${status ? ui`<span class="status">${esc(status)}</span>` : ""}</div>`;
 }
+/** Open control and the saved CalcSheet checks linked to the selection. */
+function calcSheetPanel(): string {
+  const nl = getLanguage() !== "en";
+  const open = `<div class="domain-tools"><button id="calcsheet-open">${calcSheet ? (nl ? "CalcSheet-berekening opnieuw laden" : "Reload CalcSheet calculation") : nl ? "CalcSheet-berekening openen" : "Open CalcSheet calculation"}</button></div>`;
+  if (!calcSheet || !project?.nodes[selected]) return open;
+  return (
+    open +
+    renderCalcSheetChecks(
+      calcSheetChecksFor(calcSheet.document, selected),
+      calcSheet.fileName,
+    )
+  );
+}
 function renderDomain(skipCad = false, refreshStudio = true) {
   if (!project) return;
   let html = "";
@@ -746,6 +768,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         },
       )}</div>`;
   }
+  if (tab === "checks") html = calcSheetPanel() + html;
   if (tab === "checks" && environmentalReports(project).length) {
     const categories = `<nav class="calculation-categories" aria-label="${getLanguage() === "nl" ? "Soort berekening" : "Calculation type"}">${(
       [
@@ -1008,6 +1031,9 @@ function renderDomain(skipCad = false, refreshStudio = true) {
       sounding = cpt.value;
       renderDomain();
     };
+  const calcSheetOpen = el("calcsheet-open");
+  if (calcSheetOpen)
+    calcSheetOpen.onclick = () => el<HTMLInputElement>("calcsheet-file").click();
   const foundation = el("show-foundation");
   if (foundation)
     foundation.onclick = () => {
@@ -1390,6 +1416,22 @@ el<HTMLInputElement>("file").onchange = async () => {
   pendingLoader = undefined;
   const bytes = await f.arrayBuffer();
   if (serial === loadSerial) await load(bytes, f.name, serial);
+};
+el<HTMLInputElement>("calcsheet-file").onchange = async () => {
+  const input = el<HTMLInputElement>("calcsheet-file");
+  const f = input.files?.[0];
+  if (!f) return;
+  input.value = "";
+  try {
+    calcSheet = {
+      document: readCalcSheetDocument(await f.text()),
+      fileName: f.name,
+    };
+  } catch (error) {
+    notice(() => String((error as Error).message ?? error), true);
+    return;
+  }
+  renderDomain();
 };
 function refreshLanguage() {
   document.documentElement.lang = getLanguage();
