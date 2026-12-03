@@ -27,3 +27,10 @@ publication/source-delivery/manifest.json -text
 # Additional source fingerprints are identical in Windows and Linux checkouts.
 Cargo.lock -text whitespace=cr-at-eol
 integrations/pins.json -text whitespace=cr-at-eol
+
+# Preserve verbatim license texts and the exact reviewed audit implementation.
+/LICENSE -text whitespace=cr-at-eol
+/LICENSE-MIT -text whitespace=cr-at-eol
+/LICENSE-LGPL-3.0 -text whitespace=cr-at-eol
+/COPYING-GPL-3.0 -text whitespace=cr-at-eol
+/publication/audit-repository.py -text whitespace=cr-at-eol

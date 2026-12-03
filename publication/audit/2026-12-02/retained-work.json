@@ -1,0 +1,19 @@
+[
+  {
+    "scope": "other local task worktrees",
+    "count": 4,
+    "disposition": "Retained: active or unique local task material; exact local paths/status remain in the ignored local handoff."
+  },
+  {
+    "scope": "this task",
+    "branch": "codex/public-repo-readiness",
+    "disposition": "Retained until the reviewed licensing and audit changes are integrated."
+  },
+  {
+    "scope": "other task remote branch",
+    "ref": "origin/calcsheet-toetsing",
+    "commit": "35388fc48190e3bb6ab8f81eda2ed6cd487c60fe",
+    "pullRequest": 4,
+    "disposition": "Merged but retained; no authorization to remove another task branch."
+  }
+]

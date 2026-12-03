@@ -43,6 +43,8 @@ jobs:
       - run: pnpm verify:source
         working-directory: viewer
       - run: python3 publication/test-source-release.py
+      - run: python3 publication/test-repository-license.py
+      - run: python3 publication/test-repository-audit.py
       - run: cargo test --locked --release --workspace -- --test-threads=1
       - run: python3 -m unittest discover -s tools/building_import -v
       - name: Retain the verified website candidate

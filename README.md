@@ -8,13 +8,15 @@ De bediening ondersteunt Nederlands en Engels. Standaard volgt de viewer de eers
 
 De constructieve voorbeeldweergave gebruikt nu funderingsbalken 1, 14, 16 en 19 uit het Beatrixdossier: bronbelastingen per traject, gekoppelde palen, krachten, verplaatsingen en 45 buigontwerprijen. [Herkomst, inventarisatie en grenzen](docs/reference/structural-output.md). De oude entreeberekening is uit het actuele pakket verwijderd.
 
+Onder **Berekeningen** opent `CalcSheet-berekening openen` een lokaal CalcSheet-projectbestand (`.ifccalculation` of `.ifcx`) naast het pakket. Bij een geselecteerd bouwdeel toont de viewer de gekoppelde toetsing uit `ocss::blad::uitkomst`: norm, maatgevende UC (dimensieloos), invoer met eenheden en de status. Alleen `voldoet` geldt als voldoet; `geen_oordeel` en `niet_doorgerekend` heten *niet getoetst*. De koppeling loopt via `ocss::blad::elementen` (het IFCX-pad van het bouwdeel) of `ocss::element.toetsingen[].ref`. De uitkomst is de opgeslagen CalcSheet-uitkomst; de viewer rekent niet en schrijft niets terug. Opnieuw laden van een gewijzigd bestand toont de nieuwe uitkomst. De test `viewer/tests/calcsheet-check.test.ts` gebruikt funderingsbalk `/elements/0900886be4fa5a0fab2c5a3b2c6282be` uit het referentiemodel.
+
 De berekeningenweergave bevat daarnaast **11 daglichttoetsen en 23 ventilatieregels**, gekoppeld aan ruimten en de bestaande OCS-tekeningen. Broninvoer en resultaten blijven alleen-lezen; kleine projectverschillen staan de demonstratie niet in de weg. Zie [daglicht, ventilatie en ruimtekoppelingen](docs/reference/daylight-ventilation.md).
 
 Alle **37 ruimten** zijn bovendien met afgeleide relaties verbonden aan bestaande 3D-onderdelen. Ruimteselectie markeert een afgeleid ruimtevlak en de omringende onderdelen; gedeelde vloeren blijven neutraal en houden hun relaties. De getoonde oppervlakte blijft een bronwaarde; Focus en Isoleren werken op dezelfde groep. Vanuit een onderdeel kun je de verbonden ruimten en berekeningen openen. Zie [ruimten en gebouwonderdelen](docs/reference/room-components.md).
 
 ## Relatie met ifcx-rs
 
-Dit is de zelfstandige private referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [ifcx-rs](https://github.com/OpenAEC-Foundation/ifcx-rs), vastgezet op commit `ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b` van de publieke `main`. De kern bewaart onbekende IFCX-velden en ondersteunt `null` in relaties.
+Dit is de zelfstandige experimentele referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [ifcx-rs](https://github.com/OpenAEC-Foundation/ifcx-rs), vastgezet op commit `ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b` van de publieke `main`. De kern bewaart onbekende IFCX-velden en ondersteunt `null` in relaties.
 
 Deze repository beheert `ifcx-project` (het experimentele pakketprofiel), `ifcx-reference` (de generator), de kleine WASM-pakketbrug en de viewer. Algemene verbeteringen aan parsing, documentmodel en kernvalidatie horen in ifcx-rs; referentiegegevens, projectdomeinen en appkoppelingen horen hier. De meegeleverde codec/CAD-afhankelijkheden houden hun eigen herkomst en licenties; zie THIRD_PARTY_NOTICES.md.
 
@@ -100,3 +102,15 @@ De viewertests laden het echte pakket via de gebouwde WASM-module. Voer dus eers
 - [Bronnen en overgenomen assets](THIRD_PARTY_NOTICES.md)
 
 De IFCX-envelop volgt het onderzochte IFC5-alpha-checkpoint. De container en `openaec::`-betekenissen zijn OpenAEC-voorstellen. Bronresultaten zijn getranscribeerd, niet herberekend. Kosten en planningsdatums zijn expliciet fictief. Originele projectdocumenten worden niet meegeleverd.
+
+## Licentie
+
+De eigen Explorer-code en bijbehorende documentatie zijn beschikbaar onder
+**MIT OR LGPL-3.0-or-later**, naar keuze van de gebruiker. Zie [LICENSE](LICENSE),
+[MIT](LICENSE-MIT), [LGPL3](LICENSE-LGPL-3.0) en de bijbehorende
+[GPL3-tekst](COPYING-GPL-3.0).
+
+Meegeleverde Studio's, externe broncode, schema's, fonts en Blueprint-materialen
+houden hun eigen licenties. Deze verklaring wijzigt die rechten niet.
+Zie [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Het oorspronkelijke private projectdossier maakt geen deel uit van deze licentieverlening.
