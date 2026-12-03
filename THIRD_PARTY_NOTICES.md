@@ -1,5 +1,10 @@
 # Bronvermelding
 
+De eigen Explorer-code en documentatie gebruiken de dubbele licentie in LICENSE.
+De hieronder genoemde externe onderdelen behouden hun afzonderlijke licenties;
+het kiezen van MIT voor Explorer wijzigt bijvoorbeeld de GPL-/LGPL-verplichtingen
+van meegeleverde Studio's niet.
+
 ## Alpha-schema's
 
 De schema's worden ongewijzigd als vaste bytes meegeleverd in `crates/ifcx-reference/schemas/` en in het gegenereerde voorbeeld. Het manifest bevat hun SHA-256.
@@ -47,7 +52,7 @@ De referentie gebruikt `ifcx-core` als externe Cargo git-afhankelijkheid van `Op
 
 ## Ingebouwde Calc, Planner en Pile Plan
 
-De oorspronkelijke bronrevisies staan in `integrations/pins.json`. Gecontroleerde statische app-assets, licentieteksten/declaraties en bron-/patch-/bestandschecksums staan in `viewer/vendor/studios/`. Calc gebruikt zijn eigen geïsoleerde loader/frame met een beperkte selectiebrug; Planner gebruikt zijn platformprofiel en een beperkte opstart/import/export-patch; Pile Plan krijgt een parent-frame-brug naar de native reader/writer en actuele AppSession. Patches en ontvanger staan onder `integrations/embedded/` en `integrations/embedded-receiver.ts`. Appberekeningen blijven upstream-code. De actuele Calc-revisie declareert LGPL-3.0-only en levert LICENSE, COPYING en NOTICE.md. Deze teksten en hun bronchecksums staan onder viewer/vendor/studios; de exacte upstreambron met onze selectiepatch wordt met de website meegeleverd. Eerdere MIT-bevestigingen gelden uitsluitend voor historische revisies. Licenties van overige componenten worden hierdoor niet gewijzigd. Deze private uitwerking vormt geen openbare publicatie.
+De oorspronkelijke bronrevisies staan in `integrations/pins.json`. Gecontroleerde statische app-assets, licentieteksten/declaraties en bron-/patch-/bestandschecksums staan in `viewer/vendor/studios/`. Calc gebruikt zijn eigen geïsoleerde loader/frame met een beperkte selectiebrug; Planner gebruikt zijn platformprofiel en een beperkte opstart/import/export-patch; Pile Plan krijgt een parent-frame-brug naar de native reader/writer en actuele AppSession. Patches en ontvanger staan onder `integrations/embedded/` en `integrations/embedded-receiver.ts`. Appberekeningen blijven upstream-code. De actuele Calc-revisie declareert LGPL-3.0-only en levert LICENSE, COPYING en NOTICE.md. Deze teksten en hun bronchecksums staan onder viewer/vendor/studios; de exacte upstreambron met onze selectiepatch wordt met de website meegeleverd. Eerdere MIT-bevestigingen gelden uitsluitend voor historische revisies. Licenties van overige componenten worden hierdoor niet gewijzigd. De eigen Explorer-licentie verandert de licenties van deze onderdelen niet; bronlevering en uitgiftecontroles blijven van toepassing.
 
 ## Hulpafbeeldingen in de website-uitgifte
 

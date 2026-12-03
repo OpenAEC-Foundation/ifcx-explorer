@@ -1,0 +1,2318 @@
+{
+  "scope": "Full blob/content scan over all local and fetched refs. The public refs list retains remote names only; anonymized local SHA inputs are listed separately. Exact original local ref names are retained in the ignored local handoff.",
+  "refs": [
+    "refs/remotes/origin/HEAD c3e312adc2c4ef420ec6bffd7df460e2e1338df2",
+    "refs/remotes/origin/calcsheet-toetsing 35388fc48190e3bb6ab8f81eda2ed6cd487c60fe",
+    "refs/remotes/origin/main c3e312adc2c4ef420ec6bffd7df460e2e1338df2"
+  ],
+  "head": "c3e312adc2c4ef420ec6bffd7df460e2e1338df2",
+  "counts": {
+    "gitBlobs": 2089,
+    "gitBlobBytes": 2843711802,
+    "payloads": 464561,
+    "inspectedPayloadBytes": 5341326389,
+    "gzip": 1308,
+    "zip": 120,
+    "cachedPayloadBytes": 8463861875,
+    "cachedPayloads": 397696,
+    "tar": 1094
+  },
+  "splitArchives": [
+    {
+      "manifest": "publication/source-delivery/manifest.json",
+      "blob": "e7fcc21a320ee3d61bb832820f131fc7d7575229",
+      "parts": 95,
+      "bytes": 395666154,
+      "sha256": "f515ae84523d6113be402ba956ceb7c3700759a0c4cdafedb4807b88d2ea4028"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/0",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 12220,
+      "sha256": "600ade280c68ea46fd5ab10ab8e7362689025f61b8bac90242ae792e80db769f"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/1",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 26465,
+      "sha256": "50f0451d90139226de755feb104c5ceeda915e71875a9c51da9ac3d923e55206"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/2",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 4,
+      "bytes": 27872339,
+      "sha256": "7cea655d67bcad2cdb3c10726adcf61a2126561ba8bf142e317b58d11b04d12d"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/3",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 396,
+      "sha256": "95e3b94fde1cc79798ecf86ff61eda1b13bfc396eb987696a2c9fc1cbf6d205a"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/4",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 5425,
+      "sha256": "5d77a8dbe140472d467beef654f787dec2851dc2c096783eb1c02bd7d0a4fdd7"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/5",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 828,
+      "sha256": "3b5c86ff1b2a6e0a6ff6075eac6a147b83d299373d235034fcb90b0a37aa1f84"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/6",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 2981,
+      "sha256": "88ce5888bce011f579961b41071aa373f06557e28c9add0a293b6a91e57ad0e3"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/7",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 5066786,
+      "sha256": "3c1a27140ad25a1e10e390bcbc89678174bc189eefd6aae67ba50c8c70940270"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/8",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 368,
+      "sha256": "fb7a20aed0a76716b282353e60a4deb11059a343181ca63767f38ac94c5b4cc6"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/9",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 2134,
+      "sha256": "abfa52bc7ecd8a1070c3c0f466b274d56707d04c459bbdd8f878423406bdd77e"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/10",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 107080,
+      "sha256": "5b3a47fca77ef3dc17e96a347058634652b263ac039eaf00f2f1d7a589199df8"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/11",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 62029,
+      "sha256": "ed8975e2f045331eaa60af273a314ceaba7f9eb72f69019365d3025557af0780"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/12",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 7535555,
+      "sha256": "1d2c8b153030fbe1d47583e7f4207667f647644298e77394998a13d59784c702"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/13",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 83572,
+      "sha256": "359efbaa6188a8a788ed366a09edc73f549ebec9f83bc82e29aafe58bb5f2b55"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/14",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 116890,
+      "sha256": "0ec82eb6a6f41b1994d16dc43c2692abbb1d174917ea01348bb6d7e283b3c051"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/15",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 1677,
+      "sha256": "446a7a74b2af47844e97325ae05810767ba5cc25716437fb7cda021176632113"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/16",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 70763,
+      "sha256": "c1ae1755434f80d4611dfd426569c72b6af0d81867170700111a8cf8ddce5e89"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/17",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 72140,
+      "sha256": "091b1a3118d66bf2268d01196a323495c97f41165a20c4e8f83d9d0cdb815471"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/18",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 60597,
+      "sha256": "ef524ca66e7f65e5c4a0610bff165e3f6ab5a04908651a8a0cd9a74b51d6bb61"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/19",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 7733160,
+      "sha256": "2c6991efc0f0db35bddcaeceb96c55af4f1e1b30ae5fae806e94bd255290c598"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/20",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 924145,
+      "sha256": "889a50f85f7f79fce2ab6649046d1e227d27f8b900ace80ee7c70a4075b2944e"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/21",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 62888,
+      "sha256": "7f2e3a9d6518980e5f4256e4957f1a6b60fa70e0c94e2dc21515e5847f051ee7"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/22",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 57004,
+      "sha256": "78fd1c41ff808af84e1b31b8b853f2f376debc68715aaf223f2f909e18dfd757"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/23",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 63213,
+      "sha256": "412545150d25d51e777232d9ea0112dae570a97984c5b58f99605b5d5b266612"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/24",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 7558349,
+      "sha256": "67471e4b6338f696d224a0f7bbf8e8d388782da0465b65047209a9ab0f401ba5"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/25",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 2092,
+      "sha256": "e45d190c47676f776075dd6eb16be3f94f90b003fc6b423b9e7e273853df7a11"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/26",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 652,
+      "sha256": "f1d09d7c0fd9f925d7337a18527060fb9867e28616caa64ceed08204afc086c1"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/27",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 1554,
+      "sha256": "f719074c099df92b70b1b65eae0ae1c7d1240f4cea0785b2f6dee23dc20a061f"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/28",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 1541,
+      "sha256": "09787857ba5be2b83ddc87f2bf57e1f8d1c11ea7fea606f4def4d61269e7a5ff"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/29",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 1228,
+      "sha256": "d9c2227985f6b7b0fc7f401797e13bad661acb464be26f0d45501057c279926a"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/30",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 735,
+      "sha256": "7be72331ebb0eaecc886122572e57e603307856c0029a605bcf7ee42e8a2b842"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/31",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 429,
+      "sha256": "b4952aa403d3751b350c77278dcd51bc62b509aec0855c88e48437ff3ddae8b6"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/32",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 288,
+      "sha256": "3e0016fe3445e8ea45032019c2ee5215481789e9ca206b7fc2cd009ed9c74d17"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/33",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 1107,
+      "sha256": "5d1a7769fb91d575189db51932f9acb80580fa5e831fdf99a43fc2bca4c49705"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/34",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 3534,
+      "sha256": "f774422c5b4e7bfc752c331b699b8cfbc522e9fed69786f83181999401f66c21"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/35",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 4900318,
+      "sha256": "eff9364ff87858e5368564d6550baa23bd06ffb3c12e665527169424d319b573"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/36",
+      "blob": "17b620e9f4cb345ffdcb31c3753bed7252940997",
+      "parts": 1,
+      "bytes": 275,
+      "sha256": "883639b6b94a97e19c0094ec9d6dd111b80489da3edb0ec31c9a44a771d1fcd6"
+    },
+    {
+      "manifest": "viewer/vendor/studios/calc.json",
+      "blob": "76bb82333713389692d0d4a575652a8a8e924f35",
+      "parts": 4,
+      "bytes": 14236182,
+      "sha256": "aa2d74c204ff0b2d5d8447ce0df0043d99d317fca231613a7cdd0a2fe60b2e61"
+    },
+    {
+      "manifest": "viewer/vendor/studios/pile.json",
+      "blob": "926bf4f3aa76fdbe5b1a045878b6a8dc50a07d92",
+      "parts": 3,
+      "bytes": 8595421,
+      "sha256": "fd82a6541dc48dde7a59559d63ed2c3e2fe0b9adf4dd8c083eef423289d27cb7"
+    },
+    {
+      "manifest": "viewer/vendor/studios/planner.json",
+      "blob": "b27d1b10f8d3467d6f2386d62a9ede39fafcb875",
+      "parts": 5,
+      "bytes": 17679072,
+      "sha256": "03581d1ebb3121d293ed7e76106ce7b59ef0e0c8a16532140f4e85216f168a5a"
+    },
+    {
+      "manifest": "publication/source-delivery/manifest.json",
+      "blob": "70f61d5d8d5079f7584f8d914cdf5bca535e439b",
+      "parts": 95,
+      "bytes": 395715753,
+      "sha256": "900ef349fcb5517d22ae401ff7766d025fb302840f7a246f53742de8aaf34c18"
+    },
+    {
+      "manifest": "publication/source-delivery/manifest.json",
+      "blob": "9dc33d38c35be33f12d3eb78a385f92575092e97",
+      "parts": 95,
+      "bytes": 395713006,
+      "sha256": "ed24e981e7b0c2ce0fc06f9af136869d06b470301af374257ec2e243e89f011d"
+    },
+    {
+      "manifest": "viewer/vendor/studios/pile.json",
+      "blob": "dee3b8006021ac5039d630d0b20a48cf1a4282a6",
+      "parts": 3,
+      "bytes": 8593888,
+      "sha256": "359d1ce4236e46aa84fb4c95fd52c3463a957946d33fc18b5b13ddb0df771e85"
+    },
+    {
+      "manifest": "publication/source-delivery/manifest.json",
+      "blob": "f9484d29cdd72bb04d4536007ef7c15c94b07730",
+      "parts": 94,
+      "bytes": 390580873,
+      "sha256": "da5a71666dd1bf935c32829036ab7dd896ac6b6f6dce2b147b92d69c2bf696bc"
+    },
+    {
+      "manifest": "viewer/vendor/studios/calc.json",
+      "blob": "305563d1cae58dd8e0d6367766b6ace229659bbf",
+      "parts": 4,
+      "bytes": 14235882,
+      "sha256": "6028414a49dd6d2f2d163b71eed32795ead4e4eb226331ed794b3abc5dea9037"
+    },
+    {
+      "manifest": "viewer/vendor/studios/pile.json",
+      "blob": "61df6121e3c06a25f2298bd7ba6c9d36ac79091f",
+      "parts": 2,
+      "bytes": 4943342,
+      "sha256": "6aa2ca051b0d38c9491b3e939ffaeef8160a4c8b9de796c21d1eb84cc7066d7b"
+    },
+    {
+      "manifest": "viewer/vendor/studios/planner.json",
+      "blob": "34d74bc148dd2f87f9522d3099457b348afa1c66",
+      "parts": 5,
+      "bytes": 17677166,
+      "sha256": "e0bd1820f6cdabbddc5e97deb1365740f51a0a5f2e6b297b0151584f5f49e7c9"
+    },
+    {
+      "manifest": "publication/source-delivery/manifest.json",
+      "blob": "072158206a86208d5d2f8929521b910b078bc4ab",
+      "parts": 89,
+      "bytes": 372046837,
+      "sha256": "4d7efb960ae97536be02b7acbb36af3df7e19fdfb32a33ea3346fb8065b95251"
+    },
+    {
+      "manifest": "viewer/vendor/studios/calc.json",
+      "blob": "dfdd9f6eadaf782f789903415312f351411caaf5",
+      "parts": 3,
+      "bytes": 9804518,
+      "sha256": "4214a1723cd5c900db88d65a07cf139ccb244e5d1b230602a109dc6cc5764e60"
+    },
+    {
+      "manifest": "publication/source-delivery/manifest.json",
+      "blob": "50e501ec6270ab08dfb1f75e65fc18552c4bd404",
+      "parts": 89,
+      "bytes": 372010492,
+      "sha256": "a35e708f9216fb45152e5fa6eca360b2a50349e6f33025a5ec0780ce6a491026"
+    },
+    {
+      "manifest": "viewer/vendor/studios/pile.json",
+      "blob": "9a96f4c2dbb48647d0730c665da727fe8acfeafc",
+      "parts": 2,
+      "bytes": 4940349,
+      "sha256": "44d73b205a2e1b9f16db408ae2ff3eccbc531257fcf635eb5c418756f775deba"
+    },
+    {
+      "manifest": "viewer/vendor/studios/pile.json",
+      "blob": "40a9c2b7c4f3cdfbc7475a5d04a28c2676b17c16",
+      "parts": 2,
+      "bytes": 4940114,
+      "sha256": "f33b52b2a16d68df7598bbb0bb3de7b67b2a02ed8994c6eca274d9e16e6d0e89"
+    },
+    {
+      "manifest": "viewer/vendor/studios/calc.json",
+      "blob": "a004be92d0831754dadc67c5c589cfaf94f18713",
+      "parts": 3,
+      "bytes": 9804282,
+      "sha256": "a452ef75bf559706c7083a1a26a04fc41def6cf715be319fe93da331e4f4b88d"
+    },
+    {
+      "manifest": "viewer/vendor/studios/pile.json",
+      "blob": "54fdaa35c1c47604a294a5d1412ef4736888018c",
+      "parts": 2,
+      "bytes": 4939667,
+      "sha256": "f19790ba3804cdfa2ea14de5fe9c5520cca16df65584d76ece5c199ec4e39639"
+    },
+    {
+      "manifest": "viewer/vendor/studios/planner.json",
+      "blob": "66ca70425f8d520f4e77fd70e42cf30580130715",
+      "parts": 5,
+      "bytes": 17676280,
+      "sha256": "6ae1f418b2a2d7d13b6ec235b3fee1edc7bf2a8b7302e8c02cd71839bf8b1b5a"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/0",
+      "blob": "1c7c8b07d170f8fa6a1d9e344864e9b158558c1d",
+      "parts": 1,
+      "bytes": 399,
+      "sha256": "d889351e930b245b0e9bdd1183afa91966e652a9f8655d767f5cc3bf232b5555"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/17",
+      "blob": "1c7c8b07d170f8fa6a1d9e344864e9b158558c1d",
+      "parts": 1,
+      "bytes": 2108,
+      "sha256": "1fc0b1feb3193a01b321064bfb5df84b9df2b65f2fe8fdccf4a63b69d7148132"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/19",
+      "blob": "1c7c8b07d170f8fa6a1d9e344864e9b158558c1d",
+      "parts": 1,
+      "bytes": 656,
+      "sha256": "490a43d4654791262f199b9fe15282c4ca5c070ee959079d5e077f493c7d7026"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/22",
+      "blob": "1c7c8b07d170f8fa6a1d9e344864e9b158558c1d",
+      "parts": 1,
+      "bytes": 1228,
+      "sha256": "6baa6128a29f00907b4803aa76bb41c2c70d6de56170f4196274c3b535efeb0d"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/23",
+      "blob": "1c7c8b07d170f8fa6a1d9e344864e9b158558c1d",
+      "parts": 1,
+      "bytes": 733,
+      "sha256": "628e6db08042707be8b52e471691cd153224ac0cfea975362eaa9a3aecd81012"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/24",
+      "blob": "1c7c8b07d170f8fa6a1d9e344864e9b158558c1d",
+      "parts": 3,
+      "bytes": 46054720,
+      "sha256": "d3625a6cc55b49d868e52d4b6fead86f14b7a9c686bfb24e9d722cbe63e2fb73"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/25",
+      "blob": "1c7c8b07d170f8fa6a1d9e344864e9b158558c1d",
+      "parts": 1,
+      "bytes": 27379,
+      "sha256": "fc792c9c316798055dafe82e5b17e918412542a5526dc447a38778738c3be278"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/26",
+      "blob": "1c7c8b07d170f8fa6a1d9e344864e9b158558c1d",
+      "parts": 1,
+      "bytes": 432,
+      "sha256": "a8ce6cb471ddcddfe7ebcafdafdb354f9de90a31b5fda1187b9007da63b764e1"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/27",
+      "blob": "1c7c8b07d170f8fa6a1d9e344864e9b158558c1d",
+      "parts": 1,
+      "bytes": 284,
+      "sha256": "77e61e1718405b695c310c49ead642fe415be034ba0c82721ccae88d767b6ac7"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/28",
+      "blob": "1c7c8b07d170f8fa6a1d9e344864e9b158558c1d",
+      "parts": 1,
+      "bytes": 1105,
+      "sha256": "985421021dc8203d23226143266b015af446500be2c270a0bc15e021c8ed7d19"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/29",
+      "blob": "1c7c8b07d170f8fa6a1d9e344864e9b158558c1d",
+      "parts": 1,
+      "bytes": 3559,
+      "sha256": "22d06b46595021bc036ab770c041daa803b4d4f0c3173d4fc7357ac67cef7116"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/30",
+      "blob": "1c7c8b07d170f8fa6a1d9e344864e9b158558c1d",
+      "parts": 1,
+      "bytes": 4999335,
+      "sha256": "ac2ea1e16e5477df78f2c3b47abb8e7675e70d70f5c17fdcc2c158e4b852ad75"
+    },
+    {
+      "manifest": "viewer/vendor/ocs/manifest.json/files/31",
+      "blob": "1c7c8b07d170f8fa6a1d9e344864e9b158558c1d",
+      "parts": 1,
+      "bytes": 275,
+      "sha256": "7d10f532bb4f98298d8aa2451c62ea106a9db92d4b8eb41b94ba8f0ae8ef1286"
+    }
+  ],
+  "findings": [
+    {
+      "kind": "github-token",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!npm/32893bc730f444f5091f463848a46bff39b8ce4977f0a2f41c17a7605ccdc7d6.tgz!gzip!package/readme.md",
+      "valueSha256": "a704cf78be5db0abdf0111f04d80d0bf2e1a16c87846fd83700aa0e1d077f703"
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!reference/cargo-vendor/zlib-rs-0.6.8/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/AnnotationDemo.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/encrypted.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/example.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/Incremental.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/unicode.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/qoi-0.4.1/doc/qoi-specification.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "private-config",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/smol-2.0.2/examples/identity.pfx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/zlib-rs-0.6.7/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-after.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-before.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-source.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/01-grachtenpand-amsterdam.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/02-renovatie-basisschool.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/03-kantoorgebouw-zuidas.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/04-appartementen-eindhoven.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/05-brugvervanging-n279.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/06-parkeergarage-utrecht.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/07-industriehal-venlo.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/08-zorgcentrum-de-linde.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/09-rioolvervanging-delft.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/10-villa-wassenaar.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/11-sporthal-amstelveen.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/12-windturbine-offshore.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/13-supermarkt-albert-heijn.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/14-fietstunnel-arnhem.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/15-datacentrum-agriport.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/16-dijkversterking-markermeerdijk.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/17-hotel-scheveningen.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/18-station-uitbreiding-breda.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/19-basisschool-ikc.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/20-woonwijk-almere.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-appartementencomplex.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-groot-terrein-onderaannemer.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-rijwoningen-de-akkers.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-verbouwing-eengezinswoning.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/03-kantoorgebouw-zuidas.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/05-brugvervanging-n279.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/08-zorgcentrum-de-linde.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/10-villa-wassenaar.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/15-datacentrum-agriport.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-appartementencomplex.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-rijwoningen-de-akkers.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-verbouwing-eengezinswoning.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/builtin-34.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/condition-quoted.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/custom-padding.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/custom-sections.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/source-midnight.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/calc/libs/openaec-reports/tenants/default/stationery/standaard.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/pile/cargo-vendor/zlib-rs-0.6.8/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Draagvermogens.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Export RFEM.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Sonderingen.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "github-token",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!npm/32893bc730f444f5091f463848a46bff39b8ce4977f0a2f41c17a7605ccdc7d6.tgz!gzip!package/readme.md",
+      "valueSha256": "a704cf78be5db0abdf0111f04d80d0bf2e1a16c87846fd83700aa0e1d077f703"
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!reference/cargo-vendor/zlib-rs-0.6.8/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/AnnotationDemo.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/encrypted.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/example.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/Incremental.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/unicode.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/qoi-0.4.1/doc/qoi-specification.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "private-config",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/smol-2.0.2/examples/identity.pfx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/zlib-rs-0.6.7/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-after.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-before.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-source.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/01-grachtenpand-amsterdam.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/02-renovatie-basisschool.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/03-kantoorgebouw-zuidas.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/04-appartementen-eindhoven.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/05-brugvervanging-n279.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/06-parkeergarage-utrecht.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/07-industriehal-venlo.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/08-zorgcentrum-de-linde.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/09-rioolvervanging-delft.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/10-villa-wassenaar.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/11-sporthal-amstelveen.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/12-windturbine-offshore.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/13-supermarkt-albert-heijn.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/14-fietstunnel-arnhem.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/15-datacentrum-agriport.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/16-dijkversterking-markermeerdijk.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/17-hotel-scheveningen.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/18-station-uitbreiding-breda.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/19-basisschool-ikc.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/20-woonwijk-almere.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-appartementencomplex.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-groot-terrein-onderaannemer.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-rijwoningen-de-akkers.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-verbouwing-eengezinswoning.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/03-kantoorgebouw-zuidas.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/05-brugvervanging-n279.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/08-zorgcentrum-de-linde.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/10-villa-wassenaar.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/15-datacentrum-agriport.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-appartementencomplex.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-rijwoningen-de-akkers.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-verbouwing-eengezinswoning.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/builtin-34.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/condition-quoted.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/custom-padding.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/custom-sections.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/source-midnight.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/calc/libs/openaec-reports/tenants/default/stationery/standaard.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/pile/cargo-vendor/zlib-rs-0.6.8/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Draagvermogens.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Export RFEM.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Sonderingen.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "github-token",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!npm/32893bc730f444f5091f463848a46bff39b8ce4977f0a2f41c17a7605ccdc7d6.tgz!gzip!package/readme.md",
+      "valueSha256": "a704cf78be5db0abdf0111f04d80d0bf2e1a16c87846fd83700aa0e1d077f703"
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!reference/cargo-vendor/zlib-rs-0.6.8/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/AnnotationDemo.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/encrypted.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/example.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/Incremental.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/unicode.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/qoi-0.4.1/doc/qoi-specification.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "private-config",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/smol-2.0.2/examples/identity.pfx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/zlib-rs-0.6.7/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-after.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-before.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-source.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/01-grachtenpand-amsterdam.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/02-renovatie-basisschool.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/03-kantoorgebouw-zuidas.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/04-appartementen-eindhoven.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/05-brugvervanging-n279.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/06-parkeergarage-utrecht.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/07-industriehal-venlo.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/08-zorgcentrum-de-linde.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/09-rioolvervanging-delft.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/10-villa-wassenaar.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/11-sporthal-amstelveen.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/12-windturbine-offshore.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/13-supermarkt-albert-heijn.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/14-fietstunnel-arnhem.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/15-datacentrum-agriport.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/16-dijkversterking-markermeerdijk.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/17-hotel-scheveningen.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/18-station-uitbreiding-breda.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/19-basisschool-ikc.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/20-woonwijk-almere.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-appartementencomplex.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-groot-terrein-onderaannemer.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-rijwoningen-de-akkers.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-verbouwing-eengezinswoning.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/03-kantoorgebouw-zuidas.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/05-brugvervanging-n279.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/08-zorgcentrum-de-linde.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/10-villa-wassenaar.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/15-datacentrum-agriport.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-appartementencomplex.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-rijwoningen-de-akkers.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-verbouwing-eengezinswoning.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/builtin-34.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/condition-quoted.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/custom-padding.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/custom-sections.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/source-midnight.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/calc/libs/openaec-reports/tenants/default/stationery/standaard.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/pile/cargo-vendor/zlib-rs-0.6.8/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Draagvermogens.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Export RFEM.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Sonderingen.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "github-token",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!npm/32893bc730f444f5091f463848a46bff39b8ce4977f0a2f41c17a7605ccdc7d6.tgz!gzip!package/readme.md",
+      "valueSha256": "a704cf78be5db0abdf0111f04d80d0bf2e1a16c87846fd83700aa0e1d077f703"
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!reference/cargo-vendor/zlib-rs-0.6.8/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/AnnotationDemo.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/encrypted.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/example.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/Incremental.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/unicode.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/qoi-0.4.1/doc/qoi-specification.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "private-config",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/smol-2.0.2/examples/identity.pfx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/zlib-rs-0.6.7/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/pile/cargo-vendor/zlib-rs-0.6.8/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Draagvermogens.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Export RFEM.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Sonderingen.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-after.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-before.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-source.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/01-grachtenpand-amsterdam.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/02-renovatie-basisschool.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/03-kantoorgebouw-zuidas.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/04-appartementen-eindhoven.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/05-brugvervanging-n279.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/06-parkeergarage-utrecht.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/07-industriehal-venlo.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/08-zorgcentrum-de-linde.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/09-rioolvervanging-delft.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/10-villa-wassenaar.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/11-sporthal-amstelveen.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/12-windturbine-offshore.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/13-supermarkt-albert-heijn.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/14-fietstunnel-arnhem.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/15-datacentrum-agriport.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/16-dijkversterking-markermeerdijk.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/17-hotel-scheveningen.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/18-station-uitbreiding-breda.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/19-basisschool-ikc.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/20-woonwijk-almere.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-appartementencomplex.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-groot-terrein-onderaannemer.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-rijwoningen-de-akkers.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-verbouwing-eengezinswoning.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/03-kantoorgebouw-zuidas.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/05-brugvervanging-n279.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/08-zorgcentrum-de-linde.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/10-villa-wassenaar.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/15-datacentrum-agriport.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-appartementencomplex.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-rijwoningen-de-akkers.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-verbouwing-eengezinswoning.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/builtin-34.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/condition-quoted.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/custom-padding.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/custom-sections.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/source-midnight.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/calc/libs/openaec-reports/tenants/default/stationery/standaard.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "github-token",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!npm/32893bc730f444f5091f463848a46bff39b8ce4977f0a2f41c17a7605ccdc7d6.tgz!gzip!package/readme.md",
+      "valueSha256": "a704cf78be5db0abdf0111f04d80d0bf2e1a16c87846fd83700aa0e1d077f703"
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!reference/cargo-vendor/zlib-rs-0.6.8/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/AnnotationDemo.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/encrypted.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/example.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/Incremental.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/unicode.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/qoi-0.4.1/doc/qoi-specification.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "private-config",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/smol-2.0.2/examples/identity.pfx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/zlib-rs-0.6.7/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/pile/cargo-vendor/zlib-rs-0.6.8/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Draagvermogens.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Export RFEM.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Sonderingen.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-after.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-before.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-source.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/01-grachtenpand-amsterdam.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/02-renovatie-basisschool.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/03-kantoorgebouw-zuidas.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/04-appartementen-eindhoven.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/05-brugvervanging-n279.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/06-parkeergarage-utrecht.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/07-industriehal-venlo.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/08-zorgcentrum-de-linde.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/09-rioolvervanging-delft.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/10-villa-wassenaar.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/11-sporthal-amstelveen.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/12-windturbine-offshore.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/13-supermarkt-albert-heijn.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/14-fietstunnel-arnhem.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/15-datacentrum-agriport.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/16-dijkversterking-markermeerdijk.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/17-hotel-scheveningen.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/18-station-uitbreiding-breda.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/19-basisschool-ikc.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/20-woonwijk-almere.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-appartementencomplex.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-groot-terrein-onderaannemer.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-rijwoningen-de-akkers.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-verbouwing-eengezinswoning.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/03-kantoorgebouw-zuidas.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/05-brugvervanging-n279.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/08-zorgcentrum-de-linde.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/10-villa-wassenaar.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/15-datacentrum-agriport.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-appartementencomplex.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-rijwoningen-de-akkers.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-verbouwing-eengezinswoning.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/builtin-34.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/condition-quoted.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/custom-padding.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/custom-sections.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/source-midnight.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "github-token",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!npm/32893bc730f444f5091f463848a46bff39b8ce4977f0a2f41c17a7605ccdc7d6.tgz!gzip!package/readme.md",
+      "valueSha256": "a704cf78be5db0abdf0111f04d80d0bf2e1a16c87846fd83700aa0e1d077f703"
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!reference/cargo-vendor/zlib-rs-0.6.8/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/AnnotationDemo.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/encrypted.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/example.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/Incremental.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/lopdf-0.39.0/assets/unicode.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/qoi-0.4.1/doc/qoi-specification.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "private-config",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/smol-2.0.2/examples/identity.pfx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/zlib-rs-0.6.7/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/pile/cargo-vendor/zlib-rs-0.6.8/src/deflate/test-data/paper-100k.pdf",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Draagvermogens.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Export RFEM.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/pile/sample_project/Sonderingen.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-after.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-before.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/docs/superpowers/evidence/tabel-overhaul-tauri-refresh-source.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/01-grachtenpand-amsterdam.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/02-renovatie-basisschool.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/03-kantoorgebouw-zuidas.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/04-appartementen-eindhoven.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/05-brugvervanging-n279.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/06-parkeergarage-utrecht.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/07-industriehal-venlo.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/08-zorgcentrum-de-linde.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/09-rioolvervanging-delft.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/10-villa-wassenaar.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/11-sporthal-amstelveen.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/12-windturbine-offshore.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/13-supermarkt-albert-heijn.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/14-fietstunnel-arnhem.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/15-datacentrum-agriport.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/16-dijkversterking-markermeerdijk.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/17-hotel-scheveningen.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/18-station-uitbreiding-breda.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/19-basisschool-ikc.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/20-woonwijk-almere.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-appartementencomplex.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-groot-terrein-onderaannemer.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-rijwoningen-de-akkers.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/examples/showcase-verbouwing-eengezinswoning.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/03-kantoorgebouw-zuidas.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/05-brugvervanging-n279.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/08-zorgcentrum-de-linde.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/10-villa-wassenaar.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/15-datacentrum-agriport.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-appartementencomplex.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-rijwoningen-de-akkers.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-model",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/public/examples/showcase-verbouwing-eengezinswoning.ifc",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/builtin-34.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/condition-quoted.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/custom-padding.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/custom-sections.xlsx",
+      "valueSha256": null
+    },
+    {
+      "kind": "source-document",
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/planner/tests/planning/fixtures/xlsx-libreoffice/source-midnight.xlsx",
+      "valueSha256": null
+    }
+  ],
+  "errors": [
+    {
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!.gitignore",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.py",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.xml",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!README.md",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "e7fcc21a320ee3d61bb832820f131fc7d7575229:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/flate2-1.1.9/tests/corrupt-gz-file.bin",
+      "error": "Error -3 while decompressing data: invalid distance too far back"
+    },
+    {
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!.gitignore",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.py",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.xml",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!README.md",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "70f61d5d8d5079f7584f8d914cdf5bca535e439b:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/flate2-1.1.9/tests/corrupt-gz-file.bin",
+      "error": "Error -3 while decompressing data: invalid distance too far back"
+    },
+    {
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!.gitignore",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.py",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.xml",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!README.md",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "9dc33d38c35be33f12d3eb78a385f92575092e97:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/flate2-1.1.9/tests/corrupt-gz-file.bin",
+      "error": "Error -3 while decompressing data: invalid distance too far back"
+    },
+    {
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!.gitignore",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.py",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.xml",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!README.md",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "f9484d29cdd72bb04d4536007ef7c15c94b07730:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/flate2-1.1.9/tests/corrupt-gz-file.bin",
+      "error": "Error -3 while decompressing data: invalid distance too far back"
+    },
+    {
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!.gitignore",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.py",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.xml",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!README.md",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "072158206a86208d5d2f8929521b910b078bc4ab:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/flate2-1.1.9/tests/corrupt-gz-file.bin",
+      "error": "Error -3 while decompressing data: invalid distance too far back"
+    },
+    {
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!.gitignore",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.py",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.xml",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/7z-wasm/test/test-files/encrypted.zip!README.md",
+      "error": "Encrypted archive member"
+    },
+    {
+      "path": "50e501ec6270ab08dfb1f75e65fc18552c4bd404:publication/source-delivery/manifest.json!gzip!sources/native-source/cargo-vendor/flate2-1.1.9/tests/corrupt-gz-file.bin",
+      "error": "Error -3 while decompressing data: invalid distance too far back"
+    }
+  ],
+  "limits": {
+    "maxPayloadOrArchiveBytes": 34359738368,
+    "maxArchiveNesting": 12,
+    "imageOCR": false,
+    "secretPatterns": [
+      "private-key",
+      "github-token",
+      "aws-access-id"
+    ],
+    "projectPrivacyPatterns": [
+      "email"
+    ],
+    "note": "Pattern scan is not a guarantee of no confidential content; third-party fixtures require classification."
+  },
+  "localRefsReviewed": 8,
+  "localInputs": [
+    {
+      "label": "local-ref-1",
+      "sha": "49fa676d2fa0cbe06b99a5f3a180111c24216d94"
+    },
+    {
+      "label": "local-ref-2",
+      "sha": "4c31d32e2b4a917f0e586edef44d28d6305cf056"
+    },
+    {
+      "label": "local-ref-3",
+      "sha": "44ed148b835964ed19d2dfded6ee7c8610f87f86"
+    },
+    {
+      "label": "local-ref-4",
+      "sha": "10917460b67133891870d354b75221d714d63022"
+    },
+    {
+      "label": "local-ref-5",
+      "sha": "10917460b67133891870d354b75221d714d63022"
+    },
+    {
+      "label": "local-ref-6",
+      "sha": "c3e312adc2c4ef420ec6bffd7df460e2e1338df2"
+    },
+    {
+      "label": "local-ref-7",
+      "sha": "ae3aba5c9c5df41b78d3673f10ac65fd874047d2"
+    },
+    {
+      "label": "local-ref-8",
+      "sha": "ae1ad295e8e682ce03d28ec3b166a364c8021e4c"
+    }
+  ]
+}

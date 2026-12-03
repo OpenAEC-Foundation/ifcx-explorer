@@ -1,0 +1,22 @@
+IFCX Explorer licensing
+=======================
+
+Unless a file or directory states otherwise, original IFCX Explorer source code
+and its accompanying documentation are available under either of:
+
+  * MIT License (LICENSE-MIT), or
+  * GNU Lesser General Public License, version 3 or any later version
+    (LICENSE-LGPL-3.0; the incorporated GPL text is in COPYING-GPL-3.0).
+
+SPDX-License-Identifier: MIT OR LGPL-3.0-or-later
+
+Copyright (c) 2026 OpenAEC Foundation and contributors.
+
+This choice applies to the original Explorer work. It does not relicense
+third-party code, embedded Studio runtimes and their corresponding source,
+schemas, fonts, branding or other assets with separate notices. Their existing
+licenses and obligations remain in force. See THIRD_PARTY_NOTICES.md and the
+notices distributed with each component.
+
+The reference building is a curated technical demonstration. Original private
+project dossiers are not included or licensed for redistribution by this notice.

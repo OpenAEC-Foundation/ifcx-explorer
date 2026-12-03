@@ -1,0 +1,164 @@
+{
+  "reviewDate": "2026-12-02",
+  "remoteMain": "c3e312adc2c4ef420ec6bffd7df460e2e1338df2",
+  "visibilityChanged": false,
+  "pushed": false,
+  "historyRewritten": false,
+  "license": "MIT OR LGPL-3.0-or-later for original code/documentation; third-party terms unchanged",
+  "history": {
+    "gitleaksVersion": "8.30.1",
+    "reachableCommits": 60,
+    "scannedDiffBytes": 450035246,
+    "findings": 2,
+    "classification": "Fixed UUID session-token literals in mocked unit tests; see git-secret-triage.json"
+  },
+  "archives": {
+    "counts": {
+      "gitBlobs": 2089,
+      "gitBlobBytes": 2843711802,
+      "payloads": 464561,
+      "inspectedPayloadBytes": 5341326389,
+      "gzip": 1308,
+      "zip": 120,
+      "cachedPayloadBytes": 8463861875,
+      "cachedPayloads": 397696,
+      "tar": 1094
+    },
+    "splitGroups": 69,
+    "findings": [
+      {
+        "kind": "github-token",
+        "count": 6,
+        "disposition": "Single repeated-character placeholder in camera-controls 3.1.2 README; exact match SHA-256 verified.",
+        "evidence": "upstream-placeholder-triage.json"
+      },
+      {
+        "kind": "private-config",
+        "count": 6,
+        "disposition": "smol 2.0.2 example identity.pfx; upstream TLS echo-server example embeds this public demo identity with the documented example password.",
+        "source": "https://github.com/smol-rs/smol/blob/v2.0.2/examples/tls-server.rs"
+      },
+      {
+        "kind": "source-document",
+        "count": 106,
+        "disposition": "Vendored zlib-rs/lopdf/qoi fixtures, Calc stationery and public Planner/Pile example data; no Beatrix source PDF/Office original identified."
+      },
+      {
+        "kind": "source-model",
+        "count": 210,
+        "disposition": "Pinned Planner examples and development evidence; no original Beatrix IFC/DWG identified."
+      }
+    ],
+    "unreadableUpstreamFixtures": [
+      {
+        "path": "sources/7z-wasm/test/test-files/encrypted.zip!.gitignore",
+        "error": "Encrypted archive member",
+        "occurrences": 6,
+        "disposition": "Known upstream test fixture; retained explicitly as an unreadable exception."
+      },
+      {
+        "path": "sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.py",
+        "error": "Encrypted archive member",
+        "occurrences": 6,
+        "disposition": "Known upstream test fixture; retained explicitly as an unreadable exception."
+      },
+      {
+        "path": "sources/7z-wasm/test/test-files/encrypted.zip!addon/addon.xml",
+        "error": "Encrypted archive member",
+        "occurrences": 6,
+        "disposition": "Known upstream test fixture; retained explicitly as an unreadable exception."
+      },
+      {
+        "path": "sources/7z-wasm/test/test-files/encrypted.zip!README.md",
+        "error": "Encrypted archive member",
+        "occurrences": 6,
+        "disposition": "Known upstream test fixture; retained explicitly as an unreadable exception."
+      },
+      {
+        "path": "sources/native-source/cargo-vendor/flate2-1.1.9/tests/corrupt-gz-file.bin",
+        "error": "Error -3 while decompressing data: invalid distance too far back",
+        "occurrences": 6,
+        "disposition": "Known upstream test fixture; retained explicitly as an unreadable exception."
+      }
+    ],
+    "projectEmailMatches": 0,
+    "fullScannerSha256": "473eb3973e3012a58693a7c77d45860f2a04288c66acd7aaca7189c66909d181",
+    "supplementalPathScannerSha256": "37d22217cc6fa574c71b8ce60c91efac6011d85067c9962794a36407839b17e5",
+    "supplementalPathScan": {
+      "completedOn": "2026-12-03",
+      "groups": 69,
+      "newConfidentialPaths": 0,
+      "knownUnreadableOccurrences": 30,
+      "evidence": "archive-path-results.json",
+      "scannerSha256": "37d22217cc6fa574c71b8ce60c91efac6011d85067c9962794a36407839b17e5"
+    }
+  },
+  "github": {
+    "releases": 0,
+    "retainedActionsArtifacts": 0,
+    "issueComments": 0,
+    "issuesAndPullRequests": 4,
+    "actionsLogScan": {
+      "completedOn": "2026-12-03",
+      "tool": "Gitleaks 8.30.1",
+      "logs": 16,
+      "scannedDecodedBytes": 1277474,
+      "findings": 0,
+      "exitCode": 0,
+      "evidence": "workflow-log-secret-findings.json"
+    },
+    "lastWorkflow": {
+      "id": 45643512278,
+      "head": "c3e312adc2c4ef420ec6bffd7df460e2e1338df2",
+      "failure": "The job was not started because an Actions budget is preventing further use.",
+      "buildStepsStarted": false,
+      "runners": "ubuntu-latest",
+      "createdAt": "2026-11-25T15:17:38Z",
+      "currentBudgetRetested": false
+    },
+    "workflowTriggers": [
+      "push to main",
+      "workflow_dispatch"
+    ],
+    "workflowPermissions": {
+      "contents": "read"
+    }
+  },
+  "verification": {
+    "archiveScannerTests": 11,
+    "licenseSelectionTests": 2,
+    "existingSourceSafetyTests": 6,
+    "nodeSourceDeliveryTests": 8,
+    "fullRustOrWebsiteBuild": false,
+    "reason": "Only licensing and publication metadata selection changed; focused publication checks run. Full CI has not been rerun. The latest known run was blocked before execution by an Actions budget; current budget availability has not been tested.",
+    "focusedTestsPassed": 27,
+    "gitDiffCheck": true,
+    "javascriptSyntaxCheck": true
+  },
+  "limits": [
+    "Pattern-based review, not a guarantee of absence of every confidential value.",
+    "No OCR or full manual review of all binary images/PDF/example documents.",
+    "Encrypted and deliberately corrupt upstream fixtures listed explicitly.",
+    "Reachable fetched/local refs only; no inaccessible server objects, reflogs or undeclared external systems.",
+    "No visibility change, Git history rewrite, production deployment or billing change performed."
+  ],
+  "review": {
+    "independentReview": true,
+    "blockingCodeFindingsRemaining": 0,
+    "resolvedFinding": "Root archive .env/.git paths now checked across archive-label boundaries; regression reproduced failing then passing."
+  },
+  "resumedOn": "2026-12-03",
+  "completedOn": "2026-12-03",
+  "readyForVisibilityChangeAfterIntegration": true,
+  "cleanup": {
+    "compilerCacheCreated": false,
+    "worktree": "Retained: codex/public-repo-readiness contains the unmerged licensing/audit changes.",
+    "temporaryToolAndLogCopies": "Removed after final verification; selected proof retained."
+  },
+  "toolDownload": {
+    "version": "8.30.1",
+    "asset": "gitleaks_8.30.1_windows_x64.zip",
+    "sha256": "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e",
+    "verification": "Matched official release checksums before execution"
+  }
+}

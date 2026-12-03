@@ -1,6 +1,6 @@
 # IFCX reference project
 
-This private repository owns the reference building, project-package profile, linked domain examples, viewer and Studio handoffs. The reusable IFCX parser/model comes from ifcx-rs as a pinned external Cargo dependency; do not copy or fork that core here.
+This repository owns the reference building, project-package profile, linked domain examples, viewer and Studio handoffs. The reusable IFCX parser/model comes from ifcx-rs as a pinned external Cargo dependency; do not copy or fork that core here.
 
 Preserve original private dossiers and external Studio repositories. Only curated technical example data belongs in this repository. Mark synthetic capacities, costs and planning explicitly. CPT model registration is indicative until independently checked.
 

@@ -16,7 +16,7 @@ Alle **37 ruimten** zijn bovendien met afgeleide relaties verbonden aan bestaand
 
 ## Relatie met ifcx-rs
 
-Dit is de zelfstandige private referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [ifcx-rs](https://github.com/OpenAEC-Foundation/ifcx-rs), vastgezet op commit `ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b` van de publieke `main`. De kern bewaart onbekende IFCX-velden en ondersteunt `null` in relaties.
+Dit is de zelfstandige experimentele referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [ifcx-rs](https://github.com/OpenAEC-Foundation/ifcx-rs), vastgezet op commit `ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b` van de publieke `main`. De kern bewaart onbekende IFCX-velden en ondersteunt `null` in relaties.
 
 Deze repository beheert `ifcx-project` (het experimentele pakketprofiel), `ifcx-reference` (de generator), de kleine WASM-pakketbrug en de viewer. Algemene verbeteringen aan parsing, documentmodel en kernvalidatie horen in ifcx-rs; referentiegegevens, projectdomeinen en appkoppelingen horen hier. De meegeleverde codec/CAD-afhankelijkheden houden hun eigen herkomst en licenties; zie THIRD_PARTY_NOTICES.md.
 
@@ -102,3 +102,15 @@ De viewertests laden het echte pakket via de gebouwde WASM-module. Voer dus eers
 - [Bronnen en overgenomen assets](THIRD_PARTY_NOTICES.md)
 
 De IFCX-envelop volgt het onderzochte IFC5-alpha-checkpoint. De container en `openaec::`-betekenissen zijn OpenAEC-voorstellen. Bronresultaten zijn getranscribeerd, niet herberekend. Kosten en planningsdatums zijn expliciet fictief. Originele projectdocumenten worden niet meegeleverd.
+
+## Licentie
+
+De eigen Explorer-code en bijbehorende documentatie zijn beschikbaar onder
+**MIT OR LGPL-3.0-or-later**, naar keuze van de gebruiker. Zie [LICENSE](LICENSE),
+[MIT](LICENSE-MIT), [LGPL3](LICENSE-LGPL-3.0) en de bijbehorende
+[GPL3-tekst](COPYING-GPL-3.0).
+
+Meegeleverde Studio's, externe broncode, schema's, fonts en Blueprint-materialen
+houden hun eigen licenties. Deze verklaring wijzigt die rechten niet.
+Zie [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Het oorspronkelijke private projectdossier maakt geen deel uit van deze licentieverlening.

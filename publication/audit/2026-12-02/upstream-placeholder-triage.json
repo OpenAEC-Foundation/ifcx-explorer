@@ -1,0 +1,12 @@
+{
+  "package": "camera-controls",
+  "version": "3.1.2",
+  "archiveSha256": "489d6e0c991108023d13fa169be53a932a682cc88c4e3b33a30ec494a55d7767",
+  "matchSha256": "a704cf78be5db0abdf0111f04d80d0bf2e1a16c87846fd83700aa0e1d077f703",
+  "length": 62,
+  "uniqueCharactersAfterPrefix": 1,
+  "context": "``\n2. a Github [PAT](https://github.com/semantic-release/github#github-authentication)\n   ```sh\n\t $ export GITHUB_TOKEN=[REDACTED]\n\t ```\n\n```sh\n$ npm run release -- --dry-run\n```\n",
+  "repository": "yomotsu/camera-controls",
+  "singleRepeatedCharacterPlaceholder": true,
+  "classification": "Documentation placeholder in camera-controls release instructions, not a credential"
+}
