@@ -1,4 +1,7 @@
 export const english: Readonly<Record<string, string>> = {
+  "Aanzichtkubus. Sleep of gebruik de pijltjestoetsen om te draaien.":
+    "View cube. Drag or use the arrow keys to orbit.",
+  Startaanzicht: "Home view",
   "Ongeldig antwoord van de pakketlezer.":
     "Invalid response from the package reader.",
   "Pakketlezer is gestopt.": "The package reader stopped.",

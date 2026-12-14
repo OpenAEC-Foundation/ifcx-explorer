@@ -48,23 +48,30 @@ export function readPreparedManifest(value: any): PreparedManifest {
 async function bounded(
   response: Response,
   limit: number,
+  exactSize = false,
 ): Promise<Uint8Array<ArrayBuffer>> {
   if (!response.ok) throw Error("Prepared reference HTTP " + response.status);
   if (!response.body) throw Error("Prepared reference has no body");
   const reader = response.body.getReader();
+  // Prepared assets declare their exact length. Copy each chunk directly into
+  // the final buffer, including the much larger decompressed projection.
+  const buffer = exactSize ? new Uint8Array(limit) : undefined;
   const chunks: Uint8Array[] = [];
   let size = 0;
   try {
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
+      if (size + value.length > limit)
+        throw Error("Prepared reference size limit exceeded");
+      if (buffer) buffer.set(value, size);
+      else chunks.push(value);
       size += value.length;
-      if (size > limit) throw Error("Prepared reference size limit exceeded");
-      chunks.push(value);
     }
   } finally {
     await reader.cancel();
   }
+  if (buffer) return buffer.subarray(0, size);
   const result = new Uint8Array(size);
   let offset = 0;
   for (const c of chunks) {
@@ -77,7 +84,7 @@ export async function readPreparedBlob(
   blob: PreparedBlob,
   fetcher: typeof fetch = fetch,
 ): Promise<string> {
-  const compressed = await bounded(await fetcher(blob.path), blob.bytes);
+  const compressed = await bounded(await fetcher(blob.path), blob.bytes, true);
   if (compressed.length !== blob.bytes)
     throw Error("Prepared reference size mismatch");
   const digest = Array.from(
@@ -88,7 +95,7 @@ export async function readPreparedBlob(
   const stream = new Blob([compressed as BlobPart])
     .stream()
     .pipeThrough(new DecompressionStream("gzip"));
-  const raw = await bounded(new Response(stream), blob.rawBytes);
+  const raw = await bounded(new Response(stream), blob.rawBytes, true);
   if (raw.length !== blob.rawBytes)
     throw Error("Prepared reference expanded size mismatch");
   return new TextDecoder("utf-8", { fatal: true }).decode(raw);

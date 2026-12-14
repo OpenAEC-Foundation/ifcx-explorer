@@ -39,6 +39,7 @@ import { downloadStudio } from "./studios/opener";
 import "./style.css";
 import "./blueprint.css";
 import "./building.css";
+import "./view-cube.css";
 import { readPackageResponse } from "./package-response";
 import { themes, readTheme, saveTheme, type ThemeName } from "./theme";
 import { Scene } from "./scene";
@@ -204,14 +205,29 @@ function filter() {
     foundation: el<HTMLInputElement>("piles").checked,
   };
 }
+let visibleCache:
+  | { project: Project; filter: ReturnType<typeof filter>; locale: string; list: Node[] }
+  | undefined;
 function visible() {
-  if (project && drawingOnly()) {
-    const query = filter().query.trim().toLocaleLowerCase(getLocale());
-    return drawingSheets(project, getLocale()).filter((n) =>
-      label(n).toLocaleLowerCase(getLocale()).includes(query),
-    );
-  }
-  return project ? filteredObjects(project, filter()) : [];
+  if (!project) return [];
+  const filters = filter();
+  const locale = getLocale();
+  if (
+    visibleCache?.project === project &&
+    visibleCache.locale === locale &&
+    visibleCache.filter.storey === filters.storey &&
+    visibleCache.filter.category === filters.category &&
+    visibleCache.filter.query === filters.query &&
+    visibleCache.filter.foundation === filters.foundation
+  ) return visibleCache.list;
+  const query = filters.query.trim().toLocaleLowerCase(locale);
+  const list = drawingOnly()
+    ? drawingSheets(project, locale).filter((n) =>
+        label(n).toLocaleLowerCase(locale).includes(query),
+      )
+    : filteredObjects(project, filters);
+  visibleCache = { project, filter: filters, locale, list };
+  return list;
 }
 function drawingOnly() {
   return !!project && !physicalObjects(project).length;
@@ -226,6 +242,7 @@ function changeSheet(nextSheet: string, skipCad = false) {
 function applyFilters(frame = false) {
   if (!project) return;
   if (drawingOnly()) {
+    scene.select(selected);
     renderTree();
     return;
   }
@@ -243,6 +260,7 @@ function applyFilters(frame = false) {
       },
     ),
     cut >= 10 ? undefined : cut,
+    selected,
   );
   if (frame) scene.frame();
   renderTree();
@@ -259,7 +277,6 @@ function clearSelection() {
   scene.isolated = false;
   el("isolate").setAttribute("aria-pressed", "false");
   applyFilters();
-  scene.select("");
   render();
 }
 function select(path: string, skipCad = false, detailPath = path) {
@@ -293,9 +310,8 @@ function select(path: string, skipCad = false, detailPath = path) {
     applyFilters();
   }
   const n = project.nodes[path];
-  const roomLink = project.links.find(
+  const roomLink = projectIndex(project).outgoing.get(path)?.find(
     (l) =>
-      l.source === path &&
       l.relation === "annotates" &&
       project!.nodes[l.target]?.attributes["openaec::space"],
   );
@@ -1195,7 +1211,7 @@ for (const id of ["search", "level", "category", "piles", "cut"])
       applyFilters();
     },
   );
-el("frame").onclick = () => scene.frame();
+el("frame").onclick = () => scene.fitAll();
 el("focus").onclick = () => scene.frame(selected);
 el("isolate").onclick = () => {
   scene.isolated = !scene.isolated;
@@ -1329,8 +1345,8 @@ async function load(
     el("project-title").textContent = referenceTitle(title);
     el("view-title").textContent = referenceTitle(title);
     el("download").hidden = !reference;
-    applyFilters(true);
-    scene.select(selected);
+    applyFilters();
+    scene.setHomeView();
     render();
     const drawingCount = drawings ? nodes("openaec::drawing").length : 0;
     notice(
@@ -1345,7 +1361,7 @@ async function load(
         performance.mark("ifcx:model-painted");
         if (
           reference &&
-          new URLSearchParams(location.search).get("cad-preload") !== "off"
+          new URLSearchParams(location.search).get("cad-preload") === "on"
         ) {
           const start = () => {
             if (serial === loadSerial) void cadPanel.preload(next);
@@ -1435,6 +1451,7 @@ el<HTMLInputElement>("calcsheet-file").onchange = async () => {
 };
 function refreshLanguage() {
   document.documentElement.lang = getLanguage();
+  scene.refreshLanguage();
   const text: Record<string, string> = {
     "settings-open": tr("Instellingen"),
     "settings-title": tr("Instellingen"),

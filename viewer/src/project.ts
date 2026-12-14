@@ -125,6 +125,9 @@ export function validateProjection(project: Project): void {
   };
   const pilePlanViews = new Set<string>();
   const drawingEvidence = new Map<string, Set<string>>();
+  const nativeDrawingRoots = Object.entries(project.cadSources ?? {})
+    .filter(([, source]) => source.rich)
+    .map(([root]) => root);
   for (const node of Object.values(project.nodes)) {
     const attrs = node.attributes,
       where = node.path;
@@ -151,9 +154,8 @@ export function validateProjection(project: Project): void {
     const nativeOnly =
       drawingRef !== undefined
         ? project.cadSources?.[drawingRef]?.rich === true
-        : Object.entries(project.cadSources ?? {}).some(
-            ([root, source]) =>
-              source.rich && (where === root || where.startsWith(root + "/")),
+        : nativeDrawingRoots.some(
+            (root) => where === root || where.startsWith(root + "/"),
           );
 
     if (Object.hasOwn(attrs, "usd::xformop"))
@@ -229,7 +231,11 @@ export function validateProjection(project: Project): void {
       if (bounds[0].some((x: number, i: number) => x > bounds[1][i]))
         fail(`${where}: bounds`);
     }
-    for (const [key, spec] of Object.entries(specs)) {
+    for (const attribute of Object.keys(attrs)) {
+      const key = canonicalAttributeKey(attribute);
+      if (!Object.hasOwn(specs, key) ||
+        (key !== attribute && Object.hasOwn(attrs, key))) continue;
+      const spec = specs[key];
       const input = readAttribute(node, key);
       if (input !== undefined) {
         const value = record(input, `${where}: ${key}`);
@@ -626,7 +632,7 @@ export function costTotal(p: Project): number {
     ) / 100
   );
 }
-export function triangles(n: Node): { points: number[]; indices: number[] } {
+export function triangleMesh(n: Node): { points: number[][]; indices: number[] } {
   const mesh = n.attributes["usd::usdgeom::mesh"];
   if (!mesh) throw new Error(`${n.path}: mesh ontbreekt`);
   if (
@@ -655,7 +661,11 @@ export function triangles(n: Node): { points: number[]; indices: number[] } {
     mesh.faceVertexCounts.length * 3 !== indices.length
   )
     throw new Error(`${n.path}: alleen expliciete driehoeksmeshes ondersteund`);
-  return { points: mesh.points.flat(), indices };
+  return { points: mesh.points, indices };
+}
+export function triangles(n: Node): { points: number[]; indices: number[] } {
+  const { points, indices } = triangleMesh(n);
+  return { points: points.flat(), indices };
 }
 export function label(n: Node): string {
   return n.attributes["openaec::label"] ?? n.path;

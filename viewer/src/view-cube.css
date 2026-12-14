@@ -1,0 +1,111 @@
+.view-cube {
+  position: absolute;
+  top: 52px;
+  right: 12px;
+  display: grid;
+  justify-items: end;
+  pointer-events: none;
+}
+
+.view-cube[hidden] {
+  display: none;
+}
+
+.view-cube-home {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 1px solid var(--oa-border-strong);
+  border-radius: 4px;
+  background: var(--oa-raised);
+  color: var(--oa-text);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.view-cube-control {
+  display: grid;
+  place-items: center;
+  width: 94px;
+  height: 94px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.view-cube-control:active {
+  cursor: grabbing;
+}
+
+.view-cube-model {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.view-cube-facet {
+  --view-cube-fill: var(--oa-raised);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--oa-border-strong);
+  color: var(--oa-text);
+  clip-path: var(--view-cube-shape, none);
+  backface-visibility: hidden;
+  cursor: inherit;
+  pointer-events: auto;
+}
+
+.view-cube-facet::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.6px;
+  background: var(--view-cube-fill);
+  clip-path: inherit;
+}
+
+.view-cube-facet[data-facet="face"] {
+  font-size: 8px;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+.view-cube-facet:is([data-face="right"], [data-face="left"]) {
+  --view-cube-fill: color-mix(in srgb, var(--oa-raised) 90%, var(--oa-text));
+}
+
+.view-cube-facet[data-facet="edge"] {
+  --view-cube-fill: color-mix(in srgb, var(--oa-raised) 85%, var(--oa-text));
+}
+
+.view-cube-facet[data-facet="corner"] {
+  --view-cube-fill: color-mix(in srgb, var(--oa-raised) 75%, var(--oa-text));
+}
+
+.view-cube-home:hover {
+  background: var(--oa-accent);
+  color: var(--oa-accent-text);
+}
+
+.view-cube-facet:hover,
+.view-cube-facet:focus-visible {
+  --view-cube-fill: var(--oa-accent);
+  color: var(--oa-accent-text);
+}
+
+@media (max-width: 1150px) {
+  .view-cube {
+    top: 82px;
+    right: 10px;
+  }
+}

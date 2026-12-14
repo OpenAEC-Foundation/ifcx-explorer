@@ -1,6 +1,6 @@
 import { elementStorey, isReferenceElement } from "./model-elements";
 import { validateDisplayRegion, type DisplayRegion } from "./room-region";
-import type { Project, Node } from "./project";
+import { projectIndex, type Project, type Node } from "./project";
 export type RoomMember = {
   element: string;
   role: string;
@@ -134,14 +134,13 @@ export function validateSpaceContext(
   ref(c.room, "openaec::space");
   ref(c.drawing, "openaec::drawing");
   ref(c.registration, "openaec::spaceRegistration");
+  const outgoing = projectIndex(p).outgoing;
+  const contextLinks = outgoing.get(path) ?? [];
   if (
     typeof c.annotation !== "string" ||
     p.nodes[c.annotation]?.attributes["openaec::drawingRef"] !== c.drawing ||
-    !p.links.some(
-      (l) =>
-        l.source === c.annotation &&
-        l.target === c.room &&
-        l.relation === "annotates",
+    !(outgoing.get(c.annotation) ?? []).some(
+      (l) => l.target === c.room && l.relation === "annotates",
     )
   )
     bad();
@@ -162,11 +161,8 @@ export function validateSpaceContext(
       typeof c.displayRegion.partition !== "string" ||
       p.nodes[c.displayRegion.partition]?.attributes["openaec::annotation"]
         ?.kind !== "room-display-partition" ||
-      !p.links.some(
-        (l) =>
-          l.source === path &&
-          l.target === c.displayRegion.partition &&
-          l.relation === "usesPartition",
+      !contextLinks.some(
+        (l) => l.target === c.displayRegion.partition && l.relation === "usesPartition",
       )
     )
       bad();
@@ -215,6 +211,8 @@ export function validateSpaceContext(
     bad();
   if (!Array.isArray(c.members) || !c.members.length || c.members.length > 5000)
     bad();
+  const associations = contextLinks.filter((l) => l.relation === "associates");
+  const linkedMembers = new Set(associations.map((l) => l.target));
   const ids = new Set();
   for (const m of c.members) {
     if (!m || typeof m !== "object" || Array.isArray(m)) bad();
@@ -242,22 +240,12 @@ export function validateSpaceContext(
         p.nodes[c.room].attributes["openaec::space"].storey
     )
       bad();
-    if (
-      !p.links.some(
-        (l) =>
-          l.source === path &&
-          l.target === m.element &&
-          l.relation === "associates",
-      )
-    )
-      bad();
+    if (!linkedMembers.has(m.element)) bad();
   }
   if (
-    p.links.filter((l) => l.source === path && l.relation === "associates")
-      .length !== ids.size ||
-    !p.links.some(
-      (l) =>
-        l.source === path && l.target === c.room && l.relation === "contextFor",
+    associations.length !== ids.size ||
+    !contextLinks.some(
+      (l) => l.target === c.room && l.relation === "contextFor",
     ) ||
     index(p).byRoom.get(c.room)?.length !== 1
   )
@@ -383,11 +371,12 @@ export function roomDisplayPaths(
 export function roomHighlightPaths(
   p: Project | undefined,
   path: string,
+  selection = selectionPaths(p, path),
 ): Set<string> {
-  const all = selectionPaths(p, path);
-  if (!p) return all;
+  if (!p) return selection;
   const c = roomContext(p, path);
-  if (!c) return all;
+  if (!c) return selection;
+  const all = new Set(selection);
   for (const m of c.members)
     if (m.role === "floor" || m.role === "ceiling")
       for (const id of selectionPaths(p, m.element)) all.delete(id);

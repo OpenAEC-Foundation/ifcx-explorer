@@ -15,6 +15,7 @@ const browser = await chromium.launch({
 });
 const report = {
   modelFallback: false,
+  lazyDrawingStartup: false,
   lazySourceFallback: false,
   foregroundPriority: false,
   pauseWhileVisible: false,
@@ -74,18 +75,35 @@ try {
   {
     const { context, page } = await make();
     let zips = 0;
+    const drawingRequests = [];
+    const drawingPaths = new Set(
+      Object.values(manifest.drawings).map(({ path }) => path),
+    );
     page.on("request", (r) => {
-      if (new URL(r.url()).pathname === "/reference-school.ifcx.zip") zips++;
+      const { pathname } = new URL(r.url());
+      if (pathname === "/reference-school.ifcx.zip") zips++;
+      if (drawingPaths.has(pathname)) drawingRequests.push(pathname);
     });
     await page.route("**" + manifest.drawings["/cad/d1"].path, (r) =>
       r.fulfill({ body: "corrupt", contentType: "application/octet-stream" }),
     );
-    await page.goto(base + "?cad-preload=off");
+    await page.goto(base);
     await ready(page);
+    // Cover the former 3-second deadline for background drawing preparation.
+    await page.waitForTimeout(3300);
     assert.equal(zips, 0);
+    assert.deepEqual(drawingRequests, []);
+    assert.equal(await page.locator("iframe.cad-frame").count(), 0);
+    report.lazyDrawingStartup = true;
     await page.locator('[data-tab="drawing"]').click();
     await page.locator("#sheet").selectOption("/cad/d1");
     await drawing(page, "/cad/d1");
+    assert.equal(
+      drawingRequests.filter(
+        (path) => path === manifest.drawings["/cad/d1"].path,
+      ).length,
+      1,
+    );
     assert.equal(zips, 1);
     assert.equal(await page.locator("iframe.cad-frame").count(), 1);
     report.lazySourceFallback = true;
@@ -102,7 +120,7 @@ try {
       await gate;
       await r.continue();
     });
-    await page.goto(base);
+    await page.goto(base + "?cad-preload=on");
     await ready(page);
     await Promise.race([
       started,

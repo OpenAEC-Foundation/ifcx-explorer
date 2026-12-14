@@ -1,6 +1,6 @@
 import type { Project, Node } from "./project";
 import { referenceLabel } from "./reference-label";
-import { drawingTargets } from "./project";
+import { drawingTargets, projectIndex } from "./project";
 import { getLanguage, getLocale } from "./i18n/language";
 export type EnvironmentalKind = "daylight" | "ventilation";
 type Row = Record<string, any>;
@@ -60,20 +60,20 @@ export function validateEnvironmentalReport(
     ].includes(r.mappingStatus)
   )
     fail();
+  const links = projectIndex(p).outgoing.get(path) ?? [];
   if (r.room !== undefined) {
     ref(p, r.room, "openaec::space");
     if (
       r.mappingStatus === "unmapped" ||
       p.nodes[r.room].attributes["openaec::space"].storey !== r.storey ||
-      !p.links.some(
-        (l) =>
-          l.source === path && l.target === r.room && l.relation === "reports",
+      !links.some(
+        (l) => l.target === r.room && l.relation === "reports",
       )
     )
       fail();
   } else if (
     r.mappingStatus !== "unmapped" ||
-    p.links.some((l) => l.source === path && l.relation === "reports")
+    links.some((l) => l.relation === "reports")
   )
     fail();
   if (r.kind === "daylight") {

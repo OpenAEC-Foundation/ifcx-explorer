@@ -1,6 +1,6 @@
 import { isReferenceElement } from "./model-elements";
 import {renderMemberDiagrams} from "./structural-diagram";
-import type { Project, Node } from "./project";
+import { projectIndex, type Project, type Node } from "./project";
 import { getLanguage, getLocale, tr } from "./i18n";
 type Row = Record<string, any>;
 const key = "openaec::structuralSourceReport";
@@ -75,18 +75,19 @@ export function validateStructuralSourceReport(
   ref(r.drawing, "openaec::drawing");
   const ids = arr(r.modelRefs);
   if (new Set(ids).size !== ids.length) bad();
+  const { incoming, outgoing } = projectIndex(p);
+  const reports = outgoing.get(path) ?? [];
   for (const id of ids) {
     if (!isReferenceElement(p.nodes[text(id)])) bad();
     if (
-      !p.links.some(
-        (l) => l.source === path && l.target === id && l.relation === "reports",
+      !reports.some(
+        (l) => l.target === id && l.relation === "reports",
       )
     )
       bad();
     if (
-      !p.links.some(
+      !(incoming.get(id) ?? []).some(
         (l) =>
-          l.target === id &&
           l.relation === "depicts" &&
           (p.nodes[l.source]?.attributes["openaec::drawingRef"] ?? l.source) ===
             r.drawing,
