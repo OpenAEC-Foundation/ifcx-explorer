@@ -2,7 +2,7 @@
   "verifiedAt": "2026-10-27T15:48:10.814614+00:00",
   "scope": "Local web integration; synthetic capacities and indicative CPT registration; no public deployment",
   "ifcxCore": {
-    "repository": "https://github.com/OpenAEC-Foundation/ifcx-rs",
+    "repository": "https://github.com/OpenAEC-Foundation/ifcx",
     "revision": "35df7389708b8ef7671b38be208118291f8a81fd",
     "source": "external Cargo git dependency"
   },

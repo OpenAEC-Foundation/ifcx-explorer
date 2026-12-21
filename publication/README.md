@@ -4,7 +4,7 @@ Repository: `OpenAEC-Foundation/ifcx-explorer`. Beoogde website: https://ifcx-ex
 
 ## Bouwcommando's
 
-Tooling: Node24, pnpm11.25.0, Python3.12+, Rust met target `wasm32-unknown-unknown`, wasm-pack0.15.0 en `tar`. CI haalt de gepinde `ifcx-rs`-revisie op via publieke HTTPS.
+Tooling: Node24, pnpm11.25.0, Python3.12+, Rust met target `wasm32-unknown-unknown`, wasm-pack0.15.0 en `tar`. CI haalt de gepinde revisie van `OpenAEC-Foundation/ifcx` op via publieke HTTPS.
 
 Vanuit de repositoryroot:
 

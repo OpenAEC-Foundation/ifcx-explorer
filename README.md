@@ -14,11 +14,11 @@ De berekeningenweergave bevat daarnaast **11 daglichttoetsen en 23 ventilatiereg
 
 Alle **37 ruimten** zijn bovendien met afgeleide relaties verbonden aan bestaande 3D-onderdelen. Ruimteselectie markeert een afgeleid ruimtevlak en de omringende onderdelen; gedeelde vloeren blijven neutraal en houden hun relaties. De getoonde oppervlakte blijft een bronwaarde; Focus en Isoleren werken op dezelfde groep. Vanuit een onderdeel kun je de verbonden ruimten en berekeningen openen. Zie [ruimten en gebouwonderdelen](docs/reference/room-components.md).
 
-## Relatie met ifcx-rs
+## Gedeelde IFCX-kern
 
-Dit is de zelfstandige experimentele referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [ifcx-rs](https://github.com/OpenAEC-Foundation/ifcx-rs), vastgezet op commit `ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b` van de publieke `main`. De kern bewaart onbekende IFCX-velden en ondersteunt `null` in relaties.
+Dit is de zelfstandige experimentele referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [OpenAEC-Foundation/ifcx](https://github.com/OpenAEC-Foundation/ifcx), vastgezet op commit `ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b` van de publieke `main`. De kern bewaart onbekende IFCX-velden en ondersteunt `null` in relaties.
 
-Deze repository beheert `ifcx-project` (het experimentele pakketprofiel), `ifcx-reference` (de generator), de kleine WASM-pakketbrug en de viewer. Algemene verbeteringen aan parsing, documentmodel en kernvalidatie horen in ifcx-rs; referentiegegevens, projectdomeinen en appkoppelingen horen hier. De meegeleverde codec/CAD-afhankelijkheden houden hun eigen herkomst en licenties; zie THIRD_PARTY_NOTICES.md.
+Deze repository beheert `ifcx-project` (het experimentele pakketprofiel), `ifcx-reference` (de generator), de kleine WASM-pakketbrug en de viewer. Algemene verbeteringen aan parsing, documentmodel en kernvalidatie horen in `OpenAEC-Foundation/ifcx`. Referentiegegevens, projectdomeinen en appkoppelingen horen hier. De meegeleverde codec/CAD-afhankelijkheden houden hun eigen herkomst en licenties; zie THIRD_PARTY_NOTICES.md.
 
 Begroting, Planning en Fundering openen nu ook echte ingebouwde Calc-, Planner- en Pile Plan-panelen met native geconverteerde projecten. De panelen laden bij eerste gebruik en behouden documenten en bewerkingen bij tabwissels. Verbonden hoeveelheden, kostenposten, activiteiten en nieuwe palen selecteren nu het bijbehorende native gegeven in het paneel. Zie [ingebouwde Studio’s](docs/reference/embedded-studios.md) en [losse webapps en testaannamen](integrations/README.md).
 
