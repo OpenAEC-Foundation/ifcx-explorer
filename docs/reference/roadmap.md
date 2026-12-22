@@ -8,6 +8,19 @@ Het doel is dat je bij een bouwdeel kunt zien welke gegevens andere applicaties 
 
 ## Nu in ontwikkeling
 
+Bjorn ontwikkelt [een lichte viewer voor losse IFCX-bestanden](losse-ifcx.md).
+De eerste twee stappen komen hier samen. Je opent één bestand zonder ZIP of
+3D-model en onderzoekt de eigenschappen vanuit het gedeelde schema.
+De voorbeelden uit `ifcx-schema` zijn de eerste praktijktest. Het huis toont
+negen verschillen met de huidige definities. De [inventarisatie](losse-ifcx.md#wat-het-huisvoorbeeld-laat-zien)
+maakt die bespreekbaar met de schemabeheerders.
+
+De lichte viewer werkt zelfstandig. De pakketviewer houdt de Studio’s
+beschikbaar voor bewerken en teruglezen. We willen per werkproces bepalen
+wanneer een aparte app nodig is en wat Explorer zelf moet tonen.
+
+### Referentiegebouw en Studio’s
+
 De referentieschool blijft het praktijkvoorbeeld. De generator en de viewer
 gebruiken dezelfde [zes definities](../../crates/ifcx-reference/schemas/studios.json)
 uit [OpenAEC v2026.52.0](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.0).
@@ -40,8 +53,9 @@ De zes definities zijn geen verklaring dat het volledige pakket aan één schema
    [Explorer-definities](https://github.com/OpenAEC-Foundation/ifcx-schema/issues/2)
    beoordelen. Toets bij een nieuwe release onder meer de Calc-regels en de
    planweergave van Pile Plan. Gebruik de vastgezette release totdat die toets slaagt.
-4. **Versie van een gekozen bestand.** Toon de gevonden versie afzonderlijk van
-   de versie die Explorer gebruikt. Maak afwijkingen zichtbaar. De keuze tussen
+4. **Versie van een gekozen bestand.** De losse viewer toont de header,
+   de import-URI en de beschikbare release en meldt afwijkingen tussen header en
+   import. Pas dit ook toe bij het openen van een pakket. De keuze tussen
    `header.openaecSchema` en de import-URI staat nog
    [ter discussie](https://github.com/OpenAEC-Foundation/ifcx-schema/issues/3).
 5. **IFCCAD.** Behoud de zes tekenbladen op profiel 0.1.0. Het gedeelde schema

@@ -192,7 +192,10 @@ await build({
   envPrefix: "IFCX_PUBLIC_",
   base: "/",
   publicDir: path.join(release, "public"),
-  build: { outDir: path.join(release, "site"), emptyOutDir: true },
+  build: {
+    outDir: path.join(release, "site"), emptyOutDir: true,
+    rollupOptions: { input: ["index.html","inspect.html"].map(name => path.join(viewer, name)) },
+  },
 });
 const files = [];
 async function inventory(dir, prefix = "") {

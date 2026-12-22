@@ -1,0 +1,626 @@
+import "./style.css";
+import { plan } from "./plan";
+import {
+  inspect,
+  parseFile,
+  maxBytes,
+  release,
+  cadUri,
+  type Item,
+  type Model,
+  type Row,
+} from "./document";
+import { icon, symbol, esc } from "./icons";
+import { themes, readTheme, saveTheme, type ThemeName } from "../theme";
+import {
+  initializeLanguage,
+  getLanguage,
+  setLanguagePreference,
+} from "../i18n/language";
+
+const languages = navigator.languages;
+initializeLanguage(localStorage, languages);
+document.documentElement.dataset.oaTheme = readTheme(
+  localStorage,
+  matchMedia("(prefers-color-scheme: dark)").matches,
+);
+const t = (nl: string, en: string) => (getLanguage() === "nl" ? nl : en);
+const by = <T extends HTMLElement = HTMLElement>(id: string) =>
+  document.getElementById(id) as T;
+const samples = [
+  ["voorbeeld.ifcx", new URL("./samples/voorbeeld.ifcx", import.meta.url)],
+  ["ifccad-huis.ifcx", new URL("./samples/ifccad-huis.ifcx", import.meta.url)],
+] as const;
+const library = fetch(new URL("./samples/openaec.ifcx", import.meta.url))
+  .then(async (r) => parseFile(await r.text()).schemas)
+  .catch(() => ({}));
+let model: Model,
+  name = "",
+  selected = "",
+  query = "",
+  serial = 0,
+  page = 0;
+let mode: "plan" | "graph" | "code" = "graph";
+let preview: ReturnType<typeof plan>;
+let camera: { x: number; y: number; scale: number } | undefined;
+let previous: string[] = [];
+const batch = 100;
+const button = (id: string, title: string, image: Parameters<typeof icon>[0]) =>
+  `<button id="${id}" title="${title}" aria-label="${title}">${icon(image)}</button>`;
+function shell() {
+  document.documentElement.lang = getLanguage();
+  by("app").innerHTML =
+    `<header><div class="brand"><img alt="OpenAEC" src="/blueprint/openaec-symbol-transparent-3x.png">IFCX <b>Explorer</b></div>
+    <button id="file-info">${icon("file")}<strong id="filename"></strong>${icon("info", 15)}</button>
+    <div class="actions"><button id="examples">${t("Voorbeelden", "Examples")} ${icon("down", 14)}</button>
+    <button id="open">${icon("open")}${t("Bestand openen", "Open file")}</button>
+    ${button("settings", t("Instellingen", "Settings"), "adjust")}</div>
+    <input id="file" type="file" accept=".ifcx" hidden></header>
+    <main>
+      <aside><div class="heading">${icon("layer")} ${t("Objecten", "Objects")}<small id="count"></small></div>
+        <label class="search">${icon("search")}<input type="search" id="search" placeholder="${t("Zoek naam, type of pad", "Search name, type or path")}"><kbd>/</kbd></label>
+        <div id="list"></div><div id="pages"></div>
+      </aside>
+      <section><nav><div id="tabs"></div><span class="space"></span>${button("back", t("Vorige selectie", "Previous selection"), "back")}</nav>
+      <div id="canvas"></div><div id="zoom">${button("out", t("Uitzoomen", "Zoom out"), "minus")}<span id="percent"></span>${button("in", t("Inzoomen", "Zoom in"), "plus")}${button("fit", t("Alles in beeld", "Fit view"), "fit")}</div>
+      </section>
+      <article id="details"></article>
+    </main>
+    <footer><button id="summary"></button><span class="space"></span><button id="schema"></button></footer>
+    <dialog id="modal"></dialog><div id="error" role="alert" hidden></div>
+    <div id="drop" hidden>${t("Laat een .ifcx-bestand hier los", "Drop an .ifcx file here")}</div>`;
+  by("open").onclick = () => by("file").click();
+  by<HTMLInputElement>("file").onchange = (e) => {
+    const input = e.target as HTMLInputElement;
+    if (input.files?.[0]) openFile(input.files[0]);
+    input.value = "";
+  };
+  by("examples").onclick = () => showExamples();
+  by("file-info").onclick = () => info();
+  by("schema").onclick = () => definitions();
+  by("summary").onclick = () => diagnostics();
+  by("settings").onclick = () => {
+    modal(
+      t("Instellingen", "Settings"),
+      `<label>${t("Taal", "Language")}<select id="lang"><option value="nl">Nederlands</option><option value="en">English</option></select></label>
+    <label>${t("Thema", "Theme")}<select id="theme">${themes.map(([k, n]) => `<option value="${k}">${t(n, k.replaceAll("-", " "))}</option>`).join("")}</select></label>
+    <p>${t("Lokale schemarelease", "Local schema release")} · OpenAEC v${release}</p>`,
+    );
+    const lang = by<HTMLSelectElement>("lang"),
+      theme = by<HTMLSelectElement>("theme");
+    lang.value = getLanguage();
+    theme.value = document.documentElement.dataset.oaTheme!;
+    theme.onchange = () => {
+      document.documentElement.dataset.oaTheme = theme.value;
+      saveTheme(localStorage, theme.value as ThemeName);
+    };
+    lang.onchange = () => {
+      setLanguagePreference(
+        lang.value === "nl" ? "nl" : "en",
+        languages,
+        localStorage,
+      );
+      shell();
+      if (model) render();
+    };
+  };
+  const search = by<HTMLInputElement>("search");
+  search.value = query;
+  search.oninput = () => {
+    query = search.value;
+    page = 0;
+    if (model) list();
+  };
+  by("back").onclick = () => {
+    const id = previous.pop();
+    if (id) select(id, false);
+  };
+  by("app").onclick = (e) => {
+    const attr = (e.target as Element).closest<HTMLElement>("[data-key]");
+    if (attr) {
+      e.preventDefault();
+      definitions(attr.dataset.key);
+      return;
+    }
+    const el = (e.target as Element).closest<HTMLElement>("[data-path]");
+    if (el?.dataset.path) {
+      by<HTMLDialogElement>("modal").close();
+      select(el.dataset.path);
+      if (el.dataset.notice) {
+        const marker = by("notice-" + el.dataset.notice);
+        if (!marker) return;
+        for (let p = marker.parentElement; p; p = p.parentElement)
+          if (p instanceof HTMLDetailsElement) p.open = true;
+        marker.scrollIntoView({ block: "center" });
+        marker.focus({ preventScroll: true });
+      }
+    }
+  };
+}
+function modal(title: string, html: string) {
+  const d = by<HTMLDialogElement>("modal");
+  if (d.open) d.close();
+  d.classList.remove("wide");
+  d.innerHTML = `<div class="heading">${title}<span class="space"></span>${button("close", t("Sluiten", "Close"), "x")}</div><div class="body">${html}</div>`;
+  by("close").onclick = () => d.close();
+  d.showModal();
+}
+function showExamples() {
+  modal(
+    t("Voorbeelden", "Examples"),
+    samples
+      .map(
+        ([n], i) =>
+          `<button class="sample" id="demo${i}">${symbol(i ? "drawing" : "wall")}<span><strong>${n}</strong><br>${i ? t("Plattegrond van een huis", "House floor plan") : t("Wand, hoeveelheid en planning", "Wall, quantity and schedule")}</span>${icon("arrow")}</button>`,
+      )
+      .join(""),
+  );
+  samples.forEach(
+    (_, i) =>
+      (by("demo" + i).onclick = () => {
+        by<HTMLDialogElement>("modal").close();
+        sample(i);
+      }),
+  );
+}
+const json = (v: unknown) => `<pre>${esc(JSON.stringify(v, null, 2))}</pre>`;
+function info() {
+  if (!model) return;
+  modal(
+    t("Bestandsdetails", "File details"),
+    `<h3>${esc(name)}</h3>${json(model.doc.header)}<h3>Imports</h3>${json(model.doc.imports)}
+    ${alerts()}<p>${t("Lokale schemarelease", "Local schema release")} · OpenAEC v${release}</p>
+    <p>${model.schemas.size} ${t("definities beschikbaar", "definitions available")}</p>`,
+  );
+}
+function definitions(key = "") {
+  if (!model) return;
+  modal(
+    t("Schemadefinities", "Schema definitions"),
+    `<label class="search">${icon("search")}<input type="search" id="find-schema" placeholder="${t("Zoek attribuut", "Find attribute")}"></label>
+  <div class="catalog"><div id="keys"></div><div id="definition"></div></div>`,
+  );
+  by("modal").classList.add("wide");
+  const input = by<HTMLInputElement>("find-schema");
+  function show(k: string) {
+    for (const button of by("keys").querySelectorAll("button"))
+      button.setAttribute("aria-current", String(button.textContent === k));
+    const source =
+      model.sources.get(k) === "inline"
+        ? t("In het bestand", "In file")
+        : "OpenAEC v" + release;
+    by("definition").innerHTML = k
+      ? `<strong>${esc(k)}</strong><p>${source}</p>${json(model.schemas.get(k))}`
+      : "";
+    by("definition").scrollTop = 0;
+  }
+  function filter() {
+    const keys = [...model.schemas.keys()]
+      .filter((k) => k.toLowerCase().includes(input.value.toLowerCase()))
+      .sort();
+    const active = keys.includes(key) ? key : keys[0];
+    by("keys").innerHTML =
+      keys.map((k) => `<button>${esc(k)}</button>`).join("") ||
+      `<p>${t("Geen definities", "No definitions")}</p>`;
+    show(active);
+    by("keys")
+      .querySelector("[aria-current=true]")
+      ?.scrollIntoView({ block: "nearest" });
+  }
+  by("keys").onclick = (e) => {
+    const el = (e.target as Element).closest("button");
+    if (el) show(el.textContent!);
+  };
+  input.oninput = filter;
+  filter();
+  input.focus();
+}
+function report(message: string) {
+  by("error").hidden = false;
+  by("error").innerHTML =
+    `${icon("alert")}<span>${esc(message)}</span>${button("dismiss", t("Sluiten", "Close"), "x")}`;
+  by("dismiss").onclick = () => (by("error").hidden = true);
+}
+function sample(index: number) {
+  const [filename, url] = samples[index];
+  return load(filename, async () => {
+    const r = await fetch(url);
+    if (!r.ok) throw Error("file");
+    return r.text();
+  });
+}
+function openFile(file: File) {
+  return load(file.name, async () => {
+    if (!/\.ifcx$/i.test(file.name)) throw Error("extension");
+    if (file.size > maxBytes) throw Error("size");
+    return file.text();
+  });
+}
+async function load(filename: string, read: () => Promise<string>) {
+  const token = ++serial;
+  by("error").hidden = true;
+  try {
+    const [text, schemas] = await Promise.all([read(), library]);
+    if (token !== serial) return;
+    const next = inspect(parseFile(text), schemas);
+    const drawing = plan(next);
+    model = next;
+    name = filename;
+    query = "";
+    page = 0;
+    previous = [];
+    preview = drawing;
+    camera = undefined;
+    mode = preview ? "plan" : model.nodes.size ? "graph" : "code";
+    selected =
+      [...model.nodes.values()].find((n) => n.kind.startsWith("Ifc"))?.path ||
+      model.nodes.keys().next().value ||
+      "";
+    page = Math.floor(
+      Math.max(0, [...model.nodes.keys()].indexOf(selected)) / batch,
+    );
+    by("list").scrollTop = 0;
+    by<HTMLInputElement>("search").value = "";
+    render();
+    if (!model.nodes.size && model.schemas.size) definitions();
+  } catch (e) {
+    if (token !== serial) return;
+    const messages: Record<string, string> = {
+      duplicate: t(
+        "Meerdere bijdragen op hetzelfde pad. Deze versie leest één bijdrage per pad.",
+        "Multiple contributions at one path. This version reads one entry per path.",
+      ),
+      extension: t(
+        "Kies een los .ifcx-bestand.",
+        "Choose a single .ifcx file.",
+      ),
+      size: t("Het bestand is groter dan 32 MB.", "The file exceeds 32 MB."),
+      limit: t(
+        "Te veel of te diep geneste waarden.",
+        "Too many or deeply nested values.",
+      ),
+      node: t(
+        "Ongeldig object of ontbrekend pad.",
+        "Invalid object or missing path.",
+      ),
+    };
+    report(
+      filename +
+        " · " +
+        (messages[(e as Error).message] ||
+          t(
+            "Geen leesbaar IFCX-document. Controleer de JSON, header en data.",
+            "Unable to read IFCX. Check the JSON, header and data.",
+          )),
+    );
+  }
+}
+function select(path: string, remember = true) {
+  if (!model.nodes.has(path)) return;
+  if (remember && selected && selected !== path) previous.push(selected);
+  selected = path;
+  if (query && !matches(model.nodes.get(path)!)) {
+    query = "";
+    by<HTMLInputElement>("search").value = "";
+  }
+  page = Math.floor(
+    [...model.nodes.values()]
+      .filter(matches)
+      .findIndex((n) => n.path === path) / batch,
+  );
+  render();
+  by("list")
+    .querySelector("[aria-current=true]")
+    ?.scrollIntoView({ block: "nearest" });
+}
+function matches(n: Item) {
+  return (
+    !query ||
+    [n.path, n.title, n.kind, ...Object.keys(n.attrs)]
+      .join(" ")
+      .toLowerCase()
+      .includes(query.toLowerCase())
+  );
+}
+function list() {
+  const nodes = [...model.nodes.values()].filter(matches);
+  by("count").textContent = String(nodes.length);
+  by("list").innerHTML =
+    nodes
+      .slice(page * batch, page * batch + batch)
+      .map(
+        (n) =>
+          `<button data-path="${esc(n.path)}" aria-current="${selected === n.path}">${symbol(n.kind)}<span><strong>${esc(n.title)}</strong><small>${esc(n.kind === "Object" ? n.path : n.kind)}</small></span>${n.issues ? icon("alert", 14) : ""}</button>`,
+      )
+      .join("") || `<p>${t("Geen objecten", "No objects")}</p>`;
+  by("pages").innerHTML =
+    nodes.length > batch
+      ? `<button id="prev" ${page ? "" : "disabled"}>←</button>${page + 1} / ${Math.ceil(nodes.length / batch)}<button id="next" ${(page + 1) * batch >= nodes.length ? "disabled" : ""}>→</button>`
+      : "";
+  for (const [id, delta] of [
+    ["prev", -1],
+    ["next", 1],
+  ] as const)
+    if (by(id))
+      by(id).onclick = () => {
+        page += delta;
+        list();
+        by("list").scrollTop = 0;
+      };
+}
+function reason(issue: NonNullable<Row["issue"]>) {
+  return {
+    type: t("Waarde past niet bij type", "Type mismatch"),
+    missing: t("Veld ontbreekt", "Missing field"),
+    target: t("Doel ontbreekt", "Unresolved target"),
+    unknown: t("Onbekend attribuut", "Unknown attribute"),
+    unsupported: t("Type niet getoetst", "Type not checked"),
+  }[issue];
+}
+function diagnostics(path?: string) {
+  if (!model) return;
+  modal(
+    t("Controle", "Checks"),
+    alerts() +
+      model.issues
+        .filter((i) => !path || i.path === path)
+        .slice(0, 200)
+        .map(
+          (i) =>
+            `<button class="issue" data-notice="${i.row.notice}" data-path="${esc(i.path)}">${esc(i.path)} · ${esc(i.field)}<br>${reason(i.reason)} ${esc(i.row.type)}${typeof i.row.value === "string" ? " · " + esc(i.row.value) : ""}</button>`,
+        )
+        .join("") +
+      `<p>${t("Controle van veldtypen en verwijzingen binnen dit document.", "Field types and references within this document.")}</p>`,
+  );
+}
+function alerts() {
+  return (
+    (model.mismatch
+      ? `<p>${t("Schemaversies verschillen", "Schema versions differ")}</p>`
+      : "") +
+    model.unavailable
+      .map(
+        (u) =>
+          `<p>${t("Import niet lokaal beschikbaar", "Import unavailable offline")} · ${esc(u)}</p>`,
+      )
+      .join("") +
+    [...model.conflicts]
+      .map(
+        (k) =>
+          `<p>${t("Afwijkende definitie in bestand", "Different definition in file")} · ${esc(k)}</p>`,
+      )
+      .join("")
+  );
+}
+function field(r: Row, depth = 0): string {
+  const key = esc(r.key),
+    type =
+      !depth && model.schemas.has(r.key)
+        ? `<button class="schema-link" data-key="${key}" title="${t("Definitie bekijken", "Inspect definition")}">${esc(r.type || "?")} ${icon("arrow", 11)}</button>`
+        : r.type
+          ? `<small>${esc(r.type)}</small>`
+          : "";
+  const issue = r.issue
+    ? `<em tabindex="-1" id="notice-${r.notice}">${reason(r.issue)}</em>`
+    : "";
+  const label = `<span class="key">${key}</span>${type}${issue}`;
+  if (r.fields.length)
+    return `<details ${r.fields.length < 7 && depth < 1 ? "open" : ""}><summary>${label}</summary>${r.fields
+      .slice(0, 100)
+      .map((c) => field(c, depth + 1))
+      .join(
+        "",
+      )}${r.fields.length > 100 ? `<p>+ ${r.fields.length - 100} · ${t("zie bron", "see source")}</p>` : ""}</details>`;
+  const value =
+    r.ref && model.nodes.has(r.ref)
+      ? `<button class="ref" data-path="${esc(r.ref)}">${esc(r.ref)} ${icon("arrow", 14)}</button>`
+      : esc(
+          r.value === undefined
+            ? "—"
+            : typeof r.value === "string"
+              ? r.value || '""'
+              : JSON.stringify(r.value),
+        ) + (r.unit ? " " + esc(r.unit) : "");
+  return `<div class="field"><div>${label}</div><strong>${value}</strong></div>`;
+}
+function details(n: Item) {
+  by("details").innerHTML =
+    `<div class="heading">${t("Eigenschappen", "Properties")}<small>${n.rows.length}</small></div>
+    <div class="identity">${symbol(n.kind)}<div><h2>${esc(n.title)}</h2><code>${esc(n.path)}</code></div></div>
+    <div class="props">${n.issues ? `<button class="issue" id="local">${icon("alert", 14)}${n.issues} ${t("meldingen op dit object", "notices for this object")}</button>` : ""}
+    ${
+      n.incoming.length
+        ? `<details><summary>${t("Verwijzingen naar dit object", "References to this object")} <small>${n.incoming.length}</small></summary>
+    ${n.incoming.map((e) => `<button class="ref incoming" data-path="${esc(e.from)}">${esc(e.from)} · ${esc(e.field)}</button>`).join("")}</details>`
+        : ""
+    }
+    ${n.rows.map((r) => field(r)).join("")}</div>`;
+  if (by("local")) by("local").onclick = () => diagnostics(n.path);
+  by("details").scrollTop = 0;
+}
+function render() {
+  document.title = name + " · IFCX Explorer";
+  by("filename").textContent = name;
+  by("filename").title = name;
+  by<HTMLButtonElement>("back").disabled = !previous.length;
+  list();
+  const total =
+    model.issues.length +
+    model.unavailable.length +
+    model.conflicts.size +
+    Number(model.mismatch);
+  by("summary").classList.toggle("warning", total > 0);
+  by("summary").innerHTML = total
+    ? `${icon("alert", 15)}${total} ${t("meldingen", "notices")}`
+    : `${icon("check", 15)}${t("Geen meldingen", "No notices")}`;
+  by("schema").textContent =
+    `${model.version ? "OpenAEC v" + model.version : model.doc.imports.includes(cadUri) ? "IFCCAD 0.15.0" : t("Schema", "Schema")} · ${model.schemas.size} ${t("definities", "definitions")}`;
+  const n = model.nodes.get(selected);
+  if (n) details(n);
+  else by("details").innerHTML = json(model.doc.header);
+  by("tabs").innerHTML =
+    `${preview ? `<button id="plan" aria-pressed="${mode === "plan"}">${icon("plan")}${t("Tekening", "Drawing")}</button>` : ""}<button id="graph" ${n ? "" : "disabled"} aria-pressed="${mode === "graph"}">${icon("graph")}${t("Relaties", "Relations")}</button><button id="code" aria-pressed="${mode === "code"}">${icon("code")}${t("Bron", "Source")}</button>`;
+  for (const tab of ["plan", "graph", "code"] as const)
+    if (by(tab))
+      by(tab).onclick = () => {
+        mode = tab;
+        render();
+      };
+  by("canvas").classList.toggle("source", mode === "code" || !n);
+  by("zoom").hidden = mode === "code" || !n;
+  if (mode === "code" || !n)
+    by("canvas").innerHTML = json(n?.raw ?? model.doc.raw);
+  else if (mode === "plan" && preview) {
+    by("canvas").innerHTML =
+      `<div id="board"><svg class="floor" stroke="currentColor" fill="none" stroke-linejoin="round"><g transform="scale(1,-1)">${preview.svg}</g></svg></div>
+    <div class="caption">${t("Modelschets", "Model sketch")} · ${preview.count}/${preview.total}${preview.unit ? " · " + esc(preview.unit) : ""}</div>`;
+    const svg = document.querySelector<SVGSVGElement>(".floor")!;
+    for (const entity of svg.querySelectorAll("[data-path]"))
+      if (entity.getAttribute("data-path") === selected)
+        entity.classList.add("active");
+    const { x, y, width, height } = svg.getBBox();
+    svg.setAttribute(
+      "viewBox",
+      [x - 10, y - 10, width + 20, height + 20].join(" "),
+    );
+    const h = 690,
+      w = Math.max(1, (h * (width + 20)) / (height + 20));
+    svg.setAttribute("width", String(w));
+    svg.setAttribute("height", String(h));
+    panZoom(w, h);
+  } else graph(n);
+}
+function graph(active: Item) {
+  const first = model.nodes.values().next().value!;
+  const root =
+    !active.outgoing.length &&
+    active.incoming.length === 1 &&
+    first.outgoing.length <= 6 &&
+    first.outgoing.some((e) => e.to === active.path)
+      ? first
+      : active;
+  const all = [...root.outgoing, ...root.incoming];
+  const links = all.slice(0, 7);
+  const height = Math.max(1, links.length) * 116,
+    width = links.length ? 620 : 222;
+  const card = (path: string, x: number, y: number) => {
+    const node = model.nodes.get(path);
+    return `<button class="node" data-path="${esc(path)}" style="left:${x}px;top:${y - 38}px" aria-current="${path === active.path}" ${node ? "" : "disabled"}>${symbol(node?.kind || "")}<span><strong>${esc(node?.title || path)}</strong><small>${esc(path)}</small></span></button>`;
+  };
+  let cards = card(root.path, 0, height / 2),
+    lines = "";
+  links.forEach((e, i) => {
+    const y = i * 116 + 58,
+      forward = e.from === root.path;
+    cards += card(forward ? e.to : e.from, 398, y);
+    lines += `<path d="M222 ${height / 2} C305 ${height / 2} 282 ${y} 398 ${y}"/><path d="${forward ? `M390 ${y - 5}l7 5-7 5` : `M230 ${height / 2 - 5}l-7 5 7 5`}"/>`;
+    cards += `<span class="edge" style="top:${y - 24}px">${esc(e.field.split(".").pop())}</span>`;
+  });
+  const canvas = by("canvas");
+  canvas.innerHTML = `<div id="board"><svg width="${width}" height="${height}" fill="none" stroke="currentColor" stroke-width="1.6">${lines}</svg>${cards}</div>${all.length > links.length ? `<button id="all-links">${t("Alle relaties", "All relations")} (${all.length})</button>` : ""}`;
+  if (by("all-links"))
+    by("all-links").onclick = () =>
+      modal(
+        t("Relaties", "Relations"),
+        all
+          .map((e) => {
+            const id = e.from === root.path ? e.to : e.from;
+            return `<button class="ref incoming" data-path="${esc(id)}" ${model.nodes.has(id) ? "" : "disabled"}>${esc(e.from)} → ${esc(e.to)} · ${esc(e.field)}</button>`;
+          })
+          .join(""),
+      );
+  panZoom(width, height);
+}
+function panZoom(width: number, height: number) {
+  const canvas = by("canvas"),
+    board = by("board");
+  let scale = 1,
+    x = 0,
+    y = 0;
+  function paint() {
+    if (mode === "plan") camera = { x, y, scale };
+    board.style.transform = `translate(${x - (width * scale) / 2}px,${y - (height * scale) / 2}px) scale(${scale})`;
+    by("percent").textContent = Math.round(scale * 100) + "%";
+  }
+  function fit() {
+    x = 0;
+    y = canvas.clientHeight < 300 ? -14 : -20;
+    scale = Math.max(
+      0.01,
+      Math.min(
+        1.2,
+        (canvas.clientWidth - 38) / width,
+        (canvas.clientHeight - (canvas.clientHeight < 300 ? 52 : 98)) / height,
+      ),
+    );
+    paint();
+  }
+  function zoom(n: number, dx = 0, dy = 0) {
+    const target = Math.max(0.01, Math.min(8, scale * n));
+    x = dx + ((x - dx) * target) / scale;
+    y = dy + ((y - dy) * target) / scale;
+    scale = target;
+    paint();
+  }
+  by("fit").onclick = fit;
+  by("in").onclick = () => zoom(1.2);
+  by("out").onclick = () => zoom(1 / 1.2);
+  canvas.onwheel = (e) => {
+    if (mode !== "code") {
+      e.preventDefault();
+      const box = canvas.getBoundingClientRect();
+      zoom(
+        e.deltaY < 0 ? 1.12 : 1 / 1.12,
+        e.clientX - box.x - box.width / 2,
+        e.clientY - box.y - box.height / 2,
+      );
+    }
+  };
+  canvas.onpointerdown = (e) => {
+    if (mode === "code" || (e.target as Element).closest("button,[data-path]"))
+      return;
+    canvas.setPointerCapture(e.pointerId);
+    const a = e.clientX - x,
+      b = e.clientY - y;
+    canvas.onpointermove = (m) => {
+      if (canvas.hasPointerCapture(m.pointerId)) {
+        x = m.clientX - a;
+        y = m.clientY - b;
+        paint();
+      }
+    };
+  };
+  if (mode === "plan" && camera) {
+    ({ x, y, scale } = camera);
+    paint();
+  } else fit();
+}
+window.addEventListener("resize", () => {
+  if (mode !== "code") by("fit")?.click();
+});
+shell();
+document.addEventListener("keydown", (e) => {
+  if (by<HTMLDialogElement>("modal").open) return;
+  if ((e.ctrlKey || e.metaKey) && e.key === "o") {
+    e.preventDefault();
+    by("file").click();
+  }
+  if (e.key === "/" && e.target !== by("search")) {
+    e.preventDefault();
+    by("search").focus();
+  }
+});
+window.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  by("drop").hidden = false;
+});
+window.addEventListener("dragleave", (e) => {
+  if (!e.relatedTarget) by("drop").hidden = true;
+});
+window.addEventListener("drop", (e) => {
+  e.preventDefault();
+  by("drop").hidden = true;
+  const file = e.dataTransfer?.files[0];
+  if (file) openFile(file);
+});
+sample(0);

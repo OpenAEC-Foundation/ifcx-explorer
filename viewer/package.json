@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "dev:inspect": "node scripts/inspect.mjs",
     "build": "tsc --noEmit && vite build",
     "test": "node --import tsx --test tests/*.test.ts tests/*.test.mjs",
     "prepare:assets": "node scripts/prepare.mjs",

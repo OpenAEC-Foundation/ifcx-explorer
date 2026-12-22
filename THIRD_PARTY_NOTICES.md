@@ -58,6 +58,16 @@ Gecureerde feitelijke gegevens zijn gebaseerd op de privé aangeleverde construc
 
 De referentie gebruikt `ifcx-core` als externe Cargo git-afhankelijkheid van `OpenAEC-Foundation/ifcx`, commit `ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b` op de publieke `main` (MIT OR LGPL-3.0-or-later volgens de upstream crate). De parser-/documentkern is niet in deze repository gekopieerd. De lockfile legt de exacte bron vast.
 
+## Losse IFCX-bestanden
+
+`viewer/src/inspect/samples/` bevat ongewijzigde bestanden uit
+[OpenAEC ifcx-schema v2026.52.0](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.0).
+De releasebijlage `openaec.ifcx` en de twee [voorbeelden](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/54e260a/examples)
+zijn als bronbestanden meegeleverd. Zie [MPL-2.0](licenses/IFCCAD-MPL-2.0.txt)
+en de [bronvermelding van ifcx-schema](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/54e260a#licentie).
+De IFCCAD-definities en het huis komen uit IFCCAD. De bijdragen van buildingSMART
+en OpenUSD behouden hun eigen licenties.
+
 ## Ingebouwde Calc, Planner en Pile Plan
 
 De oorspronkelijke bronrevisies staan in `integrations/pins.json`. Gecontroleerde statische app-assets, licentieteksten/declaraties en bron-/patch-/bestandschecksums staan in `viewer/vendor/studios/`. Calc gebruikt zijn eigen geïsoleerde loader/frame met een beperkte selectiebrug; Planner gebruikt zijn platformprofiel en een beperkte opstart/import/export-patch; Pile Plan krijgt een parent-frame-brug naar de native reader/writer en actuele AppSession. Patches en ontvanger staan onder `integrations/embedded/` en `integrations/embedded-receiver.ts`. Appberekeningen blijven upstream-code. De actuele Calc-revisie declareert LGPL-3.0-only en levert LICENSE, COPYING en NOTICE.md. Deze teksten en hun bronchecksums staan onder viewer/vendor/studios; de exacte upstreambron met onze selectiepatch wordt met de website meegeleverd. Eerdere MIT-bevestigingen gelden uitsluitend voor historische revisies. Licenties van overige componenten worden hierdoor niet gewijzigd. De eigen Explorer-licentie verandert de licenties van deze onderdelen niet; bronlevering en uitgiftecontroles blijven van toepassing.

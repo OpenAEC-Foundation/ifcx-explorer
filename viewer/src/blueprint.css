@@ -82,6 +82,9 @@ header {
 .header-actions {
   align-items: center;
 }
+#inspect-file {
+  text-decoration: none;
+}
 .header-actions .oa-button {
   padding: 0 12px;
   font-size: var(--oa-size-body);
