@@ -290,32 +290,109 @@ fn a_name_that_no_release_holds_still_has_one_definition() {
     assert_eq!((e.code.as_str(), e.message.contains("studio::own")), ("SCHEMA_CONFLICT", true));
 }
 #[test]
-fn two_releases_or_two_own_profiles_that_differ_are_still_refused() {
-    let own = with_release(json!({"dataType": "Integer"}), true);
-    load_files(seal(own.clone())).unwrap();
-    let conflict = |files: Files| {
-        let e = load_files(seal(files)).unwrap_err();
-        assert_eq!(e.code, "SCHEMA_CONFLICT");
-        assert!(e.message.contains("ifccad::drawing"), "{}", e.message);
-    };
-    let mut profiles = own.clone();
-    edit(&mut profiles, "b.ifcx", |d| {
+fn two_own_profiles_that_differ_are_still_refused() {
+    let mut files = with_release(json!({"dataType": "Integer"}), true);
+    load_files(seal(files.clone())).unwrap();
+    edit(&mut files, "b.ifcx", |d| {
         d["schemas"]["ifccad::drawing"] = json!({"value": {"dataType": "Boolean"}})
     });
-    conflict(profiles);
-    let newer = RELEASE.replace("2026.52.1", "2026.53.0");
-    let mut release = doc(&newer, &[], json!([]));
-    release["schemas"] = json!({"ifccad::drawing": {"value": {"dataType": "Real"}}});
-    let mut releases = own;
-    releases.insert("newer.ifcx".into(), serde_json::to_vec(&release).unwrap());
-    edit(&mut releases, "b.ifcx", |d| {
-        d["imports"].as_array_mut().unwrap().push(json!({"uri": newer}))
+    let e = load_files(seal(files)).unwrap_err();
+    assert_eq!((e.code.as_str(), e.message.contains("ifccad::drawing")), ("SCHEMA_CONFLICT", true));
+}
+fn differences(p: &ifcx_project::LoadedProject) -> Vec<&str> {
+    p.warnings.iter().filter(|w| w.code == "SCHEMA_RELEASES_DIFFER").map(|w| w.message.as_str()).collect()
+}
+#[test]
+fn the_newest_release_that_holds_a_name_decides_what_it_means() {
+    // 2026.9.0 is older than 2026.52.1, although it sorts after it as text.
+    for (other, newest) in [("2026.53.0", "2026.53.0"), ("2026.9.0", "2026.52.1")] {
+        for other_first in [true, false] {
+            let uri = RELEASE.replace("2026.52.1", other);
+            let mut release = doc(&uri, &[], json!([]));
+            release["schemas"] = json!({
+                "test::target": {"value": {"dataType": "Reference"}},
+                "test::size": {"value": {"dataType": "String"}},
+                "test::other": {"value": {"dataType": "Integer"}},
+                "ifccad::extra": {"value": {"dataType": "String"}},
+                // Not in the warning: the profile the package brings decides.
+                "ifccad::drawing": {"value": {"dataType": "Real"}}
+            });
+            let mut files = with_release(json!({"dataType": "Integer"}), true);
+            files.insert("other.ifcx".into(), serde_json::to_vec(&release).unwrap());
+            edit(&mut files, "openaec.ifcx", |d| {
+                d["schemas"]["test::size"] = json!({"value": {"dataType": "Real"}});
+                d["schemas"]["ifccad::extra"] = json!({"value": {"dataType": "Real"}});
+            });
+            edit(&mut files, "b.ifcx", |d| {
+                let imports = d["imports"].as_array_mut().unwrap();
+                imports.insert(if other_first { 0 } else { imports.len() }, json!({"uri": uri}));
+            });
+            let load = |size: Value, extra: Value, only: Value| {
+                let mut files = files.clone();
+                edit(&mut files, "b.ifcx", |d| {
+                    let attributes = &mut d["data"][0]["attributes"];
+                    attributes["test::size"] = size;
+                    attributes["ifccad::extra"] = extra;
+                    attributes["test::other"] = only;
+                });
+                load_files(seal(files))
+            };
+            let (good, bad) = if newest == other { (json!("1"), json!(1.5)) } else { (json!(1.5), json!("1")) };
+            let p = load(good.clone(), good.clone(), json!(1)).unwrap();
+            let mut versions = ["2026.52.1", other];
+            versions.sort();
+            assert_eq!(differences(&p), [format!(
+                "OpenAEC schema {}, {} differ; {newest} is used for ifccad::extra, test::size", versions[0], versions[1]
+            )]);
+            // A value the newest one does not allow, and a name only the other one holds.
+            for (size, extra, only, name) in [
+                (&bad, &good, json!(1), "test::size"),
+                (&good, &bad, json!(1), "ifccad::extra"),
+                (&good, &good, json!("1"), "test::other"),
+            ] {
+                let e = load(size.clone(), extra.clone(), only).unwrap_err();
+                assert_eq!((e.code.as_str(), e.message.contains(name)), ("SCHEMA_VALUE", true), "{}", e.message);
+            }
+        }
+    }
+}
+#[test]
+fn releases_that_agree_on_what_they_share_say_nothing() {
+    let uri = RELEASE.replace("2026.52.1", "2026.53.0");
+    let mut release = doc(&uri, &[], json!([]));
+    release["schemas"] = json!({"test::target": {"value": {"dataType": "Reference"}}, "test::new": {"value": {"dataType": "Real"}}});
+    let mut files = with_release(json!({"dataType": "Integer"}), true);
+    files.insert("newer.ifcx".into(), serde_json::to_vec(&release).unwrap());
+    edit(&mut files, "b.ifcx", |d| d["imports"].as_array_mut().unwrap().push(json!({"uri": uri})));
+    assert!(differences(&load_files(seal(files)).unwrap()).is_empty());
+}
+#[test]
+fn a_package_with_an_older_release_next_to_an_import_of_the_bundled_one() {
+    let old = RELEASE.replace("2026.52.1", "2026.9.0");
+    let mut release = doc(&old, &[], json!([]));
+    release["schemas"] = json!({
+        "openaec::planning::activity": {"value": {"dataType": "Integer"}},
+        "openaec::planning::gone": {"value": {"dataType": "Integer"}}
     });
-    conflict(releases.clone());
-    edit(&mut releases, "newer.ifcx", |d| {
-        d["schemas"] = json!({"test::target": {"value": {"dataType": "String"}}})
-    });
-    assert_eq!(load_files(seal(releases)).unwrap_err().code, "SCHEMA_CONFLICT");
+    for old_first in [true, false] {
+        let with = |activity: Value, gone: Value| {
+            let imports = if old_first { ["urn:test:old", "urn:test:new"] } else { ["urn:test:new", "urn:test:old"] };
+            let documents = [
+                ("project.ifcx", doc("urn:test:root", &imports, json!([]))),
+                ("openaec.ifcx", release.clone()),
+                ("old.ifcx", doc("urn:test:old", &[&old], json!([{"path": "/old", "attributes": {"openaec::planning::gone": gone}}]))),
+                ("new.ifcx", doc("urn:test:new", &[RELEASE], json!([{"path": "/new", "attributes": {"openaec::planning::activity": activity}}]))),
+            ];
+            load_files(seal(documents.into_iter().map(|(name, d)| (name.to_owned(), serde_json::to_vec(&d).unwrap())).collect()))
+        };
+        let activity = json!({"name": "Pour", "predefinedType": "CONSTRUCTION", "start": "2027-01-04T08:00:00"});
+        let p = with(activity.clone(), json!(1)).unwrap();
+        assert_eq!(p.schema_versions, ["2026.52.1", "2026.9.0"]);
+        assert_eq!(p.warnings.len(), 1);
+        assert_eq!(differences(&p), ["OpenAEC schema 2026.52.1, 2026.9.0 differ; 2026.52.1 is used for openaec::planning::activity"]);
+        assert_eq!(with(json!(1), json!(1)).unwrap_err().code, "SCHEMA_VALUE");
+        assert_eq!(with(activity.clone(), json!("1")).unwrap_err().code, "SCHEMA_VALUE");
+    }
 }
 #[test]
 fn the_import_names_the_schema_version_and_a_different_header_warns() {

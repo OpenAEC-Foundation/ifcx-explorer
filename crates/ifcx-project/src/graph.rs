@@ -46,8 +46,16 @@ struct Released {
     definitions: BTreeMap<String, Value>,
     /// Imported versions that are not at hand, and the version used instead.
     replaced: Option<(BTreeSet<String>, String)>,
+    differing: Differing,
 }
-/// What the releases in the package define. Two releases that differ on a name are refused.
+/// Names that releases define differently, the versions doing so, and those that were used.
+#[derive(Default)]
+struct Differing {
+    names: BTreeSet<String>,
+    versions: BTreeSet<String>,
+    used: BTreeSet<String>,
+}
+/// What the releases at hand define. The newest one that holds a name decides what it means.
 fn release_definitions(
     docs: &BTreeMap<String, IfcxDocument>,
     order: &[String],
@@ -73,23 +81,45 @@ fn release_definitions(
         releases.entry(version).or_insert(&bundled);
         missing.remove(version);
         if !missing.is_empty() {
-            let number = |v: &&&str| v.split('.').map(|n| n.parse().unwrap_or(0)).collect::<Vec<u32>>();
-            let newest = releases.keys().max_by_key(number).expect("bundled release");
-            replaced = Some((missing, newest.to_string()));
+            replaced = Some(missing);
         }
     }
-    let mut definitions = BTreeMap::new();
-    for release in releases.values() {
+    let mut releases: Vec<_> = releases.into_iter().collect();
+    releases.sort_by_key(|(version, _)| {
+        version.split('.').map(|n| n.parse().unwrap_or(0)).collect::<Vec<u32>>()
+    });
+    let replaced = replaced.zip(releases.last().map(|(version, _)| version.to_string()));
+    let mut holders = BTreeMap::<&str, Vec<(&str, &Value)>>::new();
+    for (version, release) in &releases {
         for (name, definition) in &release.schemas {
-            if definitions
-                .insert(name.clone(), definition.clone())
-                .is_some_and(|prior| prior != *definition)
-            {
-                return Err(error("SCHEMA_CONFLICT", name));
-            }
+            holders.entry(name).or_default().push((version, definition));
         }
     }
-    Ok(Released { definitions, replaced })
+    // For these names the package decides itself, see `load`.
+    let own_profile: BTreeSet<&str> = order
+        .iter()
+        .filter(|id| release_version(id).is_none())
+        .flat_map(|id| docs[id].schemas.keys())
+        .map(String::as_str)
+        .filter(|name| name.starts_with("ifccad::"))
+        .collect();
+    let mut definitions = BTreeMap::new();
+    let mut differing = Differing::default();
+    for (name, held) in holders {
+        let (used, definition) = held[held.len() - 1];
+        if !own_profile.contains(name)
+            && held.iter().any(|(_, other)| *other != definition)
+        {
+            differing.names.insert(name.to_owned());
+            differing.versions.extend(held.iter().map(|(version, _)| version.to_string()));
+            differing.used.insert(used.to_owned());
+        }
+        definitions.insert(name.to_owned(), definition.clone());
+    }
+    Ok(Released { definitions, replaced, differing })
+}
+fn listed(items: &BTreeSet<String>) -> String {
+    items.iter().map(String::as_str).collect::<Vec<_>>().join(", ")
 }
 fn merge<T: Clone + PartialEq>(
     target: &mut HashMap<String, T>,
@@ -129,16 +159,28 @@ pub(crate) fn load(
     let mut collisions = BTreeMap::<String, Vec<(String, String)>>::new();
     let mut source_equivalence: BTreeMap<String, bool> =
         order.iter().map(|id| (id.clone(), true)).collect();
-    let Released { definitions: released, replaced } = release_definitions(&docs, &order)?;
+    let Released { definitions: released, replaced, differing } = release_definitions(&docs, &order)?;
     let mut schemas: BTreeMap<String, Value> = BTreeMap::new();
     let mut versions = BTreeSet::new();
     let mut warnings = Vec::new();
     if let Some((missing, used)) = &replaced {
-        let missing = missing.iter().map(String::as_str).collect::<Vec<_>>().join(", ");
+        let missing = listed(missing);
         warnings.push(Diagnostic {
             code: "SCHEMA_RELEASE_MISSING".into(),
             message: format!(
                 "OpenAEC schema {missing} is not in the package; checked against {used}. What {used} does not know is kept unchecked"
+            ),
+            node: None,
+        });
+    }
+    if !differing.names.is_empty() {
+        warnings.push(Diagnostic {
+            code: "SCHEMA_RELEASES_DIFFER".into(),
+            message: format!(
+                "OpenAEC schema {} differ; {} is used for {}",
+                listed(&differing.versions),
+                listed(&differing.used),
+                listed(&differing.names)
             ),
             node: None,
         });
