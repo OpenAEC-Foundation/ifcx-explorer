@@ -2,8 +2,9 @@ import { readAttribute, studioAttributes } from "../studio-attributes";
 import { getLanguage, referenceTitle, referenceActivityTitle } from "../i18n";
 import { referenceLabel } from "../reference-label";
 import { existingPiles } from "./pile-context";
-import { label, physicalTarget, relatedObjects, type Project, type Node } from "../project";
-import { isReferenceElement } from "../model-elements";
+import {
+  isPhysical, label, projectIndex, singlePilePlan, type Project, type Node,
+} from "../project";
 export type Studio = "planner" | "calc" | "pile";
 export type StudioFile = {
   name: string;
@@ -16,13 +17,9 @@ const nodes = (p: Project, key: string) =>
 const mapping = (p: Project, n: Node) => ({
   project: p.manifest.projectId,
   document: n.path,
-  elements: p.links
-    .filter(
-      (l) =>
-        l.source === n.path &&
-        isReferenceElement(p.nodes[l.target]),
-    )
-    .map((l) => l.target),
+  elements: [...new Set((projectIndex(p).outgoing.get(n.path) ?? [])
+    .filter((l) => l.relation === "schedules" && isPhysical(p.nodes[l.target]))
+    .map((l) => l.target))],
 });
 /** Deterministic 128-bit identifier, encoded in IFC's 22-character alphabet. */
 export function guid(text: string): string {
@@ -100,7 +97,10 @@ function calc(p: Project) {
         readAttribute(n, studioAttributes.estimateItem) ??
         readAttribute(n, studioAttributes.costItem),
       q = p.nodes[c.quantity]?.attributes["openaec::quantity"],
-      target = physicalTarget(p, n.path);
+      target = projectIndex(p).outgoing.get(n.path)?.find((link) =>
+        (link.relation === "costs" || link.relation === "estimates") &&
+        isPhysical(p.nodes[link.target]),
+      )?.target;
     if (!q || !target)
       throw Error(
         localized(
@@ -158,7 +158,7 @@ function calc(p: Project) {
         sourceRoundedAmount: total,
         rounding:
           "Native rate = rounded IFCX line amount / source quantity; original rate retained here.",
-        ifcx: { project: "/project", document: n.path, elements: [target] },
+        ifcx: { project: p.manifest.projectId, document: n.path, elements: [target] },
         assumption: c.assumption ?? warning,
       }),
       ifcGuid: guid(n.path),
@@ -208,9 +208,12 @@ function calc(p: Project) {
   };
 }
 function pile(p: Project) {
-  const plan = p.nodes["/ground/pile-plan-integration"];
+  const plan = singlePilePlan(p);
+  if (!plan && projectIndex(p).byAttribute.has(studioAttributes.pilePlan))
+    throw Error(localized("Meerdere palenplannen in dit project", "Multiple pile plans in this project"));
   const a = readAttribute(plan, studioAttributes.pilePlan);
   if (
+    !plan ||
     !a ||
     a.status !== "synthetic-integration-test" ||
     !Array.isArray(a.loads) ||
@@ -223,7 +226,8 @@ function pile(p: Project) {
         "Validated pile input is missing",
       ),
     );
-  const [viewNode] = relatedObjects(p, plan.path, studioAttributes.pilePlanView);
+  const viewNode = projectIndex(p).byAttribute.get(studioAttributes.pilePlanView)
+    ?.find((n) => readAttribute(n, studioAttributes.pilePlanView)?.plan === plan.path);
   const view = readAttribute(viewNode, studioAttributes.pilePlanView);
   const existing = existingPiles(p);
   const refs = (id: string, description: string) => ({
@@ -322,7 +326,7 @@ function pile(p: Project) {
         ),
         {
           source_file: "IFCX project.ifcx",
-          global_id: "/ground/pile-plan-integration",
+          global_id: plan.path,
           entity: "IFCX",
           description: JSON.stringify({
             status: a.status,

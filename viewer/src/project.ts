@@ -1,5 +1,6 @@
 import {
   canonicalAttributeKey,
+  validateStudioAttribute,
   readAttribute,
   studioAttributes,
 } from "./studio-attributes";
@@ -72,15 +73,6 @@ export function validateProjection(project: Project): void {
       numbers: ["lengthMm"],
       strings: ["profile", "start", "end"],
     },
-    "openaec::quantity": {
-      numbers: ["value"],
-      strings: ["unit", "formula", "status"],
-    },
-    [studioAttributes.costItem]: {
-      numbers: ["rateEurPerKg", "totalEur"],
-      strings: ["quantity", "status"],
-    },
-    [studioAttributes.activity]: { strings: ["start", "endExclusive", "status"] },
     "openaec::calculation": {
       numbers: ["unityCheck"],
       strings: ["method", "combination", "status"],
@@ -99,10 +91,6 @@ export function validateProjection(project: Project): void {
       strings: ["number", "use", "storey", "boundaryStatus"],
     },
     "openaec::spatial": { strings: ["kind"] },
-    [studioAttributes.estimateItem]: {
-      numbers: ["rate", "total"],
-      strings: ["quantity", "unit", "currency", "status", "assumption"],
-    },
     "openaec::formula": {
       numbers: ["value"],
       strings: ["expression", "unit", "status", "assumption"],
@@ -233,8 +221,9 @@ export function validateProjection(project: Project): void {
     }
     for (const attribute of Object.keys(attrs)) {
       const key = canonicalAttributeKey(attribute);
-      if (!Object.hasOwn(specs, key) ||
-        (key !== attribute && Object.hasOwn(attrs, key))) continue;
+      if (key !== attribute && Object.hasOwn(attrs, key)) continue;
+      validateStudioAttribute(node, key, fail);
+      if (!Object.hasOwn(specs, key)) continue;
       const spec = specs[key];
       const input = readAttribute(node, key);
       if (input !== undefined) {
@@ -251,9 +240,6 @@ export function validateProjection(project: Project): void {
             text(value[field], `${where}: ${key}.${field}`);
       }
     }
-    const pilePlan = readAttribute(node, studioAttributes.pilePlan);
-    if (pilePlan !== undefined)
-      record(pilePlan, `${where}: ${studioAttributes.pilePlan}`);
     const planView = readAttribute(node, studioAttributes.pilePlanView);
     if (planView !== undefined) {
       const context = `${where}: ${studioAttributes.pilePlanView}`;
@@ -265,8 +251,6 @@ export function validateProjection(project: Project): void {
         fail(`${context}.symbolScalePercent`);
       if (view.foregroundLayer !== "load-points" && view.foregroundLayer !== "cpts")
         fail(`${context}.foregroundLayer`);
-      for (const field of ["showGrid", "showTipLevelRegions"])
-        if (typeof view[field] !== "boolean") fail(`${context}.${field}`);
     }
     if (Object.hasOwn(attrs, "openaec::analysisNode")) {
       const a = record(attrs["openaec::analysisNode"], where);
@@ -377,8 +361,10 @@ export function validateProjection(project: Project): void {
         refs.forEach((r: any) => target(r, kind, where));
       }
     }
-    const cost = readAttribute(node, studioAttributes.costItem) ??
-      readAttribute(node, studioAttributes.estimateItem);
+    const item = readAttribute(node, studioAttributes.costItem);
+    const estimate = readAttribute(node, studioAttributes.estimateItem);
+    if (item && estimate) fail(`${where}: costItem + estimateItem`);
+    const cost = item ?? estimate;
     if (cost) {
       target(
         cost.quantity,
@@ -587,6 +573,12 @@ export function drawingTargets(p: Project, selected: string) {
   }
   return [...sheets].map(([sheet, entities]) => ({ sheet, entities }));
 }
+/** The embedded IFCPP adapter opens one plan. Never pick an arbitrary variant. */
+export function singlePilePlan(p: Project): Node | undefined {
+  const plans = projectIndex(p).byAttribute.get(studioAttributes.pilePlan);
+  return plans?.length === 1 ? plans[0] : undefined;
+}
+
 export function costItems(p: Project): Node[] {
   const index = projectIndex(p).byAttribute;
   return [
@@ -732,7 +724,7 @@ export function projectIndex(p: Project) {
       index.byAttribute.set(key, list);
     }
   }
-  for (const l of p.links) {
+  const indexLink = (l: Link) => {
     for (const [map, key] of [
       [index.incoming, l.target],
       [index.outgoing, l.source],
@@ -740,6 +732,22 @@ export function projectIndex(p: Project) {
       const list = map.get(key) ?? [];
       list.push(l);
       map.set(key, list);
+    }
+  };
+  for (const link of p.links) indexLink(link);
+  // A cost item already points to its quantity. Reuse an unambiguous measured
+  // element for navigation only. Never write a reverse link into the model.
+  for (const key of [studioAttributes.estimateItem, studioAttributes.costItem]) {
+    for (const row of index.byAttribute.get(key) ?? []) {
+      if (index.outgoing.get(row.path)?.some((l) => l.relation === "costs")) continue;
+      const quantity = readAttribute(row, key)?.quantity;
+      if (typeof quantity !== "string" ||
+          !p.nodes[quantity]?.attributes[studioAttributes.quantity]) continue;
+      const targets = new Set((index.outgoing.get(quantity) ?? [])
+        .filter((l) => l.relation === "quantifies" && isPhysical(p.nodes[l.target]))
+        .map((l) => l.target));
+      if (targets.size === 1)
+        indexLink({ source: row.path, relation: "costs", target: [...targets][0] });
     }
   }
   indexes.set(p, index);

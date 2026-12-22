@@ -100,6 +100,26 @@ test("Pile Plan exports new source loads and explicitly synthetic complete matri
     ...d,
     settings: { ...d.settings, viewer: { ...d.settings.viewer, show_grid: false, foreground_layer: "cpts" } },
   });
+  // The view itself points at the plan, even without a separate link index entry.
+  const movedPath = "/revision/plans/one";
+  const moved = {
+    ...project,
+    nodes: {
+      ...project.nodes,
+      [movedPath]: { ...project.nodes[pilePath], path: movedPath },
+      [planViewPath]: {
+        ...planView,
+        attributes: { ...planView.attributes, [planViewKey]: { ...options, plan: movedPath } },
+      },
+    },
+    links: project.links.filter((l: any) => l.source !== planViewPath && l.source !== pilePath),
+  };
+  delete moved.nodes[pilePath];
+  validateProjection(moved);
+  const exported = JSON.parse(studioFile("pile", moved).contents);
+  assert.equal(exported.metadata.external_references.find((r: any) => r.entity === "IFCX").global_id, movedPath);
+  assert.deepEqual(exported.settings.viewer, customExport.settings.viewer);
+  assert.deepEqual(exported.inputs, d.inputs);
   options.plan = "/ground/foundation";
   assert.throws(() => validateProjection(custom), /openaec::opps::planView.plan/);
   const missing = { ...project, nodes: { ...project.nodes } };

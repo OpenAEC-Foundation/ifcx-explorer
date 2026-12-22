@@ -31,7 +31,6 @@ fn schemas() -> Value {
     let r = || desc("Reference");
     let s = || desc("String");
     let n = || desc("Real");
-    let b = || desc("Boolean");
     let o = || desc("Object");
     let mut d = doc(SCHEMA, &[], vec![]);
     for (name, value) in [
@@ -69,17 +68,6 @@ fn schemas() -> Value {
         ("properties", o()),
         ("parameters", o()),
         ("pile", o()),
-        ("foundation::pilePlan", o()),
-        (
-            "opps::planView",
-            object(&[
-                ("plan", r()),
-                ("symbolScalePercent", n()),
-                ("foregroundLayer", s()),
-                ("showGrid", b()),
-                ("showTipLevelRegions", b()),
-            ]),
-        ),
         ("appearance", o()),
         ("bounds", array(array(n()))),
         ("sourcePlacement", array(array(n()))),
@@ -91,18 +79,6 @@ fn schemas() -> Value {
                 ("piles", array(r())),
                 ("soundings", array(r())),
                 ("sourceGroups", array(o())),
-            ]),
-        ),
-        (
-            "cost::estimateItem",
-            object(&[
-                ("quantity", r()),
-                ("rate", n()),
-                ("unit", s()),
-                ("currency", s()),
-                ("total", n()),
-                ("status", s()),
-                ("assumption", s()),
             ]),
         ),
         (
@@ -141,6 +117,13 @@ fn schemas() -> Value {
         ("assessment", o()),
     ] {
         d["schemas"][format!("openaec::{name}")] = json!({"value":value});
+    }
+    for key in [
+        "openaec::foundation::pilePlan",
+        "openaec::opps::planView",
+        "openaec::cost::estimateItem",
+    ] {
+        d["schemas"][key] = super::studio_schema(key);
     }
     // These primitive property mappings occur in the upstream Hello Wall example.
     for (name, kind) in [

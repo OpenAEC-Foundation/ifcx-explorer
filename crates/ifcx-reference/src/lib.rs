@@ -33,6 +33,18 @@ fn optional(mut v: Value) -> Value {
     v["optional"] = json!(true);
     v
 }
+// Both the legacy entrance and the school carry the same released field definitions.
+fn studio_schema(key: &str) -> Value {
+    static RELEASE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+    let release = RELEASE.get_or_init(|| {
+        serde_json::from_str(include_str!("../schemas/studios.json")).expect("Studio schema JSON")
+    });
+    release["schemas"]
+        .get(key)
+        .expect("pinned Studio definition")
+        .clone()
+}
+
 fn schemas() -> Value {
     let mut d = doc("urn:openaec:reference:schema", &[], vec![]);
     let r = || desc("Reference");
@@ -72,33 +84,6 @@ fn schemas() -> Value {
                 ("end", r()),
                 ("lengthMm", n()),
                 ("profile", s()),
-            ]),
-        ),
-        (
-            "quantity",
-            object(&[
-                ("value", n()),
-                ("unit", s()),
-                ("formula", s()),
-                ("status", s()),
-            ]),
-        ),
-        (
-            "cost",
-            object(&[
-                ("quantity", r()),
-                ("rateEurPerKg", n()),
-                ("totalEur", n()),
-                ("status", s()),
-            ]),
-        ),
-        (
-            "activity",
-            object(&[
-                ("start", s()),
-                ("endExclusive", s()),
-                ("status", s()),
-                ("predecessor", optional(r())),
             ]),
         ),
         (
@@ -165,6 +150,14 @@ fn schemas() -> Value {
         ),
     ] {
         d["schemas"][format!("openaec::{name}")] = json!({"value":value});
+    }
+    // Keep the original attribute names in the historical entrance fixture.
+    for (name, shared) in [
+        ("quantity", "openaec::quantity"),
+        ("cost", "openaec::cost::costItem"),
+        ("activity", "openaec::planning::activity"),
+    ] {
+        d["schemas"][format!("openaec::{name}")] = studio_schema(shared);
     }
     d
 }

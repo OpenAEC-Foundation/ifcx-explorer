@@ -1,0 +1,131 @@
+{
+  "source": "https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.0/openaec.ifcx",
+  "version": "2026.52.0",
+  "sha256": "53bc7e9073ae921000862eed7301c278ace20c43e7fca383acf816b5f366e857",
+  "license": "MPL-2.0",
+  "schemas": {
+    "openaec::planning::activity": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "endExclusive": {
+              "dataType": "String"
+            },
+            "predecessor": {
+              "dataType": "Reference",
+              "optional": true
+            },
+            "start": {
+              "dataType": "String"
+            },
+            "status": {
+              "dataType": "String"
+            }
+          }
+        }
+      }
+    },
+    "openaec::quantity": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "formula": {
+              "dataType": "String"
+            },
+            "status": {
+              "dataType": "String"
+            },
+            "unit": {
+              "dataType": "String"
+            },
+            "value": {
+              "dataType": "Real"
+            }
+          }
+        }
+      }
+    },
+    "openaec::cost::costItem": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "quantity": {
+              "dataType": "Reference"
+            },
+            "rateEurPerKg": {
+              "dataType": "Real"
+            },
+            "status": {
+              "dataType": "String"
+            },
+            "totalEur": {
+              "dataType": "Real"
+            }
+          }
+        }
+      }
+    },
+    "openaec::cost::estimateItem": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "assumption": {
+              "dataType": "String"
+            },
+            "currency": {
+              "dataType": "String"
+            },
+            "quantity": {
+              "dataType": "Reference"
+            },
+            "rate": {
+              "dataType": "Real"
+            },
+            "status": {
+              "dataType": "String"
+            },
+            "total": {
+              "dataType": "Real"
+            },
+            "unit": {
+              "dataType": "String"
+            }
+          }
+        }
+      }
+    },
+    "openaec::foundation::pilePlan": {
+      "value": {
+        "dataType": "Object"
+      }
+    },
+    "openaec::opps::planView": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "foregroundLayer": {
+              "dataType": "String"
+            },
+            "plan": {
+              "dataType": "Reference"
+            },
+            "showGrid": {
+              "dataType": "Boolean"
+            },
+            "showTipLevelRegions": {
+              "dataType": "Boolean"
+            },
+            "symbolScalePercent": {
+              "dataType": "Real"
+            }
+          }
+        }
+      }
+    }
+  }
+}

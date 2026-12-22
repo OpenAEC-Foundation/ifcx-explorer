@@ -1,6 +1,6 @@
 import { readAttribute, studioAttributes } from "../studio-attributes";
 import { existingPiles } from "./pile-context";
-import { costLinkTarget, relatedObjects, type Project } from "../project";
+import { costLinkTarget, relatedObjects, singlePilePlan, type Project } from "../project";
 import type { Studio } from "./adapters";
 export type StudioSelection = {
   ids: string[];
@@ -27,7 +27,7 @@ export function studioSelection(
     if (ids.length) return { app: "planner", selection: { ids } };
   } else if (relation === "pile") {
     const loads = readAttribute(
-      p.nodes["/ground/pile-plan-integration"],
+      singlePilePlan(p),
       studioAttributes.pilePlan,
     )?.loads;
     const load = loads?.find((n: any) => n.element === element);

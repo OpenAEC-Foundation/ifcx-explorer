@@ -1,0 +1,59 @@
+# Roadmap voor het gedeelde IFCX-schema
+
+**In uitvoering · Bjorn Fidder · 22 december 2026**
+
+Bjorn werkt aan de aansluiting van Planner, Calc en Pile Plan in IFCX Explorer.
+Stem wijzigingen aan deze koppelingen af via [Explorer #6](https://github.com/OpenAEC-Foundation/ifcx-explorer/issues/6).
+Het doel is dat je bij een bouwdeel kunt zien welke gegevens andere applicaties eraan koppelen en hun bron kunt volgen.
+
+## Nu in ontwikkeling
+
+De referentieschool blijft het praktijkvoorbeeld. De generator en de viewer
+gebruiken dezelfde [zes definities](../../crates/ifcx-reference/schemas/studios.json)
+uit [OpenAEC v2026.52.0](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.0).
+In **Instellingen** staat de versie die Explorer voor deze drie koppelingen gebruikt.
+De ingesloten Studio’s blijven hun eigen bestanden openen en opslaan.
+
+| Studio | Wat we nu aansluiten | Hoe je dat controleert |
+| --- | --- | --- |
+| Planner | Een activiteit verwijst via `predecessor` naar haar voorganger. De koppeling met ingeplande bouwdelen blijft apart. | Controleer 22 activiteiten, 5 volgorderelaties en 2.703 bouwdeelkoppelingen. Een dubbel vermelde koppeling telt één keer per activiteit. |
+| Calc | Een post verwijst via `quantity` naar een hoeveelheid. Zonder rechtstreekse kostenkoppeling volgt Explorer die hoeveelheid naar één eenduidig bouwdeel. | Open **Hoeveelheid** en **Kostenpost** bij hetzelfde bouwdeel. Beide leiden naar dezelfde regel. De voorbeeldbegroting telt 2.703 posten en € 397.443,12 aan fictieve directe kosten. |
+| Pile Plan | De kaartweergave verwijst via `plan` naar het palenplan. Het plan mag een ander pad hebben. Bij meerdere plannen moet eerst een keuze mogelijk worden. | Controleer 36 belastingspunten, 6 indicatief geplaatste sonderingen en 108 fictieve draagkrachten. De 35 bestaande palen blijven context. |
+
+De [technische uitleg](embedded-studios.md) beschrijft de offline selectie en de controles.
+Het pakket behoudt zijn bestaande schema-ID’s, importvolgorde en bronbestanden.
+De zes definities zijn geen verklaring dat het volledige pakket aan één schemarelease voldoet.
+
+## Volgende stappen en open keuzes
+
+1. **Verwijzingen per domein.** Volgens de [IFCX-architectuur](https://github.com/OpenAEC-Foundation/ifcx/blob/c9965d6/architecture/modelling-principles.md)
+   verwijst een afhankelijk object naar wat het gebruikt. Explorer kan de omgekeerde
+   richting afleiden. Onderzoek per relatie of een benoemd veld de algemene lijst
+   `openaec::links` kan vervangen. Voor `schedules` en `quantifies` gebruiken we de
+   bestaande relaties nog. Houd oude pakketten leesbaar.
+2. **Eén werkzaamheid, twee disciplines.** Probeer zes palen te laten heien op
+   twee dagen, met één begrotingspost voor het heien en een aparte voor het leveren.
+   Controleer dat verplaatsen van een activiteit de hoeveelheid en kosten niet
+   verandert. Een eigen identiteit voor de werkzaamheid (`Work`) is een
+   [voorstel](https://github.com/OpenAEC-Foundation/ifcx-schema/issues/1).
+3. **Schema’s per domein.** Laat de betrokken teams de experimentele
+   [Explorer-definities](https://github.com/OpenAEC-Foundation/ifcx-schema/issues/2)
+   beoordelen. Toets bij een nieuwe release onder meer de Calc-regels en de
+   planweergave van Pile Plan. Gebruik de vastgezette release totdat die toets slaagt.
+4. **Versie van een gekozen bestand.** Toon de gevonden versie afzonderlijk van
+   de versie die Explorer gebruikt. Maak afwijkingen zichtbaar. De keuze tussen
+   `header.openaecSchema` en de import-URI staat nog
+   [ter discussie](https://github.com/OpenAEC-Foundation/ifcx-schema/issues/3).
+5. **IFCCAD.** Behoud de zes tekenbladen op profiel 0.1.0. Het gedeelde schema
+   bevat profiel 0.15.0. Tien van de 37 oude definities krijgen alleen optionele
+   velden erbij, zes veranderen verder en `ifccad::symbolSource` ontbreekt.
+   Beproef eenvoudige omzettingen apart. Wacht voor blokken, overerving en
+   objectidentiteit op het [IFCCAD-experiment](https://github.com/OpenAEC-Foundation/ifccad/tree/ifcx-block-inheritance/examples/experiments/ifcx-blocks).
+   Controleer daarna elk blad in de native lezer en vergelijk de modelkoppelingen.
+
+## Waar hoort een wijziging?
+
+- [ifcx](https://github.com/OpenAEC-Foundation/ifcx) beschrijft identiteit, compositie en conformiteitsproeven.
+- [ifcx-schema](https://github.com/OpenAEC-Foundation/ifcx-schema) beheert gedeelde definities, eenheden en verwijzingsdoelen.
+- Explorer beheert de voorbeeldpakketten, navigatie en overdracht naar de Studio’s.
+  Persoonlijke weergavevoorkeuren blijven in de applicatie.

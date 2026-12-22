@@ -8,6 +8,36 @@ De knoppen **Hoeveelheid**, **Kostenpost** en **Activiteiten** bij een geselecte
 
 Een geaccepteerd vervangend IFCX-project sluit de oude native sessies; een afgewezen pakket laat ze intact. Download het actuele Studiobestand om bewerkingen buiten de sessie te bewaren. Laadfouten tonen een knop om opnieuw te proberen. De oorspronkelijke native download blijft beschikbaar naast de export van de bewerkte Studio-sessie.
 
+## Gedeeld schema voor Planner, Calc en Pile Plan
+
+De [roadmap](roadmap.md) beschrijft wie aan de aansluiting werkt en welke keuzes openstaan.
+De Rust-generator en de viewer gebruiken dezelfde [offline selectie](../../crates/ifcx-reference/schemas/studios.json).
+Deze bevat `openaec::planning::activity`, `openaec::quantity`, `openaec::cost::costItem`,
+`openaec::cost::estimateItem`, `openaec::foundation::pilePlan` en `openaec::opps::planView`.
+De viewer controleert de veldtypen uit de selectie. Daarna controleert hij onder
+meer of een voorganger een activiteit is en een kaartweergave naar een plan verwijst.
+De definitie van het palenplan beschrijft alleen een object. De adapter controleert
+de voorbeeldinvoer voor het native IFCPP-bestand afzonderlijk.
+
+De versie onder **Instellingen** geldt voor deze selectie. De generator behoudt
+de schema-ID’s en bestandsindeling van de bestaande pakketten. Een volledige
+import van het superschema naast de bestaande IFCCAD-definities geeft
+`SCHEMA_CONFLICT`. De viewer hoeft tijdens het openen geen schema te downloaden.
+
+Download voor een broncontrole het bestand
+[openaec.ifcx uit v2026.52.0](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.0/openaec.ifcx).
+Voer vanuit de repository uit met het pad naar dit bestand.
+
+```sh
+python tools/studio_schema.py --check pad/naar/openaec.ifcx
+```
+
+Bij een nieuwe release controleer je de wijzigingen met de domeineigenaren.
+Pas de versie en de gepubliceerde SHA-256 aan in het [script](../../tools/studio_schema.py)
+en voer hetzelfde commando zonder `--check` uit. Vergelijk de zes definities,
+de gegenereerde voorbeeldbestanden en de native overdracht. Een release met
+gewijzigde velden kan aanpassingen in de adapters en nieuwe voorbeelden vereisen.
+
 ## IFCX-namen voor Studio-gegevens
 
 Gedeelde gegevens volgen `openaec::<domein>::<begrip>`. De referentieschool schrijft activiteiten als `openaec::planning::activity`, begrotingsposten als `openaec::cost::estimateItem` en het uitgewerkte palenplan als `openaec::foundation::pilePlan`. Voor de kostenposten per kilogram uit het historische testpakket kent de lezer ook de canonieke naam `openaec::cost::costItem`. Hoeveelheden blijven gedeelde modelgegevens onder `openaec::quantity`. Bestaande IFC- en IFCCAD-schema's hebben hun eigen namespaces.

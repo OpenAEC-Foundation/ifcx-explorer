@@ -50,6 +50,13 @@ try {
     false,
     "Studios must remain lazy",
   );
+  const schema = JSON.parse(
+    fs.readFileSync(path.join(root, "crates/ifcx-reference/schemas/studios.json"), "utf8"),
+  );
+  await page.locator("#settings-open").click();
+  assert.ok(await page.locator("#settings").isVisible());
+  assert.ok((await page.locator("#settings").innerText()).includes("OpenAEC v" + schema.version));
+  await page.locator("#settings-close").click();
   for (const [app, tab] of [
     ["calc", "cost"],
     ["planner", "planning"],

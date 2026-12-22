@@ -15,6 +15,14 @@ De schema's worden ongewijzigd als vaste bytes meegeleverd in `crates/ifcx-refer
 
 De IFC5-ontwikkeling is onderzocht op <https://github.com/buildingSMART/IFC5-development/tree/1a63082ada967c683cfacee2005f8f749c8e1b79>. De nieuwe viewer is eigen code met Three.js; er is geen code uit de officiële IFC5-viewer gekopieerd.
 
+## Gedeelde definities voor de Studio’s
+
+[studios.json](crates/ifcx-reference/schemas/studios.json) bevat zes geselecteerde
+definities uit [OpenAEC IFCX-schema v2026.52.0](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.0),
+uitgegeven door OpenAEC Foundation onder de [Mozilla Public License 2.0](licenses/IFCCAD-MPL-2.0.txt).
+De selectie behoudt de oorspronkelijke definities en voegt bron, versie, checksum
+en licentie toe. Het [selectiescript](tools/studio_schema.py) maakt deze bron reproduceerbaar.
+
 ## OpenAEC-Blueprint
 
 De viewer gebruikt het gedeelde webpakket uit **OpenAEC Foundation, OpenAEC-Blueprint**, commit `cff396557c54271815d1de208b2737805ccd98db`:
