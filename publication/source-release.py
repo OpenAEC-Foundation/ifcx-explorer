@@ -30,6 +30,14 @@ def reference_source(name):
  exact=('Cargo.toml','Cargo.lock','README.md','LICENSE','LICENSE-MIT','LICENSE-LGPL-3.0','COPYING-GPL-3.0','THIRD_PARTY_NOTICES.md','AGENTS.md','.gitignore','.gitattributes','viewer/package.json','viewer/pnpm-lock.yaml','compat/inspector-wasm/Cargo.toml','compat/inspector-wasm/Cargo.lock','compat/inspector-wasm/src/lib.rs','viewer/beatrix.html','viewer/index.html','viewer/inspect.html','viewer/tsconfig.json','viewer/vite.config.ts','examples/reference-school.ifcx.zip')
  return (name in exact or name.startswith(prefixes)) and not name.startswith(('publication/source-delivery/','viewer/vendor/ocs/document/')) and not (name.startswith('viewer/vendor/') and name.endswith(('.gz','.wasm','.png','.woff','.woff2','.ttf')))
 
+def follow_lock(config,lock):
+ """Name each vendored Git source by the address in the lockfile. A repository that only moved keeps its
+ revision, so the archive still holds the same source; a revision it does not hold is refused."""
+ for url,rev in sorted(set(re.findall(r'^source = "git\+([^"?#]+)\?rev=([0-9a-f]{40})#',lock,re.MULTILINE))):
+  config,found=re.subn(r'(?m)^\[source\."git\+[^"?]+\?rev='+rev+r'"\]\ngit = "[^"]+"$',lambda _:f'[source."git+{url}?rev={rev}"]\ngit = "{url}"',config)
+  if found!=1:raise ValueError(f'Vendored source missing: {url} {rev}')
+ return config
+
 class HashReader:
  def __init__(self,prefix,source):self.prefix=prefix;self.source=source;self.digest=hashlib.sha256();self.count=0
  def read(self,size=-1):
@@ -38,7 +46,7 @@ class HashReader:
    head=self.prefix[:size];self.prefix=self.prefix[size:];b=head+self.source.read(size-len(head))
   self.digest.update(b);self.count+=len(b);return b
 
-def stream_source(native,output,snapshots,normalize,metadata):
+def stream_source(native,output,snapshots,normalize,metadata,rewrite={}):
  records=[];seen=set()
  with output.open('wb') as f,gzip.GzipFile(filename='',fileobj=f,mode='wb',mtime=0,compresslevel=6) as gz,tarfile.open(fileobj=gz,mode='w|') as out:
   def add(name,reader,size,mode=0o644):
@@ -52,8 +60,10 @@ def stream_source(native,output,snapshots,normalize,metadata):
     if not member.isfile():raise ValueError('Source link or directory '+member.name)
     if member.name=='SOURCE-MANIFEST.json' or member.name in snapshots:continue
     source=archive.extractfile(member);prefix=source.read(2);mode=0o755 if prefix==b'#!' or member.mode & 0o111 else 0o644
-    if member.name in normalize:
-     data=(prefix+source.read()).replace(b'\r\n',b'\n');add(member.name,io.BytesIO(data),len(data),mode);digest=sha(data);size=len(data)
+    if member.name in normalize or member.name in rewrite:
+     data=(prefix+source.read()).replace(b'\r\n',b'\n')
+     if member.name in rewrite:data=rewrite[member.name](data.decode()).encode()
+     add(member.name,io.BytesIO(data),len(data),mode);digest=sha(data);size=len(data)
     else:
      reader=HashReader(prefix,source);add(member.name,reader,member.size,mode);digest=reader.digest.hexdigest();size=reader.count
      if size!=member.size:raise ValueError('Incomplete source '+member.name)
@@ -86,7 +96,8 @@ def build():
   for match in re.finditer(r'^\+\+\+ b/(.+)$',(R/patchname).read_text(encoding='utf-8'),re.MULTILINE):normalize.add('sources/'+folder+'/'+match.group(1))
  metadata={'version':1,'components':m['components'],'referenceCommit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True,encoding='utf-8').strip(),'nativeArchiveSha256':m['archiveSha256']}
  output=release/'ifcx-source.tar.gz'
- try:result=stream_source(native,output,snapshots,normalize,metadata)
+ lock=(R/'Cargo.lock').read_text(encoding='utf-8')
+ try:result=stream_source(native,output,snapshots,normalize,metadata,{'reference/.cargo/config.toml':lambda config:follow_lock(config,lock)})
  finally:native.unlink()
  b=output.read_bytes();report={'path':'legal/ifcx-source.tar.gz','bytes':len(b),'sha256':sha(b),'files':len(result['files'])}
  (release/'source-report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8',newline='\n');print(json.dumps(report),flush=True)
