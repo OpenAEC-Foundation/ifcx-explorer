@@ -74,7 +74,7 @@ pub(crate) fn load(
     let mut source_equivalence: BTreeMap<String, bool> =
         order.iter().map(|id| (id.clone(), true)).collect();
     let mut schemas: BTreeMap<String, Value> = BTreeMap::new();
-    let mut released = BTreeSet::new();
+    let mut released_ifccad: BTreeMap<String, Value> = BTreeMap::new();
     let mut versions = BTreeSet::new();
     let mut warnings = Vec::new();
     for id in &order {
@@ -85,7 +85,6 @@ pub(crate) fn load(
             .get("openaecComposition")
             .and_then(Value::as_str)
             == Some("overlay");
-        let release = release_version(id);
         let imported: BTreeSet<&str> = doc
             .imports
             .iter()
@@ -112,22 +111,17 @@ pub(crate) fn load(
             versions.extend(imported.into_iter().map(str::to_owned));
         }
         for (k, v) in &doc.schemas {
-            if schemas.get(k).is_some_and(|prior| prior != v) {
-                // The release also describes a newer IFCCAD profile than the one our
-                // drawings are pinned to. The profile a package brings itself decides.
-                if !k.starts_with("ifccad::") || release.is_some() == released.contains(k) {
-                    return Err(error("SCHEMA_CONFLICT", k));
-                }
-                if release.is_some() {
-                    continue;
-                }
-            }
-            if release.is_some() {
-                released.insert(k.clone());
+            // Kept apart, so a release never clashes with the profile a package brings
+            // itself, while two releases or two such profiles that differ still do.
+            let definitions = if release_version(id).is_some() && k.starts_with("ifccad::") {
+                &mut released_ifccad
             } else {
-                released.remove(k);
+                &mut schemas
+            };
+            if definitions.get(k).is_some_and(|prior| prior != v) {
+                return Err(error("SCHEMA_CONFLICT", k));
             }
-            schemas.insert(k.clone(), v.clone());
+            definitions.insert(k.clone(), v.clone());
         }
         // Documents have been traversed; move owned nodes instead of duplicating
         // every CAD/mesh array in the browser heap. Original bytes stay in files.
@@ -149,6 +143,11 @@ pub(crate) fn load(
                 nodes.insert(node.path.clone(), node);
             }
         }
+    }
+    // The release also describes a newer IFCCAD profile than the one our drawings are
+    // pinned to. The profile a package brings itself decides.
+    for (k, v) in released_ifccad {
+        schemas.entry(k).or_insert(v);
     }
     for (path, originals) in collisions {
         let final_fingerprint = crate::node_fingerprint(&nodes[&path]);

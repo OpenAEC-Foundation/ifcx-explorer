@@ -252,6 +252,30 @@ fn the_profile_a_package_brings_itself_decides_over_the_ifccad_part_of_the_relea
     }
 }
 #[test]
+fn two_releases_or_two_own_profiles_that_differ_on_ifccad_are_still_refused() {
+    let own = with_release(json!({"dataType": "Integer"}), true);
+    load_files(seal(own.clone())).unwrap();
+    let conflict = |files: Files| {
+        let e = load_files(seal(files)).unwrap_err();
+        assert_eq!(e.code, "SCHEMA_CONFLICT");
+        assert!(e.message.contains("ifccad::drawing"), "{}", e.message);
+    };
+    let mut profiles = own.clone();
+    edit(&mut profiles, "b.ifcx", |d| {
+        d["schemas"]["ifccad::drawing"] = json!({"value": {"dataType": "Boolean"}})
+    });
+    conflict(profiles);
+    let newer = RELEASE.replace("2026.52.1", "2026.53.0");
+    let mut release = doc(&newer, &[], json!([]));
+    release["schemas"] = json!({"ifccad::drawing": {"value": {"dataType": "Real"}}});
+    let mut releases = own;
+    releases.insert("newer.ifcx".into(), serde_json::to_vec(&release).unwrap());
+    edit(&mut releases, "b.ifcx", |d| {
+        d["imports"].as_array_mut().unwrap().push(json!({"uri": newer}))
+    });
+    conflict(releases);
+}
+#[test]
 fn the_import_names_the_schema_version_and_a_different_header_warns() {
     assert!(load_files(fixture()).unwrap().schema_versions.is_empty());
     let mut files = fixture();
