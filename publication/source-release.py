@@ -27,7 +27,7 @@ def unpack(archive,dest):
 def reference_source(name):
  # Checked source and curated public example; no compatibility runtime, private originals, archive, caches or recursive source chunks.
  prefixes=('crates/','vendor/','viewer/src/','viewer/scripts/','viewer/tests/','viewer/vendor/','viewer/public/blueprint/','integrations/','tools/','licenses/','publication/','docs/reference/')
- exact=('Cargo.toml','Cargo.lock','README.md','LICENSE','LICENSE-MIT','LICENSE-LGPL-3.0','COPYING-GPL-3.0','THIRD_PARTY_NOTICES.md','AGENTS.md','.gitignore','.gitattributes','viewer/package.json','viewer/pnpm-lock.yaml','viewer/index.html','viewer/inspect.html','viewer/tsconfig.json','viewer/vite.config.ts','examples/reference-school.ifcx.zip')
+ exact=('Cargo.toml','Cargo.lock','README.md','LICENSE','LICENSE-MIT','LICENSE-LGPL-3.0','COPYING-GPL-3.0','THIRD_PARTY_NOTICES.md','AGENTS.md','.gitignore','.gitattributes','viewer/package.json','viewer/pnpm-lock.yaml','compat/inspector-wasm/Cargo.toml','compat/inspector-wasm/Cargo.lock','compat/inspector-wasm/src/lib.rs','viewer/beatrix.html','viewer/index.html','viewer/inspect.html','viewer/tsconfig.json','viewer/vite.config.ts','examples/reference-school.ifcx.zip')
  return (name in exact or name.startswith(prefixes)) and not name.startswith(('publication/source-delivery/','viewer/vendor/ocs/document/')) and not (name.startswith('viewer/vendor/') and name.endswith(('.gz','.wasm','.png','.woff','.woff2','.ttf')))
 
 class HashReader:

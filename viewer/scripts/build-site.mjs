@@ -54,6 +54,7 @@ const dirty = !!execFileSync(
 await assertOwnedOutput(viewer, release);
 const schemas = await prepareSchemaReleases();
 console.log("Offline OpenAEC schemas:", schemas.catalog.map(row => row.version).join(", "));
+run(process.execPath, [path.join(viewer, "scripts/prepare-inspector.mjs"), "--force"]);
 run("wasm-pack", [
   "build",
   "crates/ifcx-wasm",
@@ -198,7 +199,7 @@ await build({
   publicDir: path.join(release, "public"),
   build: {
     outDir: path.join(release, "site"), emptyOutDir: true,
-    rollupOptions: { input: ["index.html","inspect.html"].map(name => path.join(viewer, name)) },
+    rollupOptions: { input: ["index.html","inspect.html","beatrix.html"].map(name => path.join(viewer, name)) },
   },
 });
 await verifySchemaReleases(schemas.catalog, name => readFile(path.join(release, "site", name)));

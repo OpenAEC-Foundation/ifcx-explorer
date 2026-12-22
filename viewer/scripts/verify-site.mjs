@@ -55,6 +55,7 @@ assert.deepEqual(report.blockers, manifest.blockers);
 for (const name of [
   "index.html",
   "inspect.html",
+  "beatrix.html",
   "reference-school.ifcx.zip",
   "legal/index.html",
   "legal/ifcx-source.tar.gz",

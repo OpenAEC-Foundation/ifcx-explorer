@@ -24,7 +24,7 @@ wijzigingen in één schrijfbare laag. Die API is de beoogde basis voor het
 lezen van projectgegevens. Deze proef gebruikt de project-API nog niet.
 
 De [Inspector API](../../viewer/src/inspect/api.ts) beantwoordt leesvragen
-over de huidige laagselectie. De objectlijst en de tabel gebruiken haar al.
+over de huidige laagselectie. De objectlijst, de tabel en de 3D-weergave gebruiken haar al.
 De overige panelen lezen ook nog rechtstreeks uit het TypeScript-model.
 Een verandering van laagvolgorde of actieve lagen levert een nieuwe Inspector
 op. Bewaar objectpaden voor selectie. Laag- en bijdrage-indexen gelden alleen
@@ -51,6 +51,7 @@ if (first) {
 
 | Opdracht | Invoer | Resultaat |
 | --- | --- | --- |
+| `geometry.scene` | `{}` | Driehoeksnetten, plaatsingen, materiaal, objectpaden en aantal overgeslagen onderdelen |
 | `document.inspect` | `{}` | Lagen, releases en aantallen |
 | `object.list` | Optioneel `search`, `page`, `focus` | Objectpaden, namen, typen en aantal meldingen |
 | `object.inspect` | `path` | Effectieve attributen en relaties in beide richtingen |
@@ -63,35 +64,22 @@ opgegeven objectpad staat. De functies werken zonder venster en geven
 gegevens terug die als JSON kunnen worden verstuurd. De proef start geen
 HTTP-server voor opdrachten en biedt geen schrijfbewerkingen.
 
-## Dezelfde vragen aan twee lezers
+## Browserkern
 
-De normale ontwikkelviewer gebruikt TypeScript. De optionele [Rust-adapter](../../compat/inspector-wasm/src/lib.rs)
-gebruikt `ifcx-core` op de vastgezette revisie in de [eigen Cargo-werkruimte](../../compat/inspector-wasm/Cargo.toml).
-De pin van de pakketviewer blijft ongewijzigd.
+De [Rust-adapter](../../compat/inspector-wasm/src/lib.rs) gebruikt de vastgezette
+[ifcx-core](../../compat/inspector-wasm/Cargo.toml) als enige IFCX-lezer.
+`pnpm prepare:inspector` bouwt de adapter in `viewer/`. De ontwikkelserver,
+tests en bundelbouw doen dit automatisch. De websitebouw bouwt hem altijd opnieuw.
 
-Bouw de proef vanaf de hoofdmap met `wasm-pack` en het Rust-doel
-`wasm32-unknown-unknown`. Gebruik de bestaande Cargo-bouwmap van de checkout.
-De volgende opdracht gaat uit van de standaardmap `target` en een POSIX-shell.
+Wacht in de browser op `initialize()` uit [reader.ts](../../viewer/src/inspect/reader.ts)
+voordat je bestanden opent. Iedere laag bewaart een geparseerde Rust-bron.
+Wijzig je de volgorde of selectie, dan krijgt `ifcx_core::compose` dezelfde
+bronnen in de nieuwe volgorde. Als WASM niet start, meldt de viewer dat.
 
-```sh
-CARGO_TARGET_DIR="$PWD/target" wasm-pack build compat/inspector-wasm --target web --release --out-dir ../../viewer/generated/inspector -- --locked
-```
-
-Start de lichte viewer met `npm run dev:inspect` in `viewer/` en open
-[de WASM-proef](http://127.0.0.1:5173/inspect.html?reader=wasm). Het label
-**WASM** markeert deze keuze. Bij een fout verschijnt een melding. De viewer
-schakelt dan niet stilzwijgend over op de andere lezer.
-
-De proef leest de originele teksten ook in Rust en gebruikt de waarden die
-`ifcx_core::compose` per pad samenvoegt. TypeScript bewaart de bronvolgorde,
-alle bijdragen en de schema’s en berekent de overerving. De proef leest dus
-dubbel en werkt nog op de hoofdthread. Een volledige vervanging vergt onder
-meer behoud van de volgorde van meerdere basistypen, herkomst per bijdrage
-en afzonderlijke plaatsingen. Zie de [roadmap](roadmap.md).
-
-Draai in `viewer/` na de WASM-bouw de [vergelijking](../../viewer/scripts/verify-inspector-core.mjs)
-met `node --import tsx scripts/verify-inspector-core.mjs`. Geef optioneel extra
-bestandspaden mee als één geordende stapel. De vergelijking vraagt dezelfde
-objecten, tabellen en brongegevens op bij beide lezers. De browsertest
-[verify-inspector.mjs](../../integrations/verify-inspector.mjs) accepteert
-`IFCX_INSPECT_URL` met dezelfde `?reader=wasm` voor de volledige interactieproef.
+De interface gebruikt de originele JSON voor sleutelvolgorde, bijdragen en
+bronweergave. TypeScript verzorgt voorlopig de overerving, de specifieke
+instantiepaden en de koppeling met schema’s. De 3D-weergave vraagt pas
+bij openen om `geometry.scene` en laadt dan Three.js. Een hergebruikt
+driehoeksnet heeft één geometrie en per plaatsing een eigen objectpad.
+De [tests](../../viewer/tests/geometry.test.ts) controleren onder meer de
+matrixvolgorde en de herkomst van de twee brandwerendheidswaarden.

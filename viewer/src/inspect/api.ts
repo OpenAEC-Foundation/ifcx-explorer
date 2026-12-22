@@ -1,3 +1,4 @@
+import { geometry } from "./geometry";
 // The serializable, read-only view of one composed selection of layers.
 // No DOM, file access or application-specific attribute names.
 import {
@@ -12,6 +13,7 @@ import {
 
 const pageSize = 100;
 const parameters = {
+  "geometry.scene": [],
   "document.inspect": [],
   "object.list": ["search", "page", "focus"],
   "object.inspect": ["path"],
@@ -23,6 +25,7 @@ const parameters = {
 type Command = keyof typeof parameters;
 type Page = { page?: number; focus?: string };
 type Args = {
+  "geometry.scene": Record<string, never>;
   "document.inspect": Record<string, never>;
   "object.list": Page & { search?: string };
   "object.inspect": { path: string };
@@ -94,6 +97,7 @@ export function createInspector(model: Model) {
     return groups;
   }
   const commands = {
+    "geometry.scene": () => geometry(model),
     "document.inspect": () => ({
       layers: model.layers.map((l, layer) => ({
         layer,

@@ -1,3 +1,4 @@
+import { Source, compose } from "./reader";
 // Read-only inspection of ordered IFCX documents, independent of the ZIP viewer.
 import { inherit, type Group } from "./inheritance";
 import { release, schemaUri, releaseNumber } from "./schema-source";
@@ -63,38 +64,17 @@ export type Issue = {
   reason: NonNullable<Row["issue"]>;
 };
 export function parseFile(text: string) {
-  const d: unknown = JSON.parse(text.replace(/^\uFEFF/, ""));
-  if (
-    !record(d) ||
-    !record(d.header) ||
-    !Array.isArray(d.data) ||
-    (d.schemas !== undefined && !record(d.schemas)) ||
-    (d.imports !== undefined && !Array.isArray(d.imports))
-  )
-    throw Error("format");
-  if (
-    d.data.length > 100000 ||
-    (Array.isArray(d.imports) && d.imports.length > 1000)
-  )
-    throw Error("limit");
-  for (const entry of d.data) {
-    if (
-      !record(entry) ||
-      !string(entry.path).trim() ||
-      sections.some((k) => k in entry && !record(entry[k]))
-    )
-      throw Error("node");
-  }
-  const imports = ((d.imports ?? []) as unknown[]).map((i) => {
-    if (!record(i) || !string(i.uri)) throw Error("format");
-    return string(i.uri);
-  });
+  const source = new Source(text);
+  // Preserve the original JSON for inspection and source key order. Only
+  // ifcx-core parses IFCX and supplies composed fields.
+  const raw = JSON.parse(text.replace(/^\uFEFF/, "")) as Dict;
   return {
-    header: d.header,
-    imports,
-    schemas: dict(d.schemas),
-    data: d.data as Dict[],
-    raw: d,
+    source,
+    header: dict(raw.header),
+    imports: ((raw.imports ?? []) as { uri: string }[]).map((i) => i.uri),
+    schemas: dict(raw.schemas),
+    data: raw.data as Dict[],
+    raw,
   };
 }
 export type Document = ReturnType<typeof parseFile>;
@@ -150,11 +130,8 @@ export function schemaKey(definition: unknown) {
 }
 const sections = ["attributes", "children", "inherits"] as const;
 
-// Same ordering as ifcx-core compose: later keys replace whole values.
-// Keep the original data entries intact, including overridden values and nulls.
-export type Composer = (active: readonly Layer[]) => Map<string, Dict>;
-function groupEntries(layers: readonly Layer[], compose?: Composer) {
-  const resolved = compose?.(layers.filter((l) => l.enabled));
+function groupEntries(layers: readonly Layer[]) {
+  const resolved = compose(layers);
   const groups = new Map<string, Group>();
   const entries: Contribution[] = [];
   let keys = 0;
@@ -162,6 +139,7 @@ function groupEntries(layers: readonly Layer[], compose?: Composer) {
     if (!file.enabled) continue;
     for (const [index, entry] of file.doc.data.entries()) {
       const path = string(entry.path);
+      if (!resolved.has(path)) throw Error("coreMismatch");
       const id = entries.length;
       if (id >= 100000) throw Error("limit");
       entries.push({ layer, index, raw: entry });
@@ -181,11 +159,9 @@ function groupEntries(layers: readonly Layer[], compose?: Composer) {
           if (++keys > 300000) throw Error("limit");
           // Rust maps are unordered. Keep source key order (especially for
           // multiple bases), but take each effective value from the core.
-          if (resolved) {
-            const fields = dict(resolved.get(path)?.[section]);
-            if (!Object.hasOwn(fields, key)) throw Error("coreMismatch");
-            values[key] = fields[key];
-          } else values[key] = value;
+          const fields = dict(resolved.get(path)?.[section]);
+          if (!Object.hasOwn(fields, key)) throw Error("coreMismatch");
+          values[key] = fields[key];
           const field = section + "." + key;
           let history = group.origins.get(field);
           if (!history) {
@@ -197,7 +173,7 @@ function groupEntries(layers: readonly Layer[], compose?: Composer) {
       }
     }
   }
-  if (resolved && resolved.size !== groups.size) throw Error("coreMismatch");
+  if (resolved.size !== groups.size) throw Error("coreMismatch");
   return { groups, entries };
 }
 
@@ -366,16 +342,12 @@ export function collectSchemas(
   };
 }
 
-export function composeLayers(
-  layers: readonly Layer[],
-  libraries: Libraries,
-  compose?: Composer,
-) {
+export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
   const catalog = collectSchemas(layers, libraries);
   const { schemas, inlineLayers } = catalog;
   const nodes = new Map<string, Item>();
   const issues: Issue[] = [];
-  const { groups, entries } = groupEntries(layers, compose);
+  const { groups, entries } = groupEntries(layers);
   const { effective, aliases } = inherit(groups);
   for (const [path, { raw, indices, occurrence, origins }] of effective) {
     const attrs = dict(raw.attributes);

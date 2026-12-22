@@ -1,35 +1,24 @@
-import { parseFile, type Composer, type Dict, type Document } from "./document";
+import initialize, {
+  Source,
+  Stack,
+} from "../../generated/inspector/ifcx_inspector_wasm.js";
+import type { Dict, Layer } from "./document";
 
-// This opt-in adapter stays out of the standalone production bundle.
-export const useCore =
-  import.meta.env.DEV &&
-  new URLSearchParams(location.search).get("reader") === "wasm";
-const sources = new WeakMap<Document, string>();
-export function readSource(text: string) {
-  const doc = parseFile(text);
-  if (useCore) sources.set(doc, text);
-  return doc;
-}
+export { initialize, Source };
 
-export async function loadCore(): Promise<Composer> {
-  const url = "/generated/inspector/ifcx_inspector_wasm.js";
-  const core: {
-    default: () => Promise<unknown>;
-    composeLayers: (layers: string[]) => string;
-  } = await import(/* @vite-ignore */ url);
-  await core.default();
-  return (layers) => {
-    const inputs = layers.map((layer) => {
-      const text = sources.get(layer.doc);
-      if (text === undefined) throw Error("coreMismatch");
-      return text;
-    });
-    let flat: Dict[];
-    try {
-      flat = JSON.parse(core.composeLayers(inputs));
-    } catch (err) {
-      throw Error("ifcx-core · " + String(err));
+export function compose(layers: readonly Layer[]) {
+  const stack = new Stack();
+  try {
+    let count = 0;
+    for (const layer of layers) {
+      if (!layer.enabled) continue;
+      count += layer.doc.data.length;
+      if (count > 100000) throw Error("limit");
+      stack.push(layer.doc.source);
     }
+    const flat = JSON.parse(stack.compose()) as Dict[];
     return new Map(flat.map((entry) => [String(entry.path), entry]));
-  };
+  } finally {
+    stack.free();
+  }
 }

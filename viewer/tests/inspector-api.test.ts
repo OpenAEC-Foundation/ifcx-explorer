@@ -1,3 +1,4 @@
+import "./initialize-inspector";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createInspector } from "../src/inspect/api";
@@ -153,30 +154,28 @@ test("paging finds the selected path and serialized commands reject invalid requ
   );
 });
 
-test("the optional composer supplies effective values while source order and provenance survive", () => {
-  const source = layer([
-    { path: "a", attributes: { number: 1 }, children: { gone: null } },
+test("WASM reuses sources across reorder and preserves provenance and explicit nulls", () => {
+  const base = layer([
+    { path: "a", attributes: { number: 1 }, children: { gone: "b" } },
   ]);
-  const { execute } = createInspector(
-    composeLayers(
-      [source],
-      {},
-      () =>
-        new Map([
-          [
-            "a",
-            { path: "a", attributes: { number: 2 }, children: { gone: null } },
-          ],
-        ]),
-    ),
-  );
+  const override = layer([
+    { path: "a", attributes: { number: 2 }, children: { gone: null } },
+  ]);
+  const model = composeLayers([base, override], {});
+  const { execute } = createInspector(model);
   assert.equal(execute("object.inspect", { path: "a" }).attributes.number, 2);
-  assert.equal(
-    execute("attribute.history", { path: "a", key: "number" })[0].value,
-    1,
+  assert.deepEqual(
+    execute("attribute.history", { path: "a", key: "number" }).map(
+      (v) => v.value,
+    ),
+    [1, 2],
   );
-  assert.throws(
-    () => composeLayers([source], {}, () => new Map()),
-    /coreMismatch/,
+  assert.equal(
+    (model.nodes.get("a")!.raw.children as { gone: unknown }).gone,
+    null,
+  );
+  assert.equal(
+    composeLayers([override, base], {}).nodes.get("a")!.attrs.number,
+    1,
   );
 });

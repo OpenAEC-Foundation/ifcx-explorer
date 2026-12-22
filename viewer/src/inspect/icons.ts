@@ -13,6 +13,8 @@ const paths = {
   back: "M20 12H4m7-7-7 7 7 7",
   minus: "M5 12h14",
   plus: "M5 12h14m-7-7v14",
+  shrink: "M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6",
+  frame: "M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M8 9h8v6H8z",
   fit: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10v.3",
   x: "M6 6l12 12M6 18 18 6",

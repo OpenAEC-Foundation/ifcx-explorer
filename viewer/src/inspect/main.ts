@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 import "./style.css";
+import { meshKey } from "./geometry";
 import { createInspector, type Inspector } from "./api";
-import { readSource, loadCore, useCore } from "./reader";
+import { initialize } from "./reader";
 import { tableView } from "./table";
 import { bundledVersions, loadSchemas } from "./releases";
 import { comparison, family } from "./comparison";
@@ -12,7 +13,7 @@ import {
   dict,
   composeLayers,
   type Layer,
-  type Composer,
+  parseFile,
   maxBytes,
   type Libraries,
   layerVersion,
@@ -52,9 +53,51 @@ let model: Model,
   query = "",
   serial = 0,
   page = 0;
-let mode: "plan" | "graph" | "code" | "inheritance" | "table" = "graph";
+let meshes = false;
+let scene: ReturnType<typeof import("./scene").createScene> | undefined;
+function closeScene() {
+  scene?.dispose();
+  scene = undefined;
+}
+async function showScene(host: HTMLElement, source: Inspector) {
+  if (scene) return scene.highlight(selected);
+  host.textContent = t("3D-weergave laden…", "Loading 3D view…");
+  const current = () =>
+    mode === "view3d" && source === inspector && host.isConnected && !scene;
+  try {
+    const { createScene } = await import("./scene");
+    if (!current()) return;
+    const data = source.execute("geometry.scene", {});
+    if (!data.instances.length) {
+      host.textContent = t(
+        "Geen zichtbare driehoeksnetten in de actieve lagen.",
+        "No visible triangle meshes in the active layers.",
+      );
+      return;
+    }
+    scene = createScene(host, data, select, t);
+    scene.highlight(selected);
+  } catch (e) {
+    if (current())
+      host.textContent =
+        e instanceof Error && e.message === "limit"
+          ? t(
+              "Het model is te groot voor de 3D-weergave.",
+              "Model exceeds 3D view limits.",
+            )
+          : t(
+              "3D-weergave niet beschikbaar. Controleer WebGL 2.",
+              "3D unavailable. Check WebGL 2.",
+            );
+  }
+}
+let mode: "view3d" | "plan" | "graph" | "code" | "inheritance" | "table" =
+  "graph";
 let inspector: Inspector;
-let compose: Composer | undefined;
+const ready = initialize().then(
+  () => true,
+  () => false,
+);
 let table = tableView();
 let preview: ReturnType<typeof plan>;
 let camera: { x: number; y: number; scale: number } | undefined;
@@ -62,6 +105,7 @@ let previous: string[] = [];
 const button = (id: string, title: string, image: Parameters<typeof icon>[0]) =>
   `<button id="${id}" title="${title}" aria-label="${title}">${icon(image)}</button>`;
 function shell() {
+  closeScene();
   document.documentElement.lang = getLanguage();
   by("app").innerHTML =
     `<header><div class="brand"><img alt="OpenAEC" src="/blueprint/openaec-symbol-transparent-3x.png">IFCX <b>Explorer</b></div>
@@ -85,13 +129,9 @@ function shell() {
     <dialog id="modal"></dialog><div id="error" role="alert" hidden></div>
     <div id="drop" hidden>${t("Open IFCX-bestanden", "Open IFCX files")}</div>`;
   by("open").onclick = () => by("file").click();
-  if (useCore)
-    by("app")
-      .querySelector(".brand")!
-      .insertAdjacentHTML(
-        "beforeend",
-        '<small class="core-badge">WASM</small>',
-      );
+  by("app")
+    .querySelector(".brand")!
+    .insertAdjacentHTML("beforeend", '<small class="core-badge">WASM</small>');
   by("add-layer").onclick = () => by("append").click();
   for (const id of ["file", "append"]) {
     const input = by<HTMLInputElement>(id);
@@ -110,7 +150,7 @@ function shell() {
       `<label>${t("Taal", "Language")}<select id="lang"><option value="nl">Nederlands</option><option value="en">English</option></select></label>
     <label>${t("Thema", "Theme")}<select id="theme">${themes.map(([k, n]) => `<option value="${k}">${t(n, k.replaceAll("-", " "))}</option>`).join("")}</select></label>
     <p>${t("Meegeleverde schema’s", "Bundled schemas")} · OpenAEC ${offline}</p>
-    <p>${t("Voor andere versies haalt Explorer het schema op bij GitHub. Alleen het versienummer gaat mee. Je bestanden blijven lokaal.", "Explorer fetches other OpenAEC schemas from GitHub using only the version number. Your files stay local.")}</p>`,
+    <p>${t("Voor andere versies haalt Explorer het schema op bij GitHub. Alleen het versienummer gaat mee. Je bestanden blijven lokaal.", "Explorer fetches other OpenAEC schemas from GitHub using only the version number. Your files stay local.")}</p>${import.meta.env.MODE === "publication" ? `<a href="/legal/">${t("Broncode en licenties", "Source and licenses")}</a>` : ""}`,
     );
     const lang = by<HTMLSelectElement>("lang"),
       theme = by<HTMLSelectElement>("theme");
@@ -217,15 +257,21 @@ const helloFiles = import.meta.env.DEV
       import: "default",
     })
   : {};
+const hello = [
+  "hello-wall.ifcx",
+  "hello-wall-add-specific-fire-rating.ifcx",
+].map((name) => ({
+  name,
+  text: helloFiles["/generated/hello-wall/" + name],
+}));
+const available = hello.every((file) => typeof file.text === "function");
+async function openHello() {
+  if ((await load(hello)) && meshes) {
+    mode = "view3d";
+    render();
+  }
+}
 function showExamples() {
-  const hello = [
-    "hello-wall.ifcx",
-    "hello-wall-add-specific-fire-rating.ifcx",
-  ].map((name) => ({
-    name,
-    text: helloFiles["/generated/hello-wall/" + name],
-  }));
-  const available = hello.every((file) => typeof file.text === "function");
   modal(
     t("Voorbeelden", "Examples"),
     samples
@@ -237,9 +283,17 @@ function showExamples() {
       `<button class="sample" id="demo-layers">${symbol("layer")}<span><strong>${t("Wand in twee lagen", "Wall in two layers")}</strong><br>voorbeeld.ifcx + wijziging.ifcx</span>${icon("arrow")}</button>` +
       `<button class="sample" id="demo-versions">${symbol("layer")}<span><strong>${t("Vergelijk schemaversies", "Compare schema versions")}</strong><br>${t("Wand", "Wall")} · v2026.52.0 / v2026.52.1</span>${icon("arrow")}</button>` +
       (available
-        ? `<button class="sample" id="demo-inheritance">${symbol("layer")}<span><strong>Hello Wall · ${t("Overerving", "Inheritance")}</strong><br>WT01 · R30 / R60</span>${icon("arrow")}</button>`
-        : ""),
+        ? `<button class="sample" id="demo-3d">${symbol("box")}<span><strong>Hello Wall · 3D</strong><br>${t("Wand met twee ramen", "Wall with two windows")}</span>${icon("arrow")}</button><button class="sample" id="demo-inheritance">${symbol("layer")}<span><strong>Hello Wall · ${t("Overerving", "Inheritance")}</strong><br>WT01 · R30 / R60</span>${icon("arrow")}</button>`
+        : "") +
+      (import.meta.env.INSPECT_ONLY
+        ? ""
+        : `<a class="sample" href="/beatrix.html">${symbol("box")}<span><strong>Beatrix</strong><br>${t("Open de klassieke pakketviewer", "Open the classic package viewer")}</span>${icon("arrow")}</a>`),
   );
+  if (available)
+    by("demo-3d").onclick = () => {
+      by<HTMLDialogElement>("modal").close();
+      openHello();
+    };
   if (available)
     by("demo-inheritance").onclick = () => {
       by<HTMLDialogElement>("modal").close();
@@ -356,8 +410,8 @@ function sample(index: number) {
 function showError(filename: string, e: unknown) {
   const messages: Record<string, string> = {
     coreUnavailable: t(
-      "De WASM-proef ontbreekt. Bouw eerst inspector-wasm.",
-      "WASM preview unavailable. Build inspector-wasm first.",
+      "De IFCX-lezer kon niet laden. Vernieuw de pagina.",
+      "Could not load the IFCX reader. Reload the page.",
     ),
     coreMismatch: t(
       "De samengestelde IFCX-paden of velden wijken af.",
@@ -379,12 +433,12 @@ function showError(filename: string, e: unknown) {
   report(
     filename +
       " · " +
-      ((e instanceof Error && e.message.startsWith("ifcx-core · ")
+      ((e instanceof Error && e.message.startsWith("IFCX format:")
         ? e.message
         : messages[(e as Error).message]) ||
         t(
-          "Geen leesbaar IFCX-document. Controleer de JSON, header en data.",
-          "Unable to read IFCX. Check the JSON, header and data.",
+          "Geen leesbaar IFCX-document. Controleer de JSON en de data.",
+          "Unable to read IFCX. Check the JSON and data.",
         )),
   );
 }
@@ -396,6 +450,7 @@ async function load(files: Input[], append = false) {
   let total = base.reduce((sum, l) => sum + l.bytes, 0);
   let name = "";
   try {
+    if (!(await ready)) throw Error("coreUnavailable");
     // Preserve the supplied order even when reads take different amounts of time.
     for (const input of files) {
       name = input.name;
@@ -405,16 +460,8 @@ async function load(files: Input[], append = false) {
       const bytes = input.size ?? new TextEncoder().encode(text).length;
       total += bytes;
       if (total > maxBytes) throw Error("size");
-      const doc = readSource(text);
+      const doc = parseFile(text);
       base.push({ name, doc, bytes, enabled: true });
-    }
-    if (useCore && !compose) {
-      try {
-        compose = await loadCore();
-      } catch {
-        throw Error("coreUnavailable");
-      }
-      if (token !== serial) return;
     }
     const resolved = await loadSchemas(base);
     if (token !== serial) return;
@@ -440,7 +487,7 @@ function changeLayers(next: Layer[]) {
 
 function applyLayers(layers: Layer[], keep: boolean, libraries = schemas) {
   const scroll = by("details").scrollTop;
-  const next = composeLayers(layers, libraries, compose);
+  const next = composeLayers(layers, libraries);
   const drawing = plan(next);
   // A qualified change may need its own node after adding a second use of its parent.
   const address = keep && model?.nodes.get(selected)?.occurrence;
@@ -449,25 +496,29 @@ function applyLayers(layers: Layer[], keep: boolean, libraries = schemas) {
       [...next.nodes.values()].find((n) => n.occurrence === address)?.path ??
       selected;
   const preserve = keep && next.nodes.has(selected);
+  closeScene();
+  meshes = [...next.nodes.values()].some((n) => meshKey in n.attrs);
   model = next;
   inspector = createInspector(next);
   if (!keep) table = tableView();
   preview = drawing;
   camera = undefined;
   mode =
-    keep && mode === "table" && model.nodes.size
-      ? "table"
-      : preserve && mode === "inheritance"
-        ? "inheritance"
-        : preserve && mode === "code"
-          ? "code"
-          : preserve && mode === "graph"
-            ? "graph"
-            : preview
-              ? "plan"
-              : model.nodes.size
-                ? "graph"
-                : "code";
+    keep && mode === "view3d" && meshes
+      ? "view3d"
+      : keep && mode === "table" && model.nodes.size
+        ? "table"
+        : preserve && mode === "inheritance"
+          ? "inheritance"
+          : preserve && mode === "code"
+            ? "code"
+            : preserve && mode === "graph"
+              ? "graph"
+              : preview
+                ? "plan"
+                : model.nodes.size
+                  ? "graph"
+                  : "code";
   previous = keep ? previous.filter((id) => model.nodes.has(id)) : [];
   if (!preserve) {
     let focus: Item | undefined;
@@ -483,7 +534,8 @@ function applyLayers(layers: Layer[], keep: boolean, libraries = schemas) {
     );
     selected =
       occurrence?.path || focus?.path || model.nodes.keys().next().value || "";
-    if (occurrence && mode !== "table") mode = "inheritance";
+    if (occurrence && mode !== "table" && mode !== "view3d")
+      mode = "inheritance";
   }
   followSelection(preserve);
   if (!keep) by("list").scrollTop = 0;
@@ -753,14 +805,31 @@ function render() {
       "beforebegin",
       `<button id="table" aria-pressed="${mode === "table"}">${icon("table")}${t("Tabel", "Table")}</button>`,
     );
-  for (const tab of ["plan", "graph", "inheritance", "table", "code"] as const)
+  if (meshes)
+    by("tabs").insertAdjacentHTML(
+      "afterbegin",
+      `<button id="view3d" aria-pressed="${mode === "view3d"}">${icon("box")}3D</button>`,
+    );
+  for (const tab of [
+    "view3d",
+    "plan",
+    "graph",
+    "inheritance",
+    "table",
+    "code",
+  ] as const)
     if (by(tab))
       by(tab).onclick = () => {
         mode = tab;
         render();
       };
+  if (mode !== "view3d") closeScene();
   const flat =
-    mode === "code" || mode === "inheritance" || mode === "table" || !n;
+    mode === "view3d" ||
+    mode === "code" ||
+    mode === "inheritance" ||
+    mode === "table" ||
+    !n;
   const canvas = by("canvas");
   canvas.classList.toggle("source", flat);
   if (flat) {
@@ -769,7 +838,8 @@ function render() {
     canvas.onwheel = null;
   }
   by("zoom").hidden = flat;
-  if (mode === "code" || !n) source(n);
+  if (mode === "view3d") void showScene(canvas, inspector);
+  else if (mode === "code" || !n) source(n);
   else if (mode === "table") table(canvas, selected, inspector);
   else if (mode === "inheritance" && related) {
     canvas.innerHTML = comparison(model, n, related);
@@ -935,4 +1005,9 @@ window.addEventListener("drop", (e) => {
   if (e.dataTransfer?.files.length)
     load(Array.from(e.dataTransfer.files), appendDrop(e));
 });
-sample(0);
+if (
+  available &&
+  new URLSearchParams(location.search).get("example") === "hello-wall"
+)
+  openHello();
+else sample(0);

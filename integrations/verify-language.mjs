@@ -4,7 +4,7 @@ import path from "node:path";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE || "playwright"
 );
-const base = process.env.IFCX_VIEWER_URL || "http://127.0.0.1:5173/";
+const base = process.env.IFCX_VIEWER_URL || "http://127.0.0.1:5173/beatrix.html";
 const out =
   process.env.STUDIO_TEST_OUTPUT || ".studio-dev/language-verification";
 fs.mkdirSync(out, { recursive: true });

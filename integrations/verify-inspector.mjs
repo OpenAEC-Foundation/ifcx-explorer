@@ -5,9 +5,7 @@ import { fileURLToPath } from "node:url";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE || "playwright"
 );
-const url =
-  process.env.IFCX_INSPECT_URL || "http://127.0.0.1:5173/inspect.html";
-const core = new URL(url).searchParams.get("reader") === "wasm";
+const url = process.env.IFCX_INSPECT_URL || "http://127.0.0.1:5173/";
 const coreUrl = "/generated/inspector/ifcx_inspector_wasm_bg.wasm";
 const examples =
   process.env.IFCX_EXAMPLES ||
@@ -36,7 +34,12 @@ try {
   const open = (file) => find("#file").setInputFiles(file);
   await find(".node").first().waitFor();
   assert.equal(await text("#count"), "4");
-  assert.equal(await find(".core-badge").count(), core ? 1 : 0);
+  assert.equal(await find(".core-badge").count(), 1);
+  assert.ok(
+    !requests.some(
+      ([, u]) => u.includes("/three/") || u.includes("three.module"),
+    ),
+  );
   await click("#table");
   await find("#table-key").selectOption({
     label: "openaec::planning::activity · 1",
@@ -416,8 +419,50 @@ try {
     assert.match(await fire.innerText(), /Type · WT01[\s\S]*R30/);
     await click("#examples");
     if (await find("#demo-inheritance").count()) {
+      assert.ok(!requests.some(([, u]) => u.includes("/three/")));
       await click("#demo-inheritance");
       await find(".layer-row").nth(2).waitFor({ state: "detached" });
+      assert.deepEqual(await values(), ["R30", "R30", "R60"]);
+      await click("#examples");
+      await click("#demo-3d");
+      await find(".model-view canvas").waitFor();
+      assert.deepEqual(await find(".rating").allTextContents(), ["R30", "R60"]);
+      await click(".model-view .front");
+      const box = await find(".model-view canvas").boundingBox();
+      const expand = ".model-view .expand";
+      const full = async () => {
+        await click(expand);
+        assert.equal(await find(expand).getAttribute("aria-expanded"), "true");
+        assert.deepEqual(await find(".model-view canvas").boundingBox(), {
+          x: 0,
+          y: 0,
+          ...page.viewportSize(),
+        });
+      };
+      await full();
+      await click(expand);
+      assert.deepEqual(await find(".model-view canvas").boundingBox(), box);
+      await full();
+      await find(".rating").first().click();
+      await page.keyboard.press("Escape");
+      assert.deepEqual(await find(".model-view canvas").boundingBox(), box);
+      assert.equal(await text("#details h2"), "Window");
+      await click(".model-view .reset");
+      const scale = box.width / (10 * 1.18);
+      for (const [x, title] of [
+        [2.218, "Window"],
+        [5.397, "Window_001"],
+        [8, "Wall"],
+      ]) {
+        await page.mouse.click(
+          box.x + box.width / 2 + (x - 5) * scale,
+          box.y + box.height / 2,
+        );
+        assert.equal(await text("#details h2"), title);
+      }
+      await find(".rating").first().click();
+      assert.match(await fire.innerText(), /Type · WT01[\s\S]*R30/);
+      await click("#inheritance");
       assert.deepEqual(await values(), ["R30", "R30", "R60"]);
     } else await click("#close");
   }
@@ -445,16 +490,15 @@ try {
     ),
   );
   assert.deepEqual(errors, []);
-  if (core)
-    assert.ok(requests.some(([, u]) => new URL(u).pathname === coreUrl));
+  assert.ok(requests.some(([, u]) => new URL(u).pathname === coreUrl));
   assert.deepEqual(
     requests.filter(
       ([method, u]) =>
         method !== "GET" ||
         (!u.startsWith("data:") &&
           (new URL(u).origin !== new URL(url).origin ||
-            (!(core && new URL(u).pathname === coreUrl) &&
-              /\.wasm|\.zip|studios?\/|reference-school|building\.ts|three\.module/.test(
+            (new URL(u).pathname !== coreUrl &&
+              /\.wasm|\.zip|studios?\/|reference-school|building\.ts/.test(
                 u,
               )))),
     ),

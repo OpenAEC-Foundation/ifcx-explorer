@@ -1,3 +1,4 @@
+import "./initialize-inspector";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -711,14 +712,20 @@ test("schema conflicts, versions and validation follow active layers", () => {
   assert.equal(base.conflicts.size, 0);
   assert.equal(base.nodes.get("a")!.rows[0].type, "Integer");
 });
+test("the core accepts a missing header and retains the distinction from an empty header", () => {
+  assert.equal(Object.hasOwn(parseFile('{"data":[]}').raw, "header"), false);
+  assert.deepEqual(parseFile('{"header":{},"data":[]}').raw.header, {});
+  assert.throws(() => parseFile('{"header":null,"data":[]}'), /format/);
+});
 test("invalid inputs do not collapse entries into a misleading object", () => {
   assert.throws(() => parseFile("{}"), /format/);
-  assert.throws(() => read([{}]), /node/);
+  assert.throws(() => read([{ path: " " }]), /node/);
+  assert.throws(() => read([{}]), /format/);
   assert.throws(
     () => read([{ path: "x" }, { path: "x", attributes: [] }]),
-    /node/,
+    /format/,
   );
-  assert.throws(() => read([{ path: "a", children: [] }]), /node/);
+  assert.throws(() => read([{ path: "a", children: [] }]), /format/);
   assert.deepEqual(
     read([{ path: "x", attributes: { type: "1" } }], {
       type: { value: { dataType: "Real" } },

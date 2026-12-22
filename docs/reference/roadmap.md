@@ -8,22 +8,22 @@ Het doel is dat je bij een bouwdeel kunt zien welke gegevens andere applicaties 
 
 ## Richting voor de Inspector
 
-De eerste ingang wordt een lichte webapp. Gebruikers kunnen lokale IFCX-bestanden
+De standaardingang `/` opent de lichte Inspector. `/inspect.html` blijft werken. Gebruikers kunnen lokale IFCX-bestanden
 onderzoeken zonder installatie, account of upload. De interface groeit mee met
 de attributen, veldtypen en verwijzingen in het geopende model. Voor bewerkingen
-willen we de bijbehorende Studio apart kunnen openen. De huidige pakketviewer
+willen we de bijbehorende Studio apart kunnen openen. De klassieke pakketviewer op `/beatrix.html`
 blijft beschikbaar zolang de overdracht en het teruglezen daar nodig zijn.
 
 1. **Eén selectie voor alle weergaven.** Een objectpad verbindt lijst, tabel,
    eigenschappen, relaties, tekening, 3D en bron. Elke weergave gebruikt dezelfde
    actieve lagen en toont de herkomst van de selectie.
 2. **Lokale leesopdrachten.** De [Inspector API](inspector-api.md) levert gegevens
-   aan de weergaven. De eerste toepassingen zijn de objectlijst en de tabel.
+   aan de weergaven. De eerste toepassingen zijn de objectlijst, de tabel en de 3D-weergave.
    De [Project API van IFCX](https://github.com/OpenAEC-Foundation/ifcx/blob/d8ec3f6a3e6fc4a116d2408fc3ed4dbdeec5d6bf/architecture/project-api.md)
    is de beoogde bron voor lagen, samengestelde waarden
    en hun herkomst. Bewerkingen en opslag blijven bij de projectlaag. De leesopdrachten
    kunnen later ook worden gebruikt voor [CLI, MCP en HTTP](https://github.com/OpenAEC-Foundation/ifcx-explorer/issues/7).
-3. **Browserkern.** Beproef de Rust-lezer via WASM naast de TypeScript-lezer.
+3. **Browserkern.** De Inspector gebruikt `ifcx-core` via WASM.
    Laat uiteindelijk een Web Worker de modelsessie beheren en geef per vraag alleen
    het benodigde resultaat door. Houd de kern en het schema los van de renderers.
 4. **Tekeningen en 3D.** Laad alleen de weergaven die de bestanden nodig hebben.
@@ -41,9 +41,13 @@ blijft beschikbaar zolang de overdracht en het teruglezen daar nodig zijn.
 | 3D | Begin met Hello Wall. Controleer mesh, plaatsingsmatrices en herhaalde instanties. Selectie van de twee ramen moet hun verschillende brandwerendheid tonen. Meld ontbrekende geometrie en niet ondersteunde transformaties. |
 | Gecombineerde proef | Open de [gecureerde referentieschool uit het Beatrixdossier](building-sources.md) op aanvraag. Volg een gekoppeld bouwdeel vanaf een tekenblad naar het 3D-model, de tabel en zijn bron. Controleer dat de selectie na een laagwijziging geldig blijft en dat de lichte start geen gebouw of Studio downloadt. |
 
-De Inspector heeft nu alleen een schematische 2D-weergave. De 3D-weergave en
-de gecombineerde gebouwproef zijn vervolgwerk. De oorspronkelijke privédocumenten
-blijven buiten de viewer en de broncode.
+De eerste 3D-proef werkt met [Hello Wall](losse-ifcx.md). Selectie van de
+twee ramen toont R30 van het type en R60 van de instantie. Test hierna meer
+plaatsingen, materiaalvarianten en grotere bestanden. Meet bij het Beatrixgebouw
+de laadtijd en geheugendruk per verdieping. Controleer vervolgens de vier niveaus,
+2.848 bouwdelen, zes tekenbladen en hun onderlinge koppelingen tegen de klassieke
+viewer. Houd die beschikbaar totdat ook de relevante Studio-overdrachten zijn
+gecontroleerd. De oorspronkelijke privédocumenten blijven buiten de viewer.
 
 ## Nu in ontwikkeling
 
@@ -66,21 +70,12 @@ wanneer een aparte app nodig is en wat Explorer zelf moet tonen.
 
 ### Besluit voor de browserkern
 
-De [WASM-proef](../../compat/inspector-wasm/src/lib.rs) gebruikt `ifcx-core`
-uit de [IFCX-repository](https://github.com/OpenAEC-Foundation/ifcx) voor het
-lezen en samenvoegen per pad. De [TypeScript-lezer](../../viewer/src/inspect/document.ts)
-blijft voorlopig de standaard en verzorgt in de proef ook de bronvolgorde,
-de overerving en het bijhouden van alle bijdragen.
-
-Bij de overstap blijft de kern los van de referentieschool en de Studio’s
-te laden. Explorer toont zowel het samengestelde object als de oorspronkelijke
-bijdragen. We toetsen dit met de [schemavoorbeelden](losse-ifcx.md) en
-[Hello Wall](losse-ifcx.md#eén-object-met-meerdere-bijdragen). In de geteste
-versie van Hello Wall leveren 62 bijdragen 27 objecten op. Alle zeven
-bijdragen aan de wand moeten onder **Bron** afzonderlijk te bekijken blijven.
-Ook de overerving, de uitzondering voor één raam en de herkomst van beide
-waarden moeten via de kern beschikbaar zijn voordat we de tijdelijke
-samenvoeglogica in TypeScript verwijderen.
+De [WASM-adapter](../../compat/inspector-wasm/src/lib.rs) leest de lagen en voegt
+ze per pad samen met `ifcx-core`. De tweede lezer en de keuze via de URL zijn
+verwijderd. TypeScript koppelt de bronvolgorde, overerving en bijdragen aan
+de samengestelde waarden. De volgende stap is deze informatie uit de gedeelde
+Project API te betrekken. Behoud daarbij de regressieproef met 62 bijdragen,
+27 objecten en zeven afzonderlijke wandbijdragen uit Hello Wall.
 
 ### Referentiegebouw en Studio’s
 

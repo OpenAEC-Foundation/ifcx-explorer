@@ -7,12 +7,10 @@ De keuze welke Studio’s op termijn nodig zijn, staat nog open.
 
 ## Zelf proberen
 
-Gebruik **Los IFCX-bestand** in de pakketviewer of start alleen de proef.
-Voer na installatie van de viewerafhankelijkheden in `viewer/` de opdracht
-`npm run dev:inspect` uit en open [de lokale viewer](http://127.0.0.1:5173/inspect.html).
-Deze ingang werkt standaard zonder WASM-bouw, schoolpakket of Studio’s.
-De [aparte WASM-proef](inspector-api.md#dezelfde-vragen-aan-twee-lezers)
-gebruikt de Rust-kern voor het lezen en samenvoegen.
+Start na de [installatie](../../README.md#snel-beginnen) in `viewer/` met
+`pnpm dev:inspect` en open [de lokale Explorer](http://127.0.0.1:5173/).
+De [WASM-lezer](inspector-api.md#browserkern) werkt zelfstandig.
+Bij de volledige installatie opent **Voorbeelden → Beatrix** de pakketviewer.
 
 1. In **Voorbeelden** staat het kleine project al open. Kies de hoeveelheid.
    Rechts staat de waarde 2,1 met de eenheid `m3` uit het bestand. De hoogte van
@@ -98,6 +96,15 @@ schema. De vergelijking is geen afzonderlijke validatie per bestand.
    `FireRating` nu R60. Verplaats de laatste laag één positie omhoog voor R30.
 
 ## Type en instantie vergelijken
+
+Kies [Hello Wall · 3D](http://127.0.0.1:5173/?example=hello-wall) in de lokale
+ontwikkelviewer. Draai met de muis, zoom met het wiel en klik op een raam of
+het label. Met **Vergroten** vult het model het browservenster. Klik opnieuw
+of druk op Escape om terug te gaan. **Alles in beeld** kadert het model in
+de huidige kijkrichting. Links erft **Window** R30 van WT01. Rechts heeft **Window_001**
+een eigen R60. **Ruimtes** toont ook het ruimtevolume. De weergave ondersteunt
+driehoeksnetten in `usd::usdgeom::mesh` met een 4×4-matrix in `usd::xformop`.
+De voorbeelden blijven lokaal. Je kunt beide bestanden ook zelf openen en **3D** kiezen.
 
 Kies **Voorbeelden → Hello Wall · Overerving** in de lokale ontwikkelviewer.
 Bij `npm run dev:inspect` zoekt de viewer de oorspronkelijke voorbeelden
@@ -234,8 +241,8 @@ Volledige expansie van alle samengestelde verwijzingen en een volledige
 conformiteitstoets vallen buiten deze proef. De [IFCX-kern](https://github.com/OpenAEC-Foundation/ifcx)
 blijft de plek voor gedeeld gedrag.
 
-Voer in `viewer/` de gerichte tests uit met
-`node --import tsx --test tests/inspector.test.ts tests/inspector-build.test.mjs`.
+Voer in `viewer/` eerst `pnpm prepare:inspector` uit en daarna
+`node --import tsx --test tests/inspector*.test.ts tests/geometry.test.ts tests/inspector-build.test.mjs`.
 De bundeltest werkt in het geheugen. Voor de [browsertest](../../integrations/verify-inspector.mjs)
 gebruik je vanuit de projectmap `node integrations/verify-inspector.mjs` bij
 de draaiende ontwikkelviewer. Stel `IFCX_EXAMPLES` in op de map `examples` van
