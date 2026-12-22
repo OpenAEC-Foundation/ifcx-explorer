@@ -1,4 +1,4 @@
-import type { Project } from "../project";
+import { projectIndex, type Project } from "../project";
 import { elementPile } from "../model-elements";
 export type ExistingPileContext = {
   id: string;
@@ -16,7 +16,7 @@ const cache = new WeakMap<Project, ExistingPileContext[]>();
 export function existingPiles(project: Project): ExistingPileContext[] {
   const cached = cache.get(project);
   if (cached) return cached;
-  const result: ExistingPileContext[] = Object.values(project.nodes)
+  const result: ExistingPileContext[] = [...projectIndex(project).piles]
     .filter(
       (n) =>
         n.attributes["bsi::ifc::class"]?.code === "IfcPile" &&

@@ -159,15 +159,6 @@ pub(crate) fn load(
     }
     let mut links = Vec::new();
     for node in nodes.values() {
-        if node.inherits.values().any(Option::is_some) {
-            return Err(error(
-                "UNSUPPORTED_INHERITANCE",
-                format!(
-                    "{}: active inheritance is not supported by the first project slice",
-                    node.path
-                ),
-            ));
-        }
         for (slot, target) in &node.children {
             if let Some(target) = target {
                 links.push(Link {
@@ -237,8 +228,6 @@ pub(crate) fn load(
             ));
         }
     }
-    links.sort();
-    links.dedup();
     // Recorded results remain recorded; invalidation never invents a recalculation.
     let mut stale = BTreeSet::new();
     loop {
@@ -275,6 +264,25 @@ pub(crate) fn load(
             node: Some(path),
         });
     }
+    // Last, because fingerprints, equivalence and stale results are about what the files
+    // say. Inherited values were checked above, on the node that states them.
+    let inherited = crate::inherit::compose(
+        &mut nodes,
+        &mut links,
+        order.iter().map(|id| {
+            let file = manifest.files.iter().find(|file| &file.id == id);
+            files[&file.expect("listed document").path].as_slice()
+        }),
+        |key, value| {
+            let mut targets = Vec::new();
+            if let Some(schema) = schemas.get(key).filter(|_| !value.is_null()) {
+                validate(schema.get("value").unwrap_or(schema), value, key, &mut targets)?;
+            }
+            Ok(targets)
+        },
+    )?;
+    links.sort();
+    links.dedup();
     for id in docs.keys().filter(|id| !order.contains(id)) {
         warnings.push(Diagnostic {
             code: "UNUSED_DOCUMENT".into(),
@@ -293,6 +301,7 @@ pub(crate) fn load(
         warnings,
         files,
         source_equivalence,
+        inherited,
     })
 }
 

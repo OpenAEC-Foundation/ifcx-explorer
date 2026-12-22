@@ -22,7 +22,22 @@ Het manifest heeft geen checksum van zichzelf. Het is een inventaris met integri
 
 Nodes hebben projectbreed dezelfde identiteit via `path`. Dezelfde node kan in meerdere documenten aanvullende attributen krijgen. Conflicterende waarden voor dezelfde sleutel zijn fouten, tenzij het latere document expliciet `header.openaecComposition = "overlay"` aangeeft. Dit is een begrensde OpenAEC-compositieafspraak; geen implementatie van alle toekomstige alpha-compositie.
 
-De loader bewaart vreemde envelopvelden, nodes en attributen. Niet-herkende attributen krijgen `UNKNOWN_ATTRIBUTE`: hun betekenis is niet gevalideerd. Actieve `inherits` wordt met `UNSUPPORTED_INHERITANCE` afgewezen. Null in children/inherits blijft behouden en levert geen actieve verwijzing op. Een null-attribuut blijft met een melding behouden; er wordt geen verwijdersemantiek verondersteld.
+De loader bewaart vreemde envelopvelden, nodes en attributen. Niet-herkende attributen krijgen `UNKNOWN_ATTRIBUTE`: hun betekenis is niet gevalideerd. Null in children/inherits blijft behouden en levert geen actieve verwijzing op. Een null-attribuut blijft met een melding behouden; er wordt geen verwijdersemantiek verondersteld.
+
+Een node krijgt via `inherits` de attributen en children van de nodes waarnaar hij wijst, ook via een keten. De volgorde is die van [buildingSMART IFC5-development](https://github.com/buildingSMART/IFC5-development/blob/1a63082ada967c683cfacee2005f8f749c8e1b79/src/ifcx-core/composition/compose.ts):
+
+- De eigen waarde van de node wint in haar geheel, ook als die null is. Binnen een waarde wordt niets samengevoegd.
+- Bij meer bases wint de laatste, in de volgorde waarin het bestand ze noemt. Een later document voegt zijn bases achteraan toe; null haalt een base weg.
+- Een null-attribuut van een base gaat mee. Een null-child van een base niet: het child van een eerdere base blijft dan staan.
+- Een kring geeft `INHERITANCE_CYCLE`, een ontbrekende base `MISSING_REFERENCE`, beide met de node. Meer dan 512 MiB aan overgenomen waarden geeft `PACKAGE_LIMIT`.
+
+Waar IFC5 niets vastlegt of een boom per voorkomen opbouwt, geldt hier:
+
+- Een base is een node met precies dat `path`. Een pad door de children van een andere node (`type/deel`) wordt niet gevolgd.
+- Een overgenomen child is dezelfde node, geen kopie per voorkomen.
+- Een overgenomen `Reference` is ook een relatie van de node zelf. `openaec::links` niet: die relaties horen bij de node die ze noemt, zodat een hoeveelheid of kostenpost niet dubbel telt.
+- `inherits` blijft op de node staan zoals geschreven. Vingerafdrukken, `source_equivalence` en `STALE_DERIVATION` gaan over wat de bestanden zeggen, niet over wat is overgenomen. Een melding over een waarde staat bij de node die haar noemt.
+- De viewer telt een node waarvan andere overnemen en die nergens een child is niet mee: dat is een sjabloon.
 
 Twee verschillende definities voor dezelfde naam geven `SCHEMA_CONFLICT`. Eén uitzondering: het gedeelde OpenAEC-schema bevat een nieuwer IFCCAD-profiel dan onze tekenbladen. Brengt een pakket zelf een IFCCAD-profiel mee, dan geldt dat voor de `ifccad::`-namen.
 
@@ -54,7 +69,7 @@ De WASM-export `load_project_zip(Uint8Array)` retourneert de samengestelde nodes
 
 Het manifest is begrensd op 1 MiB. De maploader controleert aantal en totale omvang tijdens het lezen, met begrensde reads, voordat zijn bytebudget wordt overschreden. Ook de ZIP-reader begrenst elke read op het resterende budget.
 
-De viewer valideert onafhankelijk van de meegeleverde schema's de domeinvelden die hij gebruikt: eindpunten moeten analytische knopen zijn, hoeveelheidverwijzingen moeten hoeveelheden zijn en coördinaten moeten eindige getallen met de juiste dimensie zijn. Pakketinhoud wordt als tekst ontsmet bij SVG-opbouw. Verkeerde domeininvoer vervangt het geopende project niet. De huidige vormweergave gebruikt wereldcoördinaten; een gedeclareerde `usd::xformop`, ook op een voorouder, wordt expliciet geweigerd zolang plaatsingscompositie niet is geïmplementeerd.
+De viewer valideert onafhankelijk van de meegeleverde schema's de domeinvelden die hij gebruikt: eindpunten moeten analytische knopen zijn, hoeveelheidverwijzingen moeten hoeveelheden zijn en coördinaten moeten eindige getallen met de juiste dimensie zijn. Pakketinhoud wordt als tekst ontsmet bij SVG-opbouw. Verkeerde domeininvoer vervangt het geopende project niet. De huidige vormweergave gebruikt wereldcoördinaten; een `usd::xformop` op een node met vormen, of op een voorouder daarvan, wordt expliciet geweigerd zolang plaatsingscompositie niet is geïmplementeerd. Zonder vormen eronder heeft de plaatsing hier geen gevolg en opent het pakket.
 
 
 Het volledige gebouw gebruikt aanvullend het geregistreerde profiel `openaec-building:0.1`. Beide voorbeelden houden hetzelfde manifest-/importcontract. De gebouwviewer ondersteunt getrianguleerde wereldgeometrie en rechte IFCCAD-polylijnen met expliciete XY-identiteitsplaatsing; andere CAD-plaatsingen worden gemeld als niet ondersteund. Nieuwe domeinrecords worden op aanwezigheid gecontroleerd, zodat een aanwezig null-record niet alsnog in een paneel kan falen.

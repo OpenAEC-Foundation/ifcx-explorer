@@ -14,7 +14,7 @@ export type StudioFile = {
   warning: string;
 };
 const nodes = (p: Project, key: string) =>
-  Object.values(p.nodes).filter((n) => readAttribute(n, key));
+  (projectIndex(p).byAttribute.get(key) ?? []).filter((n) => readAttribute(n, key));
 const mapping = (p: Project, n: Node) => ({
   project: p.manifest.projectId,
   document: n.path,

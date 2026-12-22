@@ -387,7 +387,7 @@ function jsonSummary(n: Node) {
         samples: ui`${attributes[key].samples.length} meetregels; zie grafiek of pakket`,
       };
   return JSON.stringify(
-    { path: n.path, attributes, children: n.children },
+    { path: n.path, attributes, children: n.children, inherits: n.inherits },
     null,
     2,
   );

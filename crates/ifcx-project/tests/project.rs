@@ -289,3 +289,105 @@ fn the_import_names_the_schema_version_and_a_different_header_warns() {
     assert_eq!(p.schema_versions, ["2026.52.1"]);
     assert_eq!(p.warnings.iter().filter(|w| w.code == "SCHEMA_VERSION_MISMATCH").count(), 1);
 }
+
+/// One document, the way a studio writes it: `schemas`, then `data` with its key order kept.
+fn single(schemas: &str, data: &str) -> Files {
+    let text = format!(
+        r#"{{"header":{{"id":"urn:test:root","ifcxVersion":"ifcx_alpha","dataVersion":"1","author":"test","timestamp":""}},"imports":[],"schemas":{schemas},"data":{data}}}"#
+    );
+    seal([("project.ifcx".to_owned(), text.into_bytes())].into_iter().collect())
+}
+#[test]
+fn a_node_gets_what_its_bases_say_and_its_own_value_wins_as_a_whole() {
+    let files = single("{}", r#"[
+        {"path":"/part"},{"path":"/other"},
+        {"path":"/base","attributes":{"base":1},"children":{"leaf":"/part"}},
+        {"path":"/type","inherits":{"base":"/base"},"attributes":{"name":"type","size":{"width":1,"height":2}},"children":{"a":"/part","b":"/part","c":"/part"}},
+        {"path":"/thing","inherits":{"type":"/type","off":null},"attributes":{"size":{"width":3}},"children":{"b":"/other","c":null}},
+        {"path":"/plain","attributes":{"name":"plain"}}
+    ]"#);
+    let p = load_files(files.clone()).unwrap();
+    let thing = &p.nodes["/thing"];
+    assert_eq!(json!(thing.attributes), json!({"base": 1, "name": "type", "size": {"width": 3}}));
+    assert_eq!(json!(thing.children), json!({"leaf": "/part", "a": "/part", "b": "/other", "c": null}));
+    assert_eq!(json!(thing.inherits), json!({"type": "/type", "off": null}));
+    assert_eq!(p.inherited["/thing"], ["base", "name"].map(String::from).into());
+    assert!(!p.inherited.contains_key("/plain") && !p.inherited.contains_key("/base"));
+    let children: Vec<_> = p.links.iter().filter(|l| l.source == "/thing")
+        .map(|l| (l.relation.as_str(), l.target.as_str())).collect();
+    assert_eq!(children, [("child:b", "/other"), ("child:a", "/part"), ("child:leaf", "/part")]);
+    // One warning for each unknown attribute, on the node that states it.
+    let unknown: Vec<_> = p.warnings.iter().filter(|w| w.code == "UNKNOWN_ATTRIBUTE").map(|w| w.node.as_deref().unwrap()).collect();
+    assert_eq!(unknown, ["/base", "/plain", "/thing", "/type", "/type"]);
+    // The files and what is said about them did not change.
+    assert_eq!(p.files, files);
+    assert_eq!(p.source_equivalence["urn:test:root"], true);
+}
+#[test]
+fn a_later_base_wins_in_the_order_the_file_writes_them() {
+    let data = |slots: &str| format!(r#"[
+        {{"path":"/x"}},{{"path":"/y"}},
+        {{"path":"/one","attributes":{{"v":1,"gone":1,"only":1}},"children":{{"c":"/x","kept":"/x"}}}},
+        {{"path":"/two","attributes":{{"v":2,"gone":null}},"children":{{"c":"/y","kept":null}}}},
+        {{"path":"/thing","inherits":{{{slots}}}}}
+    ]"#);
+    for (slots, v, gone, c) in [
+        (r#""z":"/one","a":"/two""#, 2, Value::Null, "/y"),
+        (r#""z":"/two","a":"/one""#, 1, json!(1), "/x"),
+    ] {
+        let p = load_files(single("{}", &data(slots))).unwrap();
+        let thing = &p.nodes["/thing"];
+        assert_eq!(json!(thing.attributes), json!({"v": v, "gone": gone, "only": 1}), "{slots}");
+        assert_eq!(json!(thing.children), json!({"c": c, "kept": "/x"}), "{slots}");
+    }
+    // Another layer adds a base after the ones that are there, and null takes one away.
+    let mut files = fixture();
+    edit(&mut files, "a.ifcx", |d| d["data"] = json!([
+        {"path": "/one", "attributes": {"v": 1}}, {"path": "/two", "attributes": {"v": 2}},
+        {"path": "/added", "inherits": {"z": "/one"}}, {"path": "/removed", "inherits": {"a": "/one", "b": "/two"}}
+    ]));
+    edit(&mut files, "b.ifcx", |d| {
+        d["header"]["openaecComposition"] = json!("overlay");
+        d["data"] = json!([{"path": "/added", "inherits": {"a": "/two"}}, {"path": "/removed", "inherits": {"b": null}}, {"path": "/wall"}]);
+    });
+    let p = load_files(seal(files)).unwrap();
+    assert_eq!(p.nodes["/added"].attributes["v"], 2);
+    assert_eq!(p.nodes["/removed"].attributes["v"], 1);
+}
+#[test]
+fn an_inherited_reference_holds_for_the_node_but_openaec_links_are_not_repeated() {
+    let schemas = r#"{"material":{"value":{"dataType":"Reference"}},"openaec::links":{"value":{"dataType":"Array","arrayRestrictions":{"value":{"dataType":"Object","objectRestrictions":{"values":{"relation":{"dataType":"String"},"target":{"dataType":"Reference"}}}}}}}}"#;
+    let data = |material: &str| format!(r#"[
+        {{"path":"/oak"}},{{"path":"/wall"}},
+        {{"path":"/type","attributes":{{"material":{material},"openaec::links":[{{"relation":"costs","target":"/wall"}}]}}}},
+        {{"path":"/thing","inherits":{{"type":"/type"}}}}
+    ]"#);
+    let p = load_files(single(schemas, &data(r#""/oak""#))).unwrap();
+    let links: Vec<_> = p.links.iter().map(|l| (l.source.as_str(), l.relation.as_str(), l.target.as_str())).collect();
+    assert_eq!(links, [("/thing", "material", "/oak"), ("/type", "material", "/oak"), ("/type", "costs", "/wall")]);
+    assert!(p.warnings.is_empty(), "{:?}", p.warnings);
+    let e = load_files(single(schemas, &data("5"))).unwrap_err();
+    assert_eq!((e.code.as_str(), e.message.as_str()), ("SCHEMA_VALUE", "/type: material: expected Reference"));
+}
+#[test]
+fn an_inheritance_cycle_and_a_missing_base_name_the_node() {
+    let e = load_files(single("{}", r#"[{"path":"/a","inherits":{"x":"/b"}},{"path":"/b","inherits":{"y":"/c"}},{"path":"/c","inherits":{"z":"/b"}}]"#)).unwrap_err();
+    assert_eq!((e.code.as_str(), e.message.as_str()), ("INHERITANCE_CYCLE", "/c → /b (inherits:z)"));
+    let e = load_files(single("{}", r#"[{"path":"/a","inherits":{"x":"/a"}}]"#)).unwrap_err();
+    assert_eq!((e.code.as_str(), e.message.as_str()), ("INHERITANCE_CYCLE", "/a → /a (inherits:x)"));
+    let e = load_files(single("{}", r#"[{"path":"/a","inherits":{"x":"/nowhere"}}]"#)).unwrap_err();
+    assert_eq!((e.code.as_str(), e.message.as_str()), ("MISSING_REFERENCE", "/a → /nowhere (inherits:x)"));
+}
+#[test]
+fn a_result_is_stale_by_what_the_files_say_and_not_by_what_a_node_inherits() {
+    let type_ = r#"{"path":"/type","attributes":{"size":1}}"#;
+    let thing = r#"{"path":"/thing","inherits":{"type":"/type"}}"#;
+    let written = ifcx_project::node_fingerprint(&serde_json::from_str(thing).unwrap());
+    for (fingerprint, stale) in [(written.as_str(), false), ("other", true)] {
+        let p = load_files(single("{}", &format!(
+            r#"[{type_},{thing},{{"path":"/result","attributes":{{"openaec::derivation":{{"inputs":[{{"target":"/thing","fingerprint":"{fingerprint}"}}]}}}}}}]"#
+        ))).unwrap();
+        assert_eq!(p.nodes["/thing"].attributes["size"], 1);
+        assert_eq!(p.warnings.iter().any(|w| w.code == "STALE_DERIVATION"), stale);
+    }
+}

@@ -27,9 +27,21 @@ import {
 } from "./model-elements";
 export type Node = {
   path: string;
+  /** Includes what the node gets from its bases; the loader composes that. */
   attributes: Record<string, any>;
   children?: Record<string, string | null>;
+  inherits?: Record<string, string | null>;
 };
+/** A placement only moves the shapes on the node itself and below it. */
+function holdsGeometry(project: Project, node: Node): boolean {
+  const seen = new Set([node]);
+  for (const n of seen) {
+    if (Object.keys(n.attributes).some((key) => /^(usd::usdgeom|ifccad)::/.test(key))) return true;
+    for (const child of Object.values(n.children ?? {}))
+      if (child && project.nodes[child]) seen.add(project.nodes[child]);
+  }
+  return false;
+}
 /** Package schemas are data too; the viewer independently checks every shape it consumes. */
 export function validateProjection(project: Project): void {
   const fail = (where: string): never => {
@@ -147,7 +159,7 @@ export function validateProjection(project: Project): void {
             (root) => where === root || where.startsWith(root + "/"),
           );
 
-    if (Object.hasOwn(attrs, "usd::xformop"))
+    if (Object.hasOwn(attrs, "usd::xformop") && holdsGeometry(project, node))
       throw new Error(
         `${where}: plaatsing usd::xformop wordt nog niet ondersteund; geen geometrie op een verkeerde positie getoond.`,
       );
@@ -616,7 +628,7 @@ export function costLinkTarget(
 export function costTotal(p: Project): number {
   return (
     Math.round(
-      Object.values(p.nodes).reduce(
+      [...new Set(costItems(p))].reduce(
         (sum, n) =>
           sum +
           (readAttribute(n, studioAttributes.costItem)?.totalEur ??
@@ -718,6 +730,18 @@ const indexes = new WeakMap<
     outgoing: Map<string, Link[]>;
   }
 >();
+/**
+ * Nodes that others inherit from and that no node holds as a child. As in IFC5 they are
+ * no part of the model themselves: only what inherits from them is listed and counted.
+ */
+function templates(p: Project): Set<string> {
+  const active = (links: Node["children"]) =>
+    Object.values(links ?? {}).filter((path): path is string => path !== null);
+  const nodes = Object.values(p.nodes);
+  const result = new Set(nodes.flatMap((n) => active(n.inherits)));
+  if (result.size) for (const n of nodes) for (const child of active(n.children)) result.delete(child);
+  return result;
+}
 export function projectIndex(p: Project) {
   let index = indexes.get(p);
   if (index) return index;
@@ -731,7 +755,9 @@ export function projectIndex(p: Project) {
   };
   const precede = (after: string, dependency: Dependency) =>
     index.predecessors.set(after, [...(index.predecessors.get(after) ?? []), dependency]);
+  const template = templates(p);
   for (const n of Object.values(p.nodes)) {
+    if (template.has(n.path)) continue;
     if (isPhysical(n)) index.physical.push(n);
     if (elementPile(n)) index.piles.push(n);
     const sequence = readAttribute(n, studioAttributes.sequence);
