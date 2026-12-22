@@ -29,6 +29,10 @@ mee onder dezelfde MPL-2.0. Het uitgiftemanifest vermeldt per bestand de
 bron-URI, versie en SHA-256. Voor de IFC- en USD-definities gelden de
 oorspronkelijke licenties zoals vermeld bij de alphaschema’s.
 
+De schemavergelijking bevat ook het ongewijzigde
+[wandvoorbeeld van v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/blob/v2026.52.1/examples/voorbeeld.ifcx)
+als `viewer/src/inspect/samples/voorbeeld-2026.52.1.ifcx` onder MPL-2.0.
+
 ## OpenAEC-Blueprint
 
 De viewer gebruikt het gedeelde webpakket uit **OpenAEC Foundation, OpenAEC-Blueprint**, commit `cff396557c54271815d1de208b2737805ccd98db`:

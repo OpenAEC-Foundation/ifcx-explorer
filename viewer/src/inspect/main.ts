@@ -3,6 +3,7 @@ import "./style.css";
 import { bundledVersions, loadSchemas } from "./releases";
 import { comparison, family } from "./comparison";
 import { layerList, fileLabel, originButton, originDetails } from "./layers";
+import { catalog, schemaLink } from "./catalog";
 import { plan } from "./plan";
 import {
   dict,
@@ -11,8 +12,9 @@ import {
   parseFile,
   maxBytes,
   type Libraries,
-  schemaUri,
+  layerVersion,
   schemaImports,
+  schemaKey,
   releaseVersion,
   cadUri,
   type Item,
@@ -147,10 +149,30 @@ function shell() {
         };
       return;
     }
+    const compare = (e.target as Element).closest<HTMLElement>(
+      "[data-compare]",
+    );
+    if (compare) {
+      const [a, b] = compare.dataset.compare!.split(",").map(Number);
+      definitions(compare.dataset.attribute, a, b);
+      return;
+    }
     const attr = (e.target as Element).closest<HTMLElement>("[data-key]");
     if (attr) {
       e.preventDefault();
-      definitions(attr.dataset.key);
+      const key = attr.dataset.key!;
+      const layer = model.inlineLayers.get(key);
+      if (layer !== undefined && model.conflicts.has(key)) {
+        const { versions } = layerVersion(model.layers[layer].doc);
+        const version = versions.find(
+          (v) =>
+            schemas[v] &&
+            Object.hasOwn(schemas[v], key) &&
+            schemaKey(schemas[v][key]) !== schemaKey(model.schemas.get(key)),
+        );
+        if (version) return definitions(key, layer, version);
+      }
+      definitions(key);
       return;
     }
     const el = (e.target as Element).closest<HTMLElement>("[data-path]");
@@ -201,6 +223,7 @@ function showExamples() {
       )
       .join("") +
       `<button class="sample" id="demo-layers">${symbol("layer")}<span><strong>${t("Wand in twee lagen", "Wall in two layers")}</strong><br>voorbeeld.ifcx + wijziging.ifcx</span>${icon("arrow")}</button>` +
+      `<button class="sample" id="demo-versions">${symbol("layer")}<span><strong>${t("Vergelijk schemaversies", "Compare schema versions")}</strong><br>${t("Wand", "Wall")} · v2026.52.0 / v2026.52.1</span>${icon("arrow")}</button>` +
       (available
         ? `<button class="sample" id="demo-inheritance">${symbol("layer")}<span><strong>Hello Wall · ${t("Overerving", "Inheritance")}</strong><br>WT01 · R30 / R60</span>${icon("arrow")}</button>`
         : ""),
@@ -210,6 +233,17 @@ function showExamples() {
       by<HTMLDialogElement>("modal").close();
       load(hello);
     };
+  by("demo-versions").onclick = async () => {
+    by<HTMLDialogElement>("modal").close();
+    const loaded = await load([
+      example("wand-2026.52.0.ifcx", samples[0][1]),
+      example(
+        "wand-2026.52.1.ifcx",
+        new URL("./samples/voorbeeld-2026.52.1.ifcx", import.meta.url),
+      ),
+    ]);
+    if (loaded) definitions("openaec::planning::activity", 0, 1);
+  };
   by("demo-layers").onclick = () => {
     by<HTMLDialogElement>("modal").close();
     load([
@@ -229,26 +263,37 @@ function showExamples() {
   );
 }
 const json = (v: unknown) => `<pre>${esc(JSON.stringify(v, null, 2))}</pre>`;
-function schemaLink(version: string) {
-  return `<a href="${schemaUri(version)}" target="_blank" rel="noopener noreferrer">OpenAEC v${version}</a>`;
+function definitions(key = "", scope?: number, compare?: number | string) {
+  if (!model) return;
+  modal(t("Schemadefinities", "Schema definitions"), "");
+  const dialog = by("modal");
+  dialog.classList.add("wide");
+  catalog(dialog.querySelector(".body")!, model, schemas, key, scope, compare);
 }
 function layerSchemas(layer: Layer) {
-  return schemaImports(layer.doc)
-    .map((uri) => {
-      const v = releaseVersion(uri);
-      if (!v) return "";
-      const status = !layer.enabled
-        ? ""
-        : model.unavailable.includes(uri)
-          ? t("Niet beschikbaar", "Unavailable")
-          : !schemas[v]
-            ? t("Uit laag", "From layer")
-            : bundledVersions.includes(v)
-              ? t("Meegeleverd", "Bundled")
-              : "GitHub";
-      return `<p>${schemaLink(v)}${status ? " · " + status : ""}</p>`;
-    })
-    .join("");
+  const { source, mismatch } = layerVersion(layer.doc);
+  const note = mismatch
+    ? `<p>${t("Schemaversies verschillen", "Schema versions differ")} · header ${esc(layer.doc.header.openaecSchema ?? "—")}</p>`
+    : "";
+  return (
+    note +
+    schemaImports(layer.doc)
+      .map((uri) => {
+        const v = releaseVersion(uri);
+        if (!v) return "";
+        const status = !layer.enabled
+          ? ""
+          : model.unavailable.includes(uri)
+            ? t("Niet beschikbaar", "Unavailable")
+            : !schemas[v]
+              ? t("Uit laag", "From layer")
+              : bundledVersions.includes(v)
+                ? t("Meegeleverd", "Bundled")
+                : "GitHub";
+        return `<p>${schemaLink(v)} · ${source}${status ? " · " + status : ""}</p>`;
+      })
+      .join("")
+  );
 }
 function info(index?: number) {
   if (!model) return;
@@ -257,60 +302,23 @@ function info(index?: number) {
       index !== undefined && i !== index
         ? ""
         : `<h3>${fileLabel(model, i)}</h3>
-    <p>${l.enabled ? t("Actief", "Enabled") : t("Uitgeschakeld", "Disabled")} · ${l.doc.data.length} ${t("bijdragen", "contributions")}</p>${layerSchemas(l)}${json(l.doc.header)}<h3>Imports</h3>${json(l.doc.imports)}`,
+    <p>${l.enabled ? t("Actief", "Enabled") : t("Uitgeschakeld", "Disabled")} · ${l.doc.data.length} ${t("bijdragen", "contributions")}</p>${layerSchemas(l)}
+    <button class="ref" data-catalog="${i}">${t("Schema van deze laag", "Schema of this layer")} ${icon("arrow", 14)}</button>
+    ${json(l.doc.header)}<h3>Imports</h3>${json(l.doc.imports)}`,
     )
     .join("");
   modal(
     t("Bestandsdetails", "File details"),
     details +
-      `${alerts()}<p>${t("Meegeleverde schema’s", "Bundled schemas")} · OpenAEC ${offline}</p>
-    <p>${model.schemas.size} ${t("definities beschikbaar", "definitions available")}</p>`,
+      `${index === undefined ? alerts() : ""}<p>${t("Meegeleverde schema’s", "Bundled schemas")} · OpenAEC ${offline}</p>
+    <p>${model.schemas.size} ${t("definities in de actieve lagen", "definitions in enabled layers")}</p>`,
   );
+  for (const button of by("modal").querySelectorAll<HTMLButtonElement>(
+    "[data-catalog]",
+  ))
+    button.onclick = () => definitions("", Number(button.dataset.catalog));
 }
-function definitions(key = "") {
-  if (!model) return;
-  modal(
-    t("Schemadefinities", "Schema definitions"),
-    `<label class="search">${icon("search")}<input type="search" id="find-schema" placeholder="${t("Zoek attribuut", "Find attribute")}"></label>
-  <div class="catalog"><div id="keys"></div><div id="definition"></div></div>`,
-  );
-  by("modal").classList.add("wide");
-  const input = by<HTMLInputElement>("find-schema");
-  function show(k: string) {
-    for (const button of by("keys").querySelectorAll("button"))
-      button.setAttribute("aria-current", String(button.textContent === k));
-    const version = model.schemaVersions.get(k);
-    const source = model.inlineLayers.has(k)
-      ? fileLabel(model, model.inlineLayers.get(k)!)
-      : version
-        ? `${schemaLink(version)} · ${bundledVersions.includes(version) ? t("Meegeleverd", "Bundled") : "GitHub"}`
-        : "";
-    by("definition").innerHTML = k
-      ? `<strong>${esc(k)}</strong><p>${source}</p>${json(model.schemas.get(k))}`
-      : "";
-    by("definition").scrollTop = 0;
-  }
-  function filter() {
-    const keys = [...model.schemas.keys()]
-      .filter((k) => k.toLowerCase().includes(input.value.toLowerCase()))
-      .sort();
-    const active = keys.includes(key) ? key : keys[0];
-    by("keys").innerHTML =
-      keys.map((k) => `<button>${esc(k)}</button>`).join("") ||
-      `<p>${t("Geen definities", "No definitions")}</p>`;
-    show(active);
-    by("keys")
-      .querySelector("[aria-current=true]")
-      ?.scrollIntoView({ block: "nearest" });
-  }
-  by("keys").onclick = (e) => {
-    const el = (e.target as Element).closest("button");
-    if (el) show(el.textContent!);
-  };
-  input.oninput = filter;
-  filter();
-  input.focus();
-}
+
 function report(message: string) {
   by("error").hidden = false;
   by("error").innerHTML =
@@ -383,6 +391,7 @@ async function load(files: Input[], append = false) {
     applyLayers(base, append, resolved);
     schemas = resolved;
     if (!model.nodes.size && model.schemas.size) definitions();
+    return true;
   } catch (e) {
     if (token === serial) showError(name, e);
   }
@@ -541,9 +550,24 @@ function diagnostics(path?: string) {
   );
 }
 function alerts() {
+  const a = model.layers.findIndex(
+    (l) => l.enabled && layerVersion(l.doc).versions.length,
+  );
+  const b =
+    a < 0
+      ? -1
+      : model.layers.findIndex(
+          (l) =>
+            l.enabled &&
+            layerVersion(l.doc).versions.some(
+              (v) => !layerVersion(model.layers[a].doc).versions.includes(v),
+            ),
+        );
+  const count = model.releaseDifferences.size;
   return (
-    (model.mismatch
-      ? `<p>${t("Schemaversies verschillen", "Schema versions differ")}</p>`
+    (model.mismatch || count
+      ? `<p>${t("Schemaversies verschillen", "Schema versions differ")}${count ? " · " + count + " " + t("gewijzigde definities", "changed definitions") : ""}</p>
+        ${b >= 0 ? `<button class="ref" data-compare="${a},${b}" data-attribute="${esc(model.releaseDifferences.values().next().value ?? "")}">${t("Vergelijk lagen", "Compare layers")} ${a + 1} / ${b + 1} ${icon("arrow", 14)}</button>` : ""}`
       : "") +
     model.unavailable
       .map(
@@ -554,7 +578,7 @@ function alerts() {
     [...model.conflicts]
       .map(
         (k) =>
-          `<p>${t("Afwijkende definitie in bestand", "Different definition in file")} · ${esc(k)}</p>`,
+          `<button class="ref" data-key="${esc(k)}">${t("Afwijkende definitie in bestand", "Different definition in file")} · ${esc(k)}</button>`,
       )
       .join("")
   );
@@ -679,7 +703,9 @@ function render() {
       ? model.layers[0].name
       : `${model.layers.length} ${t("lagen", "layers")} · ${model.entries.length} ${t("bijdragen", "contributions")}`;
   by("layer-count").textContent = String(model.layers.length);
-  layerList(by("layer-list"), model.layers, changeLayers, info);
+  layerList(by("layer-list"), model, changeLayers, info, (i) =>
+    definitions("", i),
+  );
   document.title = name + " · IFCX Explorer";
   by("filename").textContent = name;
   by("filename").title = name;
@@ -689,7 +715,7 @@ function render() {
     model.issues.length +
     model.unavailable.length +
     model.conflicts.size +
-    Number(model.mismatch);
+    Number(model.mismatch || model.releaseDifferences.size > 0);
   by("summary").classList.toggle("warning", total > 0);
   by("summary").innerHTML = total
     ? `${icon("alert", 15)}${total} ${total === 1 ? t("melding", "notice") : t("meldingen", "notices")}`

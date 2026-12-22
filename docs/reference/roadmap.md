@@ -78,7 +78,10 @@ De zes definities zijn geen verklaring dat het volledige pakket aan één schema
    planweergave van Pile Plan. Gebruik de vastgezette release totdat die toets slaagt.
 4. **Versie van een gekozen bestand.** De losse viewer volgt de
    [OpenAEC-release per import](losse-ifcx.md#hoe-de-proef-het-schema-gebruikt)
-   en toont de bron per definitie. Elke [website-uitgifte](../../publication/README.md#vaste-schemaregel-voor-iedere-explorer-release)
+   en toont de bron per definitie. De [vergelijking per laag](losse-ifcx.md#schemaversies-per-laag-vergelijken)
+   bouwt de veldtabel rechtstreeks op uit de schema’s. Zo zijn ook de
+   definities van nieuwe applicaties te inspecteren zonder de Studio in te bouwen.
+   Elke [website-uitgifte](../../publication/README.md#vaste-schemaregel-voor-iedere-explorer-release)
    levert de twee nieuwste stabiele schemareleases mee. Overige versies haalt
    de viewer op aanvraag op. Bij een afwijkende header gaat de import voor.
    Pas deze versieherkenning ook toe bij het openen van een pakket.

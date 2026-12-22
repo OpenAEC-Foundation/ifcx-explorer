@@ -137,7 +137,7 @@ function describe(path: string, attrs: Dict) {
   return { title, kind };
 }
 
-function schemaKey(definition: unknown) {
+export function schemaKey(definition: unknown) {
   return JSON.stringify(definition, (_, v: unknown) =>
     record(v)
       ? Object.fromEntries(
@@ -232,17 +232,59 @@ export function inspect(doc: Document, library: Libraries) {
   };
 }
 
-export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
-  const active = layers.filter((l) => l.enabled);
+export function layerVersion(doc: Document) {
+  const declared = doc.imports
+    .map(releaseVersion)
+    .filter((v): v is string => !!v);
+  const header = string(doc.header.openaecSchema);
+  const own = !doc.data.length && releaseVersion(string(doc.header.id));
+  const versions = [
+    ...new Set(
+      declared.length
+        ? declared
+        : own
+          ? [own]
+          : releaseNumber.test(header)
+            ? [header]
+            : [],
+    ),
+  ];
+  return {
+    versions,
+    source: declared.length
+      ? "imports"
+      : own
+        ? "schema"
+        : versions.length
+          ? "header"
+          : "",
+    mismatch:
+      versions.length > 1 ||
+      !!(header && versions.length && header !== versions[0]),
+  };
+}
+
+// Inspect one input without composing its data or changing the active stack.
+// Only a matching, enabled schema document can supply a missing import.
+export function collectSchemas(
+  layers: readonly Layer[],
+  libraries: Libraries,
+  scope?: number,
+) {
+  const included = (i: number) =>
+    scope === undefined ? layers[i].enabled : i === scope;
+  const active = layers.filter((_, i) => included(i));
   const uris = new Set<string>();
-  const supplied = new Set<string>();
-  for (const { doc } of active) {
+  const supplied = new Map<string, number>();
+  for (const [i, { doc, enabled }] of layers.entries()) {
     if (
+      enabled &&
       !doc.data.length &&
       Object.keys(doc.schemas).length &&
       string(doc.header.id)
     )
-      supplied.add(string(doc.header.id));
+      supplied.set(string(doc.header.id), i);
+    if (!included(i)) continue;
     for (const uri of schemaImports(doc)) {
       // A repeated import in a stronger layer must keep its position.
       uris.delete(uri);
@@ -258,9 +300,13 @@ export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
     active.map((l) => string(l.doc.header.openaecSchema)).filter(Boolean),
   );
   const schemaVersions = new Map<string, string>();
-  const add = (key: string, value: unknown) => {
+  const releaseDifferences = new Set<string>();
+  const add = (key: string, value: unknown, fromRelease = false) => {
     if (schemas.has(key) && schemaKey(schemas.get(key)) !== schemaKey(value))
-      conflicts.add(key);
+      (fromRelease && schemaVersions.has(key)
+        ? releaseDifferences
+        : conflicts
+      ).add(key);
     schemas.set(key, value);
   };
   for (const uri of uris) {
@@ -269,27 +315,52 @@ export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
     const requested = requiredVersion(uri);
     const library = requested && libraries[requested];
     if (!requested || !library || !Object.keys(library).length) {
-      if (!supplied.has(uri)) unavailable.push(uri);
+      const provider = supplied.get(uri);
+      if (provider === undefined) unavailable.push(uri);
+      else if (scope !== undefined) {
+        for (const [k, v] of Object.entries(layers[provider].doc.schemas)) {
+          add(k, v);
+          inlineLayers.set(k, provider);
+          schemaVersions.delete(k);
+        }
+      }
       continue;
     }
     const prefix = imports.get(uri) ?? "";
     for (const [k, v] of Object.entries(library)) {
       if (prefix === "bsi::ifc::" && k.startsWith("bsi::ifc::prop::")) continue;
       if (!k.startsWith(prefix)) continue;
-      add(k, v);
+      add(k, v, true);
+      inlineLayers.delete(k);
       schemaVersions.set(k, requested);
     }
   }
   for (const [i, layer] of layers.entries()) {
-    if (!layer.enabled) continue;
+    if (!included(i)) continue;
     for (const [k, v] of Object.entries(layer.doc.schemas)) {
       add(k, v);
       schemaVersions.delete(k);
       inlineLayers.set(k, i);
     }
   }
-  const nodes = new Map<string, Item>();
   if (schemas.size > 20000) throw Error("limit");
+  return {
+    schemas,
+    uris,
+    inlineLayers,
+    schemaVersions,
+    conflicts,
+    releaseDifferences,
+    unavailable,
+    version: [...(versions.size ? versions : headers)].join(", "),
+    mismatch: new Set([...versions, ...headers]).size > 1,
+  };
+}
+
+export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
+  const catalog = collectSchemas(layers, libraries);
+  const { schemas, inlineLayers } = catalog;
+  const nodes = new Map<string, Item>();
   const issues: Issue[] = [];
   const { groups, entries } = groupEntries(layers);
   const { effective, aliases } = inherit(groups);
@@ -484,7 +555,6 @@ export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
     if (link) node.title = link.field.slice("children.".length);
     else if (node.kind !== "Object") node.title = node.kind;
   }
-  const version = [...(versions.size ? versions : headers)].join(", ");
   const sources = new Map(
     [...schemas.keys()].map(
       (k) => [k, inlineLayers.has(k) ? "inline" : "release"] as const,
@@ -493,18 +563,11 @@ export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
   return {
     layers,
     entries,
-    uris,
-    inlineLayers,
-    schemaVersions,
+    ...catalog,
     nodes,
-    schemas,
     sources,
     issues,
     edges,
-    unavailable,
-    conflicts,
-    version,
-    mismatch: new Set([...versions, ...headers]).size > 1,
   };
 }
 export type Model = ReturnType<typeof composeLayers>;

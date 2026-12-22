@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import {
+  collectSchemas,
   composeLayers,
+  layerVersion,
   inspect,
   parseFile,
   release,
@@ -13,6 +15,7 @@ import {
 } from "../src/inspect/document";
 import { fetchRelease, loadSchemas } from "../src/inspect/releases";
 import { plan } from "../src/inspect/plan";
+import { compareDefinitions } from "../src/inspect/catalog";
 
 function sample(name: string, hash: string) {
   const bytes = readFileSync(
@@ -246,6 +249,63 @@ test("reordering and disabling imported schemas recomputes the source of each de
   assert.equal(withLocal.schemaVersions.has(name), false);
   assert.equal(withLocal.inlineLayers.get(name), 1);
   assert.ok(withLocal.conflicts.has(name));
+});
+
+test("a layer catalog isolates each release, even with duplicate names and disabled layers", () => {
+  const first = usingSchema(releaseUri, { openaecSchema: latest });
+  const second = usingSchema(schemaUri(latest));
+  second.enabled = false;
+  const layers = [first, second, layer("file.ifcx", [], { "custom::key": {} })];
+  assert.deepEqual(layerVersion(first.doc), {
+    source: "imports",
+    versions: [release],
+    mismatch: true,
+  });
+  assert.equal(
+    layerVersion(layer("", [], {}, { openaecSchema: latest }).doc).source,
+    "header",
+  );
+  assert.equal(layerVersion(shared).source, "schema");
+  const a = collectSchemas(layers, available, 0),
+    b = collectSchemas(layers, available, 1);
+  assert.equal(a.schemas.size, 146);
+  assert.equal(b.schemas.size, 327);
+  assert.equal(b.mismatch, false);
+  const changes = compareDefinitions(a.schemas, b.schemas);
+  assert.equal(changes.get("openaec::planning::activity"), "changed");
+  assert.equal(changes.get("openaec::pile"), "left");
+  assert.equal(changes.get("openaec::foundation::pile"), "right");
+  assert.equal(changes.has("bsi::ifc::class"), false);
+  assert.equal(collectSchemas(layers, available).schemas.size, 147);
+  assert.equal(second.enabled, false);
+  const both = collectSchemas([first, { ...second, enabled: true }], available);
+  assert.ok(both.releaseDifferences.has("openaec::planning::activity"));
+  assert.equal(both.conflicts.size, 0);
+});
+
+test("only matched schema documents and the layer's own definitions are available in isolation", () => {
+  const project = usingSchema(schemaUri(latest));
+  const local = { value: { dataType: "String" } };
+  project.doc.schemas["openaec::planning::activity"] = local;
+  const supplied = { ...project, doc: shared };
+  const layers = [usingSchema(releaseUri), project, supplied];
+  const view = collectSchemas(layers, libraries, 1);
+  assert.deepEqual(view.unavailable, []);
+  assert.equal(view.inlineLayers.get("openaec::foundation::pile"), 2);
+  assert.equal(view.inlineLayers.get("openaec::planning::activity"), 1);
+  assert.ok(view.conflicts.has("openaec::planning::activity"));
+  assert.equal(view.schemas.get("openaec::planning::activity"), local);
+  supplied.enabled = false;
+  const missing = collectSchemas(layers, libraries, 1);
+  assert.equal(missing.schemas.size, 1);
+  assert.deepEqual(missing.unavailable, [schemaUri(latest)]);
+  assert.equal(
+    compareDefinitions(
+      new Map([["x", { a: 1, b: 2 }]]),
+      new Map([["x", { b: 2, a: 1 }]]),
+    ).size,
+    0,
+  );
 });
 
 test("a new release uses only tagged OpenAEC sources and the exact published digest", async (t) => {

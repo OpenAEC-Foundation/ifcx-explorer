@@ -1,5 +1,6 @@
 import { role } from "./comparison";
 import type { Layer, Model, Row, Item } from "./document";
+import { layerVersion, cadUri, schemaUri } from "./document";
 import { icon, esc } from "./icons";
 import { getLanguage } from "../i18n/language";
 
@@ -9,12 +10,28 @@ const chip = (i: number) =>
 export const fileLabel = (model: Model, i: number) =>
   `${i + 1} · ${esc(model.layers[i].name)}`;
 
+export function versionLabel(layer: Layer) {
+  const { versions, source } = layerVersion(layer.doc);
+  if (versions.length)
+    return (
+      versions.map((v) => "v" + v).join(" · ") +
+      (source === "header" ? " · header" : "")
+    );
+  if (layer.doc.imports.includes(cadUri)) return "IFCCAD 0.15.0";
+  if (layer.doc.imports.length) return t("Andere imports", "Other imports");
+  return Object.keys(layer.doc.schemas).length
+    ? t("Lokaal schema", "Local schema")
+    : t("Geen schema", "No schema");
+}
+
 export function layerList(
   container: HTMLElement,
-  layers: readonly Layer[],
+  model: Model,
   update: (next: Layer[]) => void,
   info: (i: number) => void,
+  inspect: (i: number) => void,
 ) {
+  const { layers } = model;
   const count = layers.length;
   const active = layers.filter((l) => l.enabled).length;
   const scroll = container.querySelector(".stack")?.scrollTop || 0;
@@ -29,9 +46,20 @@ export function layerList(
       ) =>
         `<button data-action="${key}" title="${title}" aria-label="${title} · ${label}" ${blocked ? "disabled" : ""}>${icon(img, 14)}</button>`;
       const locked = layer.enabled && active === 1;
+      const { versions, mismatch } = layerVersion(layer.doc);
+      const missing =
+        layer.enabled &&
+        versions.some((v) => model.unavailable.includes(schemaUri(v)));
+      const status = missing
+        ? t("Niet beschikbaar", "Unavailable")
+        : mismatch
+          ? t("Versieverschil", "Version mismatch")
+          : "";
+      const version = esc(versionLabel(layer));
       return `<div class="layer-row" data-index="${i}" data-enabled="${layer.enabled}">
     <input type="checkbox" aria-label="${t("Laag actief", "Layer enabled")} · ${label}" ${layer.enabled ? "checked" : ""} ${locked ? "disabled" : ""}>
-    <button class="layer-file" data-action="info" title="${label}">${chip(i)}<span>${label}</span></button>
+    <div class="layer-meta"><button class="layer-file" data-action="info" title="${label}">${chip(i)}<span>${label}</span></button>
+    <button class="layer-version" data-action="schema" aria-label="${t("Schema bekijken", "Inspect schema")} · ${label} · ${version} ${status}">${version}${status ? " · " + status : ""}</button></div>
     ${count > 1 ? action("up", t("Omhoog", "Move up"), "down", !i) + action("down", t("Omlaag", "Move down"), "down", i === count - 1) + action("remove", t("Laag verwijderen", "Remove layer"), "x", locked) : ""}
     </div>`;
     })
@@ -47,6 +75,7 @@ export function layerList(
     const next = [...layers];
     const action = button.dataset.action;
     if (action === "info") return info(i);
+    if (action === "schema") return inspect(i);
     let focus = i;
     if (action === "remove") next.splice(i, 1);
     else if (action === "up" || action === "down") {
@@ -93,7 +122,7 @@ export function originDetails(model: Model, node: Item, row: Row) {
         return `<div class="origin-value" data-current="${current}">
       <div>${role(model, node, o)}${chip(layer)}<strong>${esc(model.layers[layer].name)}</strong> <code>data[${index}]</code></div>
       <code class="origin-path">${esc(model.entries[o.entry].raw.path)}</code>
-      <small>${current ? t("Actuele waarde", "Current value") : t("Overschreven", "Overridden")}</small>
+      <small>${current ? t("Actuele waarde", "Current value") : t("Overschreven", "Overridden")} · ${esc(versionLabel(model.layers[layer]))}</small>
       <pre>${esc(JSON.stringify(o.value, null, 2))}</pre>
       <button class="ref" data-entry="${o.entry}">${icon("code", 14)}${t("Bekijk bijdrage", "View contribution")}</button>
     </div>`;

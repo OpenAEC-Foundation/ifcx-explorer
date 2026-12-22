@@ -57,6 +57,30 @@ onleesbaar bestand blijft de vorige set in beeld.
   daarna in laagvolgorde. Bij tegenstrijdige definities meldt de viewer het
   verschil en gebruikt hij de laatste inline definitie voor de weergave.
 
+### Schemaversies per laag vergelijken
+
+Klik op de versie onder een bestandsnaam om de definities van die laag te
+bekijken. Dat kan ook als de laag uitstaat. De laagvolgorde en de selectie
+van objecten blijven gelijk. Rechtsonder open je het schema van alle actieve
+lagen samen. De controle van waarden en verwijzingen gebruikt dat samengestelde
+schema. De vergelijking is geen afzonderlijke validatie per bestand.
+
+1. Kies **Voorbeelden → Vergelijk schemaversies**. Dit opent de wand uit
+   [v2026.52.0](../../viewer/src/inspect/samples/voorbeeld.ifcx) en
+   [v2026.52.1](../../viewer/src/inspect/samples/voorbeeld-2026.52.1.ifcx).
+   Bij `openaec::planning::activity` verandert `start` van `String` in
+   een optionele `DateTime`. De nieuwe definitie vraagt ook om `name` en
+   `predefinedType`.
+2. Kies bij **A** een laag en bij **B** een andere laag of een geladen
+   OpenAEC-release. Filter op **Gebruikt in A**, **Lokaal in A** of
+   **Verschillen**. De tabel toont gewijzigde velden bovenaan. Een streepje
+   betekent dat een veld aan die kant ontbreekt. Open **JSON** voor alle
+   geneste beperkingen. De vergelijking negeert de volgorde van objectsleutels.
+3. Klik op een melding over een afwijkende definitie in een bestand. Als de
+   geïmporteerde release een andere definitie bevat en beschikbaar is,
+   opent die naast de lokale definitie. De voorrang bij compositie is onderwerp
+   van [ifcx-schema #6](https://github.com/OpenAEC-Foundation/ifcx-schema/issues/6).
+
 ### Drie controles
 
 1. **Voorbeelden → Wand in twee lagen** opent `voorbeeld.ifcx` met de

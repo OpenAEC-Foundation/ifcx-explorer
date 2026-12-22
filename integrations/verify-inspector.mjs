@@ -198,6 +198,24 @@ try {
   const uri =
     "https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.1/openaec.ifcx";
   await open({
+    ...input("local.ifcx", 1),
+    buffer: Buffer.from(
+      JSON.stringify({
+        header: { openaecSchema: "2026.52.0" },
+        imports: [{ uri }],
+        schemas: { "openaec::label": { value: { dataType: "Integer" } } },
+        data: [{ path: "item", attributes: { "openaec::label": 12 } }],
+      }),
+    ),
+  });
+  await find('.layer-file[title="local.ifcx"]').waitFor();
+  assert.match(await text(".layer-version"), /2026\.52\.1 · Versieverschil/);
+  await click("#summary");
+  await click('#modal [data-key="openaec::label"]');
+  assert.equal(await find("#compare-layer").inputValue(), "2026.52.1");
+  assert.match(await text("#definition .changed"), /Integer.*String/);
+  await click("#close");
+  await open({
     ...input("foundation.ifcpp", 1),
     buffer: Buffer.from(
       JSON.stringify({
@@ -236,6 +254,36 @@ try {
   await click("#close");
   await click('[data-index="0"] input');
   assert.match(await text("#schema"), /2026\.52\.0 · 146/);
+  await click("#examples");
+  await click("#demo-versions");
+  await find("#definition table").waitFor();
+  assert.equal(await find("#schema-layer").inputValue(), "0");
+  assert.equal(await find("#compare-layer").inputValue(), "1");
+  assert.match(await text("#definition"), /planning::activity/);
+  assert.match(await text("#definition"), /predefinedType/);
+  assert.match(await text("#definition"), /DateTime/);
+  assert.equal(await text("#summary"), "1 melding");
+  await find("#schema-filter").selectOption("different");
+  await find("#find-schema").fill("openaec::quantity");
+  assert.match(await text("#definition"), /element/);
+  await find("#compare-layer").selectOption("");
+  assert.match(await text("#schema-count"), /\/ 146$/);
+  await click("#close");
+  await click("#summary");
+  await click("[data-compare]");
+  assert.equal(await find("#compare-layer").inputValue(), "1");
+  await click("#close");
+  await click('[data-index="1"] input');
+  assert.equal(await text("#summary"), "Geen meldingen");
+  await click('[data-index="1"] .layer-version');
+  assert.equal(await find("#schema-layer").inputValue(), "1");
+  assert.equal(await text("#schema-count"), "327 / 327");
+  await find("#schema-filter").selectOption("used");
+  assert.ok((await find("#keys button").count()) > 0);
+  await click("#close");
+  assert.equal(await find('[data-index="1"] input').isChecked(), false);
+  await click('[data-index="1"] [data-action="up"]');
+  assert.match(await text('[data-index="0"] .layer-version'), /2026\.52\.1/);
   if (process.env.IFCX_RELEASE_EXAMPLES) {
     for (const [file, count] of [
       ["heiwerk.ifcx", "14"],
@@ -369,6 +417,15 @@ try {
   assert.equal(await text("#open"), "Open");
   assert.match(await text("#filename"), /2 layers/);
   await page.setViewportSize({ width: 390, height: 812 });
+  await click('[data-index="0"] .layer-version');
+  await find("#compare-layer").selectOption("1");
+  assert.match(await text("#definition"), /Identical definition/);
+  assert.ok(
+    await find(".wide .body").evaluate(
+      (el) => el.scrollWidth <= el.clientWidth,
+    ),
+  );
+  await click("#close");
   assert.ok(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
