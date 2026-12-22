@@ -29,6 +29,24 @@ Deze ingang gebruikt geen WASM-bouw, schoolpakket of Studio’s.
    De browser leest het bestand lokaal. Imports veroorzaken geen externe
    verzoeken. Alleen taal en thema worden als voorkeur opgeslagen.
 
+## Eén object met meerdere bijdragen
+
+Een pad mag binnen één bestand vaker voorkomen. Bij het openen van het
+[Hello Wall-voorbeeld](https://github.com/buildingSMART/IFC5-development/tree/1a63082ada967c683cfacee2005f8f749c8e1b79/examples/Hello%20Wall)
+kunnen de klasse, de afmetingen en de relaties van de wand verspreid zijn
+over verschillende regels in `data`. De objectlijst telt ieder pad één keer.
+Klik onder de objectnaam op het aantal bijdragen. Onder **Bron** kun je
+wisselen tussen de samengevoegde weergave en de oorspronkelijke bijdragen.
+`data[7]` verwijst naar de achtste positie in de oorspronkelijke lijst.
+
+De [lichte viewer](../../viewer/src/inspect/document.ts) volgt voor deze stap
+de [samenvoegregel van ifcx-core](https://github.com/OpenAEC-Foundation/ifcx/blob/ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b/crates/ifcx-core/src/compose.rs#L17-L34).
+Per pad blijven de sleutels in `attributes`, `children` en `inherits`
+bewaard. Bij dezelfde sleutel geldt de laatste waarde in bestandsvolgorde.
+Een objectwaarde wordt daarbij in zijn geheel vervangen. Een expliciete
+`null` bij een relatie blijft zichtbaar en vormt geen actieve verwijzing.
+Daarna bepaalt de viewer de typen en de inkomende en uitgaande relaties.
+
 ## Hoe de proef het schema gebruikt
 
 De twee [voorbeelden](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/54e260a/examples)
@@ -39,7 +57,12 @@ de release-URI en de [selectie voor de Studio’s](../../crates/ifcx-reference/s
 
 De volledige release-URI ontsluit 146 definities. De identificaties `ifc`,
 `usd` en `urn:example:ifccad:0.15.0` ontsluiten respectievelijk 13, 4 en 70
-definities. Een versienummer in de header alleen activeert geen import.
+definities. Voor de IFC5-voorbeeld-URI’s `ifc@v5a`, `prop@v5a` en `usd@v1`
+gebruikt de viewer de overeenkomstige lokale selectie. Van `prop@v5a` zijn vier
+velden beschikbaar. De imports voor `ifc-mat` en `nlsfb` blijven in Hello Wall
+als ontbrekend gemeld. Je kunt hun waarden wel inspecteren.
+
+Een versienummer in de header alleen activeert geen import.
 Bij een andere versie of onbekende URI blijft de bron zichtbaar. Definities
 uit `schemas` in het bestand werken ook voor nieuwe sleutels. Bij een conflict
 toont de proef een melding en gebruikt hij de lokale bestandsdefinitie voor
@@ -67,9 +90,9 @@ voorbeeld of het profiel wijzigen. De proef converteert de schooltekeningen niet
 
 ## Grenzen en verificatie
 
-De leesproef verwerkt één JSON-document tot 32 MiB met één bijdrage per pad.
+De leesproef verwerkt één JSON-document tot 32 MiB met één of meer bijdragen per pad.
 Hij controleert onder meer typen, verplichte velden en lokale verwijzingen.
-Hij schrijft niets terug en voert geen laagcompositie, overerving of volledige
+Hij schrijft niets terug en voert geen compositie van meerdere bestanden, overerving of volledige
 conformiteitstoets uit. De [IFCX-kern](https://github.com/OpenAEC-Foundation/ifcx)
 blijft de plek voor gedeeld gedrag.
 

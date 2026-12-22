@@ -1,6 +1,7 @@
 import "./style.css";
 import { plan } from "./plan";
 import {
+  dict,
   inspect,
   parseFile,
   maxBytes,
@@ -168,7 +169,7 @@ function info() {
   if (!model) return;
   modal(
     t("Bestandsdetails", "File details"),
-    `<h3>${esc(name)}</h3>${json(model.doc.header)}<h3>Imports</h3>${json(model.doc.imports)}
+    `<h3>${esc(name)}</h3><p>${model.doc.data.length} ${t("bijdragen", "contributions")} · ${model.nodes.size} ${t("objecten", "objects")}</p>${json(model.doc.header)}<h3>Imports</h3>${json(model.doc.imports)}
     ${alerts()}<p>${t("Lokale schemarelease", "Local schema release")} · OpenAEC v${release}</p>
     <p>${model.schemas.size} ${t("definities beschikbaar", "definitions available")}</p>`,
   );
@@ -252,10 +253,16 @@ async function load(filename: string, read: () => Promise<string>) {
     preview = drawing;
     camera = undefined;
     mode = preview ? "plan" : model.nodes.size ? "graph" : "code";
-    selected =
-      [...model.nodes.values()].find((n) => n.kind.startsWith("Ifc"))?.path ||
-      model.nodes.keys().next().value ||
-      "";
+    // Start at the IFC object with the most contributions, retaining file order for ties.
+    let focus: Item | undefined;
+    for (const item of model.nodes.values()) {
+      if (
+        item.kind.startsWith("Ifc") &&
+        (!focus || item.indices.length > focus.indices.length)
+      )
+        focus = item;
+    }
+    selected = focus?.path || model.nodes.keys().next().value || "";
     page = Math.floor(
       Math.max(0, [...model.nodes.keys()].indexOf(selected)) / batch,
     );
@@ -266,10 +273,6 @@ async function load(filename: string, read: () => Promise<string>) {
   } catch (e) {
     if (token !== serial) return;
     const messages: Record<string, string> = {
-      duplicate: t(
-        "Meerdere bijdragen op hetzelfde pad. Deze versie leest één bijdrage per pad.",
-        "Multiple contributions at one path. This version reads one entry per path.",
-      ),
       extension: t(
         "Kies een los .ifcx-bestand.",
         "Choose a single .ifcx file.",
@@ -423,11 +426,46 @@ function field(r: Row, depth = 0): string {
         ) + (r.unit ? " " + esc(r.unit) : "");
   return `<div class="field"><div>${label}</div><strong>${value}</strong></div>`;
 }
+function source(n?: Item) {
+  const canvas = by("canvas");
+  if (!n || n.indices.length === 1) {
+    canvas.innerHTML = json(n?.raw ?? model.doc.raw);
+    return;
+  }
+  canvas.innerHTML = `<div class="sources">
+    <select id="contribution" aria-label="${t("Bijdrage", "Contribution")}">
+      <option value="">${t("Samengevoegd", "Combined")} · ${n.indices.length} ${t("bijdragen", "contributions")}</option>
+      ${n.indices
+        .map((index) => {
+          const entry = model.doc.data[index] as Record<string, unknown>;
+          const fields = [
+            ...Object.keys(dict(entry.attributes)),
+            ...Object.keys(entry).filter(
+              (k) => k !== "path" && k !== "attributes",
+            ),
+          ].join(", ");
+          return `<option value="${index}">data[${index}] · ${esc(fields)}</option>`;
+        })
+        .join("")}
+    </select>
+    ${json(n.raw)}
+  </div>`;
+  const picker = by<HTMLSelectElement>("contribution");
+  picker.onchange = () => {
+    const pre = canvas.querySelector("pre")!;
+    pre.textContent = JSON.stringify(
+      picker.value === "" ? n.raw : model.doc.data[Number(picker.value)],
+      null,
+      2,
+    );
+    pre.scrollTop = 0;
+  };
+}
 function details(n: Item) {
   by("details").innerHTML =
     `<div class="heading">${t("Eigenschappen", "Properties")}<small>${n.rows.length}</small></div>
-    <div class="identity">${symbol(n.kind)}<div><h2>${esc(n.title)}</h2><code>${esc(n.path)}</code></div></div>
-    <div class="props">${n.issues ? `<button class="issue" id="local">${icon("alert", 14)}${n.issues} ${t("meldingen op dit object", "notices for this object")}</button>` : ""}
+    <div class="identity">${symbol(n.kind)}<div><h2>${esc(n.title)}</h2><code>${esc(n.path)}</code>${n.indices.length > 1 ? `<button class="ref" id="sources">${icon("code", 14)}${n.indices.length} ${t("bijdragen", "contributions")}</button>` : ""}</div></div>
+    <div class="props">${n.issues ? `<button class="issue" id="local">${icon("alert", 14)}${n.issues} ${n.issues === 1 ? t("melding op dit object", "notice for this object") : t("meldingen op dit object", "notices for this object")}</button>` : ""}
     ${
       n.incoming.length
         ? `<details><summary>${t("Verwijzingen naar dit object", "References to this object")} <small>${n.incoming.length}</small></summary>
@@ -435,6 +473,12 @@ function details(n: Item) {
         : ""
     }
     ${n.rows.map((r) => field(r)).join("")}</div>`;
+  if (by("sources"))
+    by("sources").onclick = () => {
+      mode = "code";
+      render();
+      by("contribution").focus();
+    };
   if (by("local")) by("local").onclick = () => diagnostics(n.path);
   by("details").scrollTop = 0;
 }
@@ -451,7 +495,7 @@ function render() {
     Number(model.mismatch);
   by("summary").classList.toggle("warning", total > 0);
   by("summary").innerHTML = total
-    ? `${icon("alert", 15)}${total} ${t("meldingen", "notices")}`
+    ? `${icon("alert", 15)}${total} ${total === 1 ? t("melding", "notice") : t("meldingen", "notices")}`
     : `${icon("check", 15)}${t("Geen meldingen", "No notices")}`;
   by("schema").textContent =
     `${model.version ? "OpenAEC v" + model.version : model.doc.imports.includes(cadUri) ? "IFCCAD 0.15.0" : t("Schema", "Schema")} · ${model.schemas.size} ${t("definities", "definitions")}`;
@@ -468,8 +512,7 @@ function render() {
       };
   by("canvas").classList.toggle("source", mode === "code" || !n);
   by("zoom").hidden = mode === "code" || !n;
-  if (mode === "code" || !n)
-    by("canvas").innerHTML = json(n?.raw ?? model.doc.raw);
+  if (mode === "code" || !n) source(n);
   else if (mode === "plan" && preview) {
     by("canvas").innerHTML =
       `<div id="board"><svg class="floor" stroke="currentColor" fill="none" stroke-linejoin="round"><g transform="scale(1,-1)">${preview.svg}</g></svg></div>

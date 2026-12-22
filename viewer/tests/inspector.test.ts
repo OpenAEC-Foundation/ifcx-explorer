@@ -14,7 +14,10 @@ function sample(name: string, hash: string) {
 }
 const pin = JSON.parse(
   readFileSync(
-    new URL("../../crates/ifcx-reference/schemas/studios.json", import.meta.url),
+    new URL(
+      "../../crates/ifcx-reference/schemas/studios.json",
+      import.meta.url,
+    ),
     "utf8",
   ),
 );
@@ -171,10 +174,87 @@ test("unavailable imports never silently select another version, inline conflict
   assert.deepEqual(local.issues, []);
   assert.equal(inspect(library, {}).schemas.size, 146);
 });
+test("interleaved contributions form one object with the original data positions", () => {
+  const data = [
+    { path: "wall", children: { Body: "body" } },
+    { path: "body" },
+    {
+      path: "wall",
+      attributes: { "bsi::ifc::class": { code: "IfcWall", uri: "wall" } },
+    },
+    { path: "wall", inherits: { material: "concrete" } },
+    { path: "concrete" },
+    { path: "wall", attributes: { "bsi::ifc::prop::Height": 3 } },
+  ];
+  const model = read(data, {}, [
+    {
+      uri: "https://ifcx.dev/@standards.buildingsmart.org/ifc/core/ifc@v5a.ifcx",
+    },
+    {
+      uri: "https://ifcx.dev/@standards.buildingsmart.org/ifc/core/prop@v5a.ifcx",
+    },
+    { uri: "https://ifcx.dev/@openusd.org/usd@v1.ifcx" },
+  ]);
+  assert.equal(model.nodes.size, 3);
+  assert.deepEqual(model.doc.data, data);
+  assert.deepEqual(model.unavailable, []);
+  assert.deepEqual(model.issues, []);
+  const wall = model.nodes.get("wall")!;
+  assert.equal(wall.kind, "IfcWall");
+  assert.deepEqual(wall.indices, [0, 2, 3, 5]);
+  assert.equal(wall.attrs["bsi::ifc::prop::Height"], 3);
+  assert.deepEqual(
+    wall.outgoing.map((e) => e.to),
+    ["body", "concrete"],
+  );
+  assert.equal(model.nodes.get("body")!.title, "Body");
+});
+test("last key wins before checking types and building reverse references", () => {
+  const data = [
+    {
+      path: "a",
+      children: { old: "b", keep: "b" },
+      inherits: { base: "b", remove: "missing" },
+      attributes: { ref: "missing", extra: { a: 1, b: 2 }, amount: "bad" },
+    },
+    { path: "b" },
+    {
+      path: "a",
+      children: { old: null },
+      inherits: { base: "c", remove: null },
+      attributes: { ref: "c", extra: { b: 0 }, amount: 0 },
+    },
+    { path: "c" },
+  ];
+  const model = read(data, {
+    ref: { value: { dataType: "Reference" } },
+    extra: { value: { dataType: "Object" } },
+    amount: { value: { dataType: "Real" } },
+  });
+  assert.deepEqual(model.doc.data, data);
+  assert.deepEqual(model.issues, []);
+  assert.deepEqual(model.nodes.get("a")!.attrs.extra, { b: 0 });
+  assert.equal(model.nodes.get("a")!.attrs.amount, 0);
+  assert.deepEqual(
+    model.nodes.get("b")!.incoming.map((e) => e.field),
+    ["children.keep"],
+  );
+  assert.deepEqual(
+    model.nodes.get("c")!.incoming.map((e) => e.field),
+    ["ref", "inherits.base"],
+  );
+  assert.equal(
+    model.nodes.get("a")!.rows.find((r) => r.key === "inherits.remove")!.value,
+    null,
+  );
+});
 test("invalid inputs do not collapse entries into a misleading object", () => {
   assert.throws(() => parseFile("{}"), /format/);
   assert.throws(() => read([{}]), /node/);
-  assert.throws(() => read([{ path: "x" }, { path: "x" }]), /duplicate/);
+  assert.throws(
+    () => read([{ path: "x" }, { path: "x", attributes: [] }]),
+    /node/,
+  );
   assert.throws(() => read([{ path: "a", children: [] }]), /node/);
   assert.deepEqual(
     read([{ path: "x", attributes: { type: "1" } }], {

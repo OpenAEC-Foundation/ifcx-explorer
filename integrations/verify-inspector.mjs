@@ -88,8 +88,10 @@ try {
         data: [
           {
             path: "a",
-            attributes: { "demo::dist": 23, "vendor::note": "<img src=x>" },
+            attributes: { "demo::dist": 5, "vendor::note": "<img src=x>" },
           },
+          { path: "other" },
+          { path: "a", attributes: { "demo::dist": 23 } },
         ],
       }),
     ),
@@ -98,6 +100,15 @@ try {
   assert.match(await text("#details"), /23 cm/);
   assert.match(await text("#details"), /<img src=x>/);
   assert.equal(await find("#details img").count(), 0);
+  assert.equal(await text("#count"), "2");
+  await click("#sources");
+  assert.equal(await find("#contribution option").count(), 3);
+  const source = async () => JSON.parse(await text("#canvas pre"));
+  assert.equal((await source()).attributes["demo::dist"], 23);
+  await find("#contribution").selectOption("0");
+  assert.equal((await source()).attributes["demo::dist"], 5);
+  await find("#contribution").selectOption("2");
+  assert.deepEqual((await source()).attributes, { "demo::dist": 23 });
   await click("#settings");
   await find("#lang").selectOption("en");
   assert.equal(await text("#open"), "Open file");

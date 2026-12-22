@@ -1,4 +1,4 @@
-// Read-only inspection of a single JSON contribution. No package composition.
+// Read-only inspection of a single JSON document. No package composition.
 type Dict = Record<string, unknown>;
 export const record = (v: unknown): v is Dict =>
   !!v && typeof v === "object" && !Array.isArray(v);
@@ -30,6 +30,7 @@ export type Item = {
   title: string;
   kind: string;
   raw: Dict;
+  indices: number[];
   attrs: Dict;
   rows: Row[];
   incoming: Edge[];
@@ -100,6 +101,8 @@ function describe(path: string, attrs: Dict) {
     text ||
     string(attrs["openaec::label"]) ||
     string(attrs["bsi::ifc::prop::Name"]) ||
+    string(attrs["bsi::ifc::prop::TypeName"]) ||
+    string(dict(attrs["bsi::ifc::material"]).code) ||
     name ||
     path.split("/").pop() ||
     path;
@@ -117,6 +120,48 @@ function schemaKey(definition: unknown) {
       : v,
   );
 }
+const sections = ["attributes", "children", "inherits"] as const;
+
+// Same ordering as ifcx-core compose: later keys replace whole values.
+// Keep the original data entries intact, including overridden values and nulls.
+function groupEntries(data: unknown[]) {
+  const groups = new Map<string, { raw: Dict; indices: number[] }>();
+  for (const [index, entry] of data.entries()) {
+    if (
+      !record(entry) ||
+      !string(entry.path).trim() ||
+      sections.some((k) => k in entry && !record(entry[k]))
+    )
+      throw Error("node");
+    const path = string(entry.path);
+    let group = groups.get(path);
+    if (!group) {
+      group = { raw: { ...entry }, indices: [] };
+      groups.set(path, group);
+    }
+    group.indices.push(index);
+    for (const section of sections) {
+      if (!(section in entry)) continue;
+      // Use a fresh null-prototype dictionary for arbitrary IFCX keys.
+      if (group.indices.length === 1 || !group.raw[section])
+        group.raw[section] = Object.create(null);
+      Object.assign(dict(group.raw[section]), entry[section]);
+    }
+  }
+  return groups;
+}
+
+const ifcCore = "https://ifcx.dev/@standards.buildingsmart.org/ifc/core/";
+const imports = new Map([
+  [cadUri, "ifccad::"],
+  ["ifc", "bsi::ifc::"],
+  [ifcCore + "ifc@v5a.ifcx", "bsi::ifc::"],
+  [ifcCore + "prop@v5a.ifcx", "bsi::ifc::prop::"],
+  ["usd", "usd::"],
+  ["https://ifcx.dev/@openusd.org/usd@v1.ifcx", "usd::"],
+  [releaseUri, ""],
+]);
+
 export function inspect(doc: Document, library: Dict) {
   const schemas = new Map<string, unknown>();
   const unavailable: string[] = [],
@@ -134,21 +179,14 @@ export function inspect(doc: Document, library: Dict) {
       /^https:\/\/github\.com\/OpenAEC-Foundation\/ifcx-schema\/releases\/download\/v([0-9]+\.[0-9]+\.[0-9]+)\/openaec\.ifcx$/,
     )?.[1];
     if (version) versions.add(version);
-    const prefix =
-      uri === cadUri
-        ? "ifccad::"
-        : uri === "ifc"
-          ? "bsi::ifc::"
-          : uri === "usd"
-            ? "usd::"
-            : "";
-    if ((!prefix && uri !== releaseUri) || !local.length) {
+    const prefix = imports.get(uri);
+    if (prefix === undefined || !local.length) {
       unavailable.push(uri);
       continue;
     }
     for (const [k, v] of local) {
       // The four prop definitions in this release are additions to ifc-core-v5a.
-      if (uri === "ifc" && k.startsWith("bsi::ifc::prop::")) continue;
+      if (prefix === "bsi::ifc::" && k.startsWith("bsi::ifc::prop::")) continue;
       if (k.startsWith(prefix)) add(k, v);
     }
   }
@@ -156,21 +194,12 @@ export function inspect(doc: Document, library: Dict) {
   const nodes = new Map<string, Item>();
   if (schemas.size > 20000) throw Error("limit");
   const issues: Issue[] = [];
-  for (const raw of doc.data) {
-    if (
-      !record(raw) ||
-      !string(raw.path).trim() ||
-      ["attributes", "children", "inherits"].some(
-        (k) => k in raw && !record(raw[k]),
-      )
-    )
-      throw Error("node");
-    const path = string(raw.path),
-      attrs = dict(raw.attributes);
-    if (nodes.has(path)) throw Error("duplicate");
+  for (const [path, { raw, indices }] of groupEntries(doc.data)) {
+    const attrs = dict(raw.attributes);
     nodes.set(path, {
       path,
       raw,
+      indices,
       attrs,
       ...describe(path, attrs),
       rows: [],
@@ -319,6 +348,13 @@ export function inspect(doc: Document, library: Dict) {
           ),
         );
     }
+  }
+  // Many IFC5 examples use UUIDs as paths and put readable names on the parent.
+  for (const node of nodes.values()) {
+    if (node.title !== node.path) continue;
+    const link = node.incoming.find((e) => e.kind === "children");
+    if (link) node.title = link.field.slice("children.".length);
+    else if (node.kind !== "Object") node.title = node.kind;
   }
   const version = [...versions].join(", ") || headerVersion;
   const sources = new Map(

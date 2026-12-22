@@ -652,6 +652,23 @@ pre {
   user-select: text;
   cursor: text;
 }
+.sources {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--bg);
+  cursor: auto;
+}
+#sources {
+  display: flex;
+  margin-top: 6px;
+  font-size: 12px;
+}
+#contribution {
+  margin: 12px 16px 0;
+  max-width: calc(100% - 32px);
+}
+.sources > pre,
 #canvas > pre {
   height: 100%;
   touch-action: pan-y;
