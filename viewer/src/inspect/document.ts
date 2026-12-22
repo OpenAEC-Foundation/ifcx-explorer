@@ -152,7 +152,9 @@ const sections = ["attributes", "children", "inherits"] as const;
 
 // Same ordering as ifcx-core compose: later keys replace whole values.
 // Keep the original data entries intact, including overridden values and nulls.
-function groupEntries(layers: readonly Layer[]) {
+export type Composer = (active: readonly Layer[]) => Map<string, Dict>;
+function groupEntries(layers: readonly Layer[], compose?: Composer) {
+  const resolved = compose?.(layers.filter((l) => l.enabled));
   const groups = new Map<string, Group>();
   const entries: Contribution[] = [];
   let keys = 0;
@@ -177,7 +179,13 @@ function groupEntries(layers: readonly Layer[]) {
         const values = dict(group.raw[section]);
         for (const [key, value] of Object.entries(dict(entry[section]))) {
           if (++keys > 300000) throw Error("limit");
-          values[key] = value;
+          // Rust maps are unordered. Keep source key order (especially for
+          // multiple bases), but take each effective value from the core.
+          if (resolved) {
+            const fields = dict(resolved.get(path)?.[section]);
+            if (!Object.hasOwn(fields, key)) throw Error("coreMismatch");
+            values[key] = fields[key];
+          } else values[key] = value;
           const field = section + "." + key;
           let history = group.origins.get(field);
           if (!history) {
@@ -189,6 +197,7 @@ function groupEntries(layers: readonly Layer[]) {
       }
     }
   }
+  if (resolved && resolved.size !== groups.size) throw Error("coreMismatch");
   return { groups, entries };
 }
 
@@ -357,12 +366,16 @@ export function collectSchemas(
   };
 }
 
-export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
+export function composeLayers(
+  layers: readonly Layer[],
+  libraries: Libraries,
+  compose?: Composer,
+) {
   const catalog = collectSchemas(layers, libraries);
   const { schemas, inlineLayers } = catalog;
   const nodes = new Map<string, Item>();
   const issues: Issue[] = [];
-  const { groups, entries } = groupEntries(layers);
+  const { groups, entries } = groupEntries(layers, compose);
   const { effective, aliases } = inherit(groups);
   for (const [path, { raw, indices, occurrence, origins }] of effective) {
     const attrs = dict(raw.attributes);

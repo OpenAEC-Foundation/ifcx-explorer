@@ -68,6 +68,11 @@ Gecureerde feitelijke gegevens zijn gebaseerd op de privé aangeleverde construc
 
 De referentie gebruikt `ifcx-core` als externe Cargo git-afhankelijkheid van `OpenAEC-Foundation/ifcx`, commit `ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b` op de publieke `main` (MIT OR LGPL-3.0-or-later volgens de upstream crate). De parser-/documentkern is niet in deze repository gekopieerd. De lockfile legt de exacte bron vast.
 
+De optionele ontwikkelproef [inspector-wasm](compat/inspector-wasm/Cargo.toml)
+gebruikt dezelfde externe bibliotheek op [9495134](https://github.com/OpenAEC-Foundation/ifcx/tree/9495134fb8cb8a855d4fdf769823bc53529c2433)
+(MIT OR LGPL-3.0-or-later). De proef heeft een eigen Cargo.lock en valt buiten
+de reguliere websitebundel.
+
 ## Losse IFCX-bestanden
 
 `viewer/src/inspect/samples/` bevat ongewijzigde bestanden uit

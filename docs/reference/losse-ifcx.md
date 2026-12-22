@@ -10,7 +10,9 @@ De keuze welke Studio’s op termijn nodig zijn, staat nog open.
 Gebruik **Los IFCX-bestand** in de pakketviewer of start alleen de proef.
 Voer na installatie van de viewerafhankelijkheden in `viewer/` de opdracht
 `npm run dev:inspect` uit en open [de lokale viewer](http://127.0.0.1:5173/inspect.html).
-Deze ingang gebruikt geen WASM-bouw, schoolpakket of Studio’s.
+Deze ingang werkt standaard zonder WASM-bouw, schoolpakket of Studio’s.
+De [aparte WASM-proef](inspector-api.md#dezelfde-vragen-aan-twee-lezers)
+gebruikt de Rust-kern voor het lezen en samenvoegen.
 
 1. In **Voorbeelden** staat het kleine project al open. Kies de hoeveelheid.
    Rechts staat de waarde 2,1 met de eenheid `m3` uit het bestand. De hoogte van

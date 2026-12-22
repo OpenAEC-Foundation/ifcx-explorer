@@ -1,0 +1,17 @@
+[package]
+name = "ifcx-inspector-wasm"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR LGPL-3.0-or-later"
+publish = false
+
+# The package viewer still depends on the earlier, mandatory-header API.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ifcx-core = { git = "https://github.com/OpenAEC-Foundation/ifcx.git", rev = "9495134fb8cb8a855d4fdf769823bc53529c2433" }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+wasm-bindgen = "0.2"

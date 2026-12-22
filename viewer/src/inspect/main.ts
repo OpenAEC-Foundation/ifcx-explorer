@@ -1,5 +1,8 @@
 /// <reference types="vite/client" />
 import "./style.css";
+import { createInspector, type Inspector } from "./api";
+import { readSource, loadCore, useCore } from "./reader";
+import { tableView } from "./table";
 import { bundledVersions, loadSchemas } from "./releases";
 import { comparison, family } from "./comparison";
 import { layerList, fileLabel, originButton, originDetails } from "./layers";
@@ -9,7 +12,7 @@ import {
   dict,
   composeLayers,
   type Layer,
-  parseFile,
+  type Composer,
   maxBytes,
   type Libraries,
   layerVersion,
@@ -49,11 +52,13 @@ let model: Model,
   query = "",
   serial = 0,
   page = 0;
-let mode: "plan" | "graph" | "code" | "inheritance" = "graph";
+let mode: "plan" | "graph" | "code" | "inheritance" | "table" = "graph";
+let inspector: Inspector;
+let compose: Composer | undefined;
+let table = tableView();
 let preview: ReturnType<typeof plan>;
 let camera: { x: number; y: number; scale: number } | undefined;
 let previous: string[] = [];
-const batch = 100;
 const button = (id: string, title: string, image: Parameters<typeof icon>[0]) =>
   `<button id="${id}" title="${title}" aria-label="${title}">${icon(image)}</button>`;
 function shell() {
@@ -80,6 +85,13 @@ function shell() {
     <dialog id="modal"></dialog><div id="error" role="alert" hidden></div>
     <div id="drop" hidden>${t("Open IFCX-bestanden", "Open IFCX files")}</div>`;
   by("open").onclick = () => by("file").click();
+  if (useCore)
+    by("app")
+      .querySelector(".brand")!
+      .insertAdjacentHTML(
+        "beforeend",
+        '<small class="core-badge">WASM</small>',
+      );
   by("add-layer").onclick = () => by("append").click();
   for (const id of ["file", "append"]) {
     const input = by<HTMLInputElement>(id);
@@ -343,6 +355,14 @@ function sample(index: number) {
 
 function showError(filename: string, e: unknown) {
   const messages: Record<string, string> = {
+    coreUnavailable: t(
+      "De WASM-proef ontbreekt. Bouw eerst inspector-wasm.",
+      "WASM preview unavailable. Build inspector-wasm first.",
+    ),
+    coreMismatch: t(
+      "De samengestelde IFCX-paden of velden wijken af.",
+      "The composed IFCX paths or fields differ.",
+    ),
     size: t(
       "De lagen zijn samen groter dan 32 MiB.",
       "The layers exceed 32 MiB in total.",
@@ -359,7 +379,9 @@ function showError(filename: string, e: unknown) {
   report(
     filename +
       " · " +
-      (messages[(e as Error).message] ||
+      ((e instanceof Error && e.message.startsWith("ifcx-core · ")
+        ? e.message
+        : messages[(e as Error).message]) ||
         t(
           "Geen leesbaar IFCX-document. Controleer de JSON, header en data.",
           "Unable to read IFCX. Check the JSON, header and data.",
@@ -383,8 +405,16 @@ async function load(files: Input[], append = false) {
       const bytes = input.size ?? new TextEncoder().encode(text).length;
       total += bytes;
       if (total > maxBytes) throw Error("size");
-      const doc = parseFile(text);
+      const doc = readSource(text);
       base.push({ name, doc, bytes, enabled: true });
+    }
+    if (useCore && !compose) {
+      try {
+        compose = await loadCore();
+      } catch {
+        throw Error("coreUnavailable");
+      }
+      if (token !== serial) return;
     }
     const resolved = await loadSchemas(base);
     if (token !== serial) return;
@@ -410,7 +440,7 @@ function changeLayers(next: Layer[]) {
 
 function applyLayers(layers: Layer[], keep: boolean, libraries = schemas) {
   const scroll = by("details").scrollTop;
-  const next = composeLayers(layers, libraries);
+  const next = composeLayers(layers, libraries, compose);
   const drawing = plan(next);
   // A qualified change may need its own node after adding a second use of its parent.
   const address = keep && model?.nodes.get(selected)?.occurrence;
@@ -420,20 +450,24 @@ function applyLayers(layers: Layer[], keep: boolean, libraries = schemas) {
       selected;
   const preserve = keep && next.nodes.has(selected);
   model = next;
+  inspector = createInspector(next);
+  if (!keep) table = tableView();
   preview = drawing;
   camera = undefined;
   mode =
-    preserve && mode === "inheritance"
-      ? "inheritance"
-      : preserve && mode === "code"
-        ? "code"
-        : preserve && mode === "graph"
-          ? "graph"
-          : preview
-            ? "plan"
-            : model.nodes.size
-              ? "graph"
-              : "code";
+    keep && mode === "table" && model.nodes.size
+      ? "table"
+      : preserve && mode === "inheritance"
+        ? "inheritance"
+        : preserve && mode === "code"
+          ? "code"
+          : preserve && mode === "graph"
+            ? "graph"
+            : preview
+              ? "plan"
+              : model.nodes.size
+                ? "graph"
+                : "code";
   previous = keep ? previous.filter((id) => model.nodes.has(id)) : [];
   if (!preserve) {
     let focus: Item | undefined;
@@ -449,20 +483,9 @@ function applyLayers(layers: Layer[], keep: boolean, libraries = schemas) {
     );
     selected =
       occurrence?.path || focus?.path || model.nodes.keys().next().value || "";
-    if (occurrence) mode = "inheritance";
+    if (occurrence && mode !== "table") mode = "inheritance";
   }
-  if (!preserve || !matches(next.nodes.get(selected)!)) {
-    query = "";
-    by<HTMLInputElement>("search").value = "";
-  }
-  page = Math.floor(
-    Math.max(
-      0,
-      [...model.nodes.values()]
-        .filter(matches)
-        .findIndex((n) => n.path === selected),
-    ) / batch,
-  );
+  followSelection(preserve);
   if (!keep) by("list").scrollTop = 0;
   render();
   if (preserve) by("details").scrollTop = scroll;
@@ -474,43 +497,36 @@ function select(path: string, remember = true) {
   if (!model.nodes.has(path)) return;
   if (remember && selected && selected !== path) previous.push(selected);
   selected = path;
-  if (query && !matches(model.nodes.get(path)!)) {
-    query = "";
-    by<HTMLInputElement>("search").value = "";
-  }
-  page = Math.floor(
-    [...model.nodes.values()]
-      .filter(matches)
-      .findIndex((n) => n.path === path) / batch,
-  );
+  followSelection(true);
   render();
   by("list")
     .querySelector("[aria-current=true]")
     ?.scrollIntoView({ block: "nearest" });
 }
-function matches(n: Item) {
-  return (
-    !query ||
-    [n.path, n.title, n.kind, ...Object.keys(n.attrs)]
-      .join(" ")
-      .toLowerCase()
-      .includes(query.toLowerCase())
-  );
+function followSelection(preserve: boolean) {
+  const match = inspector.execute("object.list", {
+    search: query,
+    focus: selected,
+  });
+  if (!preserve || (query && !match.items.some((n) => n.path === selected))) {
+    query = "";
+    by<HTMLInputElement>("search").value = "";
+    page = inspector.execute("object.list", { focus: selected }).page;
+  } else page = match.page;
 }
 function list() {
-  const nodes = [...model.nodes.values()].filter(matches);
-  by("count").textContent = String(nodes.length);
+  const nodes = inspector.execute("object.list", { search: query, page });
+  by("count").textContent = String(nodes.total);
   by("list").innerHTML =
-    nodes
-      .slice(page * batch, page * batch + batch)
+    nodes.items
       .map(
         (n) =>
           `<button data-path="${esc(n.path)}" aria-current="${selected === n.path}">${symbol(n.kind)}<span><strong>${esc(n.title)}</strong><small>${esc(n.kind === "Object" ? n.path : n.kind)}</small></span>${n.issues ? icon("alert", 14) : ""}</button>`,
       )
       .join("") || `<p>${t("Geen objecten", "No objects")}</p>`;
   by("pages").innerHTML =
-    nodes.length > batch
-      ? `<button id="prev" ${page ? "" : "disabled"}>←</button>${page + 1} / ${Math.ceil(nodes.length / batch)}<button id="next" ${(page + 1) * batch >= nodes.length ? "disabled" : ""}>→</button>`
+    nodes.pages > 1
+      ? `<button id="prev" ${page ? "" : "disabled"}>←</button>${page + 1} / ${nodes.pages}<button id="next" ${page + 1 >= nodes.pages ? "disabled" : ""}>→</button>`
       : "";
   for (const [id, delta] of [
     ["prev", -1],
@@ -732,13 +748,19 @@ function render() {
   if (!related && mode === "inheritance") mode = "graph";
   by("tabs").innerHTML =
     `${preview ? `<button id="plan" aria-pressed="${mode === "plan"}">${icon("plan")}${t("Tekening", "Drawing")}</button>` : ""}<button id="graph" ${n ? "" : "disabled"} aria-pressed="${mode === "graph"}">${icon("graph")}${t("Relaties", "Relations")}</button>${related ? `<button id="inheritance" aria-pressed="${mode === "inheritance"}">${icon("layer")}${t("Overerving", "Inheritance")}</button>` : ""}<button id="code" aria-pressed="${mode === "code"}">${icon("code")}${t("Bron", "Source")}</button>`;
-  for (const tab of ["plan", "graph", "inheritance", "code"] as const)
+  if (n)
+    by("code").insertAdjacentHTML(
+      "beforebegin",
+      `<button id="table" aria-pressed="${mode === "table"}">${icon("table")}${t("Tabel", "Table")}</button>`,
+    );
+  for (const tab of ["plan", "graph", "inheritance", "table", "code"] as const)
     if (by(tab))
       by(tab).onclick = () => {
         mode = tab;
         render();
       };
-  const flat = mode === "code" || mode === "inheritance" || !n;
+  const flat =
+    mode === "code" || mode === "inheritance" || mode === "table" || !n;
   const canvas = by("canvas");
   canvas.classList.toggle("source", flat);
   if (flat) {
@@ -748,6 +770,7 @@ function render() {
   }
   by("zoom").hidden = flat;
   if (mode === "code" || !n) source(n);
+  else if (mode === "table") table(canvas, selected, inspector);
   else if (mode === "inheritance" && related) {
     canvas.innerHTML = comparison(model, n, related);
     canvas

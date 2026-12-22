@@ -7,6 +7,8 @@ const { chromium } = await import(
 );
 const url =
   process.env.IFCX_INSPECT_URL || "http://127.0.0.1:5173/inspect.html";
+const core = new URL(url).searchParams.get("reader") === "wasm";
+const coreUrl = "/generated/inspector/ifcx_inspector_wasm_bg.wasm";
 const examples =
   process.env.IFCX_EXAMPLES ||
   fileURLToPath(new URL("../viewer/src/inspect/samples/", import.meta.url));
@@ -34,6 +36,17 @@ try {
   const open = (file) => find("#file").setInputFiles(file);
   await find(".node").first().waitFor();
   assert.equal(await text("#count"), "4");
+  assert.equal(await find(".core-badge").count(), core ? 1 : 0);
+  await click("#table");
+  await find("#table-key").selectOption({
+    label: "openaec::planning::activity · 1",
+  });
+  assert.match(await text(".table-scroll"), /endExclusive/);
+  assert.match(await text(".table-scroll"), /2027-01-13/);
+  await click(".table-scroll tbody tr button");
+  assert.match(await text("h2"), /Buitenwand noord lijmen/);
+  await click("#back");
+  await click("#graph");
   await click('[data-key="bsi::ifc::prop::Height"]');
   assert.match(await text("#definition"), /Real/);
   await find("#find-schema").fill("planning::activity");
@@ -432,15 +445,18 @@ try {
     ),
   );
   assert.deepEqual(errors, []);
+  if (core)
+    assert.ok(requests.some(([, u]) => new URL(u).pathname === coreUrl));
   assert.deepEqual(
     requests.filter(
       ([method, u]) =>
         method !== "GET" ||
         (!u.startsWith("data:") &&
           (new URL(u).origin !== new URL(url).origin ||
-            /\.wasm|\.zip|studios?\/|reference-school|building\.ts|three\.module/.test(
-              u,
-            ))),
+            (!(core && new URL(u).pathname === coreUrl) &&
+              /\.wasm|\.zip|studios?\/|reference-school|building\.ts|three\.module/.test(
+                u,
+              )))),
     ),
     [],
   );

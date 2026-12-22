@@ -21,6 +21,7 @@ const paths = {
   alert: "m12 3 10 18H2zM12 9v5m0 3v.2",
   adjust: "M3 7h3m4 0h11M3 17h11m4 0h3M6 5h4v4H6zM14 15h4v4h-4z",
   plan: "M3 3h18v18H3zM3 10h6m4 0h8M13 3v12m0 4v2",
+  table: "M3 4h18v16H3zM3 9h18M3 14h18M10 9v11",
   copy: "M8 8h13v13H8zM4 16H3V3h13v1",
   arrow: "M4 12h16m-7-7 7 7-7 7",
 };

@@ -1,10 +1,49 @@
-# Roadmap voor het gedeelde IFCX-schema
+# Roadmap voor IFCX Explorer en het gedeelde schema
 
 **In uitvoering · Bjorn Fidder · 22 december 2026**
 
 Bjorn werkt aan de aansluiting van Planner, Calc en Pile Plan in IFCX Explorer.
 Stem wijzigingen aan deze koppelingen af via [Explorer #6](https://github.com/OpenAEC-Foundation/ifcx-explorer/issues/6).
 Het doel is dat je bij een bouwdeel kunt zien welke gegevens andere applicaties eraan koppelen en hun bron kunt volgen.
+
+## Richting voor de Inspector
+
+De eerste ingang wordt een lichte webapp. Gebruikers kunnen lokale IFCX-bestanden
+onderzoeken zonder installatie, account of upload. De interface groeit mee met
+de attributen, veldtypen en verwijzingen in het geopende model. Voor bewerkingen
+willen we de bijbehorende Studio apart kunnen openen. De huidige pakketviewer
+blijft beschikbaar zolang de overdracht en het teruglezen daar nodig zijn.
+
+1. **Eén selectie voor alle weergaven.** Een objectpad verbindt lijst, tabel,
+   eigenschappen, relaties, tekening, 3D en bron. Elke weergave gebruikt dezelfde
+   actieve lagen en toont de herkomst van de selectie.
+2. **Lokale leesopdrachten.** De [Inspector API](inspector-api.md) levert gegevens
+   aan de weergaven. De eerste toepassingen zijn de objectlijst en de tabel.
+   De [Project API van IFCX](https://github.com/OpenAEC-Foundation/ifcx/blob/d8ec3f6a3e6fc4a116d2408fc3ed4dbdeec5d6bf/architecture/project-api.md)
+   is de beoogde bron voor lagen, samengestelde waarden
+   en hun herkomst. Bewerkingen en opslag blijven bij de projectlaag. De leesopdrachten
+   kunnen later ook worden gebruikt voor [CLI, MCP en HTTP](https://github.com/OpenAEC-Foundation/ifcx-explorer/issues/7).
+3. **Browserkern.** Beproef de Rust-lezer via WASM naast de TypeScript-lezer.
+   Laat uiteindelijk een Web Worker de modelsessie beheren en geef per vraag alleen
+   het benodigde resultaat door. Houd de kern en het schema los van de renderers.
+4. **Tekeningen en 3D.** Laad alleen de weergaven die de bestanden nodig hebben.
+   Onderstaande proeven bepalen wanneer de referentieschool in de Inspector bruikbaar is.
+5. **Distributie.** Maak de webapp na een offline proef installeerbaar als PWA.
+   Overweeg Tauri voor lokale projectmappen, bestandsassociaties of grotere modellen
+   zodra die functies nodig zijn. Gebruik dan dezelfde webinterface en een native
+   Rust-kern. De browser blijft zelfstandig bruikbaar.
+
+### Van een tekening naar het Beatrixgebouw
+
+| Stap | Wat we willen kunnen aantonen |
+| --- | --- |
+| 2D | De huidige schets van het IFCCAD-huis uitbreiden met tekenbladen, eenheden en plaatsingen. Een geselecteerde lijn moet naar de juiste bronbijdrage leiden. |
+| 3D | Begin met Hello Wall. Controleer mesh, plaatsingsmatrices en herhaalde instanties. Selectie van de twee ramen moet hun verschillende brandwerendheid tonen. Meld ontbrekende geometrie en niet ondersteunde transformaties. |
+| Gecombineerde proef | Open de [gecureerde referentieschool uit het Beatrixdossier](building-sources.md) op aanvraag. Volg een gekoppeld bouwdeel vanaf een tekenblad naar het 3D-model, de tabel en zijn bron. Controleer dat de selectie na een laagwijziging geldig blijft en dat de lichte start geen gebouw of Studio downloadt. |
+
+De Inspector heeft nu alleen een schematische 2D-weergave. De 3D-weergave en
+de gecombineerde gebouwproef zijn vervolgwerk. De oorspronkelijke privédocumenten
+blijven buiten de viewer en de broncode.
 
 ## Nu in ontwikkeling
 
@@ -27,10 +66,11 @@ wanneer een aparte app nodig is en wat Explorer zelf moet tonen.
 
 ### Besluit voor de browserkern
 
-De definitieve Explorer gaat `ifcx-core` uit de [IFCX-repository](https://github.com/OpenAEC-Foundation/ifcx)
-via WebAssembly (WASM) gebruiken om documenten te lezen en bijdragen per pad
-samen te voegen. De [TypeScript-lezer](../../viewer/src/inspect/document.ts)
-is tijdelijk. Daarmee kunnen we de interface nu zonder Rust-build ontwikkelen.
+De [WASM-proef](../../compat/inspector-wasm/src/lib.rs) gebruikt `ifcx-core`
+uit de [IFCX-repository](https://github.com/OpenAEC-Foundation/ifcx) voor het
+lezen en samenvoegen per pad. De [TypeScript-lezer](../../viewer/src/inspect/document.ts)
+blijft voorlopig de standaard en verzorgt in de proef ook de bronvolgorde,
+de overerving en het bijhouden van alle bijdragen.
 
 Bij de overstap blijft de kern los van de referentieschool en de Studio’s
 te laden. Explorer toont zowel het samengestelde object als de oorspronkelijke
