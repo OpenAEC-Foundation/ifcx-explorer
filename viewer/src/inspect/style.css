@@ -830,6 +830,10 @@ summary {
 #keys [aria-current="true"] {
   background: var(--highlight);
 }
+#modal a {
+  color: var(--oa-info);
+  text-underline-offset: 3px;
+}
 #definition {
   padding: 10px 16px;
 }

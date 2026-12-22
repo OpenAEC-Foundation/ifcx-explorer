@@ -6,9 +6,12 @@ import {
   composeLayers,
   inspect,
   parseFile,
+  release,
   releaseUri,
+  schemaUri,
   type Layer,
 } from "../src/inspect/document";
+import { fetchRelease, loadSchemas } from "../src/inspect/releases";
 import { plan } from "../src/inspect/plan";
 
 function sample(name: string, hash: string) {
@@ -27,7 +30,18 @@ const pin = JSON.parse(
     "utf8",
   ),
 );
-const library = sample("openaec", pin.sha256);
+const latest = "2026.52.1";
+const hashes: Record<string, string> = {
+  [release]: "53bc7e9073ae921000862eed7301c278ace20c43e7fca383acf816b5f366e857",
+  [latest]: "9c1f337eaa3dfaa0621e9ce5f8918d51358d6235f64a1cbfb1934be0889fb6f5",
+};
+const library = sample("openaec", hashes[release]);
+const shared = sample("openaec-" + latest, hashes[latest]);
+const libraries = { [release]: library.schemas };
+const available: Record<string, Record<string, unknown>> = {
+  ...libraries,
+  [latest]: shared.schemas,
+};
 const read = (
   data: unknown[],
   schemas = {},
@@ -36,13 +50,15 @@ const read = (
 ) =>
   inspect(
     parseFile(JSON.stringify({ header, imports, schemas, data })),
-    library.schemas,
+    libraries,
   );
-test("the Studio selection matches this release and imports keep their scope", () => {
-  assert.equal(pin.source, releaseUri);
+test("the Studio selection matches its pinned release and imports keep their scope", () => {
+  assert.equal(pin.source, schemaUri(pin.version));
+  assert.ok(available[pin.version]);
+  assert.equal(pin.sha256, hashes[pin.version]);
   assert.equal(library.header.id, releaseUri);
   for (const [key, spec] of Object.entries(pin.schemas))
-    assert.deepEqual(library.schemas[key], spec);
+    assert.deepEqual(available[pin.version][key], spec);
   const core = read([], {}, [{ uri: "ifc" }]);
   assert.equal(core.schemas.size, 13);
   assert.ok(core.schemas.has("bsi::ifc::class"));
@@ -54,7 +70,7 @@ test("ifcx-schema project opens without geometry and preserves the actual three 
     "voorbeeld",
     "c53e5d280a2b543ab14cc2966679ce31b5a68c750462b69c503a714b94b464b8",
   );
-  const model = inspect(doc, library.schemas);
+  const model = inspect(doc, libraries);
   assert.equal(model.nodes.size, 4);
   assert.equal(model.schemas.size, 146);
   assert.equal(model.mismatch, false);
@@ -82,7 +98,7 @@ test("IFCCAD house keeps the model and paper layouts distinct and exposes releas
     "ifccad-huis",
     "1ff0bad75d58591615c52ee32e59daafa0b00fbbf4358ad9d6bf33cbcbdf2ba2",
   );
-  const model = inspect(doc, library.schemas);
+  const model = inspect(doc, libraries);
   assert.equal(model.nodes.size, 166);
   assert.equal(model.schemas.size, 70);
   assert.equal(model.issues.length, 9);
@@ -180,6 +196,123 @@ test("unavailable imports never silently select another version, inline conflict
   assert.deepEqual(local.issues, []);
   assert.equal(inspect(library, {}).schemas.size, 146);
 });
+function usingSchema(uri: string, header = {}, name = "file.ifcx"): Layer {
+  const doc = parseFile(
+    JSON.stringify({ header, imports: [{ uri }], data: [] }),
+  );
+  return { name, doc, enabled: true, bytes: 0 };
+}
+
+test("OpenAEC imports choose the exact version, with header fallback only for older projects", () => {
+  assert.equal(shared.header.id, schemaUri(latest));
+  const project = usingSchema(schemaUri(latest), { openaecSchema: release });
+  const m = composeLayers([project], available);
+  assert.equal(m.mismatch, true);
+  assert.equal(m.version, latest);
+  assert.equal(m.schemas.size, 327);
+  assert.equal(m.schemaVersions.get("openaec::foundation::pile"), latest);
+  assert.deepEqual(m.unavailable, []);
+  const legacy = layer("legacy", [], {}, { openaecSchema: latest });
+  assert.equal(composeLayers([legacy], available).schemas.size, 327);
+  const missing = composeLayers([project], libraries);
+  assert.equal(missing.schemas.size, 0);
+  assert.deepEqual(missing.unavailable, [schemaUri(latest)]);
+  const provided = composeLayers([project, { ...legacy, doc: shared }], {});
+  assert.deepEqual(provided.unavailable, []);
+  assert.equal(provided.inlineLayers.get("openaec::foundation::pile"), 1);
+  assert.equal(composeLayers([layer("plain", [])], available).schemas.size, 0);
+});
+
+test("reordering and disabling imported schemas recomputes the source of each definition", () => {
+  const a = usingSchema(releaseUri),
+    b = usingSchema(schemaUri(latest));
+  const name = "bsi::ifc::class";
+  const merged = composeLayers([a, b], available);
+  assert.equal(merged.mismatch, true);
+  assert.equal(merged.schemaVersions.get(name), latest);
+  const reversed = composeLayers([a, b, a], available);
+  assert.equal(reversed.schemaVersions.get(name), release);
+  assert.equal(
+    reversed.schemaVersions.get("openaec::foundation::pile"),
+    latest,
+  );
+  const disabled = composeLayers([a, { ...b, enabled: false }], available);
+  assert.equal(disabled.schemas.size, 146);
+  assert.equal(disabled.mismatch, false);
+  const withLocal = composeLayers(
+    [b, layer("local", [], { [name]: { value: { dataType: "String" } } })],
+    available,
+  );
+  assert.equal(withLocal.schemaVersions.has(name), false);
+  assert.equal(withLocal.inlineLayers.get(name), 1);
+  assert.ok(withLocal.conflicts.has(name));
+});
+
+test("a new release uses only tagged OpenAEC sources and the exact published digest", async (t) => {
+  const version = "2027.2.0";
+  const uri = schemaUri(version);
+  const header = { id: uri, dataVersion: version, openaecSchema: version };
+  const doc = {
+    header,
+    schemas: { x: { value: { dataType: "Real" } } },
+    data: [],
+    imports: [],
+  };
+  const digest =
+    "sha256:" +
+    createHash("sha256")
+      .update(JSON.stringify(doc) + "\n")
+      .digest("hex");
+  let tampered = true;
+  const calls: string[] = [];
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async (address: string, init: RequestInit) => {
+      calls.push(address);
+      assert.equal(init.redirect, "error");
+      assert.equal(init.credentials, "omit");
+      assert.equal(init.referrerPolicy, "no-referrer");
+      if (address.startsWith("https://api.github.com/"))
+        return Response.json({
+          tag_name: "v" + version,
+          assets: [{ name: "openaec.ifcx", digest, browser_download_url: uri }],
+        });
+      return Response.json({
+        ...doc,
+        header: {
+          id: "development",
+          dataVersion: "development",
+          openaecSchema: "development",
+        },
+        schemas: tampered ? { x: {} } : doc.schemas,
+      });
+    },
+  );
+  const malicious = [
+    uri + "?q=1",
+    uri + "#extra",
+    uri.replace("github.com", "github.com.invalid"),
+    schemaUri("../../bad"),
+    "file:///private",
+  ];
+  assert.deepEqual(await loadSchemas(malicious.map((u) => usingSchema(u))), {});
+  assert.equal(calls.length, 0);
+  await assert.rejects(fetchRelease(version), /digest/);
+  assert.deepEqual(calls, [
+    "https://api.github.com/repos/OpenAEC-Foundation/ifcx-schema/releases/tags/v2027.2.0",
+    "https://raw.githubusercontent.com/OpenAEC-Foundation/ifcx-schema/v2027.2.0/schemas/openaec.ifcx",
+  ]);
+  const project = usingSchema(uri);
+  assert.deepEqual(await loadSchemas([project]), {});
+  tampered = false;
+  assert.deepEqual(await loadSchemas([project, project]), {
+    [version]: doc.schemas,
+  });
+  assert.deepEqual(await loadSchemas([project]), { [version]: doc.schemas });
+  assert.equal(calls.length, 6);
+});
+
 test("interleaved contributions form one object with the original data positions", () => {
   const data = [
     { path: "wall", children: { Body: "body" } },

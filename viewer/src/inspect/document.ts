@@ -7,7 +7,10 @@ export const string = (v: unknown) => (typeof v === "string" ? v : "");
 export const dict = (v: unknown): Dict => (record(v) ? v : {});
 export const maxBytes = 32 * 1024 * 1024;
 export const release = "2026.52.0";
-export const releaseUri = `https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v${release}/openaec.ifcx`;
+export const schemaUri = (version: string) =>
+  `https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v${version}/openaec.ifcx`;
+export const releaseUri = schemaUri(release);
+export type Libraries = Record<string, Dict>;
 export const cadUri = "urn:example:ifccad:0.15.0";
 
 export type Layer = {
@@ -197,19 +200,56 @@ const imports = new Map([
   [ifcCore + "prop@v5a.ifcx", "bsi::ifc::prop::"],
   ["usd", "usd::"],
   ["https://ifcx.dev/@openusd.org/usd@v1.ifcx", "usd::"],
-  [releaseUri, ""],
 ]);
 
-export function inspect(doc: Document, library: Dict) {
+const releaseNumber = /^\d{4}\.(?:[1-9]|[1-4]\d|5[0-3])\.\d{1,8}$/;
+export function releaseVersion(uri: string) {
+  const version = uri.split("/").at(-2)?.slice(1);
+  return version && releaseNumber.test(version) && uri === schemaUri(version)
+    ? version
+    : undefined;
+}
+
+// Older files may specify a version only in the header. An explicit
+// OpenAEC release import takes precedence, including when it is unavailable.
+export function schemaImports(doc: Document) {
+  const header = string(doc.header.openaecSchema);
+  if (
+    releaseNumber.test(header) &&
+    !doc.imports.some(releaseVersion) &&
+    doc.header.id !== schemaUri(header)
+  )
+    return [...doc.imports, schemaUri(header)];
+  return doc.imports;
+}
+export function requiredVersion(uri: string) {
+  return imports.has(uri) ? release : releaseVersion(uri);
+}
+
+export function inspect(doc: Document, library: Libraries) {
   return {
     ...composeLayers([{ name: "", doc, enabled: true, bytes: 0 }], library),
     doc,
   };
 }
 
-export function composeLayers(layers: readonly Layer[], library: Dict) {
+export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
   const active = layers.filter((l) => l.enabled);
-  const uris = new Set(active.flatMap((l) => l.doc.imports));
+  const uris = new Set<string>();
+  const supplied = new Set<string>();
+  for (const { doc } of active) {
+    if (
+      !doc.data.length &&
+      Object.keys(doc.schemas).length &&
+      string(doc.header.id)
+    )
+      supplied.add(string(doc.header.id));
+    for (const uri of schemaImports(doc)) {
+      // A repeated import in a stronger layer must keep its position.
+      uris.delete(uri);
+      uris.add(uri);
+    }
+  }
   const inlineLayers = new Map<string, number>();
   const schemas = new Map<string, unknown>();
   const unavailable: string[] = [],
@@ -218,32 +258,34 @@ export function composeLayers(layers: readonly Layer[], library: Dict) {
   const headers = new Set(
     active.map((l) => string(l.doc.header.openaecSchema)).filter(Boolean),
   );
-  const local = Object.entries(library);
+  const schemaVersions = new Map<string, string>();
   const add = (key: string, value: unknown) => {
     if (schemas.has(key) && schemaKey(schemas.get(key)) !== schemaKey(value))
       conflicts.add(key);
     schemas.set(key, value);
   };
   for (const uri of uris) {
-    const version = uri.match(
-      /^https:\/\/github\.com\/OpenAEC-Foundation\/ifcx-schema\/releases\/download\/v([0-9]+\.[0-9]+\.[0-9]+)\/openaec\.ifcx$/,
-    )?.[1];
+    const version = releaseVersion(uri);
     if (version) versions.add(version);
-    const prefix = imports.get(uri);
-    if (prefix === undefined || !local.length) {
-      unavailable.push(uri);
+    const requested = requiredVersion(uri);
+    const library = requested && libraries[requested];
+    if (!requested || !library || !Object.keys(library).length) {
+      if (!supplied.has(uri)) unavailable.push(uri);
       continue;
     }
-    for (const [k, v] of local) {
-      // The four prop definitions in this release are additions to ifc-core-v5a.
+    const prefix = imports.get(uri) ?? "";
+    for (const [k, v] of Object.entries(library)) {
       if (prefix === "bsi::ifc::" && k.startsWith("bsi::ifc::prop::")) continue;
-      if (k.startsWith(prefix)) add(k, v);
+      if (!k.startsWith(prefix)) continue;
+      add(k, v);
+      schemaVersions.set(k, requested);
     }
   }
   for (const [i, layer] of layers.entries()) {
     if (!layer.enabled) continue;
     for (const [k, v] of Object.entries(layer.doc.schemas)) {
       add(k, v);
+      schemaVersions.delete(k);
       inlineLayers.set(k, i);
     }
   }
@@ -454,6 +496,7 @@ export function composeLayers(layers: readonly Layer[], library: Dict) {
     entries,
     uris,
     inlineLayers,
+    schemaVersions,
     nodes,
     schemas,
     sources,

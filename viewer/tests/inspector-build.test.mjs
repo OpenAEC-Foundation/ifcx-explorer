@@ -17,10 +17,18 @@ test("the standalone entry bundles without reference assets, WASM or Studios", a
     },
   });
   assert.ok(output.some((f) => f.fileName === "inspect.html"));
+  assert.equal(
+    output.filter(
+      (f) =>
+        f.fileName.startsWith("assets/openaec-") &&
+        f.fileName.endsWith(".ifcx"),
+    ).length,
+    2,
+  );
   assert.ok(
     output.some(
       (f) =>
-        f.fileName.startsWith("assets/openaec-") &&
+        f.fileName.startsWith("assets/openaec-2026.52.1-") &&
         f.fileName.endsWith(".ifcx"),
     ),
   );

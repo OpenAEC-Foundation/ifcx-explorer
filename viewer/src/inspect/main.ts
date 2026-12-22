@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import "./style.css";
+import { bundledVersions, loadSchemas } from "./releases";
 import { comparison, family } from "./comparison";
 import { layerList, fileLabel, originButton, originDetails } from "./layers";
 import { plan } from "./plan";
@@ -9,7 +10,10 @@ import {
   type Layer,
   parseFile,
   maxBytes,
-  release,
+  type Libraries,
+  schemaUri,
+  schemaImports,
+  releaseVersion,
   cadUri,
   type Item,
   type Model,
@@ -36,10 +40,8 @@ const samples = [
   ["voorbeeld.ifcx", new URL("./samples/voorbeeld.ifcx", import.meta.url)],
   ["ifccad-huis.ifcx", new URL("./samples/ifccad-huis.ifcx", import.meta.url)],
 ] as const;
-const library = fetch(new URL("./samples/openaec.ifcx", import.meta.url))
-  .then(async (r) => parseFile(await r.text()).schemas)
-  .catch(() => ({}));
-let schemas: Record<string, unknown> = {};
+const offline = bundledVersions.map((v) => "v" + v).join(" · ");
+let schemas: Libraries = {};
 let model: Model,
   selected = "",
   query = "",
@@ -93,7 +95,8 @@ function shell() {
       t("Instellingen", "Settings"),
       `<label>${t("Taal", "Language")}<select id="lang"><option value="nl">Nederlands</option><option value="en">English</option></select></label>
     <label>${t("Thema", "Theme")}<select id="theme">${themes.map(([k, n]) => `<option value="${k}">${t(n, k.replaceAll("-", " "))}</option>`).join("")}</select></label>
-    <p>${t("Lokale schemarelease", "Local schema release")} · OpenAEC v${release}</p>`,
+    <p>${t("Meegeleverde schema’s", "Bundled schemas")} · OpenAEC ${offline}</p>
+    <p>${t("Voor andere versies haalt Explorer het schema op bij GitHub. Alleen het versienummer gaat mee. Je bestanden blijven lokaal.", "Explorer fetches other OpenAEC schemas from GitHub using only the version number. Your files stay local.")}</p>`,
     );
     const lang = by<HTMLSelectElement>("lang"),
       theme = by<HTMLSelectElement>("theme");
@@ -226,6 +229,27 @@ function showExamples() {
   );
 }
 const json = (v: unknown) => `<pre>${esc(JSON.stringify(v, null, 2))}</pre>`;
+function schemaLink(version: string) {
+  return `<a href="${schemaUri(version)}" target="_blank" rel="noopener noreferrer">OpenAEC v${version}</a>`;
+}
+function layerSchemas(layer: Layer) {
+  return schemaImports(layer.doc)
+    .map((uri) => {
+      const v = releaseVersion(uri);
+      if (!v) return "";
+      const status = !layer.enabled
+        ? ""
+        : model.unavailable.includes(uri)
+          ? t("Niet beschikbaar", "Unavailable")
+          : !schemas[v]
+            ? t("Uit laag", "From layer")
+            : bundledVersions.includes(v)
+              ? t("Meegeleverd", "Bundled")
+              : "GitHub";
+      return `<p>${schemaLink(v)}${status ? " · " + status : ""}</p>`;
+    })
+    .join("");
+}
 function info(index?: number) {
   if (!model) return;
   const details = model.layers
@@ -233,13 +257,13 @@ function info(index?: number) {
       index !== undefined && i !== index
         ? ""
         : `<h3>${fileLabel(model, i)}</h3>
-    <p>${l.enabled ? t("Actief", "Enabled") : t("Uitgeschakeld", "Disabled")} · ${l.doc.data.length} ${t("bijdragen", "contributions")}</p>${json(l.doc.header)}<h3>Imports</h3>${json(l.doc.imports)}`,
+    <p>${l.enabled ? t("Actief", "Enabled") : t("Uitgeschakeld", "Disabled")} · ${l.doc.data.length} ${t("bijdragen", "contributions")}</p>${layerSchemas(l)}${json(l.doc.header)}<h3>Imports</h3>${json(l.doc.imports)}`,
     )
     .join("");
   modal(
     t("Bestandsdetails", "File details"),
     details +
-      `${alerts()}<p>${t("Lokale schemarelease", "Local schema release")} · OpenAEC v${release}</p>
+      `${alerts()}<p>${t("Meegeleverde schema’s", "Bundled schemas")} · OpenAEC ${offline}</p>
     <p>${model.schemas.size} ${t("definities beschikbaar", "definitions available")}</p>`,
   );
 }
@@ -255,9 +279,12 @@ function definitions(key = "") {
   function show(k: string) {
     for (const button of by("keys").querySelectorAll("button"))
       button.setAttribute("aria-current", String(button.textContent === k));
+    const version = model.schemaVersions.get(k);
     const source = model.inlineLayers.has(k)
       ? fileLabel(model, model.inlineLayers.get(k)!)
-      : "OpenAEC v" + release;
+      : version
+        ? `${schemaLink(version)} · ${bundledVersions.includes(version) ? t("Meegeleverd", "Bundled") : "GitHub"}`
+        : "";
     by("definition").innerHTML = k
       ? `<strong>${esc(k)}</strong><p>${source}</p>${json(model.schemas.get(k))}`
       : "";
@@ -351,9 +378,10 @@ async function load(files: Input[], append = false) {
       const doc = parseFile(text);
       base.push({ name, doc, bytes, enabled: true });
     }
-    schemas = await library;
+    const resolved = await loadSchemas(base);
     if (token !== serial) return;
-    applyLayers(base, append);
+    applyLayers(base, append, resolved);
+    schemas = resolved;
     if (!model.nodes.size && model.schemas.size) definitions();
   } catch (e) {
     if (token === serial) showError(name, e);
@@ -371,9 +399,9 @@ function changeLayers(next: Layer[]) {
   }
 }
 
-function applyLayers(layers: Layer[], keep: boolean) {
+function applyLayers(layers: Layer[], keep: boolean, libraries = schemas) {
   const scroll = by("details").scrollTop;
-  const next = composeLayers(layers, schemas);
+  const next = composeLayers(layers, libraries);
   const drawing = plan(next);
   // A qualified change may need its own node after adding a second use of its parent.
   const address = keep && model?.nodes.get(selected)?.occurrence;
@@ -520,7 +548,7 @@ function alerts() {
     model.unavailable
       .map(
         (u) =>
-          `<p>${t("Import niet lokaal beschikbaar", "Import unavailable offline")} · ${esc(u)}</p>`,
+          `<p>${t("Import niet beschikbaar", "Import unavailable")} · ${esc(u)}${releaseVersion(u) ? `<br>${t("Voeg de juiste versie van openaec.ifcx toe als laag.", "Add the matching openaec.ifcx as a layer.")}` : ""}</p>`,
       )
       .join("") +
     [...model.conflicts]

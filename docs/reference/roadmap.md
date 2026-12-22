@@ -76,11 +76,11 @@ De zes definities zijn geen verklaring dat het volledige pakket aan één schema
    [Explorer-definities](https://github.com/OpenAEC-Foundation/ifcx-schema/issues/2)
    beoordelen. Toets bij een nieuwe release onder meer de Calc-regels en de
    planweergave van Pile Plan. Gebruik de vastgezette release totdat die toets slaagt.
-4. **Versie van een gekozen bestand.** De losse viewer toont de header,
-   de import-URI en de beschikbare release en meldt afwijkingen tussen header en
-   import. Pas dit ook toe bij het openen van een pakket. De keuze tussen
-   `header.openaecSchema` en de import-URI staat nog
-   [ter discussie](https://github.com/OpenAEC-Foundation/ifcx-schema/issues/3).
+4. **Versie van een gekozen bestand.** De losse viewer volgt de
+   [OpenAEC-release per import](losse-ifcx.md#hoe-de-proef-het-schema-gebruikt)
+   en toont de bron per definitie. v2026.52.0 en v2026.52.1 zijn meegeleverd.
+   Bij een afwijkende header gaat de import voor. Pas deze versieherkenning
+   ook toe bij het openen van een pakket.
 5. **IFCCAD.** Behoud de zes tekenbladen op profiel 0.1.0. Het gedeelde schema
    bevat profiel 0.15.0. Tien van de 37 oude definities krijgen alleen optionele
    velden erbij, zes veranderen verder en `ifccad::symbolSource` ontbreekt.

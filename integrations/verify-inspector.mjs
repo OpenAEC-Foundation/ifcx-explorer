@@ -195,6 +195,59 @@ try {
   await find('.layer-file[title="two.ifcp"]').waitFor();
   assert.equal(await text("#count"), "2");
 
+  const uri =
+    "https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.1/openaec.ifcx";
+  await open({
+    ...input("foundation.ifcpp", 1),
+    buffer: Buffer.from(
+      JSON.stringify({
+        header: {},
+        imports: [{ uri }],
+        data: [
+          {
+            path: "pile",
+            attributes: {
+              "openaec::foundation::pile": {
+                loadPoint: "point",
+                pileSize: 290,
+                tipLevel: -17.5,
+              },
+            },
+          },
+          { path: "point" },
+        ],
+      }),
+    ),
+  });
+  await find('.layer-file[title="foundation.ifcpp"]').waitFor();
+  assert.match(await text("#schema"), /2026\.52\.1 · 327/);
+  assert.equal(await text("#summary"), "Geen meldingen");
+  await click('[data-key="openaec::foundation::pile"]');
+  assert.equal(await find("#definition a").getAttribute("href"), uri);
+  assert.match(await text("#definition"), /Meegeleverd/);
+  await click("#close");
+  await click("#file-info");
+  assert.equal(await find("#modal a").getAttribute("href"), uri);
+  await click("#close");
+  await find("#append").setInputFiles(path.join(examples, "voorbeeld.ifcx"));
+  await find(".layer-row").nth(1).waitFor();
+  await click("#summary");
+  assert.match(await text("#modal"), /Schemaversies verschillen/);
+  await click("#close");
+  await click('[data-index="0"] input');
+  assert.match(await text("#schema"), /2026\.52\.0 · 146/);
+  if (process.env.IFCX_RELEASE_EXAMPLES) {
+    for (const [file, count] of [
+      ["heiwerk.ifcx", "14"],
+      ["voorbeeld.ifcx", "4"],
+    ]) {
+      await open(path.join(process.env.IFCX_RELEASE_EXAMPLES, file));
+      await find("#schema").filter({ hasText: "2026.52.1" }).waitFor();
+      await find("#filename").filter({ hasText: file }).waitFor();
+      assert.equal(await text("#count"), count);
+      assert.equal(await text("#summary"), "Geen meldingen");
+    }
+  }
   if (process.env.IFCX_REPO) {
     const repo = process.env.IFCX_REPO;
     await open(

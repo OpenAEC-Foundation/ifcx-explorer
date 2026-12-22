@@ -17,7 +17,7 @@ Deze ingang gebruikt geen WASM-bouw, schoolpakket of Studio’s.
    de wand heeft geen opgegeven eenheid. De viewer vult deze niet zelf in.
 2. Klik op een type bij een attribuut om de definitie te bekijken. Rechtsonder
    kun je alle definities doorzoeken. Klik bovenaan op de bestandsnaam om de
-   header en imports te vergelijken met de lokale release.
+   gevraagde schemaversie en de herkomst per bestand te bekijken.
 3. De drie pijlen vanuit het project komen uit `children`. De namen van de wand,
    hoeveelheid en activiteit suggereren een verband. Het voorbeeld bevat geen
    rechtstreekse verwijzing tussen die drie objecten. Explorer tekent die dus
@@ -26,8 +26,9 @@ Deze ingang gebruikt geen WASM-bouw, schoolpakket of Studio’s.
    `ifccad::blockInstance` naar het blok. **Bron** toont de JSON van het gekozen
    object. Via **Relaties** kun je terug naar de instanties van het blok.
 5. Sleep één of meer bestanden op de pagina of gebruik **Openen**.
-   De browser leest het bestand lokaal. Imports veroorzaken geen externe
-   verzoeken. Alleen taal en thema worden als voorkeur opgeslagen.
+   Je bestanden blijven lokaal. Voor een ontbrekende OpenAEC-release kan
+   de browser [het schema ophalen bij GitHub](#hoe-de-proef-het-schema-gebruikt).
+   Alleen taal en thema worden als voorkeur opgeslagen.
 
 ## Werken met lagen
 
@@ -125,25 +126,48 @@ Daarna bepaalt de viewer de typen en de inkomende en uitgaande relaties.
 
 ## Hoe de proef het schema gebruikt
 
-De twee [voorbeelden](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/54e260a/examples)
-en [OpenAEC v2026.52.0](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.0)
-staan ongewijzigd in [samples](../../viewer/src/inspect/samples/).
-De [test](../../viewer/tests/inspector.test.ts) controleert de SHA-256-waarden,
-de release-URI en de [selectie voor de Studio’s](../../crates/ifcx-reference/schemas/studios.json).
+Explorer leest per bestand de release-URI van `openaec.ifcx` uit `imports`.
+Bij een afwijkende `header.openaecSchema` krijg je een waarschuwing en gaat
+de URI voor. Bij oudere bestanden met alleen een versienummer in de header
+geldt dat nummer. Dit volgt de [versieafspraak van ifcx-schema](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/v2026.52.1#schemaversie-in-het-bestand).
 
-De volledige release-URI ontsluit 146 definities. De identificaties `ifc`,
-`usd` en `urn:example:ifccad:0.15.0` ontsluiten respectievelijk 13, 4 en 70
-definities. Voor de IFC5-voorbeeld-URI’s `ifc@v5a`, `prop@v5a` en `usd@v1`
-gebruikt de viewer de overeenkomstige lokale selectie. Van `prop@v5a` zijn vier
-velden beschikbaar. De imports voor `ifc-mat` en `nlsfb` blijven in Hello Wall
+| Meegeleverde release | Definities | Praktijktest |
+| --- | ---: | --- |
+| [v2026.52.0](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.0) | 146 | Zelfstandig voorbeeld en de vastgezette selectie voor de pakketviewer |
+| [v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.1) | 327 | `heiwerk.ifcx` en het Pile Plan-project met de nieuwe import |
+
+De twee releases staan ongewijzigd in [samples](../../viewer/src/inspect/samples/).
+De [test](../../viewer/tests/inspector.test.ts) controleert hun SHA-256 en de
+[selectie voor de Studio’s](../../crates/ifcx-reference/schemas/studios.json).
+Klik op een attribuuttype om de gebruikte definitie en versie te zien.
+Bij meerdere versies bepaalt de laatste actieve import de definitie per
+sleutel. Daarna volgen de inline definities in laagvolgorde. Explorer meldt
+verschillen. Schakel lagen uit om de versies afzonderlijk te beoordelen.
+
+Voor een andere versie vraagt [de schemalader](../../viewer/src/inspect/releases.ts)
+de releasegegevens en het schema bij de gelijknamige tag op bij GitHub.
+Alleen het versienummer komt uit je bestand. De viewer volgt geen vrije
+URL’s uit projecten. Hij gebruikt de vaste adressen van `api.github.com`
+en `raw.githubusercontent.com` voor de publieke repo `OpenAEC-Foundation/ifcx-schema`.
+Hij maakt de compacte release volgens [harmonize.py](https://github.com/OpenAEC-Foundation/ifcx-schema/blob/v2026.52.1/scripts/harmonize.py)
+en accepteert die alleen als de SHA-256 overeenkomt met de gepubliceerde
+release. Per selectie probeert hij maximaal vier externe versies, elk
+maximaal 8 MiB en tien seconden. Geladen versies worden tijdelijk in het
+geheugen bewaard.
+
+Bij een ontbrekende release, een fout of geen verbinding blijft het
+project leesbaar. Je kunt het bijbehorende `openaec.ifcx` zelf als laag
+toevoegen. Een schemabestand zonder modelobjecten met een overeenkomende
+`header.id` kan de import lokaal invullen. De definitie vermeldt dan het
+bronbestand. Een oud app-profiel zoals `urn:example:ifcpp:1.0.0` krijgt
+geen automatische koppeling aan een andere release.
+
+Voor `ifc`, `usd` en `urn:example:ifccad:0.15.0` gebruikt Explorer de bestaande
+selecties van respectievelijk 13, 4 en 70 definities uit v2026.52.0.
+Voor de IFC5-voorbeeld-URI’s `ifc@v5a`, `prop@v5a` en `usd@v1` gebruikt de
+viewer de overeenkomstige lokale selectie. Van `prop@v5a` zijn vier velden
+beschikbaar. De imports voor `ifc-mat` en `nlsfb` blijven in Hello Wall
 als ontbrekend gemeld. Je kunt hun waarden wel inspecteren.
-
-Een versienummer in de header alleen activeert geen import.
-Bij een andere versie of onbekende URI blijft de bron zichtbaar. Definities
-uit `schemas` in het bestand werken ook voor nieuwe sleutels. Bij een conflict
-toont de proef een melding en gebruikt hij de lokale bestandsdefinitie voor
-de weergave. Dit is een keuze voor de interface. De algemene versieafspraak
-staat open in [ifcx-schema #3](https://github.com/OpenAEC-Foundation/ifcx-schema/issues/3).
 
 ## Wat het huisvoorbeeld laat zien
 
@@ -186,5 +210,7 @@ de draaiende ontwikkelviewer. Stel `IFCX_EXAMPLES` in op de map `examples` van
 een lokale checkout van `ifcx-schema` om de originelen te openen. Zonder die
 instelling leest de test de meegeleverde exemplaren. Gebruik `IFCX_REPO` en
 `IFC5_REPO` voor de hoofdmappen van respectievelijk `ifcx` en `IFC5-development`
-om ook de externe voorbeelden voor lagen en overerving te toetsen. De test gebruikt Playwright
+om ook de externe voorbeelden voor lagen en overerving te toetsen.
+Met `IFCX_RELEASE_EXAMPLES` kun je de map met `voorbeeld.ifcx` en
+`heiwerk.ifcx` uit v2026.52.1 meegeven. De test gebruikt Playwright
 en ondersteunt `PLAYWRIGHT_MODULE`, `STUDIO_BROWSER` en `IFCX_INSPECT_URL`.
