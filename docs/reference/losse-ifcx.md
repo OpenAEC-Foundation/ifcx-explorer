@@ -35,7 +35,11 @@ Bij **Openen** of slepen op het hoofdvenster vervangt de selectie de huidige
 set. Gebruik **Lagen → Toevoegen** of sleep bestanden op de lagenlijst om de
 set uit te breiden. Je kunt ook Shift ingedrukt houden tijdens het slepen.
 De viewer verwerkt de bestanden in de volgorde die de browser doorgeeft.
-Als een bestand niet leesbaar is, blijft de vorige set in beeld.
+De viewer controleert de inhoud bij openen, toevoegen en slepen. Ook
+`.ifccad`, `.ifcpp`, `.ifcp`, `.ifccalc` en andere extensies werken als het
+bestand IFCX-JSON met een `header` en een lijst `data` bevat. Oudere
+applicatieformaten en ZIP-pakketten vereisen een eigen lezer. Bij een
+onleesbaar bestand blijft de vorige set in beeld.
 
 - De pijlen verplaatsen een laag. De onderste actieve laag heeft voorrang bij
   dezelfde sleutel op hetzelfde pad. Het vinkje schakelt een laag tijdelijk uit.
@@ -65,6 +69,41 @@ Als een bestand niet leesbaar is, blijft de vorige set in beeld.
    de bestanden `hello-wall.ifcx`, `hello-wall-add-fire-rating-30.ifcx` en
    `hello-wall-add-fire-rating-60.ifcx` in deze volgorde. Bij de wand toont
    `FireRating` nu R60. Verplaats de laatste laag één positie omhoog voor R30.
+
+## Type en instantie vergelijken
+
+Kies **Voorbeelden → Hello Wall · Overerving** in de lokale ontwikkelviewer.
+Bij `npm run dev:inspect` zoekt de viewer de oorspronkelijke voorbeelden
+in de naastgelegen map `IFC5-development` of in de map die je opgeeft met
+`IFC5_REPO`. De snelkoppeling gebruikt twee lokaal gekopieerde bestanden
+met een [gecontroleerde hash](../../viewer/scripts/prepare-hello-wall.mjs).
+Ze blijven buiten de productiebundel. Je kunt beide bestanden ook zelf
+openen uit [Hello Wall van buildingSMART](https://github.com/buildingSMART/IFC5-development/tree/1a63082ada967c683cfacee2005f8f749c8e1b79/examples/Hello%20Wall).
+
+1. Open `hello-wall.ifcx` en `hello-wall-add-specific-fire-rating.ifcx` samen.
+   In **Overerving** staan de eigenschappen van type `WT01` en de twee ramen
+   naast elkaar. Een kolomkop selecteert het bijbehorende object.
+2. Klik op **R60**. De bron toont de afwijking op het pad dat eindigt op
+   `My_Storey/Wall/Window_001` in `data[1]`. De overschreven waarde R30
+   staat bij het type in `data[0]` van hetzelfde bestand. Met **Bekijk bijdrage**
+   ga je naar de oorspronkelijke JSON.
+3. Schakel de tweede laag uit. De regel `FireRating` verdwijnt. De hoogte
+   blijft bij beide ramen afkomstig van het type. Zet de laag weer aan en voeg
+   `advanced/3rd-window.ifcx` toe. Ook het derde raam erft R30.
+
+| Eigenschap | Type WT01 | Window | Window_001 |
+| --- | --- | --- | --- |
+| FireRating | R30 | R30 van type | R60 eigen |
+| Height | 1,2 | 1,2 van type | 1,2 van type |
+| IsExternal | — | true eigen | true eigen |
+
+De [proef met overerving](../../viewer/src/inspect/inheritance.ts) volgt voor
+deze gevallen de [IFC5-alpha van buildingSMART op 1a63082](https://github.com/buildingSMART/IFC5-development/blob/1a63082ada967c683cfacee2005f8f749c8e1b79/src/ifcx-core/composition/compose.ts#L122-L180).
+Eerst worden bijdragen per pad samengevoegd. Dan leveren de doelen van
+`inherits` de eigenschappen en kinderen, in volgorde van de verwijzingen.
+Eigen waarden krijgen voorrang. Een volledig pad via namen in `children`
+kan daarna één exemplaar wijzigen. De bestandsvolgorde beslist dus alleen
+bij concurrerende bijdragen aan dezelfde sleutel op hetzelfde pad.
 
 ## Eén object met meerdere bijdragen
 
@@ -131,9 +170,12 @@ De leesproef verwerkt maximaal 32 MiB aan geopende bestanden samen, inclusief
 uitgeschakelde lagen. De viewer groepeert bijdragen met exact hetzelfde pad.
 Verwijzingen kunnen tussen actieve bestanden lopen.
 Hij controleert onder meer typen, verplichte velden en lokale verwijzingen.
-Hij schrijft niets terug. De viewer toont `inherits` als relatie. Hij berekent
-geen overgeërfde eigenschappen of paden van specifieke exemplaren en doet geen
-volledige conformiteitstoets. De [IFCX-kern](https://github.com/OpenAEC-Foundation/ifcx)
+Hij schrijft niets terug. De proef volgt `inherits` naar expliciet aanwezige
+paden. Ontbrekende doelen en cycli geven meldingen. Gedeelde onderdelen
+blijven samen in de objectlijst tot een specifiek pad een aparte weergave
+nodig maakt. De vergelijking toont maximaal twaalf instanties tegelijk.
+Volledige expansie van alle samengestelde verwijzingen en een volledige
+conformiteitstoets vallen buiten deze proef. De [IFCX-kern](https://github.com/OpenAEC-Foundation/ifcx)
 blijft de plek voor gedeeld gedrag.
 
 Voer in `viewer/` de gerichte tests uit met
@@ -144,5 +186,5 @@ de draaiende ontwikkelviewer. Stel `IFCX_EXAMPLES` in op de map `examples` van
 een lokale checkout van `ifcx-schema` om de originelen te openen. Zonder die
 instelling leest de test de meegeleverde exemplaren. Gebruik `IFCX_REPO` en
 `IFC5_REPO` voor de hoofdmappen van respectievelijk `ifcx` en `IFC5-development`
-om ook de twee externe laagvoorbeelden te toetsen. De test gebruikt Playwright
+om ook de externe voorbeelden voor lagen en overerving te toetsen. De test gebruikt Playwright
 en ondersteunt `PLAYWRIGHT_MODULE`, `STUDIO_BROWSER` en `IFCX_INSPECT_URL`.

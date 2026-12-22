@@ -122,6 +122,25 @@ try {
       }),
     ),
   });
+  for (const id of ["#file", "#append"])
+    assert.equal(await find(id).getAttribute("accept"), null);
+  await open(
+    ["ifccad", "ifcpp", "ifcp", "ifccalc"].map((ext, i) =>
+      input("project." + ext, i),
+    ),
+  );
+  await find('.layer-file[title="project.ifccalc"]').waitFor();
+  assert.match(await text("#details"), /3 cm/);
+  await find("#append").setInputFiles(input("project.other", 17));
+  await find('.layer-file[title="project.other"]').waitFor();
+  assert.match(await text("#details"), /17 cm/);
+  await open({
+    ...input("legacy.ifcpp", 1),
+    buffer: Buffer.from('{"application":"legacy"}'),
+  });
+  await find("#error").waitFor();
+  assert.match(await text("#error"), /legacy.ifcpp.*IFCX/);
+  assert.match(await text("#details"), /17 cm/);
   const first = input("original.ifcx", 21),
     second = input("revision.ifcx", 42);
   await open([first, second]);
@@ -167,13 +186,13 @@ try {
       dt.items.add(
         new File(
           [JSON.stringify({ header: {}, data: [{ path: n }] })],
-          n + ".ifcx",
+          n + ".ifcp",
         ),
       );
     return dt;
   });
   await page.dispatchEvent("body", "drop", { dataTransfer: dropped });
-  await find('.layer-file[title="two.ifcx"]').waitFor();
+  await find('.layer-file[title="two.ifcp"]').waitFor();
   assert.equal(await text("#count"), "2");
 
   if (process.env.IFCX_REPO) {
@@ -214,6 +233,79 @@ try {
     assert.match(await fire.innerText(), /30.ifcx[\s\S]*R30/);
     await click('[data-index="2"] input');
     assert.match(await fire.innerText(), /60.ifcx[\s\S]*R60/);
+
+    await open([hello + ".ifcx", hello + "-add-specific-fire-rating.ifcx"]);
+    const field = (key) => find(".compare tbody tr").filter({ hasText: key });
+    const rating = field("FireRating");
+    await rating.waitFor();
+    assert.equal(await text("#count"), "27");
+    assert.deepEqual(await find(".compare thead button").allTextContents(), [
+      "TypeWT01",
+      "InstantieWindow",
+      "InstantieWindow_001",
+    ]);
+    const values = () => rating.locator("td strong").allTextContents();
+    assert.deepEqual(await values(), ["R30", "R30", "R60"]);
+    assert.deepEqual(await rating.locator(".role").allTextContents(), [
+      "Van type",
+      "Eigen",
+    ]);
+    assert.deepEqual(await field("Height").locator(".role").allTextContents(), [
+      "Van type",
+      "Van type",
+    ]);
+    assert.deepEqual(
+      await field("IsExternal").locator(".role").allTextContents(),
+      ["Eigen", "Eigen"],
+    );
+    await rating.locator("button").nth(1).click();
+    assert.match(
+      await text(".origin-value"),
+      /Type · WT01[\s\S]*data\[0\][\s\S]*R30/,
+    );
+    await click("#close");
+    await rating.locator("button").nth(2).click();
+    assert.match(
+      await text(".origin-value[data-current=true]"),
+      /Instantie[\s\S]*data\[1\][\s\S]*Wall\/Window_001[\s\S]*R60/,
+    );
+    await click(".origin-value[data-current=false] button");
+    assert.equal((await source()).path, "25503984-6605-43a1-8597-eae657ff5bea");
+    await click("#inheritance");
+    await click('[data-index="1"] input');
+    assert.equal(await rating.count(), 0);
+    assert.equal(await text("#details h2"), "Window_001");
+    await click('[data-index="1"] input');
+    assert.deepEqual(await values(), ["R30", "R30", "R60"]);
+    await page.setViewportSize({ width: 390, height: 812 });
+    assert.ok(
+      await find(".table-wrap").evaluate(
+        (el) => el.scrollWidth <= el.clientWidth,
+      ),
+    );
+    await page.setViewportSize({ width: 1440, height: 870 });
+    await find("#append").setInputFiles(
+      path.join(path.dirname(hello), "advanced/add-2nd-storey.ifcx"),
+    );
+    await find('.layer-file[title="add-2nd-storey.ifcx"]').waitFor();
+    assert.equal(await rating.locator(".current strong").innerText(), "R60");
+    assert.equal((await values()).filter((x) => x === "R60").length, 1);
+    await click('[data-index="2"] [data-action="remove"]');
+    assert.deepEqual(await values(), ["R30", "R30", "R60"]);
+    await find("#append").setInputFiles(
+      path.join(path.dirname(hello), "advanced/3rd-window.ifcx"),
+    );
+    await find('.layer-file[title="3rd-window.ifcx"]').waitFor();
+    assert.deepEqual(await values(), ["R30", "R30", "R60", "R30"]);
+    await find(".compare thead button").nth(1).click();
+    assert.equal(await text("#details h2"), "Window");
+    assert.match(await fire.innerText(), /Type · WT01[\s\S]*R30/);
+    await click("#examples");
+    if (await find("#demo-inheritance").count()) {
+      await click("#demo-inheritance");
+      await find(".layer-row").nth(2).waitFor({ state: "detached" });
+      assert.deepEqual(await values(), ["R30", "R30", "R60"]);
+    } else await click("#close");
   }
   await click("#examples");
   await click("#demo-layers");

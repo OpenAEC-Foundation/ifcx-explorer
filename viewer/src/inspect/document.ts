@@ -1,5 +1,6 @@
 // Read-only inspection of ordered IFCX documents, independent of the ZIP viewer.
-type Dict = Record<string, unknown>;
+import { inherit, type Group } from "./inheritance";
+export type Dict = Record<string, unknown>;
 export const record = (v: unknown): v is Dict =>
   !!v && typeof v === "object" && !Array.isArray(v);
 export const string = (v: unknown) => (typeof v === "string" ? v : "");
@@ -16,7 +17,12 @@ export type Layer = {
   bytes: number;
 };
 type Contribution = { layer: number; index: number; raw: Dict };
-type Origin = { entry: number; value: unknown };
+export type Origin = {
+  entry: number;
+  value: unknown;
+  via?: string;
+  specific?: boolean;
+};
 export type Row = {
   origins?: Origin[];
   key: string;
@@ -25,7 +31,7 @@ export type Row = {
   unit: string;
   fields: Row[];
   notice?: number;
-  issue?: "type" | "missing" | "unknown" | "target" | "unsupported";
+  issue?: "type" | "missing" | "unknown" | "target" | "unsupported" | "cycle";
   ref?: string;
 };
 export type Edge = {
@@ -36,6 +42,7 @@ export type Edge = {
 };
 export type Item = {
   path: string;
+  occurrence?: string;
   title: string;
   kind: string;
   raw: Dict;
@@ -143,10 +150,7 @@ const sections = ["attributes", "children", "inherits"] as const;
 // Same ordering as ifcx-core compose: later keys replace whole values.
 // Keep the original data entries intact, including overridden values and nulls.
 function groupEntries(layers: readonly Layer[]) {
-  const groups = new Map<
-    string,
-    { raw: Dict; indices: number[]; origins: Map<string, Origin[]> }
-  >();
+  const groups = new Map<string, Group>();
   const entries: Contribution[] = [];
   let keys = 0;
   for (const [layer, file] of layers.entries()) {
@@ -247,14 +251,26 @@ export function composeLayers(layers: readonly Layer[], library: Dict) {
   if (schemas.size > 20000) throw Error("limit");
   const issues: Issue[] = [];
   const { groups, entries } = groupEntries(layers);
-  for (const [path, { raw, indices }] of groups) {
+  const { effective, aliases } = inherit(groups);
+  for (const [path, { raw, indices, occurrence, origins }] of effective) {
     const attrs = dict(raw.attributes);
+    const description = describe(path, attrs);
+    // Keep an instance's own name when an inherited type supplies a name.
+    if (raw.inherits || occurrence) {
+      const own = Object.fromEntries(
+        Object.entries(attrs).filter(
+          ([key]) => !origins.get("attributes." + key)?.at(-1)?.via,
+        ),
+      );
+      description.title = describe(occurrence ?? path, own).title;
+    }
     nodes.set(path, {
       path,
       raw,
       indices,
       attrs,
-      ...describe(path, attrs),
+      ...description,
+      occurrence,
       rows: [],
       incoming: [],
       outgoing: [],
@@ -334,9 +350,10 @@ export function composeLayers(layers: readonly Layer[], library: Dict) {
             valid = false;
             break;
           }
-          const target = nodes.get(value);
-          row.ref = value;
-          const edge = { from: node.path, to: value, field, kind };
+          const to = aliases.get(value) ?? value;
+          const target = nodes.get(to);
+          row.ref = to;
+          const edge = { from: node.path, to, field, kind };
           node.outgoing.push(edge);
           edges.push(edge);
           if (target) target.incoming.push(edge);
@@ -381,7 +398,8 @@ export function composeLayers(layers: readonly Layer[], library: Dict) {
       }
       return row;
     }
-    const origins = groups.get(node.path)!.origins;
+    const group = effective.get(node.path)!;
+    const origins = group.origins;
     for (const [k, v] of Object.entries(node.attrs)) {
       const schema = dict(schemas.get(k));
       const row = visit(
@@ -406,6 +424,13 @@ export function composeLayers(layers: readonly Layer[], library: Dict) {
           "",
           kind,
         );
+        if (
+          group.cycle &&
+          kind === "inherits" &&
+          row.ref &&
+          effective.get(row.ref)?.cycle
+        )
+          problem(row, kind + "." + k, "cycle");
         row.origins = origins.get(kind + "." + k);
         node.rows.push(row);
       }

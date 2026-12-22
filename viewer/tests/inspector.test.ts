@@ -362,6 +362,138 @@ test("typed references, children and inherits resolve across active layers after
   );
 });
 
+test("inherits resolves chains after layer composition and keeps the original field sources", () => {
+  const base = layer("base.ifccad", [
+    {
+      path: "window",
+      inherits: { type: "type" },
+      attributes: { style: { own: true } },
+      children: { frame: null },
+    },
+    {
+      path: "type",
+      inherits: { base: "generic" },
+      attributes: { height: 1.2 },
+    },
+    {
+      path: "generic",
+      attributes: { height: 1, style: { old: true } },
+      children: { frame: "frame", glass: "glass" },
+    },
+    { path: "frame" },
+    { path: "glass" },
+  ]);
+  const overlay = layer("revision.ifcp", [
+    { path: "type", attributes: { height: 2, style: { new: true } } },
+  ]);
+  const model = composeLayers([base, overlay], {});
+  const w = model.nodes.get("window")!;
+  assert.deepEqual(w.attrs.style, { own: true });
+  assert.equal(w.attrs.height, 2);
+  assert.deepEqual(
+    w.rows
+      .find((r) => r.key === "height")!
+      .origins!.map((o) => [o.entry, o.via, o.value]),
+    [
+      [2, "type", 1],
+      [1, "type", 1.2],
+      [5, "type", 2],
+    ],
+  );
+  assert.deepEqual(
+    w.outgoing.map((e) => e.to),
+    ["glass", "type"],
+  );
+  assert.equal(w.rows.find((r) => r.key === "children.frame")!.value, null);
+  assert.equal(
+    composeLayers([overlay, base], {}).nodes.get("window")!.attrs.height,
+    1.2,
+  );
+  const unlink = layer("unlink", [
+    { path: "window", inherits: { type: null } },
+  ]);
+  const detached = composeLayers([base, overlay, unlink], {}).nodes.get(
+    "window",
+  )!;
+  assert.equal(detached.attrs.height, undefined);
+  assert.deepEqual(detached.outgoing, []);
+});
+
+test("qualified overrides apply to a single instance, with the type contribution still accessible", () => {
+  const base = layer("base", [
+    { path: "root", children: { a: "left", b: "right" } },
+    { path: "left", inherits: { type: "T" } },
+    { path: "right", inherits: { type: "T" } },
+    { path: "T", attributes: { rating: "R30" } },
+  ]);
+  const patch = layer("specific", [
+    {
+      path: "root/b",
+      attributes: { rating: "R60", "bsi::ifc::prop::Name": "Kitchen" },
+    },
+  ]);
+  const model = composeLayers([patch, base], {});
+  assert.equal(model.nodes.size, 4);
+  assert.equal(model.nodes.get("left")!.attrs.rating, "R30");
+  const right = model.nodes.get("right")!;
+  assert.equal(right.occurrence, "root/b");
+  assert.equal(right.title, "Kitchen");
+  assert.deepEqual(right.rows[0].origins, [
+    { entry: 4, value: "R30", via: "T" },
+    { entry: 0, value: "R60", specific: true },
+  ]);
+  const disabled = composeLayers([base, { ...patch, enabled: false }], {});
+  assert.equal(disabled.nodes.get("right")!.attrs.rating, "R30");
+  assert.equal(disabled.nodes.get("right")!.occurrence, undefined);
+});
+
+test("two storeys reusing a wall keep path-specific changes to their windows separate", () => {
+  const model = composeLayers(
+    [
+      layer("shared", [
+        { path: "building", children: { first: "wall", second: "wall" } },
+        { path: "wall", children: { a: "window", b: "window" } },
+        { path: "window", inherits: { type: "T" } },
+        { path: "T", attributes: { rating: "R30" } },
+        { path: "building/first/a", attributes: { rating: "R60" } },
+        { path: "building/first/b", attributes: { rating: "R90" } },
+      ]),
+    ],
+    {},
+  );
+  const child = (id: string, name: string) =>
+    model.nodes.get(
+      model.nodes.get(id)!.outgoing.find((e) => e.field === "children." + name)!
+        .to,
+    )!;
+  const first = child("building", "first"),
+    second = child("building", "second");
+  assert.equal(child(first.path, "a").attrs.rating, "R60");
+  assert.equal(child(first.path, "b").attrs.rating, "R90");
+  assert.equal(child(second.path, "a").attrs.rating, "R30");
+  assert.equal(child(second.path, "b").attrs.rating, "R30");
+  assert.equal(model.nodes.get("T")!.attrs.rating, "R30");
+});
+
+test("broken or cyclic inheritance keeps local values and reports the unresolved relationships", () => {
+  const m = composeLayers(
+    [
+      layer("cycle", [
+        { path: "a", inherits: { type: "b" }, attributes: { own: 1 } },
+        { path: "b", inherits: { type: "a" }, attributes: { other: 2 } },
+        { path: "c", inherits: { type: "gone" } },
+      ]),
+    ],
+    {},
+  );
+  assert.equal(m.nodes.get("a")!.attrs.own, 1);
+  assert.equal(m.nodes.get("a")!.attrs.other, undefined);
+  assert.deepEqual(
+    m.issues.filter((i) => i.field === "inherits.type").map((i) => i.reason),
+    ["cycle", "cycle", "target"],
+  );
+});
+
 test("schema conflicts, versions and validation follow active layers", () => {
   const first = layer(
     "a.ifcx",

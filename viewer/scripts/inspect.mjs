@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
+import "./prepare-hello-wall.mjs";
 
 const server = await createServer({
   root: fileURLToPath(new URL("../", import.meta.url)),

@@ -1,4 +1,5 @@
-import type { Layer, Model, Row } from "./document";
+import { role } from "./comparison";
+import type { Layer, Model, Row, Item } from "./document";
 import { icon, esc } from "./icons";
 import { getLanguage } from "../i18n/language";
 
@@ -66,15 +67,22 @@ export function layerList(
   };
 }
 
-export function originButton(model: Model, row: Row, position: number) {
+export function originButton(
+  model: Model,
+  node: Item,
+  row: Row,
+  position: number,
+) {
   const history = row.origins;
-  if (!history?.length || model.layers.length === 1) return "";
+  if (!history?.length) return "";
+  const badge = role(model, node, history[history.length - 1]);
+  if (model.layers.length === 1 && !badge) return "";
   const { layer, index } = model.entries[history[history.length - 1].entry];
   const name = esc(model.layers[layer].name);
-  return `<button class="origin" data-row="${position}" title="${name} · data[${index}]" aria-label="${t("Herkomst", "Source")} · ${name}">${chip(layer)}<span>${name}</span>${history.length > 1 ? `<b>+${history.length - 1}</b>` : ""}</button>`;
+  return `<button class="origin" data-row="${position}" title="${name} · data[${index}]" aria-label="${t("Herkomst", "Source")} · ${name}">${badge}${chip(layer)}<span class="filename">${name}</span>${history.length > 1 ? `<b>+${history.length - 1}</b>` : ""}</button>`;
 }
 
-export function originDetails(model: Model, row: Row) {
+export function originDetails(model: Model, node: Item, row: Row) {
   const history = row.origins!;
   return (
     `<h3>${esc(row.key)}</h3>` +
@@ -83,7 +91,8 @@ export function originDetails(model: Model, row: Row) {
         const { layer, index } = model.entries[o.entry];
         const current = i === history.length - 1;
         return `<div class="origin-value" data-current="${current}">
-      <div>${chip(layer)}<strong>${esc(model.layers[layer].name)}</strong> <code>data[${index}]</code></div>
+      <div>${role(model, node, o)}${chip(layer)}<strong>${esc(model.layers[layer].name)}</strong> <code>data[${index}]</code></div>
+      <code class="origin-path">${esc(model.entries[o.entry].raw.path)}</code>
       <small>${current ? t("Actuele waarde", "Current value") : t("Overschreven", "Overridden")}</small>
       <pre>${esc(JSON.stringify(o.value, null, 2))}</pre>
       <button class="ref" data-entry="${o.entry}">${icon("code", 14)}${t("Bekijk bijdrage", "View contribution")}</button>

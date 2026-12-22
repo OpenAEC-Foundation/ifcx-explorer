@@ -1,4 +1,6 @@
+/// <reference types="vite/client" />
 import "./style.css";
+import { comparison, family } from "./comparison";
 import { layerList, fileLabel, originButton, originDetails } from "./layers";
 import { plan } from "./plan";
 import {
@@ -43,7 +45,7 @@ let model: Model,
   query = "",
   serial = 0,
   page = 0;
-let mode: "plan" | "graph" | "code" = "graph";
+let mode: "plan" | "graph" | "code" | "inheritance" = "graph";
 let preview: ReturnType<typeof plan>;
 let camera: { x: number; y: number; scale: number } | undefined;
 let previous: string[] = [];
@@ -58,7 +60,7 @@ function shell() {
     <div class="actions"><button id="examples">${t("Voorbeelden", "Examples")} ${icon("down", 14)}</button>
     <button id="open" title="${t("Eén of meer IFCX-bestanden openen", "Open one or more IFCX files")}">${icon("open")}${t("Openen", "Open")}</button>
     ${button("settings", t("Instellingen", "Settings"), "adjust")}</div>
-    <input id="file" type="file" multiple accept=".ifcx" hidden><input id="append" type="file" multiple accept=".ifcx" hidden></header>
+    <input id="file" type="file" multiple hidden><input id="append" type="file" multiple hidden></header>
     <main>
       <aside><div id="layers"><div class="heading">${icon("layer")} ${t("Lagen", "Layers")}<small id="layer-count"></small><span class="space"></span><button id="add-layer" title="${t("Lagen toevoegen", "Add layers")}">${icon("plus", 15)}${t("Toevoegen", "Add")}</button></div><div id="layer-list"></div></div>
       <div class="heading">${icon("box")} ${t("Objecten", "Objects")}<small id="count"></small></div>
@@ -126,15 +128,16 @@ function shell() {
     const origin = (e.target as Element).closest<HTMLElement>("[data-row]");
     if (origin) {
       e.preventDefault();
-      const row = model.nodes.get(selected)!.rows[Number(origin.dataset.row)];
-      modal(t("Herkomst", "Property source"), originDetails(model, row));
+      const owner = model.nodes.get(origin.dataset.owner ?? selected)!;
+      const row = owner.rows[Number(origin.dataset.row)];
+      modal(t("Herkomst", "Property source"), originDetails(model, owner, row));
       for (const b of by("modal").querySelectorAll<HTMLButtonElement>(
         "[data-entry]",
       ))
         b.onclick = () => {
           by<HTMLDialogElement>("modal").close();
           mode = "code";
-          render();
+          select(owner.path);
           const picker = by<HTMLSelectElement>("contribution");
           picker.value = b.dataset.entry!;
           picker.dispatchEvent(new Event("change"));
@@ -170,7 +173,22 @@ function modal(title: string, html: string) {
   by("close").onclick = () => d.close();
   d.showModal();
 }
+// The local dev server stages the unmodified upstream examples if available.
+const helloFiles = import.meta.env.DEV
+  ? import.meta.glob<string>("/generated/hello-wall/*.ifcx", {
+      query: "?raw",
+      import: "default",
+    })
+  : {};
 function showExamples() {
+  const hello = [
+    "hello-wall.ifcx",
+    "hello-wall-add-specific-fire-rating.ifcx",
+  ].map((name) => ({
+    name,
+    text: helloFiles["/generated/hello-wall/" + name],
+  }));
+  const available = hello.every((file) => typeof file.text === "function");
   modal(
     t("Voorbeelden", "Examples"),
     samples
@@ -179,8 +197,16 @@ function showExamples() {
           `<button class="sample" id="demo${i}">${symbol(i ? "drawing" : "wall")}<span><strong>${n}</strong><br>${i ? t("Plattegrond van een huis", "House floor plan") : t("Wand, hoeveelheid en planning", "Wall, quantity and schedule")}</span>${icon("arrow")}</button>`,
       )
       .join("") +
-      `<button class="sample" id="demo-layers">${symbol("layer")}<span><strong>${t("Wand in twee lagen", "Wall in two layers")}</strong><br>voorbeeld.ifcx + wijziging.ifcx</span>${icon("arrow")}</button>`,
+      `<button class="sample" id="demo-layers">${symbol("layer")}<span><strong>${t("Wand in twee lagen", "Wall in two layers")}</strong><br>voorbeeld.ifcx + wijziging.ifcx</span>${icon("arrow")}</button>` +
+      (available
+        ? `<button class="sample" id="demo-inheritance">${symbol("layer")}<span><strong>Hello Wall · ${t("Overerving", "Inheritance")}</strong><br>WT01 · R30 / R60</span>${icon("arrow")}</button>`
+        : ""),
   );
+  if (available)
+    by("demo-inheritance").onclick = () => {
+      by<HTMLDialogElement>("modal").close();
+      load(hello);
+    };
   by("demo-layers").onclick = () => {
     by<HTMLDialogElement>("modal").close();
     load([
@@ -282,7 +308,6 @@ function sample(index: number) {
 
 function showError(filename: string, e: unknown) {
   const messages: Record<string, string> = {
-    extension: t("Kies alleen .ifcx-bestanden.", "Choose .ifcx files only."),
     size: t(
       "De lagen zijn samen groter dan 32 MiB.",
       "The layers exceed 32 MiB in total.",
@@ -317,7 +342,6 @@ async function load(files: Input[], append = false) {
     // Preserve the supplied order even when reads take different amounts of time.
     for (const input of files) {
       name = input.name;
-      if (!/\.ifcx$/i.test(name)) throw Error("extension");
       if (total + (input.size ?? 0) > maxBytes) throw Error("size");
       const text = await input.text();
       if (token !== serial) return;
@@ -351,20 +375,28 @@ function applyLayers(layers: Layer[], keep: boolean) {
   const scroll = by("details").scrollTop;
   const next = composeLayers(layers, schemas);
   const drawing = plan(next);
+  // A qualified change may need its own node after adding a second use of its parent.
+  const address = keep && model?.nodes.get(selected)?.occurrence;
+  if (address)
+    selected =
+      [...next.nodes.values()].find((n) => n.occurrence === address)?.path ??
+      selected;
   const preserve = keep && next.nodes.has(selected);
   model = next;
   preview = drawing;
   camera = undefined;
   mode =
-    preserve && mode === "code"
-      ? "code"
-      : preserve && mode === "graph"
-        ? "graph"
-        : preview
-          ? "plan"
-          : model.nodes.size
-            ? "graph"
-            : "code";
+    preserve && mode === "inheritance"
+      ? "inheritance"
+      : preserve && mode === "code"
+        ? "code"
+        : preserve && mode === "graph"
+          ? "graph"
+          : preview
+            ? "plan"
+            : model.nodes.size
+              ? "graph"
+              : "code";
   previous = keep ? previous.filter((id) => model.nodes.has(id)) : [];
   if (!preserve) {
     let focus: Item | undefined;
@@ -375,7 +407,12 @@ function applyLayers(layers: Layer[], keep: boolean) {
       )
         focus = item;
     }
-    selected = focus?.path || model.nodes.keys().next().value || "";
+    const occurrence = [...model.nodes.values()].find(
+      (item) => item.occurrence && family(model, item),
+    );
+    selected =
+      occurrence?.path || focus?.path || model.nodes.keys().next().value || "";
+    if (occurrence) mode = "inheritance";
   }
   if (!preserve || !matches(next.nodes.get(selected)!)) {
     query = "";
@@ -456,6 +493,7 @@ function reason(issue: NonNullable<Row["issue"]>) {
     target: t("Doel ontbreekt", "Unresolved target"),
     unknown: t("Onbekend attribuut", "Unknown attribute"),
     unsupported: t("Type niet getoetst", "Type not checked"),
+    cycle: t("Cirkel in overerving", "Inheritance cycle"),
   }[issue];
 }
 function diagnostics(path?: string) {
@@ -504,7 +542,7 @@ function field(r: Row, depth = 0, position = -1): string {
   const issue = r.issue
     ? `<em tabindex="-1" id="notice-${r.notice}">${reason(r.issue)}</em>`
     : "";
-  const label = `<span class="key">${key}</span>${type}${issue}${depth === 0 ? originButton(model, r, position) : ""}`;
+  const label = `<span class="key">${key}</span>${type}${issue}${depth === 0 ? originButton(model, model.nodes.get(selected)!, r, position) : ""}`;
   if (r.fields.length)
     return `<details ${r.fields.length < 7 && depth < 1 ? "open" : ""}><summary>${label}</summary>${r.fields
       .slice(0, 100)
@@ -524,17 +562,24 @@ function field(r: Row, depth = 0, position = -1): string {
         ) + (r.unit ? " " + esc(r.unit) : "");
   return `<div class="field"><div>${label}</div><strong>${value}</strong></div>`;
 }
+function sourceIndices(n: Item) {
+  const indices = new Set(n.indices);
+  for (const row of n.rows)
+    for (const o of row.origins ?? []) indices.add(o.entry);
+  return [...indices];
+}
 function source(n?: Item) {
+  const indices = n ? sourceIndices(n) : [];
   const canvas = by("canvas");
-  if (!n || (n.indices.length === 1 && model.layers.length === 1)) {
+  if (!n) {
     const docs = model.layers.filter((l) => l.enabled).map((l) => l.doc.raw);
-    canvas.innerHTML = json(n?.raw ?? (docs.length === 1 ? docs[0] : docs));
+    canvas.innerHTML = json(docs.length === 1 ? docs[0] : docs);
     return;
   }
   canvas.innerHTML = `<div class="sources">
     <select id="contribution" aria-label="${t("Bijdrage", "Contribution")}">
-      <option value="">${t("Samengevoegd", "Combined")} · ${n.indices.length} ${n.indices.length === 1 ? t("bijdrage", "contribution") : t("bijdragen", "contributions")}</option>
-      ${n.indices
+      <option value="">${t("Samengevoegd", "Combined")} · ${indices.length} ${indices.length === 1 ? t("bijdrage", "contribution") : t("bijdragen", "contributions")}</option>
+      ${indices
         .map((index) => {
           const { raw: entry, layer, index: localIndex } = model.entries[index];
           const fields = [
@@ -563,14 +608,26 @@ function source(n?: Item) {
 function details(n: Item) {
   // Put overridden keys in view while retaining stable indices for the source dialog.
   const positions = n.rows.map((_, i) => i);
-  if (model.layers.length > 1) {
-    const repeated = (i: number) =>
-      Number((n.rows[i].origins?.length ?? 0) > 1);
+  const indices = sourceIndices(n);
+  const related = family(model, n);
+  if (model.layers.length > 1 || related) {
+    const repeated = (i: number) => {
+      const r = n.rows[i];
+      if (r.origins?.some((o) => o.specific)) return 5;
+      if (
+        related &&
+        r.origins?.some((o) => o.via) &&
+        typeof r.value !== "object"
+      )
+        return 4;
+      if (related && typeof r.value !== "object" && !r.ref) return 3;
+      return Number((r.origins?.length ?? 0) > 1);
+    };
     positions.sort((a, b) => repeated(b) - repeated(a));
   }
   by("details").innerHTML =
     `<div class="heading">${t("Eigenschappen", "Properties")}<small>${n.rows.length}</small></div>
-    <div class="identity">${symbol(n.kind)}<div><h2>${esc(n.title)}</h2><code>${esc(n.path)}</code>${n.indices.length > 1 ? `<button class="ref" id="sources">${icon("code", 14)}${n.indices.length} ${t("bijdragen", "contributions")}</button>` : ""}</div></div>
+    <div class="identity">${symbol(n.kind)}<div><h2>${esc(n.title)}</h2><code>${esc(n.path)}</code>${indices.length > 1 ? `<button class="ref" id="sources">${icon("code", 14)}${indices.length} ${t("bijdragen", "contributions")}</button>` : ""}</div></div>
     <div class="props">${n.issues ? `<button class="issue" id="local">${icon("alert", 14)}${n.issues} ${n.issues === 1 ? t("melding op dit object", "notice for this object") : t("meldingen op dit object", "notices for this object")}</button>` : ""}
     ${
       n.incoming.length
@@ -617,18 +674,32 @@ function render() {
     by("details").innerHTML = json(
       model.layers.filter((l) => l.enabled).map((l) => l.doc.header),
     );
+  const related = n && family(model, n);
+  if (!related && mode === "inheritance") mode = "graph";
   by("tabs").innerHTML =
-    `${preview ? `<button id="plan" aria-pressed="${mode === "plan"}">${icon("plan")}${t("Tekening", "Drawing")}</button>` : ""}<button id="graph" ${n ? "" : "disabled"} aria-pressed="${mode === "graph"}">${icon("graph")}${t("Relaties", "Relations")}</button><button id="code" aria-pressed="${mode === "code"}">${icon("code")}${t("Bron", "Source")}</button>`;
-  for (const tab of ["plan", "graph", "code"] as const)
+    `${preview ? `<button id="plan" aria-pressed="${mode === "plan"}">${icon("plan")}${t("Tekening", "Drawing")}</button>` : ""}<button id="graph" ${n ? "" : "disabled"} aria-pressed="${mode === "graph"}">${icon("graph")}${t("Relaties", "Relations")}</button>${related ? `<button id="inheritance" aria-pressed="${mode === "inheritance"}">${icon("layer")}${t("Overerving", "Inheritance")}</button>` : ""}<button id="code" aria-pressed="${mode === "code"}">${icon("code")}${t("Bron", "Source")}</button>`;
+  for (const tab of ["plan", "graph", "inheritance", "code"] as const)
     if (by(tab))
       by(tab).onclick = () => {
         mode = tab;
         render();
       };
-  by("canvas").classList.toggle("source", mode === "code" || !n);
-  by("zoom").hidden = mode === "code" || !n;
+  const flat = mode === "code" || mode === "inheritance" || !n;
+  const canvas = by("canvas");
+  canvas.classList.toggle("source", flat);
+  if (flat) {
+    canvas.onpointerdown = null;
+    canvas.onpointermove = null;
+    canvas.onwheel = null;
+  }
+  by("zoom").hidden = flat;
   if (mode === "code" || !n) source(n);
-  else if (mode === "plan" && preview) {
+  else if (mode === "inheritance" && related) {
+    canvas.innerHTML = comparison(model, n, related);
+    canvas
+      .querySelector("thead .current")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  } else if (mode === "plan" && preview) {
     by("canvas").innerHTML =
       `<div id="board"><svg class="floor" stroke="currentColor" fill="none" stroke-linejoin="round"><g transform="scale(1,-1)">${preview.svg}</g></svg></div>
     <div class="caption">${t("Modelschets", "Model sketch")} · ${preview.count}/${preview.total}${preview.unit ? " · " + esc(preview.unit) : ""}</div>`;
@@ -754,7 +825,7 @@ function panZoom(width: number, height: number) {
   } else fit();
 }
 window.addEventListener("resize", () => {
-  if (mode !== "code") by("fit")?.click();
+  if (mode === "graph" || mode === "plan") by("fit")?.click();
 });
 shell();
 document.addEventListener("keydown", (e) => {

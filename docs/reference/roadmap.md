@@ -14,6 +14,9 @@ Je opent één of meer bestanden zonder ZIP of 3D-model. De viewer voegt
 Bij elke eigenschap zie je het bronbestand en eventuele overschreven
 waarden. De volgorde is aanpasbaar. De controles gebruiken onder meer
 het gedeelde raampad uit `ifcx` en de brandwerendheidslagen van Hello Wall.
+De [vergelijking van type en instantie](losse-ifcx.md#type-en-instantie-vergelijken)
+laat zien waarom één raam R30 erft en het andere een eigen R60 heeft.
+De import herkent IFCX aan de inhoud, ook bij programma-eigen extensies.
 De voorbeelden uit `ifcx-schema` zijn de eerste praktijktest. Het huis toont
 negen verschillen met de huidige definities. De [inventarisatie](losse-ifcx.md#wat-het-huisvoorbeeld-laat-zien)
 maakt die bespreekbaar met de schemabeheerders.
@@ -35,7 +38,9 @@ bijdragen. We toetsen dit met de [schemavoorbeelden](losse-ifcx.md) en
 [Hello Wall](losse-ifcx.md#eén-object-met-meerdere-bijdragen). In de geteste
 versie van Hello Wall leveren 62 bijdragen 27 objecten op. Alle zeven
 bijdragen aan de wand moeten onder **Bron** afzonderlijk te bekijken blijven.
-Daarna vervalt de tijdelijke samenvoeglogica in TypeScript.
+Ook de overerving, de uitzondering voor één raam en de herkomst van beide
+waarden moeten via de kern beschikbaar zijn voordat we de tijdelijke
+samenvoeglogica in TypeScript verwijderen.
 
 ### Referentiegebouw en Studio’s
 
