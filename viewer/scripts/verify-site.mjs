@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { verifySchemaReleases } from "./schema-releases.mjs";
 import { sha256, safeSitePath, publicationStatus } from "./site-files.mjs";
 const root = fileURLToPath(new URL("../../", import.meta.url)),
   release = path.join(root, "viewer/release"),
@@ -15,6 +16,8 @@ const report = JSON.parse(
 const manifest = JSON.parse(
   await readFile(path.join(site, "release-manifest.json"), "utf8"),
 );
+assert.deepEqual(report.schemaReleases, manifest.schemaReleases);
+await verifySchemaReleases(manifest.schemaReleases, name => readFile(path.join(site, name)));
 const actual = [];
 let total = 0;
 async function walk(dir, prefix = "") {
@@ -51,6 +54,7 @@ assert.equal(report.dirty, manifest.dirty);
 assert.deepEqual(report.blockers, manifest.blockers);
 for (const name of [
   "index.html",
+  "inspect.html",
   "reference-school.ifcx.zip",
   "legal/index.html",
   "legal/ifcx-source.tar.gz",

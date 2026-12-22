@@ -1,14 +1,14 @@
 // Read-only inspection of ordered IFCX documents, independent of the ZIP viewer.
 import { inherit, type Group } from "./inheritance";
+import { release, schemaUri, releaseNumber } from "./schema-source";
+export { release, schemaUri };
 export type Dict = Record<string, unknown>;
 export const record = (v: unknown): v is Dict =>
   !!v && typeof v === "object" && !Array.isArray(v);
 export const string = (v: unknown) => (typeof v === "string" ? v : "");
 export const dict = (v: unknown): Dict => (record(v) ? v : {});
 export const maxBytes = 32 * 1024 * 1024;
-export const release = "2026.52.0";
-export const schemaUri = (version: string) =>
-  `https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v${version}/openaec.ifcx`;
+
 export const releaseUri = schemaUri(release);
 export type Libraries = Record<string, Dict>;
 export const cadUri = "urn:example:ifccad:0.15.0";
@@ -202,7 +202,6 @@ const imports = new Map([
   ["https://ifcx.dev/@openusd.org/usd@v1.ifcx", "usd::"],
 ]);
 
-const releaseNumber = /^\d{4}\.(?:[1-9]|[1-4]\d|5[0-3])\.\d{1,8}$/;
 export function releaseVersion(uri: string) {
   const version = uri.split("/").at(-2)?.slice(1);
   return version && releaseNumber.test(version) && uri === schemaUri(version)

@@ -2,20 +2,15 @@ import {
   type Dict,
   type Layer,
   type Libraries,
-  record,
-  release,
   releaseVersion,
   requiredVersion,
   schemaImports,
   schemaUri,
 } from "./document";
 
-const bundled = new Map([
-  [release, new URL("./samples/openaec.ifcx", import.meta.url)],
-  ["2026.52.1", new URL("./samples/openaec-2026.52.1.ifcx", import.meta.url)],
-]);
+import { bundled } from "./bundled";
+import { repository, schemaDefinitions, maxSchemaBytes } from "./schema-source";
 export const bundledVersions = [...bundled.keys()];
-const repository = "OpenAEC-Foundation/ifcx-schema";
 
 // Never fetch a URL supplied by a project. Only a validated release number
 // is used to construct the two public GitHub requests.
@@ -50,7 +45,7 @@ export async function fetchRelease(
   const uri = schemaUri(version);
   if (releaseVersion(uri) !== version) throw Error("version");
   const signal = AbortSignal.timeout(10000);
-  const maxBytes = 8 * 1024 * 1024;
+  const maxBytes = maxSchemaBytes;
   const local = preferBundled && bundled.get(version);
   let raw;
   if (local) {
@@ -78,7 +73,7 @@ export async function fetchRelease(
     Object.assign(raw.header, {
       id: uri,
       dataVersion: version,
-      openaecSchema: version,
+      ...("openaecSchema" in raw.header ? { openaecSchema: version } : {}),
     });
     const bytes = new TextEncoder().encode(JSON.stringify(raw) + "\n");
     const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
@@ -87,20 +82,7 @@ export async function fetchRelease(
     );
     if (asset.digest !== "sha256:" + hex) throw Error("digest");
   }
-  if (
-    raw.header?.id !== uri ||
-    raw.header.dataVersion !== version ||
-    raw.header.openaecSchema !== version ||
-    !record(raw.schemas) ||
-    !Object.keys(raw.schemas).length ||
-    Object.keys(raw.schemas).length > 20000 ||
-    !Array.isArray(raw.data) ||
-    raw.data.length ||
-    !Array.isArray(raw.imports) ||
-    raw.imports.length
-  )
-    throw Error("schema");
-  return raw.schemas;
+  return schemaDefinitions(raw, version);
 }
 
 const cache = new Map<string, Promise<Dict>>();

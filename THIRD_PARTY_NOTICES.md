@@ -23,6 +23,12 @@ uitgegeven door OpenAEC Foundation onder de [Mozilla Public License 2.0](license
 De selectie behoudt de oorspronkelijke definities en voegt bron, versie, checksum
 en licentie toe. Het [selectiescript](tools/studio_schema.py) maakt deze bron reproduceerbaar.
 
+De losse viewer levert ook ongewijzigde bestanden `openaec.ifcx` uit de
+[schemareleases van OpenAEC Foundation](https://github.com/OpenAEC-Foundation/ifcx-schema/releases)
+mee onder dezelfde MPL-2.0. Het uitgiftemanifest vermeldt per bestand de
+bron-URI, versie en SHA-256. Voor de IFC- en USD-definities gelden de
+oorspronkelijke licenties zoals vermeld bij de alphaschema’s.
+
 ## OpenAEC-Blueprint
 
 De viewer gebruikt het gedeelde webpakket uit **OpenAEC Foundation, OpenAEC-Blueprint**, commit `cff396557c54271815d1de208b2737805ccd98db`:

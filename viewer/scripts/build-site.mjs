@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { build } from "vite";
+import { prepareSchemaReleases, schemaPlugin, verifySchemaReleases } from "./schema-releases.mjs";
 import { prepareReference } from "./prepare-reference.mjs";
 import { sourceDeliveryStatus } from "./source-delivery.mjs";
 import { siteInventory } from "./site-inventory.mjs";
@@ -51,6 +52,8 @@ const dirty = !!execFileSync(
   { cwd: root, encoding: "utf8" },
 ).trim();
 await assertOwnedOutput(viewer, release);
+const schemas = await prepareSchemaReleases();
+console.log("Offline OpenAEC schemas:", schemas.catalog.map(row => row.version).join(", "));
 run("wasm-pack", [
   "build",
   "crates/ifcx-wasm",
@@ -186,6 +189,7 @@ await writeFile(path.join(release, "public/legal/index.html"), legal);
 await build({
   root: viewer,
   mode: "publication",
+  plugins: [schemaPlugin(schemas)],
   worker: {format: "es"},
   configFile: false,
   envDir: false,
@@ -197,6 +201,7 @@ await build({
     rollupOptions: { input: ["index.html","inspect.html"].map(name => path.join(viewer, name)) },
   },
 });
+await verifySchemaReleases(schemas.catalog, name => readFile(path.join(release, "site", name)));
 const files = [];
 async function inventory(dir, prefix = "") {
   for (const item of await readdir(dir, { withFileTypes: true })) {
@@ -214,6 +219,7 @@ await inventory(path.join(release, "site"));
 files.sort((a, b) => a.path.localeCompare(b.path, "en"));
 const manifest = {
   version: 1,
+  schemaReleases: schemas.catalog,
   commit,
   dirty,
   publicReleaseReady: blocked.length === 0 && !dirty,
@@ -234,6 +240,7 @@ run("tar", [
 ]);
 const archive = await readFile(path.join(release, "ifcx-website.tar.gz"));
 const report = {
+  schemaReleases: schemas.catalog,
   source: JSON.parse(
     await readFile(path.join(release, "source-report.json"), "utf8"),
   ),

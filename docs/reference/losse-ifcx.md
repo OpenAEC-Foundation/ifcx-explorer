@@ -131,12 +131,18 @@ Bij een afwijkende `header.openaecSchema` krijg je een waarschuwing en gaat
 de URI voor. Bij oudere bestanden met alleen een versienummer in de header
 geldt dat nummer. Dit volgt de [versieafspraak van ifcx-schema](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/v2026.52.1#schemaversie-in-het-bestand).
 
-| Meegeleverde release | Definities | Praktijktest |
+Bij iedere [Explorer-release](../../publication/README.md#vaste-schemaregel-voor-iedere-explorer-release)
+neemt de website automatisch de twee nieuwste stabiele schemareleases mee.
+De ingebouwde voorbeelden behouden daarnaast hun vaste versie zolang ze
+daarvan afhankelijk zijn. **Instellingen** toont de versies van de geopende
+viewer. De lokale ontwikkelviewer gebruikt deze twee vaste testbestanden.
+
+| Release in de ontwikkelviewer | Definities | Praktijktest |
 | --- | ---: | --- |
 | [v2026.52.0](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.0) | 146 | Zelfstandig voorbeeld en de vastgezette selectie voor de pakketviewer |
 | [v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.1) | 327 | `heiwerk.ifcx` en het Pile Plan-project met de nieuwe import |
 
-De twee releases staan ongewijzigd in [samples](../../viewer/src/inspect/samples/).
+De twee testbestanden staan ongewijzigd in [samples](../../viewer/src/inspect/samples/).
 De [test](../../viewer/tests/inspector.test.ts) controleert hun SHA-256 en de
 [selectie voor de Studio’s](../../crates/ifcx-reference/schemas/studios.json).
 Klik op een attribuuttype om de gebruikte definitie en versie te zien.

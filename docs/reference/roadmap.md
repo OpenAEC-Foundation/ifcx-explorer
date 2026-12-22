@@ -78,9 +78,10 @@ De zes definities zijn geen verklaring dat het volledige pakket aan één schema
    planweergave van Pile Plan. Gebruik de vastgezette release totdat die toets slaagt.
 4. **Versie van een gekozen bestand.** De losse viewer volgt de
    [OpenAEC-release per import](losse-ifcx.md#hoe-de-proef-het-schema-gebruikt)
-   en toont de bron per definitie. v2026.52.0 en v2026.52.1 zijn meegeleverd.
-   Bij een afwijkende header gaat de import voor. Pas deze versieherkenning
-   ook toe bij het openen van een pakket.
+   en toont de bron per definitie. Elke [website-uitgifte](../../publication/README.md#vaste-schemaregel-voor-iedere-explorer-release)
+   levert de twee nieuwste stabiele schemareleases mee. Overige versies haalt
+   de viewer op aanvraag op. Bij een afwijkende header gaat de import voor.
+   Pas deze versieherkenning ook toe bij het openen van een pakket.
 5. **IFCCAD.** Behoud de zes tekenbladen op profiel 0.1.0. Het gedeelde schema
    bevat profiel 0.15.0. Tien van de 37 oude definities krijgen alleen optionele
    velden erbij, zes veranderen verder en `ifccad::symbolSource` ontbreekt.
