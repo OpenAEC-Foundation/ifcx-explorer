@@ -19,6 +19,21 @@ De lichte viewer werkt zelfstandig. De pakketviewer houdt de Studio’s
 beschikbaar voor bewerken en teruglezen. We willen per werkproces bepalen
 wanneer een aparte app nodig is en wat Explorer zelf moet tonen.
 
+### Besluit voor de browserkern
+
+De definitieve Explorer gaat `ifcx-core` uit de [IFCX-repository](https://github.com/OpenAEC-Foundation/ifcx)
+via WebAssembly (WASM) gebruiken om documenten te lezen en bijdragen per pad
+samen te voegen. De [TypeScript-lezer](../../viewer/src/inspect/document.ts)
+is tijdelijk. Daarmee kunnen we de interface nu zonder Rust-build ontwikkelen.
+
+Bij de overstap blijft de kern los van de referentieschool en de Studio’s
+te laden. Explorer toont zowel het samengestelde object als de oorspronkelijke
+bijdragen. We toetsen dit met de [schemavoorbeelden](losse-ifcx.md) en
+[Hello Wall](losse-ifcx.md#eén-object-met-meerdere-bijdragen). In de geteste
+versie van Hello Wall leveren 62 bijdragen 27 objecten op. Alle zeven
+bijdragen aan de wand moeten onder **Bron** afzonderlijk te bekijken blijven.
+Daarna vervalt de tijdelijke samenvoeglogica in TypeScript.
+
 ### Referentiegebouw en Studio’s
 
 De referentieschool blijft het praktijkvoorbeeld. De generator en de viewer
