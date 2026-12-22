@@ -36,6 +36,8 @@ import {
 import { ProjectLoader } from "./project-loader";
 import { studioFile, type Studio } from "./studios/adapters";
 import { downloadStudio } from "./studios/opener";
+import { activityPeriod } from "./activity-period";
+import { cptChart } from "./cpt-chart";
 import "./style.css";
 import "./blueprint.css";
 import "./building.css";
@@ -852,8 +854,8 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         : nodes(studioAttributes.activity)
       )
         .map((n) => {
-          const a = readAttribute(n, studioAttributes.activity);
-          return ui`<button data-select="${esc(n.path)}"><span class="timeline-dot"></span><span><strong>${esc(label(n))}</strong><small>${esc(a.start ?? "–")} → ${esc(a.endExclusive ?? "–")} (einddatum exclusief)</small>${(projectIndex(project!).predecessors.get(n.path) ?? []).map((d) => ui`<small>Na: ${esc(label(project!.nodes[d.before]))}${d.type === "FINISH_START" ? "" : ` · ${esc(d.type)}`}</small>`).join("")}</span><b>↗</b></button>`;
+          const { text, exclusiveDate } = activityPeriod(readAttribute(n, studioAttributes.activity));
+          return ui`<button data-select="${esc(n.path)}"><span class="timeline-dot"></span><span><strong>${esc(label(n))}</strong><small>${esc(text)}${exclusiveDate ? uiText(" (einddatum exclusief)") : ""}</small>${(projectIndex(project!).predecessors.get(n.path) ?? []).map((d) => ui`<small>Na: ${esc(label(project!.nodes[d.before]))}${d.type === "FINISH_START" ? "" : ` · ${esc(d.type)}`}</small>`).join("")}</span><b>↗</b></button>`;
         })
         .join(
           "",
@@ -891,9 +893,8 @@ function renderDomain(skipCad = false, refreshStudio = true) {
     const piles = projectIndex(project).piles;
     let graph = "";
     if (s?.samples.length) {
-      const maxDepth = Math.max(...s.samples.map((p: number[]) => p[0])),
-        maxCone = Math.max(...s.samples.map((p: number[]) => p[1]), 1);
-      graph = ui`<svg class="diagram cpt" viewBox="0 0 650 290" role="img" aria-label="Sondering conusweerstand tegen diepte"><text x="30" y="20">Conusweerstand 0–${num(maxCone)} MPa →</text><text x="30" y="280">Diepte 0–${num(maxDepth)} m ↓</text><polyline points="${s.samples.map((p: number[]) => ui`${40 + (p[1] / maxCone) * 560},${30 + (p[0] / maxDepth) * 220}`).join(" ")}"/></svg>`;
+      const { maxDepth, maxCone, points } = cptChart(s.samples);
+      graph = ui`<svg class="diagram cpt" viewBox="0 0 650 290" role="img" aria-label="Sondering conusweerstand tegen diepte"><text x="30" y="20">Conusweerstand 0–${num(maxCone)} ${esc(s.units[1])} →</text><text x="30" y="280">Diepte 0–${num(maxDepth)} ${esc(s.units[0])} ↓</text><polyline points="${points}"/></svg>`;
     }
     html =
       heading(tr("Fundering en ondergrond"), tr("Bronvormen en GEF-metingen")) +

@@ -8,7 +8,8 @@ import {
 } from "./room-links";
 import { regionGeometry, regionBounds } from "./room-region";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { physicalObjects, triangleMesh, type Project } from "./project";
+import { physicalObjects, type Project } from "./project";
+import { elementShape } from "./placement";
 import { elementCategory } from "./model-elements";
 import {
   batchOpaqueParts,
@@ -217,9 +218,10 @@ export class Scene {
     const next = new Map<string, ModelPart>();
     const errors = [];
     for (const n of physicalObjects(p)) {
-      if (!n.attributes["usd::usdgeom::mesh"]) continue;
       try {
-        const { points, indices } = triangleMesh(n),
+        const shape = elementShape(p, n.path);
+        if (!shape) continue;
+        const { points, indices } = shape,
           g = new THREE.BufferGeometry();
         const positions = new Float32Array(points.length * 3);
         for (let i = 0; i < points.length; i++) {

@@ -12,6 +12,7 @@ import {
 import { validateStructuralSourceReport } from "./structural-source-report";
 import { validateStructuralReport } from "./structural-report";
 import { validateCadPreview } from "./cad-state";
+import { elementBodies } from "./placement";
 import {
   assignedMaterials,
   elementCategory,
@@ -32,16 +33,6 @@ export type Node = {
   children?: Record<string, string | null>;
   inherits?: Record<string, string | null>;
 };
-/** A placement only moves the shapes on the node itself and below it. */
-function holdsGeometry(project: Project, node: Node): boolean {
-  const seen = new Set([node]);
-  for (const n of seen) {
-    if (Object.keys(n.attributes).some((key) => /^(usd::usdgeom|ifccad)::/.test(key))) return true;
-    for (const child of Object.values(n.children ?? {}))
-      if (child && project.nodes[child]) seen.add(project.nodes[child]);
-  }
-  return false;
-}
 /** Package schemas are data too; the viewer independently checks every shape it consumes. */
 export function validateProjection(project: Project): void {
   const fail = (where: string): never => {
@@ -159,10 +150,6 @@ export function validateProjection(project: Project): void {
             (root) => where === root || where.startsWith(root + "/"),
           );
 
-    if (Object.hasOwn(attrs, "usd::xformop") && holdsGeometry(project, node))
-      throw new Error(
-        `${where}: plaatsing usd::xformop wordt nog niet ondersteund; geen geometrie op een verkeerde positie getoond.`,
-      );
     if (!nativeOnly && Object.hasOwn(attrs, "ifccad::geom::placement")) {
       const p = record(attrs["ifccad::geom::placement"], where);
       for (const key of ["origin", "xAxis", "yAxis"]) vector(p[key], 3, where);
@@ -423,6 +410,7 @@ export function validateProjection(project: Project): void {
         fail(`${where}: gebogen/brede polylijnen worden nog niet ondersteund`);
     }
   }
+  elementBodies(project);
   const linkedDrawingEvidence = new Map<string, Set<string>>();
   for (const link of project.links) {
     if (link.relation !== "drawingCandidate" && link.relation !== "depicts") continue;
@@ -734,7 +722,7 @@ const indexes = new WeakMap<
  * Nodes that others inherit from and that no node holds as a child. As in IFC5 they are
  * no part of the model themselves: only what inherits from them is listed and counted.
  */
-function templates(p: Project): Set<string> {
+export function templates(p: Project): Set<string> {
   const active = (links: Node["children"]) =>
     Object.values(links ?? {}).filter((path): path is string => path !== null);
   const nodes = Object.values(p.nodes);

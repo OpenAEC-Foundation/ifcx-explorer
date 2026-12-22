@@ -1,3 +1,4 @@
+import { elementShape } from "../src/placement.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -57,7 +58,7 @@ test("domain projection rejects wrong-kind endpoints and malformed coordinates b
     "/model/beam";
   assert.throws(() => validateProjection(quantity), /quantity/);
 });
-test("declared placements on meshes and ancestors cannot silently render at wrong position", () => {
+test("a placement moves the mesh; one above a drawing is refused, not drawn in the wrong place", () => {
   const transform = {
     transform: [
       [1, 0, 0, 0],
@@ -66,11 +67,21 @@ test("declared placements on meshes and ancestors cannot silently render at wron
       [9, 0, 0, 1],
     ],
   };
-  for (const path of ["/model/beam", "/project"]) {
+  const placedAt = (path: string) => {
     const p = structuredClone(project);
     p.nodes[path].attributes["usd::xformop"] = transform;
-    assert.throws(() => validateProjection(p), /plaatsing|xformop/);
+    return p;
+  };
+  for (const path of ["/model/beam", "/project"]) {
+    const moved = placedAt(path);
+    validateProjection(moved);
+    assert.deepEqual(
+      elementShape(moved, "/model/beam")!.points,
+      elementShape(project, "/model/beam")!.points.map(([x, y, z]) => [x + 9, y, z]),
+    );
   }
+  const line = Object.values(project.nodes).find((n) => n.attributes["ifccad::geom::lineSegment"])!;
+  assert.throws(() => validateProjection(placedAt(line.path)), /plaatsing usd::xformop van ifccad::/);
 });
 test("one physical beam with two analytical segments", () => {
   assert.equal(physicalObjects(project).length, 2);

@@ -128,12 +128,20 @@ pub fn load_files_with_document_observer(
                             "This experimental package accepts sha256:<hex> import integrity only",
                         )
                     })?;
-                let target = manifest
-                    .files
-                    .iter()
-                    .find(|f| f.id == import.uri)
-                    .ok_or_else(|| err("MISSING_IMPORT", &import.uri))?;
-                if digest != target.sha256 {
+                let target = manifest.files.iter().find(|f| f.id == import.uri);
+                let actual = match target {
+                    Some(target) => target.sha256.clone(),
+                    // A stand-in only counts as the release itself when its bytes are.
+                    None if graph::release_version(&import.uri).is_some() => {
+                        let bundled: IfcxDocument = parse(graph::BUNDLED_RELEASE, "bundled release")?;
+                        if bundled.header.id != import.uri {
+                            continue;
+                        }
+                        hash(graph::BUNDLED_RELEASE)
+                    }
+                    None => return Err(err("MISSING_IMPORT", &import.uri)),
+                };
+                if digest != actual {
                     return Err(err("IMPORT_INTEGRITY_MISMATCH", &import.uri));
                 }
             }

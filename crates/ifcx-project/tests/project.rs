@@ -244,15 +244,53 @@ fn with_release(ifccad: Value, imported_first: bool) -> Files {
 fn the_profile_a_package_brings_itself_decides_over_the_ifccad_part_of_the_release() {
     for imported_first in [true, false] {
         let own = with_release(json!({"dataType": "Integer"}), imported_first);
-        load_files(seal(own.clone())).unwrap();
-        // Only IFCCAD: any other name with two meanings is still refused.
-        let mut other = own;
-        edit(&mut other, "common.ifcx", |d| d["schemas"]["test::target"]["value"]["dataType"] = json!("String"));
-        assert_eq!(load_files(seal(other)).unwrap_err().code, "SCHEMA_CONFLICT");
+        let p = load_files(seal(own)).unwrap();
+        assert!(!p.warnings.iter().any(|w| w.code == "SCHEMA_REDEFINED"));
     }
 }
 #[test]
-fn two_releases_or_two_own_profiles_that_differ_on_ifccad_are_still_refused() {
+fn the_release_decides_what_its_other_names_mean_and_each_document_is_named_once() {
+    for imported_first in [true, false] {
+        let mut files = with_release(json!({"dataType": "Integer"}), imported_first);
+        edit(&mut files, "openaec.ifcx", |d| {
+            d["schemas"]["test::size"] = json!({"value": {"dataType": "Real"}})
+        });
+        // Looser, stricter and equal copies; `b` does not import the release itself.
+        edit(&mut files, "common.ifcx", |d| {
+            d["schemas"]["test::target"] = json!({"value": {"dataType": "Object"}});
+            d["schemas"]["test::size"] = json!({"value": {"dataType": "String"}});
+        });
+        edit(&mut files, "b.ifcx", |d| {
+            d["schemas"]["test::target"] = json!({"value": {"dataType": "String"}});
+            d["schemas"]["test::size"] = json!({"value": {"dataType": "Real"}});
+            d["data"][0]["attributes"]["test::size"] = json!(1.5);
+        });
+        let p = load_files(seal(files.clone())).unwrap();
+        // Still a reference, as the release says.
+        assert!(p.links.iter().any(|l| l.relation == "test::target" && l.target == "/wall"));
+        let redefined: Vec<_> = p.warnings.iter().filter(|w| w.code == "SCHEMA_REDEFINED")
+            .map(|w| w.message.as_str()).collect();
+        assert_eq!(redefined.len(), 2, "{redefined:?}");
+        assert!(redefined[0].starts_with("urn:test:b: ") && redefined[0].ends_with(" for test::target"));
+        assert!(redefined[1].starts_with("urn:test:common: ") && redefined[1].ends_with(" for test::size, test::target"));
+
+        // The values are held against the release, not against the definition next to them.
+        edit(&mut files, "b.ifcx", |d| d["data"][0]["attributes"]["test::size"] = json!("1.5"));
+        let e = load_files(seal(files)).unwrap_err();
+        assert_eq!(e.code, "SCHEMA_VALUE");
+        assert!(e.message.contains("test::size"), "{}", e.message);
+    }
+}
+#[test]
+fn a_name_that_no_release_holds_still_has_one_definition() {
+    let mut files = with_release(json!({"dataType": "Integer"}), true);
+    edit(&mut files, "common.ifcx", |d| d["schemas"]["studio::own"] = json!({"value": {"dataType": "Real"}}));
+    edit(&mut files, "b.ifcx", |d| d["schemas"]["studio::own"] = json!({"value": {"dataType": "Object"}}));
+    let e = load_files(seal(files)).unwrap_err();
+    assert_eq!((e.code.as_str(), e.message.contains("studio::own")), ("SCHEMA_CONFLICT", true));
+}
+#[test]
+fn two_releases_or_two_own_profiles_that_differ_are_still_refused() {
     let own = with_release(json!({"dataType": "Integer"}), true);
     load_files(seal(own.clone())).unwrap();
     let conflict = |files: Files| {
@@ -273,7 +311,11 @@ fn two_releases_or_two_own_profiles_that_differ_on_ifccad_are_still_refused() {
     edit(&mut releases, "b.ifcx", |d| {
         d["imports"].as_array_mut().unwrap().push(json!({"uri": newer}))
     });
-    conflict(releases);
+    conflict(releases.clone());
+    edit(&mut releases, "newer.ifcx", |d| {
+        d["schemas"] = json!({"test::target": {"value": {"dataType": "String"}}})
+    });
+    assert_eq!(load_files(seal(releases)).unwrap_err().code, "SCHEMA_CONFLICT");
 }
 #[test]
 fn the_import_names_the_schema_version_and_a_different_header_warns() {
@@ -288,6 +330,76 @@ fn the_import_names_the_schema_version_and_a_different_header_warns() {
     let p = load_files(seal(files)).unwrap();
     assert_eq!(p.schema_versions, ["2026.52.1"]);
     assert_eq!(p.warnings.iter().filter(|w| w.code == "SCHEMA_VERSION_MISMATCH").count(), 1);
+}
+/// A studio file that imports `version` of the shared schema and carries nothing else.
+fn importing(version: &str, data: Value) -> Files {
+    let uri = RELEASE.replace("2026.52.1", version);
+    let root = doc("urn:test:root", &[&uri], data);
+    seal([("project.ifcx".to_owned(), serde_json::to_vec(&root).unwrap())].into_iter().collect())
+}
+#[test]
+fn a_release_that_is_not_at_hand_is_replaced_by_the_newest_one_that_is() {
+    let task = |start: Value| json!([
+        {"path": "/task", "attributes": {
+            "openaec::planning::activity": {
+                "name": "Pour", "predefinedType": "CONSTRUCTION", "start": start, "constraint": {"kind": "new"}
+            },
+            "openaec::planning::later": {"unknown": true}, "openaec::planning::other": 1
+        }}
+    ]);
+    let schema_warnings = |p: &ifcx_project::LoadedProject| -> Vec<String> {
+        p.warnings.iter().map(|w| format!("{}: {}", w.code, w.message)).collect()
+    };
+    // Newer, older, and a version number that is only greater when compared as a number.
+    for version in ["2026.52.2", "2026.9.0", "2026.100.0"] {
+        let p = load_files(importing(version, task(json!("2027-01-04T08:00:00")))).unwrap();
+        assert_eq!(p.schema_versions, [version]);
+        assert_eq!(p.documents, ["urn:test:root"]);
+        let warnings = schema_warnings(&p);
+        assert_eq!(warnings.len(), 1, "{warnings:?}");
+        assert!(warnings[0].starts_with("SCHEMA_RELEASE_MISSING: "));
+        assert!(warnings[0].contains(version) && warnings[0].contains("2026.52.1"));
+        assert_eq!(p.nodes["/task"].attributes["openaec::planning::activity"]["constraint"]["kind"], "new");
+        // What the older release does know is still checked.
+        let e = load_files(importing(version, task(json!(8)))).unwrap_err();
+        assert_eq!(e.code, "SCHEMA_VALUE");
+    }
+    // The bundled release is that release, so there is nothing to say about it.
+    let exact = load_files(importing("2026.52.1", json!([{"path": "/a"}]))).unwrap();
+    assert!(exact.warnings.is_empty());
+    let exact = load_files(importing("2026.52.1", task(json!("2027-01-04")))).unwrap();
+    assert!(exact.warnings.iter().all(|w| w.code == "UNKNOWN_ATTRIBUTE") && exact.warnings.len() == 2);
+
+    // Any other import still has to be in the package.
+    let mut files = importing("2026.52.2", json!([]));
+    edit(&mut files, "project.ifcx", |d| d["imports"].as_array_mut().unwrap().push(json!({"uri": "urn:test:gone"})));
+    let e = load_files(seal(files)).unwrap_err();
+    assert_eq!((e.code.as_str(), e.message.as_str()), ("MISSING_IMPORT", "urn:test:gone"));
+}
+#[test]
+fn a_release_in_the_package_is_used_itself() {
+    let uri = RELEASE.replace("2026.52.1", "2026.52.2");
+    let mut release = doc(&uri, &[], json!([]));
+    release["schemas"] = json!({"openaec::planning::later": {"value": {"dataType": "Real"}}});
+    let with = |value: Value| {
+        let mut files = importing("2026.52.2", json!([{"path": "/a", "attributes": {"openaec::planning::later": value}}]));
+        files.insert("openaec.ifcx".into(), serde_json::to_vec(&release).unwrap());
+        seal(files)
+    };
+    assert!(load_files(with(json!(1.5))).unwrap().warnings.is_empty());
+    assert_eq!(load_files(with(json!("1.5"))).unwrap_err().code, "SCHEMA_VALUE");
+}
+#[test]
+fn the_checksum_of_an_import_holds_for_the_bundled_release_too() {
+    let pinned = |version: &str, digest: &str| {
+        let mut files = importing(version, json!([{"path": "/a"}]));
+        edit(&mut files, "project.ifcx", |d| d["imports"][0]["integrity"] = json!(format!("sha256:{digest}")));
+        load_files(seal(files))
+    };
+    let bundled = format!("{:x}", Sha256::digest(include_bytes!("../../ifcx-reference/schemas/openaec.ifcx")));
+    pinned("2026.52.1", &bundled).unwrap();
+    assert_eq!(pinned("2026.52.1", "00").unwrap_err().code, "IMPORT_INTEGRITY_MISMATCH");
+    assert_eq!(pinned("2026.52.2", "00").unwrap().warnings[0].code, "SCHEMA_RELEASE_MISSING");
 }
 
 /// One document, the way a studio writes it: `schemas`, then `data` with its key order kept.

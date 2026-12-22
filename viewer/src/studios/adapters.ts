@@ -421,8 +421,10 @@ function pile(p: Project) {
   };
 }
 /** The shared schema allows a date with or without a time; IFC wants both. */
-const dateTime = (value: any): string =>
-  typeof value !== "string" ? "" : value.includes("T") ? value.slice(0, 19) : value + "T00:00:00";
+const dateTime = (value: string): string => {
+  const [, minutes, seconds = ":00"] = /^([^T]+T\d\d:\d\d)(:\d\d)?/.exec(value) ?? [];
+  return minutes ? minutes + seconds : value + "T00:00:00";
+};
 /** Planning-only IFC4.3. Building products stay linked in persistent descriptions. */
 function planner(p: Project): string {
   const projectWarning = localized(
@@ -490,13 +492,23 @@ function planner(p: Project): string {
   prop(cal, "OPS_Calendar", "HoursPerDay", "IFCREAL(24.)");
   const rows = nodes(p, studioAttributes.activity),
     tasks = new Map<string, string>();
+  if (!rows.length) throw Error(localized("Geen planning", "No schedule"));
+  for (const n of rows) {
+    const { start, endExclusive } = readAttribute(n, studioAttributes.activity);
+    if (!start || !endExclusive)
+      throw Error(
+        localized(
+          `Taak "${label(n)}" heeft geen ${[!start && "begindatum", !endExclusive && "einddatum"].filter(Boolean).join(" en ")}`,
+          `Task "${label(n)}" has no ${[!start && "start date", !endExclusive && "end date"].filter(Boolean).join(" and ")}`,
+        ),
+      );
+  }
   const starts = rows
       .map((n) => dateTime(readAttribute(n, studioAttributes.activity).start))
       .sort(),
     ends = rows
       .map((n) => dateTime(readAttribute(n, studioAttributes.activity).endExclusive))
       .sort();
-  if (!rows.length) throw Error(localized("Geen planning", "No schedule"));
   const work = add(
     `IFCWORKPLAN(${g("/workplan")},$,${str(referenceTitle(label(p.nodes["/project"])))},${str(projectWarning)},$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0])},${str(ends.at(-1)!)},.PLANNED.)`,
   );
@@ -507,15 +519,19 @@ function planner(p: Project): string {
   rows.forEach((n, i) => {
     const a = readAttribute(n, studioAttributes.activity);
     const minutes = (Date.parse(dateTime(a.endExclusive) + "Z") - Date.parse(dateTime(a.start) + "Z")) / 60000;
-    if (!Number.isInteger(minutes) || minutes <= 0)
+    // Only a milestone may take no time.
+    if (!Number.isInteger(minutes) || minutes < 0 || (minutes === 0 && a.isMilestone !== true))
       throw Error(
-        localized("Ongeldig planningsvenster", "Invalid schedule window"),
+        localized(
+          `Ongeldig planningsvenster voor taak "${label(n)}"`,
+          `Invalid schedule window for task "${label(n)}"`,
+        ),
       );
     const t = add(
       `IFCTASKTIME($,.PREDICTED.,$,.ELAPSEDTIME.,'${minutes % 1440 ? `PT${minutes}M` : `P${minutes / 1440}D`}',${str(dateTime(a.start))},${str(dateTime(a.endExclusive))},$,$,$,$,$,$,.F.,$,$,$,$,$,$)`,
     );
     const task = add(
-      `IFCTASK(${g(n.path)},$,${str(activityLabel(n))},${str(JSON.stringify({ status: a.status ?? n.attributes["openaec::provenance"]?.status, sourceName: label(n), ifcx: mapping(p, n), start: a.start, endExclusive: a.endExclusive }))},${a.predefinedType === "USERDEFINED" ? str(a.name) : "$"},${str(String(i + 1))},$,$,$,.F.,$,${t},.${a.predefinedType ?? "CONSTRUCTION"}.)`,
+      `IFCTASK(${g(n.path)},$,${str(activityLabel(n))},${str(JSON.stringify({ status: a.status ?? n.attributes["openaec::provenance"]?.status, sourceName: label(n), ifcx: mapping(p, n), start: a.start, endExclusive: a.endExclusive }))},${a.predefinedType === "USERDEFINED" ? str(a.name) : "$"},${str(String(i + 1))},$,$,$,${a.isMilestone === true ? ".T." : ".F."},$,${t},.${a.predefinedType ?? "CONSTRUCTION"}.)`,
     );
     tasks.set(n.path, task);
     prop(task, "OPS_ManualScheduling", "ManuallyScheduled", "IFCBOOLEAN(.T.)");

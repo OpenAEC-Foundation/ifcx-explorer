@@ -140,6 +140,34 @@ test("an activity with a time keeps it, and a part of a day is not rounded to da
   assert.match(result, /\.INSTALLATION\.\)/);
 });
 
+test("only a milestone may take no time, and it is a milestone in the IFC", () => {
+  const p = fixture(), work = p.nodes.work.attributes[keys.activity];
+  Object.assign(work, { start: "2027-01-01T17:00:00.000Z", endExclusive: "2027-01-01T17:00", isMilestone: true });
+  validateProjection(p);
+  const task = (contents: string) => /=IFCTASK\(.*/.exec(contents)![0];
+  const milestone = studioFile("planner", p).contents;
+  assert.match(milestone, /'P0D','2027-01-01T17:00:00','2027-01-01T17:00:00'/);
+  assert.match(task(milestone), /,'1',\$,\$,\$,\.T\.,\$,#\d+,\.CONSTRUCTION\.\);$/);
+  delete work.isMilestone;
+  assert.throws(() => studioFile("planner", p), /(venster|window).*"Work"/);
+  work.endExclusive = "2027-01-01T18:00:00";
+  assert.match(task(studioFile("planner", p).contents), /\.F\.,\$,#\d+,\.CONSTRUCTION\.\);$/);
+  Object.assign(work, { isMilestone: true, endExclusive: "2027-01-01T16:00:00" });
+  assert.throws(() => studioFile("planner", p), /(venster|window).*"Work"/);
+});
+
+test("the Planner export says which task has no date", () => {
+  const missing = (...gone: string[]) => {
+    const p = fixture();
+    for (const field of gone) delete p.nodes.work.attributes[keys.activity][field];
+    validateProjection(p);
+    return () => studioFile("planner", p);
+  };
+  assert.throws(missing("start"), /"Work" (heeft geen begindatum|has no start date)$/);
+  assert.throws(missing("endExclusive"), /"Work" (heeft geen einddatum|has no end date)$/);
+  assert.throws(missing("start", "endExclusive"), /"Work" (heeft geen begindatum en einddatum|has no start date and end date)$/);
+});
+
 test("a package published with the v2026.52.0 names opens with every value the current one shows", () => {
   const current = fixture();
   current.nodes.work.attributes["openaec::label"] = "Work";
