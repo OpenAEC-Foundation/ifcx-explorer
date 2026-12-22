@@ -4,7 +4,7 @@ import { referenceLabel } from "../reference-label";
 import { existingPiles } from "./pile-context";
 import { elementPile } from "../model-elements";
 import {
-  isPhysical, label, projectIndex, singlePilePlan, type Project, type Node,
+  isPhysical, label, projectIndex, projectName, singlePilePlan, type Project, type Node,
 } from "../project";
 export type Studio = "planner" | "calc" | "pile";
 export type StudioFile = {
@@ -102,13 +102,12 @@ function calc(p: Project) {
         (link.relation === "costs" || link.relation === "estimates") &&
         isPhysical(p.nodes[link.target]),
       )?.target;
-    if (!q || !target)
+    if (!q)
       throw Error(
-        localized(
-          "Kostenpost zonder modelkoppeling",
-          "Cost item has no model association",
-        ),
+        localized("Kostenpost zonder hoeveelheid", "Cost item has no quantity"),
       );
+    // An estimate that is not tied to a model describes its lines itself.
+    const priced = target ? p.nodes[target] : n;
     const quantity = finite(q.value, localized("hoeveelheid", "quantity")),
       rate = finite(c.rate ?? c.rateEurPerKg, localized("tarief", "rate")),
       total = finite(c.total ?? c.totalEur, localized("bedrag", "amount"));
@@ -125,7 +124,7 @@ function calc(p: Project) {
       parentId: null,
       sortOrder: i,
       code: String(i + 1),
-      description: referenceLabel(p, p.nodes[target]),
+      description: referenceLabel(p, priced),
       unit: q.unit,
       quantity,
       materialPrice: null,
@@ -136,7 +135,7 @@ function calc(p: Project) {
       depth: 0,
       quantityOrigin: {
         source: "ifcx",
-        label: referenceLabel(p, p.nodes[target]),
+        label: referenceLabel(p, priced),
         sources: [{
           id: c.quantity,
           name: localized("IFCX-referentieproject", "IFCX reference project"),
@@ -152,14 +151,14 @@ function calc(p: Project) {
           "Imported IFCX quantity; illustrative estimate with synthetic rates. Direct costs only.",
         ),
         status: "example",
-        sourceName: label(p.nodes[target]),
+        sourceName: label(priced),
         sourceRate: rate,
         sourceQuantity: quantity,
         sourceQuantityFormula: q.formula ?? "",
         sourceRoundedAmount: total,
         rounding:
           "Native rate = rounded IFCX line amount / source quantity; original rate retained here.",
-        ifcx: { project: p.manifest.projectId, document: n.path, elements: [target] },
+        ifcx: { project: p.manifest.projectId, document: n.path, elements: target ? [target] : [] },
         assumption: c.assumption ?? warning,
       }),
       ifcGuid: guid(n.path),
@@ -191,7 +190,7 @@ function calc(p: Project) {
       status: "DRAFT",
       predefinedType: "ESTIMATE",
       currency: "EUR",
-      projectName: referenceTitle(label(p.nodes["/project"])),
+      projectName: referenceTitle(projectName(p) ?? p.manifest.projectId),
       projectNumber: "IFCX-REFERENCE",
       client: "",
       author: "OpenAEC",
@@ -471,7 +470,7 @@ function planner(p: Project): string {
       `IFCOWNERHISTORY(${party},${application},$,.NOCHANGE.,$,$,$,1793059200)`,
     );
   const project = add(
-    `IFCPROJECT(${g("/project")},${owner},${str(referenceTitle(label(p.nodes["/project"])))},${str(projectWarning)},$,$,$,(${context}),${units})`,
+    `IFCPROJECT(${g("/project")},${owner},${str(referenceTitle(projectName(p) ?? p.manifest.projectId))},${str(projectWarning)},$,$,$,(${context}),${units})`,
   );
   const prop = (owner: string, name: string, key: string, value: string) => {
     const v = add(`IFCPROPERTYSINGLEVALUE(${str(key)},$,${value},$)`),
@@ -510,7 +509,7 @@ function planner(p: Project): string {
       .map((n) => dateTime(readAttribute(n, studioAttributes.activity).endExclusive))
       .sort();
   const work = add(
-    `IFCWORKPLAN(${g("/workplan")},$,${str(referenceTitle(label(p.nodes["/project"])))},${str(projectWarning)},$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0])},${str(ends.at(-1)!)},.PLANNED.)`,
+    `IFCWORKPLAN(${g("/workplan")},$,${str(referenceTitle(projectName(p) ?? p.manifest.projectId))},${str(projectWarning)},$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0])},${str(ends.at(-1)!)},.PLANNED.)`,
   );
   const schedule = add(
     `IFCWORKSCHEDULE(${g("/schedule")},$,${str(localized("IFCX werkpakketten", "IFCX work packages"))},$,$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0])},${str(ends.at(-1)!)},.PLANNED.)`,

@@ -1,5 +1,6 @@
 import type { Node, Project } from "./project";
 import { studioAttributes } from "./studio-attributes";
+import { ifcClass, isElementClass } from "./ifc-classes";
 
 type LegacyElement = {
   sourceClass: string;
@@ -49,12 +50,13 @@ export function elementPile(node: Node | undefined): Pile | undefined {
   const pile = a[studioAttributes.pile];
   if (pile)
     return { status: phase ?? "planned", tipNapM: pile.tipLevel, lengthM: a["bsi::ifc::prop::Length"], diameterMm: pile.pileSize };
-  if (a["bsi::ifc::class"]?.code === "IfcPile" && (phase === "planned" || phase === "existing"))
+  if (ifcClass(node) === "IfcPile" && (phase === "planned" || phase === "existing"))
     return { status: phase };
 }
 
-export function isReferenceElement(node: Node | undefined): boolean {
-  return typeof elementRole(node) === "string";
+/** By its reference role, which our own packages carry, and otherwise by what IFC calls it. */
+export function isElement(node: Node | undefined): boolean {
+  return typeof elementRole(node) === "string" || isElementClass(ifcClass(node));
 }
 
 export function elementCategory(node: Node | undefined): string | undefined {
@@ -63,19 +65,31 @@ export function elementCategory(node: Node | undefined): string | undefined {
 
 const storeysByProject = new WeakMap<Project, Map<string, string | null>>();
 
+export const isStorey = (node: Node): boolean =>
+  node.attributes["openaec::spatial"]?.kind === "storey" || ifcClass(node) === "IfcBuildingStorey";
+export const storeyElevation = (node: Node): number =>
+  [node.attributes["openaec::spatial"]?.elevationM, node.attributes["bsi::ifc::prop::RefElevation"]]
+    .find(Number.isFinite) ?? 0;
+
+/** The nearest storey above the element in the tree; `null` when two are equally near. */
 export function elementStorey(project: Project, node: Node): string | null | undefined {
-  if (!Object.hasOwn(node.attributes, referenceElementRole))
-    return legacyElement(node)?.storey;
+  const legacy = Object.hasOwn(node.attributes, referenceElementRole) ? undefined : legacyElement(node);
+  if (legacy) return legacy.storey;
   let storeys = storeysByProject.get(project);
   if (!storeys) {
     storeys = new Map();
-    for (const level of Object.values(project.nodes)) {
-      if (level.attributes["openaec::spatial"]?.kind !== "storey") continue;
-      for (const target of Object.values(level.children ?? {})) {
-        if (target === null) continue;
-        const previous = storeys.get(target);
-        storeys.set(target, previous === undefined || previous === level.path ? level.path : null);
-      }
+    let level = new Map<string, string | null>(
+      Object.values(project.nodes).filter(isStorey).map((n) => [n.path, n.path]),
+    );
+    while (level.size) {
+      const below = new Map<string, string | null>();
+      for (const [path, storey] of level)
+        for (const child of Object.values(project.nodes[path].children ?? {})) {
+          if (!child || storeys.has(child) || !project.nodes[child] || isStorey(project.nodes[child])) continue;
+          below.set(child, below.has(child) && below.get(child) !== storey ? null : storey);
+        }
+      for (const [path, storey] of below) storeys.set(path, storey);
+      level = below;
     }
     storeysByProject.set(project, storeys);
   }
@@ -83,7 +97,7 @@ export function elementStorey(project: Project, node: Node): string | null | und
 }
 
 export function elementDetails(project: Project, node: Node) {
-  if (!isReferenceElement(node)) return;
+  if (!isElement(node)) return;
   const attrs = node.attributes;
   const legacy = Object.hasOwn(attrs, referenceElementRole) ? undefined : legacyElement(node);
   const source = attrs["openaec::provenance"];

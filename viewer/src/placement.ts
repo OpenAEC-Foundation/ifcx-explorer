@@ -1,5 +1,6 @@
 import { isPhysical, physicalObjects, projectIndex, templates, triangleMesh, type Node, type Project } from "./project";
 import { elementPile } from "./model-elements";
+import { ifcClass, standsApart } from "./ifc-classes";
 
 /** Rows of `usd::xformop`: a point is a row vector, so the last row is the translation. */
 type Matrix = number[][];
@@ -50,7 +51,9 @@ export function elementBodies(p: Project): Map<string, Body[]> {
     for (let at = stack.pop(); at; at = stack.pop()) {
       const node = p.nodes[at.path];
       const matrix = within(placement(node), at.parent);
-      const owner = isPhysical(node) || elementPile(node) ? node.path : at.owner;
+      const owner = isPhysical(node) || elementPile(node)
+        ? node.path
+        : standsApart(ifcClass(node)) ? undefined : at.owner;
       const position = matrix ? JSON.stringify(matrix) : "";
       if (!matrices.has(position)) matrices.set(position, matrices.size);
       const key = `${matrices.get(position)} ${owner ?? ""}\0${node.path}`;

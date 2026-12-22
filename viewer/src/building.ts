@@ -45,7 +45,7 @@ import "./view-cube.css";
 import { readPackageResponse } from "./package-response";
 import { themes, readTheme, saveTheme, type ThemeName } from "./theme";
 import { Scene } from "./scene";
-import { elementCategory, elementDetails, elementPile, elementRole, isReferenceElement } from "./model-elements";
+import { elementCategory, elementDetails, elementPile, elementRole, isStorey, storeyElevation } from "./model-elements";
 import { CadPanel } from "./cad-panel";
 import { StudioPanels } from "./studios/panel";
 import { studioSelection, type StudioDestination } from "./studios/selection";
@@ -61,6 +61,8 @@ import {
   drawingTargets,
   label as sourceLabel,
   physicalTarget,
+  packageContents,
+  projectName,
   projectPresentation,
   selectionFor,
   validateProjection,
@@ -146,6 +148,21 @@ const studioReference: Record<Studio, boolean> = {
   planner: false,
   pile: false,
 };
+const studioOf = (id: string): Studio | undefined =>
+  id === "planning" ? "planner" : id === "cost" ? "calc" : id === "foundation" ? "pile" : undefined;
+let unreadable: Studio | undefined;
+/** Opens a package on its own data when the Studio of its first tab cannot take it. */
+function openReadable(next: Project) {
+  if (unreadable) studioReference[unreadable] = false;
+  unreadable = undefined;
+  const app = studioOf(tab);
+  if (!app || studioReference[app]) return;
+  try {
+    studioFile(app, next);
+  } catch {
+    studioReference[(unreadable = app)] = true;
+  }
+}
 function studioToolbar(app: Studio): string {
   return ui`<div class="studio-launch"><button data-studio-view="studio" class="oa-button" aria-pressed="${!studioReference[app]}">Studio</button><button data-studio-view="reference" aria-pressed="${studioReference[app]}">Gekoppelde referentiegegevens</button><button id="studio-download" data-studio="${app}">Projectbestand downloaden</button><span id="studio-status" role="status" class="small muted"></span></div>${app === "pile" ? uiText('<p class="warning">TESTPROJECT · 36 bronbelastingen; draagkracht fictief, sonderingsplaatsing indicatief. Paalkopniveau −2 m NAP en kosten aangenomen. Geen funderingsadvies.</p>') : ""}`;
 }
@@ -234,7 +251,7 @@ function visible() {
   return list;
 }
 function drawingOnly() {
-  return !!project && !physicalObjects(project).length;
+  return !!project && !physicalObjects(project).length && nodes("openaec::drawing").length > 0;
 }
 function changeSheet(nextSheet: string, skipCad = false) {
   sheet = nextSheet;
@@ -379,7 +396,7 @@ function jsonSummary(n: Node) {
   if (mesh)
     attributes["usd::usdgeom::mesh"] = {
       points: mesh.points.length,
-      triangles: mesh.faceVertexCounts.length,
+      triangles: mesh.faceVertexIndices.length / 3,
       note: tr("Geometrie ingekort in inspectie; volledige waarden in pakket."),
     };
   for (const key of [studioAttributes.cptProfile, "openaec::sounding"])
@@ -674,7 +691,7 @@ function calcSheetPanel(): string {
 function renderDomain(skipCad = false, refreshStudio = true) {
   if (!project) return;
   let html = "";
-  const building = physicalObjects(project).some(isReferenceElement);
+  const building = physicalObjects(project).some((n) => elementRole(n));
   if (tab === "model")
     html =
       heading(
@@ -839,8 +856,8 @@ function renderDomain(skipCad = false, refreshStudio = true) {
               readAttribute(n, studioAttributes.estimateItem) ??
               readAttribute(n, studioAttributes.costItem),
             q = project!.nodes[c.quantity].attributes["openaec::quantity"],
-            target = physicalTarget(project!, n.path)!;
-          return ui`<tr data-select="${esc(n.path)}" data-cost-path="${esc(n.path)}" tabindex="0" class="${target === selected ? "selected-row" : ""}"><td><button data-select="${esc(n.path)}">${esc(label(project!.nodes[target]))} ↗</button></td><td data-quantity-path="${esc(c.quantity)}" tabindex="-1" class="${detail === c.quantity ? "selected-quantity" : ""}">${num(q.value)} ${esc(q.unit)}</td><td>${euro(c.rate ?? c.rateEurPerKg)} / ${esc(q.unit)}</td><td>${euro(c.total ?? c.totalEur)}</td></tr>`;
+            target = physicalTarget(project!, n.path);
+          return ui`<tr data-select="${esc(n.path)}" data-cost-path="${esc(n.path)}" tabindex="0" class="${(target ?? n.path) === selected ? "selected-row" : ""}"><td><button data-select="${esc(n.path)}">${esc(label(target ? project!.nodes[target] : n))} ↗</button></td><td data-quantity-path="${esc(c.quantity)}" tabindex="-1" class="${detail === c.quantity ? "selected-quantity" : ""}">${num(q.value)} ${esc(q.unit)}</td><td>${euro(c.rate ?? c.rateEurPerKg)} / ${esc(q.unit)}</td><td>${euro(c.total ?? c.totalEur)}</td></tr>`;
         })
         .join(
           "",
@@ -946,14 +963,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         kind: "checks",
       }) + html;
   }
-  const studio: Studio | undefined =
-    tab === "planning"
-      ? "planner"
-      : tab === "cost"
-        ? "calc"
-        : tab === "foundation"
-          ? "pile"
-          : undefined;
+  const studio = studioOf(tab);
   el("domain-content").innerHTML =
     (studio ? studioToolbar(studio) : "") +
     (studio && !studioReference[studio] ? "" : html);
@@ -1283,10 +1293,18 @@ async function load(
     }
     validateProjection(next);
     const presentation = projectPresentation(next, getLocale());
-    if (!presentation)
-      throw new Error(tr("Geen ondersteunde bouwdelen of tekeningen in pakket."));
+    if (!presentation) {
+      const contents = packageContents(next);
+      const listed = contents.slice(0, 6).map(([name, count]) => `${name} (${count})`).join(", ");
+      throw new Error(
+        tr("Geen bouwdelen, tekeningen of andere gegevens om te tonen.") + " " +
+          (contents.length
+            ? `${tr("Dit pakket bevat:")} ${listed}${contents.length > 6 ? ", …" : ""}`
+            : tr("Dit pakket is leeg.")),
+      );
+    }
     const drawings = presentation.kind === "drawings";
-    const errors = scene.load(next, drawings);
+    const errors = scene.load(next, !presentation.shaped);
     const previousLoader = activeLoader;
     activeLoader = candidate;
     if (pendingLoader === candidate) pendingLoader = undefined;
@@ -1303,25 +1321,24 @@ async function load(
     sounding = "";
     treePage = 0;
     costPage = 0;
-    tab = drawings ? "drawing" : "model";
+    tab = presentation.tab;
+    openReadable(next);
     document.body.classList.toggle("drawing-project", drawings);
     selectedCosts = false;
     revealCost = undefined;
     focusCad = false;
     el("isolate").setAttribute("aria-pressed", "false");
-    el<HTMLInputElement>("piles").checked = false;
+    // Piles are hidden to show the building; without one they are what there is to see.
+    el<HTMLInputElement>("piles").checked =
+      physicalObjects(next).length > 0 && physicalObjects(next).every(elementPile);
     el<HTMLInputElement>("search").value = "";
     el<HTMLInputElement>("search").placeholder = tr(drawings ? "Bladnaam" : "Naam of IFC-klasse");
     el<HTMLInputElement>("cut").value = "10";
     el<HTMLSelectElement>("level").innerHTML =
       uiText('<option value="">Alle verdiepingen</option>') +
-      nodes("openaec::spatial")
-        .filter((n) => n.attributes["openaec::spatial"].kind === "storey")
-        .sort(
-          (a, b) =>
-            a.attributes["openaec::spatial"].elevationM -
-            b.attributes["openaec::spatial"].elevationM,
-        )
+      Object.values(next.nodes)
+        .filter(isStorey)
+        .sort((a, b) => storeyElevation(a) - storeyElevation(b))
         .map(
           (n) =>
             ui`<option value="${esc(n.path)}">${esc(referenceTitle(label(n)))}</option>`,
@@ -1339,9 +1356,7 @@ async function load(
         .sort()
         .map((c) => ui`<option value="${esc(c)}">${esc(tr(c))}</option>`)
         .join("");
-    const title = next.nodes["/project"]
-      ? sourceLabel(next.nodes["/project"])
-      : name;
+    const title = projectName(next) ?? name;
     projectTitle = title;
     el("project-title").textContent = referenceTitle(title);
     el("view-title").textContent = referenceTitle(title);

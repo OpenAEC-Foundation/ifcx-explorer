@@ -1,6 +1,6 @@
 import { readAttribute, studioAttributes } from "./studio-attributes";
-import { label, type Project, type Node } from "./project";
-import { isReferenceElement } from "./model-elements";
+import { label, treeLabel, type Project, type Node } from "./project";
+import { isElement } from "./model-elements";
 import {
   getLanguage,
   referenceTitle,
@@ -18,8 +18,8 @@ export function referenceLabel(
   if (readAttribute(node, studioAttributes.cptProfile) && getLanguage() === "en")
     return label(node).replace(/^Sondering (\d+)$/, "CPT $1");
   if (node.attributes["openaec::space"]) return referenceRoomTitle(label(node));
-  if (!project || !isReferenceElement(node))
-    return referenceTitle(label(node));
+  if (!project || !isElement(node))
+    return referenceTitle(project ? treeLabel(project, node) : label(node));
   let index = indexes.get(project);
   if (!index) {
     index = new Map();
@@ -39,5 +39,5 @@ export function referenceLabel(
   const number = index.get(node.path);
   return number
     ? (getLanguage() === "en" ? "Foundation beam " : "Funderingsbalk ") + number
-    : label(node);
+    : treeLabel(project, node);
 }

@@ -73,7 +73,17 @@ Het manifest is begrensd op 1 MiB. De maploader controleert aantal en totale omv
 
 De viewer valideert onafhankelijk van de meegeleverde schema's de domeinvelden die hij gebruikt: eindpunten moeten analytische knopen zijn, hoeveelheidverwijzingen moeten hoeveelheden zijn en coördinaten moeten eindige getallen met de juiste dimensie zijn. Pakketinhoud wordt als tekst ontsmet bij SVG-opbouw. Verkeerde domeininvoer vervangt het geopende project niet.
 
-De vorm van een element is elke `usd::usdgeom::mesh` op de node zelf en op de nodes eronder, tot aan het volgende element. Elke `usd::xformop` op de weg erheen wordt toegepast: rijvectoren, verschuiving in de laatste rij, eerst de eigen plaatsing en dan die van de ouder. Hangt een node onder meer ouders, zoals de delen van een type onder elke instantie, dan staat hij op elke plek. Tekeningen (`ifccad::`) en `openaec::bounds` leest de viewer alleen in projectcoördinaten; een plaatsing daarvan wordt geweigerd, met de node erbij.
+De viewer noemt een node een bouwdeel (element) als hij `openaec::reference::elementRole` heeft, en anders als `bsi::ifc::class` een klasse is die IFC een element noemt. Dat zijn alle klassen onder `IfcElement` in IFC4.3, IFC4 en IFC2x3: wanden, vloeren, deuren, trappen, palen, leidingen, meubels, samenstellingen, terrein en grondlagen. Geen bouwdeel zijn:
+
+- project, terrein (`IfcSite`), gebouw, bouwlaag en ruimte, en ook stramienen, annotaties, groepen en systemen;
+- typen, want alleen het voorkomen telt;
+- openingen, sparingen en andere `IfcFeatureElement`-klassen, en `IfcVirtualElement`: die hebben geen eigen vorm, maar veranderen die van een ander of geven alleen een grens aan.
+
+De lijst staat in `viewer/src/ifc-classes.ts`. De naam van een bouwdeel is `openaec::label`, anders `bsi::ifc::prop::Name`, anders de naam waaronder hij in de boom hangt. Zijn bouwlaag is de dichtstbijzijnde node erboven met `openaec::spatial` (`kind: storey`) of klasse `IfcBuildingStorey`; de hoogte komt uit `elevationM` of `bsi::ifc::prop::RefElevation`. Liggen er twee even dichtbij, dan heeft hij geen bouwlaag; met een elementrol wordt het pakket dan geweigerd.
+
+Een pakket opent op Overzicht als er een bouwdeel met vorm is, anders op het eerste tabblad dat er iets van kan tonen: tekeningen, ruimten, installaties, fundering, berekeningen, begroting of planning. Kan geen enkel tabblad iets tonen, dan wordt het pakket niet geopend en noemt de melding wat er wel in zit. Een begroting hoeft niet aan een model te hangen. Hoort haar hoeveelheid bij meer bouwdelen, dan moet de kostenpost zelf zeggen welk ze beprijst.
+
+De vorm van een element is elke `usd::usdgeom::mesh` op de node zelf en op de nodes eronder, tot aan het volgende element; de vorm van een opening of ruimte hoort daar niet bij. De indices zijn driehoeken, zoals in het gedeelde schema; `faceVertexCounts` mag erbij staan. Elke `usd::xformop` op de weg erheen wordt toegepast: rijvectoren, verschuiving in de laatste rij, eerst de eigen plaatsing en dan die van de ouder. Hangt een node onder meer ouders, zoals de delen van een type onder elke instantie, dan staat hij op elke plek. Tekeningen (`ifccad::`) en `openaec::bounds` leest de viewer alleen in projectcoördinaten; een plaatsing daarvan wordt geweigerd, met de node erbij.
 
 
 Het volledige gebouw gebruikt aanvullend het geregistreerde profiel `openaec-building:0.1`. Beide voorbeelden houden hetzelfde manifest-/importcontract. De gebouwviewer ondersteunt getrianguleerde geometrie en rechte IFCCAD-polylijnen met expliciete XY-identiteitsplaatsing; andere CAD-plaatsingen worden gemeld als niet ondersteund. Nieuwe domeinrecords worden op aanwezigheid gecontroleerd, zodat een aanwezig null-record niet alsnog in een paneel kan falen.

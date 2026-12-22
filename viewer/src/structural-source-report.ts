@@ -1,4 +1,4 @@
-import { isReferenceElement } from "./model-elements";
+import { isElement } from "./model-elements";
 import {renderMemberDiagrams} from "./structural-diagram";
 import { projectIndex, type Project, type Node } from "./project";
 import { getLanguage, getLocale, tr } from "./i18n";
@@ -78,7 +78,7 @@ export function validateStructuralSourceReport(
   const { incoming, outgoing } = projectIndex(p);
   const reports = outgoing.get(path) ?? [];
   for (const id of ids) {
-    if (!isReferenceElement(p.nodes[text(id)])) bad();
+    if (!isElement(p.nodes[text(id)])) bad();
     if (
       !reports.some(
         (l) => l.target === id && l.relation === "reports",

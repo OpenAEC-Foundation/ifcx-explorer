@@ -13,13 +13,15 @@ import { validateStructuralSourceReport } from "./structural-source-report";
 import { validateStructuralReport } from "./structural-report";
 import { validateCadPreview } from "./cad-state";
 import { elementBodies } from "./placement";
+import { ifcClass } from "./ifc-classes";
 import {
   assignedMaterials,
   elementCategory,
   elementPile,
   elementStorey,
   elementType,
-  isReferenceElement,
+  isElement,
+  isStorey,
   legacyElement,
   materialLayerSet,
   referenceCategory,
@@ -368,14 +370,12 @@ export function validateProjection(project: Project): void {
         "openaec::quantity",
         `${where}: quantity`,
       );
-      if (
-        !(projectIndex(project).outgoing.get(where) ?? []).some(
-          (l) =>
-            l.source === where &&
-            l.relation === "costs" &&
-            isPhysical(project.nodes[l.target]),
-        )
-      )
+      const reaches = (source: string, relation: string) =>
+        (projectIndex(project).outgoing.get(source) ?? []).some(
+          (l) => l.relation === relation && isPhysical(project.nodes[l.target]),
+        );
+      // An estimate may stand on its own, but not leave open which measured element it prices.
+      if (!reaches(where, "costs") && reaches(cost.quantity, "quantifies"))
         fail(`${where}: costs vereist een modelobject`);
     }
     const activity = readAttribute(node, studioAttributes.activity);
@@ -484,19 +484,59 @@ export function drawingSheets(p: Project, locale: string): Node[] {
   const sheets = projectIndex(p).byAttribute.get("openaec::drawing") ?? [];
   return [...sheets].sort((a, b) => compareDrawingLabels(a, b, locale));
 }
+/** The tabs that stand on their own data, in the order of the page, with what they show. */
+const recordTabs: [string, (index: ReturnType<typeof projectIndex>) => boolean | undefined][] = [
+  ["spaces", (index) => index.byAttribute.has("openaec::space")],
+  ["systems", (index) => index.byAttribute.has("openaec::system")],
+  ["foundation", (index) => !!index.piles.length || index.byAttribute.has(studioAttributes.cptProfile)],
+  ["checks", (index) =>
+    ["calculation", "result", "structuralReport", "structuralSourceReport", "environmentalReport"]
+      .some((name) => index.byAttribute.has(`openaec::${name}`))],
+  ["cost", (index) =>
+    index.byAttribute.has(studioAttributes.estimateItem) || index.byAttribute.has(studioAttributes.costItem)],
+  ["planning", (index) => index.byAttribute.has(studioAttributes.activity)],
+];
+/** Where a package opens, or nothing when no tab has something of it to show. */
 export function projectPresentation(p: Project, locale: string) {
   const physical = physicalObjects(p);
   const firstSheet = drawingSheets(p, locale)[0];
-  const first = physical[0] ?? firstSheet;
-  if (!first) return;
+  const index = projectIndex(p);
+  const shaped = physical.some((n) => elementBodies(p).has(n.path));
+  const tab = shaped
+    ? "model"
+    : firstSheet
+      ? "drawing"
+      : (recordTabs.find(([, has]) => has(index))?.[0] ?? (physical.length ? "model" : undefined));
+  if (!tab) return;
   const wall = physical.find(
     (n) => n.attributes["usd::usdgeom::mesh"] && n.attributes["bsi::ifc::class"]?.code === "IfcWall",
   );
   return {
-    kind: physical.length ? "building" : "drawings",
-    initialSelection: (wall ?? first).path,
+    kind: physical.length ? "building" : firstSheet ? "drawings" : "records",
+    tab,
+    shaped,
+    initialSelection: (wall ?? physical[0] ?? firstSheet)?.path ?? "",
     initialSheet: firstSheet?.path ?? "",
   };
+}
+/** What a package holds, most frequent first: IFC classes, and the first attribute of what has none. */
+export function packageContents(p: Project): [string, number][] {
+  const counts = new Map<string, number>();
+  for (const n of Object.values(p.nodes)) {
+    const name = ifcClass(n) ?? Object.keys(n.attributes)[0];
+    if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]);
+}
+/** The name a package gives its project; files of the studios keep it in different places. */
+export function projectName(p: Project): string | undefined {
+  if (p.nodes["/project"]) return label(p.nodes["/project"]);
+  const index = projectIndex(p).byAttribute;
+  const named = [
+    ...(index.get("bsi::ifc::class") ?? []).filter((n) => ifcClass(n) === "IfcProject").map(label),
+    ...(index.get("openaec::planning::workplan") ?? []).map((n) => n.attributes["openaec::planning::workplan"]?.name),
+  ];
+  return named.find((name) => typeof name === "string" && !p.nodes[name]);
 }
 export function relatedObjects(
   p: Project,
@@ -650,10 +690,14 @@ export function triangleMesh(n: Node): { points: number[][]; indices: number[] }
     )
   )
     throw new Error(`${n.path}: ongeldige mesh-index`);
+  // The shared schema has no counts: its indices are triangles. Packages may still state them.
+  const counts = mesh.faceVertexCounts;
   if (
-    !Array.isArray(mesh.faceVertexCounts) ||
-    mesh.faceVertexCounts.some((c: any) => c !== 3) ||
-    mesh.faceVertexCounts.length * 3 !== indices.length
+    indices.length % 3 !== 0 ||
+    (counts !== undefined &&
+      (!Array.isArray(counts) ||
+        counts.some((c: any) => c !== 3) ||
+        counts.length * 3 !== indices.length))
   )
     throw new Error(`${n.path}: alleen expliciete driehoeksmeshes ondersteund`);
   return { points: mesh.points, indices };
@@ -663,7 +707,14 @@ export function triangles(n: Node): { points: number[]; indices: number[] } {
   return { points: points.flat(), indices };
 }
 export function label(n: Node): string {
-  return n.attributes["openaec::label"] ?? n.attributes[studioAttributes.activity]?.name ?? n.path;
+  const name = n.attributes["bsi::ifc::prop::Name"];
+  return n.attributes["openaec::label"] ?? n.attributes[studioAttributes.activity]?.name ??
+    (typeof name === "string" && name ? name : n.path);
+}
+/** An element or storey without a name of its own goes by the name it has in the tree. */
+export function treeLabel(p: Project, n: Node): string {
+  const own = label(n);
+  return own === n.path ? (projectIndex(p).treeNames.get(n.path) ?? own) : own;
 }
 export function physicalTarget(p: Project, path: string): string | undefined {
   if (isPhysical(p.nodes[path])) return path;
@@ -681,7 +732,10 @@ export function selectionFor(
   if (p.nodes[path]?.attributes["openaec::space"]) return path;
   if (p.nodes[path]?.attributes["openaec::spaceContext"])
     return p.nodes[path].attributes["openaec::spaceContext"].room;
+  // Without a model or drawings the records themselves are what there is to select.
+  const records = !physicalObjects(p).length && !projectIndex(p).byAttribute.has("openaec::drawing");
   if (
+    !records &&
     !isPhysical(p.nodes[path]) &&
     (projectIndex(p).outgoing.get(path) ?? []).some((l) => l.target === current)
   )
@@ -693,11 +747,11 @@ export function selectionFor(
         ["annotates", "depicts", "reports"].includes(l.relation) &&
         p.nodes[l.target]?.attributes["openaec::space"],
     )?.target ??
-    current
+    (records ? path : current)
   );
 }
 export const isPhysical = (n: Node | undefined): boolean =>
-  !!n?.attributes["openaec::member"] || isReferenceElement(n);
+  !!n?.attributes["openaec::member"] || isElement(n);
 type Link = Project["links"][number];
 export type Dependency = {
   before: string;
@@ -711,6 +765,8 @@ const indexes = new WeakMap<
   {
     physical: Node[];
     piles: Node[];
+    /** Elements and storeys by the name of the child slot they are in. */
+    treeNames: Map<string, string>;
     /** Per activity: its sequences, or the predecessor field that older packages carry. */
     predecessors: Map<string, Dependency[]>;
     byAttribute: Map<string, Node[]>;
@@ -736,6 +792,7 @@ export function projectIndex(p: Project) {
   index = {
     physical: [],
     piles: [],
+    treeNames: new Map(),
     predecessors: new Map(),
     byAttribute: new Map(),
     incoming: new Map(),
@@ -748,6 +805,11 @@ export function projectIndex(p: Project) {
     if (template.has(n.path)) continue;
     if (isPhysical(n)) index.physical.push(n);
     if (elementPile(n)) index.piles.push(n);
+    for (const [name, path] of Object.entries(n.children ?? {})) {
+      const child = path === null ? undefined : p.nodes[path];
+      if (child && (isPhysical(child) || isStorey(child)) && !index.treeNames.has(child.path))
+        index.treeNames.set(child.path, name);
+    }
     const sequence = readAttribute(n, studioAttributes.sequence);
     if (sequence)
       precede(sequence.relatedProcess, {
@@ -811,7 +873,7 @@ export function filteredObjects(
       (!filter.storey || elementStorey(p, n) === filter.storey) &&
       (!filter.category || elementCategory(n) === filter.category) &&
       (!q ||
-        `${label(n)} ${n.attributes["bsi::ifc::class"]?.code ?? ""}`
+        `${treeLabel(p, n)} ${ifcClass(n) ?? ""}`
           .toLocaleLowerCase()
           .includes(q)) &&
       (filter.foundation !== false || !elementPile(n))

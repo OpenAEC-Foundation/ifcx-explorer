@@ -200,8 +200,10 @@ export const english: Readonly<Record<string, string>> = {
   "Geen tekenbladen gevonden.": "No sheets found.",
   "IFCX-tekening in broncoördinaten. Klik een CAD-object voor brongegevens.":
     "IFCX drawing in source coordinates. Click a CAD object for source data.",
-  "Geen ondersteunde bouwdelen of tekeningen in pakket.":
-    "No supported building elements or drawings in the package.",
+  "Geen bouwdelen, tekeningen of andere gegevens om te tonen.":
+    "No building elements, drawings or other data to show.",
+  "Dit pakket bevat:": "This package contains:",
+  "Dit pakket is leeg.": "This package is empty.",
   "Bladen bij selectie": "Sheets for selection",
   "Blad bij selectie": "Sheet for selection",
   Tekeningkoppelingen: "Drawing links",
