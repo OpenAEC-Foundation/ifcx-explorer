@@ -1,7 +1,7 @@
 {
-  "source": "https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.0/openaec.ifcx",
-  "version": "2026.52.0",
-  "sha256": "53bc7e9073ae921000862eed7301c278ace20c43e7fca383acf816b5f366e857",
+  "source": "https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.1/openaec.ifcx",
+  "version": "2026.52.1",
+  "sha256": "9c1f337eaa3dfaa0621e9ce5f8918d51358d6235f64a1cbfb1934be0889fb6f5",
   "license": "MPL-2.0",
   "schemas": {
     "openaec::planning::activity": {
@@ -9,18 +9,114 @@
         "dataType": "Object",
         "objectRestrictions": {
           "values": {
-            "endExclusive": {
+            "name": {
               "dataType": "String"
             },
-            "predecessor": {
+            "description": {
+              "dataType": "String",
+              "optional": true
+            },
+            "identification": {
+              "dataType": "String",
+              "optional": true
+            },
+            "parent": {
               "dataType": "Reference",
               "optional": true
             },
-            "start": {
-              "dataType": "String"
+            "predefinedType": {
+              "dataType": "Enum",
+              "enumRestrictions": {
+                "options": [
+                  "CONSTRUCTION",
+                  "INSTALLATION",
+                  "DEMOLITION",
+                  "LOGISTIC",
+                  "ATTENDANCE",
+                  "MOVE",
+                  "RENOVATION",
+                  "MAINTENANCE",
+                  "USERDEFINED"
+                ]
+              }
             },
-            "status": {
-              "dataType": "String"
+            "isMilestone": {
+              "dataType": "Boolean",
+              "optional": true
+            },
+            "priority": {
+              "dataType": "Integer",
+              "optional": true
+            },
+            "calendar": {
+              "dataType": "Reference",
+              "optional": true
+            },
+            "durationType": {
+              "dataType": "Enum",
+              "optional": true,
+              "enumRestrictions": {
+                "options": [
+                  "WORKTIME",
+                  "ELAPSEDTIME"
+                ]
+              }
+            },
+            "completion": {
+              "dataType": "Real",
+              "optional": true
+            },
+            "start": {
+              "dataType": "DateTime",
+              "optional": true
+            },
+            "endExclusive": {
+              "dataType": "DateTime",
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::planning::sequence": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "relatingProcess": {
+              "dataType": "Reference"
+            },
+            "relatedProcess": {
+              "dataType": "Reference"
+            },
+            "sequenceType": {
+              "dataType": "Enum",
+              "enumRestrictions": {
+                "options": [
+                  "FINISH_START",
+                  "START_START",
+                  "FINISH_FINISH",
+                  "START_FINISH"
+                ]
+              }
+            },
+            "timeLag": {
+              "dataType": "String",
+              "optional": true
+            },
+            "timeLagRatio": {
+              "dataType": "Real",
+              "optional": true
+            },
+            "lagDurationType": {
+              "dataType": "Enum",
+              "optional": true,
+              "enumRestrictions": {
+                "options": [
+                  "WORKTIME",
+                  "ELAPSEDTIME"
+                ]
+              }
             }
           }
         }
@@ -42,27 +138,18 @@
             },
             "value": {
               "dataType": "Real"
-            }
-          }
-        }
-      }
-    },
-    "openaec::cost::costItem": {
-      "value": {
-        "dataType": "Object",
-        "objectRestrictions": {
-          "values": {
-            "quantity": {
-              "dataType": "Reference"
             },
-            "rateEurPerKg": {
-              "dataType": "Real"
+            "name": {
+              "dataType": "String",
+              "optional": true
             },
-            "status": {
-              "dataType": "String"
+            "quantitySet": {
+              "dataType": "String",
+              "optional": true
             },
-            "totalEur": {
-              "dataType": "Real"
+            "element": {
+              "dataType": "Reference",
+              "optional": true
             }
           }
         }
@@ -98,9 +185,104 @@
         }
       }
     },
+    "openaec::cpt": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "number": {
+              "dataType": "Integer"
+            },
+            "sourceId": {
+              "dataType": "String",
+              "optional": true
+            },
+            "x": {
+              "dataType": "Real"
+            },
+            "y": {
+              "dataType": "Real"
+            }
+          }
+        }
+      }
+    },
+    "openaec::foundation::loadPoint": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "number": {
+              "dataType": "Integer"
+            },
+            "x": {
+              "dataType": "Real"
+            },
+            "y": {
+              "dataType": "Real"
+            },
+            "fed": {
+              "dataType": "Real"
+            },
+            "tension": {
+              "dataType": "Object",
+              "objectRestrictions": {
+                "values": {
+                  "state": {
+                    "dataType": "Enum",
+                    "enumRestrictions": {
+                      "options": [
+                        "not_imported",
+                        "missing",
+                        "known"
+                      ]
+                    }
+                  },
+                  "value": {
+                    "dataType": "Real",
+                    "optional": true
+                  }
+                }
+              },
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::foundation::pile": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "loadPoint": {
+              "dataType": "Reference"
+            },
+            "pileNumber": {
+              "dataType": "String",
+              "optional": true
+            },
+            "pileSize": {
+              "dataType": "Integer"
+            },
+            "tipLevel": {
+              "dataType": "Real",
+              "quantityKind": "Length"
+            }
+          }
+        }
+      }
+    },
     "openaec::foundation::pilePlan": {
       "value": {
-        "dataType": "Object"
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "variantId": {
+              "dataType": "String"
+            }
+          }
+        }
       }
     },
     "openaec::opps::planView": {
@@ -108,9 +290,6 @@
         "dataType": "Object",
         "objectRestrictions": {
           "values": {
-            "foregroundLayer": {
-              "dataType": "String"
-            },
             "plan": {
               "dataType": "Reference"
             },
@@ -118,10 +297,243 @@
               "dataType": "Boolean"
             },
             "showTipLevelRegions": {
-              "dataType": "Boolean"
+              "dataType": "Boolean",
+              "optional": true
+            },
+            "filledTipLevelRegions": {
+              "dataType": "Boolean",
+              "optional": true
+            },
+            "showLoadPointGroups": {
+              "dataType": "Boolean",
+              "optional": true
+            },
+            "showGroupConflicts": {
+              "dataType": "Boolean",
+              "optional": true
+            },
+            "showDrivingColors": {
+              "dataType": "Boolean",
+              "optional": true
             },
             "symbolScalePercent": {
-              "dataType": "Real"
+              "dataType": "Integer",
+              "optional": true
+            },
+            "foregroundLayer": {
+              "dataType": "Enum",
+              "enumRestrictions": {
+                "options": [
+                  "load-points",
+                  "cpts"
+                ]
+              },
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::explorer::cptProfile": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "groundElevationM": {
+              "dataType": "Real",
+              "quantityKind": "Length",
+              "optional": true
+            },
+            "samples": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Array",
+                  "arrayRestrictions": {
+                    "min": 3,
+                    "max": 3,
+                    "value": {
+                      "dataType": "Real"
+                    }
+                  }
+                }
+              }
+            },
+            "units": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "min": 3,
+                "max": 3,
+                "value": {
+                  "dataType": "String"
+                }
+              }
+            },
+            "verticalCode": {
+              "dataType": "String",
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::explorer::pilePlanInput": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "capacities": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object",
+                  "objectRestrictions": {
+                    "values": {
+                      "cptId": {
+                        "dataType": "Integer"
+                      },
+                      "diameterMm": {
+                        "dataType": "Real"
+                      },
+                      "resistanceKn": {
+                        "dataType": "Real"
+                      },
+                      "source": {
+                        "dataType": "String",
+                        "optional": true
+                      },
+                      "status": {
+                        "dataType": "String"
+                      },
+                      "tipNapM": {
+                        "dataType": "Real",
+                        "quantityKind": "Length"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "capacityAssumption": {
+              "dataType": "String",
+              "optional": true
+            },
+            "cpts": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object",
+                  "objectRestrictions": {
+                    "values": {
+                      "number": {
+                        "dataType": "Integer"
+                      },
+                      "source": {
+                        "dataType": "String",
+                        "optional": true
+                      },
+                      "status": {
+                        "dataType": "String"
+                      },
+                      "xMm": {
+                        "dataType": "Real"
+                      },
+                      "yMm": {
+                        "dataType": "Real"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "excludedExistingPiles": {
+              "dataType": "Integer"
+            },
+            "loads": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object",
+                  "objectRestrictions": {
+                    "values": {
+                      "designLoadKn": {
+                        "dataType": "Real"
+                      },
+                      "diameterMm": {
+                        "dataType": "Real"
+                      },
+                      "element": {
+                        "dataType": "Reference"
+                      },
+                      "number": {
+                        "dataType": "Integer"
+                      },
+                      "source": {
+                        "dataType": "String",
+                        "optional": true
+                      },
+                      "status": {
+                        "dataType": "String"
+                      },
+                      "tipNapM": {
+                        "dataType": "Real",
+                        "quantityKind": "Length"
+                      },
+                      "xMm": {
+                        "dataType": "Real"
+                      },
+                      "yMm": {
+                        "dataType": "Real"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "registration": {
+              "dataType": "Object",
+              "optional": true,
+              "objectRestrictions": {
+                "values": {
+                  "controls": {
+                    "dataType": "Integer",
+                    "optional": true
+                  },
+                  "matrixMm": {
+                    "dataType": "Array",
+                    "arrayRestrictions": {
+                      "min": 3,
+                      "max": 3,
+                      "value": {
+                        "dataType": "Array",
+                        "arrayRestrictions": {
+                          "min": 3,
+                          "max": 3,
+                          "value": {
+                            "dataType": "Real"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "source": {
+                    "dataType": "String"
+                  },
+                  "toleranceMm": {
+                    "dataType": "Real",
+                    "optional": true
+                  }
+                }
+              }
+            },
+            "status": {
+              "dataType": "String"
+            },
+            "version": {
+              "dataType": "Integer"
+            },
+            "warning": {
+              "dataType": "String"
             }
           }
         }

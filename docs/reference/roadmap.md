@@ -8,21 +8,23 @@ Het doel is dat je bij een bouwdeel kunt zien welke gegevens andere applicaties 
 
 ## Nu in ontwikkeling
 
-De referentieschool blijft het praktijkvoorbeeld. De generator en de viewer
-gebruiken dezelfde [zes definities](../../crates/ifcx-reference/schemas/studios.json)
-uit [OpenAEC v2026.52.0](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.0).
-In **Instellingen** staat de versie die Explorer voor deze drie koppelingen gebruikt.
+De referentieschool blijft het praktijkvoorbeeld. Het pakket importeert het hele gedeelde schema
+uit [OpenAEC v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.1).
+In **Instellingen** staat de versie van Explorer, bij **IFCX-gegevens** die van het geopende pakket.
 De ingesloten Studio’s blijven hun eigen bestanden openen en opslaan.
 
 | Studio | Wat we nu aansluiten | Hoe je dat controleert |
 | --- | --- | --- |
-| Planner | Een activiteit verwijst via `predecessor` naar haar voorganger. De koppeling met ingeplande bouwdelen blijft apart. | Controleer 22 activiteiten, 5 volgorderelaties en 2.703 bouwdeelkoppelingen. Een dubbel vermelde koppeling telt één keer per activiteit. |
+| Planner | Een eigen object `openaec::planning::sequence` verbindt een activiteit met haar voorganger. De koppeling met ingeplande bouwdelen blijft apart. | Controleer 22 activiteiten, 5 volgorderelaties en 2.703 bouwdeelkoppelingen. Een dubbel vermelde koppeling telt één keer per activiteit. |
 | Calc | Een post verwijst via `quantity` naar een hoeveelheid. Zonder rechtstreekse kostenkoppeling volgt Explorer die hoeveelheid naar één eenduidig bouwdeel. | Open **Hoeveelheid** en **Kostenpost** bij hetzelfde bouwdeel. Beide leiden naar dezelfde regel. De voorbeeldbegroting telt 2.703 posten en € 397.443,12 aan fictieve directe kosten. |
 | Pile Plan | De kaartweergave verwijst via `plan` naar het palenplan. Het plan mag een ander pad hebben. Bij meerdere plannen moet eerst een keuze mogelijk worden. | Controleer 36 belastingspunten, 6 indicatief geplaatste sonderingen en 108 fictieve draagkrachten. De 35 bestaande palen blijven context. |
 
-De [technische uitleg](embedded-studios.md) beschrijft de offline selectie en de controles.
-Het pakket behoudt zijn bestaande schema-ID’s, importvolgorde en bronbestanden.
-De zes definities zijn geen verklaring dat het volledige pakket aan één schemarelease voldoet.
+De [technische uitleg](embedded-studios.md) beschrijft het meegeleverde schema en de controles.
+De tekenbladen volgen nog IFCCAD-profiel 0.1.0; al het andere volgt de genoemde release.
+
+Van de 296 lege openingen hebben er 44 een maat en van de 25 deuren 23 een draairichting,
+[gemeten](../../tools/building_import/openings.py) in de vormen en plattegronden die hier staan.
+De rest is daar niet uit te bepalen en vraagt het oorspronkelijke IFC-model.
 
 ## Volgende stappen en open keuzes
 
@@ -40,11 +42,7 @@ De zes definities zijn geen verklaring dat het volledige pakket aan één schema
    [Explorer-definities](https://github.com/OpenAEC-Foundation/ifcx-schema/issues/2)
    beoordelen. Toets bij een nieuwe release onder meer de Calc-regels en de
    planweergave van Pile Plan. Gebruik de vastgezette release totdat die toets slaagt.
-4. **Versie van een gekozen bestand.** Toon de gevonden versie afzonderlijk van
-   de versie die Explorer gebruikt. Maak afwijkingen zichtbaar. De keuze tussen
-   `header.openaecSchema` en de import-URI staat nog
-   [ter discussie](https://github.com/OpenAEC-Foundation/ifcx-schema/issues/3).
-5. **IFCCAD.** Behoud de zes tekenbladen op profiel 0.1.0. Het gedeelde schema
+4. **IFCCAD.** Behoud de zes tekenbladen op profiel 0.1.0. Het gedeelde schema
    bevat profiel 0.15.0. Tien van de 37 oude definities krijgen alleen optionele
    velden erbij, zes veranderen verder en `ifccad::symbolSource` ontbreekt.
    Beproef eenvoudige omzettingen apart. Wacht voor blokken, overerving en

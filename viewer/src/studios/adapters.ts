@@ -2,6 +2,7 @@ import { readAttribute, studioAttributes } from "../studio-attributes";
 import { getLanguage, referenceTitle, referenceActivityTitle } from "../i18n";
 import { referenceLabel } from "../reference-label";
 import { existingPiles } from "./pile-context";
+import { elementPile } from "../model-elements";
 import {
   isPhysical, label, projectIndex, singlePilePlan, type Project, type Node,
 } from "../project";
@@ -209,9 +210,9 @@ function calc(p: Project) {
 }
 function pile(p: Project) {
   const plan = singlePilePlan(p);
-  if (!plan && projectIndex(p).byAttribute.has(studioAttributes.pilePlan))
+  if (!plan && projectIndex(p).byAttribute.has(studioAttributes.pilePlanInput))
     throw Error(localized("Meerdere palenplannen in dit project", "Multiple pile plans in this project"));
-  const a = readAttribute(plan, studioAttributes.pilePlan);
+  const a = readAttribute(plan, studioAttributes.pilePlanInput);
   if (
     !plan ||
     !a ||
@@ -238,7 +239,7 @@ function pile(p: Project) {
   });
   const loads = a.loads.map((l: any) => {
     if (
-      p.nodes[l.element]?.attributes["openaec::pile"]?.status !== "planned" ||
+      elementPile(p.nodes[l.element])?.status !== "planned" ||
       l.status !== "source-derived"
     )
       throw Error(localized("Ongeldige nieuwe paal", "Invalid new pile"));
@@ -419,6 +420,9 @@ function pile(p: Project) {
     ],
   };
 }
+/** The shared schema allows a date with or without a time; IFC wants both. */
+const dateTime = (value: any): string =>
+  typeof value !== "string" ? "" : value.includes("T") ? value.slice(0, 19) : value + "T00:00:00";
 /** Planning-only IFC4.3. Building products stay linked in persistent descriptions. */
 function planner(p: Project): string {
   const projectWarning = localized(
@@ -487,31 +491,31 @@ function planner(p: Project): string {
   const rows = nodes(p, studioAttributes.activity),
     tasks = new Map<string, string>();
   const starts = rows
-      .map((n) => readAttribute(n, studioAttributes.activity).start)
+      .map((n) => dateTime(readAttribute(n, studioAttributes.activity).start))
       .sort(),
     ends = rows
-      .map((n) => readAttribute(n, studioAttributes.activity).endExclusive)
+      .map((n) => dateTime(readAttribute(n, studioAttributes.activity).endExclusive))
       .sort();
   if (!rows.length) throw Error(localized("Geen planning", "No schedule"));
   const work = add(
-    `IFCWORKPLAN(${g("/workplan")},$,${str(referenceTitle(label(p.nodes["/project"])))},${str(projectWarning)},$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0] + "T00:00:00")},${str(ends.at(-1) + "T00:00:00")},.PLANNED.)`,
+    `IFCWORKPLAN(${g("/workplan")},$,${str(referenceTitle(label(p.nodes["/project"])))},${str(projectWarning)},$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0])},${str(ends.at(-1)!)},.PLANNED.)`,
   );
   const schedule = add(
-    `IFCWORKSCHEDULE(${g("/schedule")},$,${str(localized("IFCX werkpakketten", "IFCX work packages"))},$,$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0] + "T00:00:00")},${str(ends.at(-1) + "T00:00:00")},.PLANNED.)`,
+    `IFCWORKSCHEDULE(${g("/schedule")},$,${str(localized("IFCX werkpakketten", "IFCX work packages"))},$,$,$,'2026-10-27T00:00:00',$,$,$,$,${str(starts[0])},${str(ends.at(-1)!)},.PLANNED.)`,
   );
   add(`IFCRELAGGREGATES(${g("/schedules")},$,$,$,${work},(${schedule}))`);
   rows.forEach((n, i) => {
     const a = readAttribute(n, studioAttributes.activity);
-    const days = (Date.parse(a.endExclusive) - Date.parse(a.start)) / 86400000;
-    if (!Number.isInteger(days) || days <= 0)
+    const minutes = (Date.parse(dateTime(a.endExclusive) + "Z") - Date.parse(dateTime(a.start) + "Z")) / 60000;
+    if (!Number.isInteger(minutes) || minutes <= 0)
       throw Error(
         localized("Ongeldig planningsvenster", "Invalid schedule window"),
       );
     const t = add(
-      `IFCTASKTIME($,.PREDICTED.,$,.ELAPSEDTIME.,'P${days}D',${str(a.start + "T00:00:00")},${str(a.endExclusive + "T00:00:00")},$,$,$,$,$,$,.F.,$,$,$,$,$,$)`,
+      `IFCTASKTIME($,.PREDICTED.,$,.ELAPSEDTIME.,'${minutes % 1440 ? `PT${minutes}M` : `P${minutes / 1440}D`}',${str(dateTime(a.start))},${str(dateTime(a.endExclusive))},$,$,$,$,$,$,.F.,$,$,$,$,$,$)`,
     );
     const task = add(
-      `IFCTASK(${g(n.path)},$,${str(activityLabel(n))},${str(JSON.stringify({ status: a.status, sourceName: label(n), ifcx: mapping(p, n), start: a.start, endExclusive: a.endExclusive }))},$,${str(String(i + 1))},$,$,$,.F.,$,${t},.CONSTRUCTION.)`,
+      `IFCTASK(${g(n.path)},$,${str(activityLabel(n))},${str(JSON.stringify({ status: a.status ?? n.attributes["openaec::provenance"]?.status, sourceName: label(n), ifcx: mapping(p, n), start: a.start, endExclusive: a.endExclusive }))},${a.predefinedType === "USERDEFINED" ? str(a.name) : "$"},${str(String(i + 1))},$,$,$,.F.,$,${t},.${a.predefinedType ?? "CONSTRUCTION"}.)`,
     );
     tasks.set(n.path, task);
     prop(task, "OPS_ManualScheduling", "ManuallyScheduled", "IFCBOOLEAN(.T.)");
@@ -528,15 +532,22 @@ function planner(p: Project): string {
   add(
     `IFCRELASSIGNSTOCONTROL(${g("/task-list")},$,$,$,(${[...tasks.values()].join(",")}),$,${schedule})`,
   );
-  for (const n of rows) {
-    const prev = readAttribute(n, studioAttributes.activity).predecessor;
-    if (prev) {
-      if (!tasks.has(prev))
+  for (const n of rows)
+    (projectIndex(p).predecessors.get(n.path) ?? []).forEach((d, i) => {
+      if (!tasks.has(d.before))
         throw Error(localized("Ontbrekende voorganger", "Missing predecessor"));
+      const lag =
+        d.timeLag !== undefined
+          ? `IFCDURATION(${str(d.timeLag)})`
+          : d.timeLagRatio !== undefined
+            ? `IFCRATIOMEASURE(${d.timeLagRatio.toFixed(6)})`
+            : undefined;
+      const time = lag
+        ? add(`IFCLAGTIME($,.PREDICTED.,$,${lag},.${d.lagDurationType ?? "NOTDEFINED"}.)`)
+        : "$";
       add(
-        `IFCRELSEQUENCE(${g(n.path + "dependency")},$,$,$,${tasks.get(prev)},${tasks.get(n.path)},$,.FINISH_START.,$)`,
+        `IFCRELSEQUENCE(${g(n.path + "dependency" + (i || ""))},$,$,$,${tasks.get(d.before)},${tasks.get(n.path)},${time},.${d.type}.,$)`,
       );
-    }
-  }
+    });
   return `ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition [SchedulingView]'),'2;1');\nFILE_NAME('referentieschool.ifc','2026-10-27T00:00:00',('OpenAEC'),('OpenAEC'),'IFCX reference','OpenAEC','');\nFILE_SCHEMA(('IFC4X3_ADD2'));\nENDSEC;\nDATA;\n${lines.join("\n")}\nENDSEC;\nEND-ISO-10303-21;\n`;
 }

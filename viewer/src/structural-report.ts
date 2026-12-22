@@ -1,4 +1,4 @@
-import { isReferenceElement } from "./model-elements";
+import { elementPile, isReferenceElement } from "./model-elements";
 import { renderStructuralSourceReports } from "./structural-source-report";
 import type { Project } from "./project";
 import { getLanguage, getLocale } from "./i18n/language";
@@ -154,7 +154,7 @@ export function validateStructuralReport(
     string(s.node);
     station(s.xMm);
     positive(s.springKnM);
-    ref(s.element, "openaec::pile");
+    if (!elementPile(p.nodes[s.element])) bad();
     if (!hasDrawing(s.element)) bad();
     const pb = bounds(s.element);
     for (let i = 0; i < 2; i++)

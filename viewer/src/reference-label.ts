@@ -15,7 +15,7 @@ export function referenceLabel(
 ): string {
   if (readAttribute(node, studioAttributes.activity))
     return referenceActivityTitle(label(node));
-  if (node.attributes["openaec::sounding"] && getLanguage() === "en")
+  if (readAttribute(node, studioAttributes.cptProfile) && getLanguage() === "en")
     return label(node).replace(/^Sondering (\d+)$/, "CPT $1");
   if (node.attributes["openaec::space"]) return referenceRoomTitle(label(node));
   if (!project || !isReferenceElement(node))

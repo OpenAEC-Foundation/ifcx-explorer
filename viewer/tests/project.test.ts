@@ -154,7 +154,7 @@ test("complete published six-sheet OCS session transfers metadata once and suppl
       assert.equal(Object.hasOwn(descriptor as object, "data"), false);
     assert.doesNotThrow(() => validateProjection(full));
     assert.equal(physicalObjects(full).length, 2848);
-    assert.equal(Object.keys(full.nodes).length, 85622);
+    assert.equal(Object.keys(full.nodes).length, 85669);
     assert.equal(
       Object.values(full.nodes).filter(
         (n: any) => n.attributes["openaec::environmentalReport"],

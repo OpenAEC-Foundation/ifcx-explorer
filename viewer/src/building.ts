@@ -43,7 +43,7 @@ import "./view-cube.css";
 import { readPackageResponse } from "./package-response";
 import { themes, readTheme, saveTheme, type ThemeName } from "./theme";
 import { Scene } from "./scene";
-import { elementCategory, elementDetails, elementRole, isReferenceElement } from "./model-elements";
+import { elementCategory, elementDetails, elementPile, elementRole, isReferenceElement } from "./model-elements";
 import { CadPanel } from "./cad-panel";
 import { StudioPanels } from "./studios/panel";
 import { studioSelection, type StudioDestination } from "./studios/selection";
@@ -108,7 +108,7 @@ const tabs = [
 ];
 el("app").innerHTML =
   ui`<header><div class="brand"><span class="app-brand" aria-label="OpenAEC"><img class="app-mark" src="/blueprint/openaec-symbol-transparent-3x.png" alt="" width="36" height="36" /><span class="brand-wordmark">Open<span>AEC</span></span></span><span class="divider"></span><strong>IFCX Explorer</strong><span class="badge">ALPHA</span></div><div class="header-actions"><button id="settings-open" class="oa-button" aria-haspopup="dialog" aria-controls="settings">Instellingen</button><button id="open" class="oa-button oa-button--primary">Pakket openen</button><input id="file" type="file" accept=".zip" hidden><input id="calcsheet-file" type="file" accept=".ifccalculation,.ifcx,.json" hidden></div></header><dialog id="settings" class="settings-panel" aria-labelledby="settings-title"><div class="settings-heading"><h2 id="settings-title">Instellingen</h2><button id="settings-close" type="button">Sluiten</button></div><div class="settings-fields"><label class="setting-control"><span id="language-label">Taal</span><select id="language" aria-label="Taal"><option value="auto">Automatisch</option><option value="nl">Nederlands</option><option value="en">English</option></select></label><label class="setting-control"><span id="theme-label">Thema</span><select id="theme" aria-label="Thema">${themes.map(([v, n]) => ui`<option value="${v}">${tr(n)}</option>`).join("")}</select></label>
-    <div class="setting-control"><span id="studio-schema-label">IFCX-schema voor Planner, Calc en Pile Plan</span><strong>OpenAEC v${studioSchemaVersion}</strong></div>
+    <div class="setting-control"><span id="studio-schema-label">IFCX-schema van Explorer</span><strong>OpenAEC v${studioSchemaVersion}</strong></div>
   </div></dialog>
 <div id="message" role="status">Gebouw laden en controleren…</div><main><aside class="tree"><div class="eyebrow">PROJECT</div><h1 id="project-title">Referentieschool</h1><button id="reference" class="project-switch">Referentiegebouw laden</button><div class="filters"><label><span id="search-label">Zoeken</span><input id="search" placeholder="Naam of IFC-klasse" type="search"></label><label><span id="level-label">Verdieping</span><select id="level"><option value="">Alle verdiepingen</option></select></label><label><span id="category-label">Categorie</span><select id="category"><option value="">Alle categorieën</option></select></label><label><input id="piles" type="checkbox"><span id="piles-label"> Palen zichtbaar</span></label><label><span id="cut-field-label">Horizontale snede</span> <output id="cut-label">uit</output><input id="cut" type="range" min="-2" max="10" step="0.1" value="10" aria-label="Hoogte horizontale snede"></label></div><div id="object-count" class="object-count"></div><div id="objects"></div><div id="tree-pager" class="pager"></div><div class="tree-info"><span class="dot"></span> Eén verbonden project<p>Alle domeinen verwijzen naar dezelfde bouwdelen.</p></div><div id="stats"></div><a id="download" class="download" href="/reference-school.ifcx.zip" download>↓ Voorbeeldpakket downloaden</a></aside>
 <section class="workspace"><div class="viewport-wrap"><div class="view-heading"><div><span class="eyebrow">MODEL CENTRAAL</span><h2 id="view-title">OpenAEC Referentieschool</h2></div><div class="view-actions"><button id="frame">Alles in beeld</button><button id="focus">Focus</button><button id="isolate" aria-pressed="false">Isoleren</button></div></div><div id="viewport"></div><div class="viewport-note">Slepen: draaien · scrollen: zoomen · klik: selecteren</div><span class="axis">Z ↑ &nbsp; X → &nbsp; m</span></div><section class="domain"><nav id="tabs" aria-label="Projectdomeinen">${tabs.map(([id, name]) => ui`<button data-tab="${id}" aria-selected="${id === "model"}">${tr(name)}</button>`).join("")}</nav><div id="domain-content"></div></section></section><aside class="inspector"><div class="eyebrow">SELECTIE</div><div id="inspector"></div></aside></main><footer><span id="cad-preload-status" role="status" aria-live="polite"></span><span id="footer-status">Rust / WASM · lokaal laden</span><span id="footer-reference">OpenAEC IFCX-referentie · experimenteel</span>${
@@ -307,7 +307,7 @@ function select(path: string, skipCad = false, detailPath = path) {
     el<HTMLSelectElement>("level").value = "";
     el<HTMLSelectElement>("category").value = "";
     el<HTMLInputElement>("search").value = "";
-    if (project.nodes[selected]?.attributes["openaec::pile"])
+    if (elementPile(project.nodes[selected]))
       el<HTMLInputElement>("piles").checked = true;
     applyFilters();
   }
@@ -338,7 +338,7 @@ function select(path: string, skipCad = false, detailPath = path) {
     el<HTMLSelectElement>("level").value = level;
     applyFilters(!context);
   }
-  if (n.attributes["openaec::sounding"]) sounding = path;
+  if (readAttribute(n, studioAttributes.cptProfile)) sounding = path;
   scene.select(selected);
   if (roomContext(project, selected)) scene.frame(selected);
   render(skipCad);
@@ -380,12 +380,12 @@ function jsonSummary(n: Node) {
       triangles: mesh.faceVertexCounts.length,
       note: tr("Geometrie ingekort in inspectie; volledige waarden in pakket."),
     };
-  const s = attributes["openaec::sounding"];
-  if (s)
-    attributes["openaec::sounding"] = {
-      ...s,
-      samples: ui`${s.samples.length} meetregels; zie grafiek of pakket`,
-    };
+  for (const key of [studioAttributes.cptProfile, "openaec::sounding"])
+    if (attributes[key])
+      attributes[key] = {
+        ...attributes[key],
+        samples: ui`${attributes[key].samples.length} meetregels; zie grafiek of pakket`,
+      };
   return JSON.stringify(
     { path: n.path, attributes, children: n.children },
     null,
@@ -685,7 +685,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         [physicalObjects(project).length, tr("Bouwdelen")],
         [nodes("openaec::space").length, tr("Bronruimten")],
         [nodes("openaec::system").length, tr("Bronsystemen")],
-        [nodes("openaec::pile").length, tr("Palen")],
+        [projectIndex(project).piles.length, tr("Palen")],
       ]
         .map(([v, n]) => ui`<div><strong>${v}</strong>${n}</div>`)
         .join("")}</div><div class="summary-grid">${[
@@ -703,7 +703,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         [
           "foundation",
           tr("Ondergrond"),
-          ui`${nodes("openaec::sounding").length} sonderingen`,
+          ui`${nodes(studioAttributes.cptProfile).length} sonderingen`,
         ],
       ]
         .map(
@@ -853,7 +853,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
       )
         .map((n) => {
           const a = readAttribute(n, studioAttributes.activity);
-          return ui`<button data-select="${esc(n.path)}"><span class="timeline-dot"></span><span><strong>${esc(label(n))}</strong><small>${esc(a.start)} → ${esc(a.endExclusive)} (einddatum exclusief)</small>${a.predecessor ? ui`<small>Na: ${esc(label(project!.nodes[a.predecessor]))}</small>` : ""}</span><b>↗</b></button>`;
+          return ui`<button data-select="${esc(n.path)}"><span class="timeline-dot"></span><span><strong>${esc(label(n))}</strong><small>${esc(a.start ?? "–")} → ${esc(a.endExclusive ?? "–")} (einddatum exclusief)</small>${(projectIndex(project!).predecessors.get(n.path) ?? []).map((d) => ui`<small>Na: ${esc(label(project!.nodes[d.before]))}${d.type === "FINISH_START" ? "" : ` · ${esc(d.type)}`}</small>`).join("")}</span><b>↗</b></button>`;
         })
         .join(
           "",
@@ -886,11 +886,9 @@ function renderDomain(skipCad = false, refreshStudio = true) {
           : ""
       }`;
   if (tab === "foundation") {
-    const profiles = nodes("openaec::sounding");
-    const s = (project.nodes[sounding] ?? profiles[0])?.attributes[
-      "openaec::sounding"
-    ];
-    const piles = nodes("openaec::pile");
+    const profiles = nodes(studioAttributes.cptProfile);
+    const s = readAttribute(project.nodes[sounding] ?? profiles[0], studioAttributes.cptProfile);
+    const piles = projectIndex(project).piles;
     let graph = "";
     if (s?.samples.length) {
       const maxDepth = Math.max(...s.samples.map((p: number[]) => p[0])),
@@ -899,11 +897,11 @@ function renderDomain(skipCad = false, refreshStudio = true) {
     }
     html =
       heading(tr("Fundering en ondergrond"), tr("Bronvormen en GEF-metingen")) +
-      ui`<div class="domain-tools"><button id="show-foundation">Toon palen in 3D</button>${profiles.length ? ui`<label>Sondering<select id="sounding">${profiles.map((n) => ui`<option value="${esc(n.path)}" ${n.path === (sounding || profiles[0].path) ? "selected" : ""}>${esc(referenceTitle(label(n)))}</option>`).join("")}</select></label>` : ""}</div><p class="small">${piles.filter((n) => n.attributes["openaec::pile"].status === "planned").length} nieuwe en ${piles.filter((n) => n.attributes["openaec::pile"].status === "existing").length} bestaande palen · ${profiles.length} sonderingen</p>${graph}${s ? ui`<p class="small muted">${esc(label(project.nodes[sounding] ?? profiles[0]))} · bronmaaiveld ${num(s.groundElevationM)} m · ${s.samples.length} meetregels. Conusweerstand en wrijving in MPa; diepte in m. ${s.xy ? tr("XY uit bron beschikbaar.") : tr("Geen XY-coördinaten in deze GEF: geen ruimtelijke koppeling met individuele palen aangenomen.")}</p>` : ""}<p class="warning">Sondering 4 bevat bronhoogte +1,94 m, afwijkend van de andere profielen rond −2 m. Dit teken is behouden en vraagt controle. Paalpuntwaarden in NAP en IFC-hoogten worden niet zonder bevestigde datumtransformatie gelijkgesteld.</p><div class="register-grid">${cards(
+      ui`<div class="domain-tools"><button id="show-foundation">Toon palen in 3D</button>${profiles.length ? ui`<label>Sondering<select id="sounding">${profiles.map((n) => ui`<option value="${esc(n.path)}" ${n.path === (sounding || profiles[0].path) ? "selected" : ""}>${esc(referenceTitle(label(n)))}</option>`).join("")}</select></label>` : ""}</div><p class="small">${piles.filter((n) => elementPile(n)!.status === "planned").length} nieuwe en ${piles.filter((n) => elementPile(n)!.status === "existing").length} bestaande palen · ${profiles.length} sonderingen</p>${graph}${s ? ui`<p class="small muted">${esc(label(project.nodes[sounding] ?? profiles[0]))} · bronmaaiveld ${num(s.groundElevationM)} m · ${s.samples.length} meetregels. Conusweerstand en wrijving in MPa; diepte in m. ${s.xy ? tr("XY uit bron beschikbaar.") : tr("Geen XY-coördinaten in deze GEF: geen ruimtelijke koppeling met individuele palen aangenomen.")}</p>` : ""}<p class="warning">Sondering 4 bevat bronhoogte +1,94 m, afwijkend van de andere profielen rond −2 m. Dit teken is behouden en vraagt controle. Paalpuntwaarden in NAP en IFC-hoogten worden niet zonder bevestigde datumtransformatie gelijkgesteld.</p><div class="register-grid">${cards(
         piles,
         (n) => {
-          const p = n.attributes["openaec::pile"];
-          return ui`<span>${esc(p.status === "planned" ? tr("Nieuw") : tr("Bestaand"))}</span>${p.tipNapM !== undefined ? ui`<strong>${num(p.tipNapM)} m NAP</strong><span>Bronlengte ${num(p.scheduledLengthM)} m · Ø ${num(p.diameterMm)} mm</span>` : ""}`;
+          const p = elementPile(n)!;
+          return ui`<span>${esc(p.status === "planned" ? tr("Nieuw") : tr("Bestaand"))}</span>${p.tipNapM !== undefined ? ui`<strong>${num(p.tipNapM)} m NAP</strong><span>Bronlengte ${p.lengthM === undefined ? "–" : num(p.lengthM)} m · Ø ${p.diameterMm === undefined ? "–" : num(p.diameterMm)} mm</span>` : ""}`;
         },
       )}</div>`;
   }
@@ -921,7 +919,7 @@ function renderDomain(skipCad = false, refreshStudio = true) {
         tr("IFCX · pakket, dekking en herkomst"),
         tr("Offline gecontroleerd"),
       ) +
-      ui`<p class="small path">${esc(project.manifest.projectId)}</p><p class="small muted">Imports, checksums en getypeerde verwijzingen worden door de Rust-loader gecontroleerd. De viewer controleert aanvullend de vormen die hij gebruikt. Eigen OpenAEC-uitbreidingen zijn experimenteel; dit is geen definitieve IFC5-specificatie.</p>${(coverage?.issues ?? []).map((i: any) => ui`<p class="warning">${esc(i.code)} · ${esc(i.note)}</p>`).join("")}${project.warnings.map((w) => ui`<p class="warning">${esc(w.code)} · ${esc(w.node)} · ${esc(w.message)}</p>`).join("")}<h3>Bronregister</h3><div class="cards">${cards(nodes("openaec::source"), (n) => ui`<span>${esc(n.attributes["openaec::source"].document)}</span><span>Origineel niet opgenomen</span>`)}</div><h3>${esc(label(d))}</h3><pre>${esc(jsonSummary(d))}</pre>`;
+      ui`<p class="small path">${esc(project.manifest.projectId)}</p><p class="small">OpenAEC-schema van dit pakket: <strong>${esc(project.schemaVersions?.map((v) => "v" + v).join(", ") || tr("niet vermeld"))}</strong></p><p class="small muted">Imports, checksums en getypeerde verwijzingen worden door de Rust-loader gecontroleerd. De viewer controleert aanvullend de vormen die hij gebruikt. Eigen OpenAEC-uitbreidingen zijn experimenteel; dit is geen definitieve IFC5-specificatie.</p>${(coverage?.issues ?? []).map((i: any) => ui`<p class="warning">${esc(i.code)} · ${esc(i.note)}</p>`).join("")}${project.warnings.map((w) => ui`<p class="warning">${esc(w.code)} · ${esc(w.node)} · ${esc(w.message)}</p>`).join("")}<h3>Bronregister</h3><div class="cards">${cards(nodes("openaec::source"), (n) => ui`<span>${esc(n.attributes["openaec::source"].document)}</span><span>Origineel niet opgenomen</span>`)}</div><h3>${esc(label(d))}</h3><pre>${esc(jsonSummary(d))}</pre>`;
   }
   if (tab === "checks" && project.nodes[selected]) {
     const records = related("reports").filter((n) =>
@@ -1460,7 +1458,7 @@ function refreshLanguage() {
     "settings-close": tr("Sluiten"),
     "language-label": tr("Taal"),
     "theme-label": tr("Thema"),
-    "studio-schema-label": tr("IFCX-schema voor Planner, Calc en Pile Plan"),
+    "studio-schema-label": tr("IFCX-schema van Explorer"),
     open: tr("Pakket openen"),
     reference: tr("Referentiegebouw laden"),
     download: tr("↓ Voorbeeldpakket downloaden"),

@@ -2,7 +2,9 @@ export const english: Readonly<Record<string, string>> = {
   "Aanzichtkubus. Sleep of gebruik de pijltjestoetsen om te draaien.":
     "View cube. Drag or use the arrow keys to orbit.",
   Startaanzicht: "Home view",
-  "IFCX-schema voor Planner, Calc en Pile Plan": "IFCX schema for Planner, Calc and Pile Plan",
+  "IFCX-schema van Explorer": "Explorer's IFCX schema",
+  "OpenAEC-schema van dit pakket:": "OpenAEC schema of this package:",
+  "niet vermeld": "not stated",
   "Ongeldig antwoord van de pakketlezer.":
     "Invalid response from the package reader.",
   "Pakketlezer is gestopt.": "The package reader stopped.",

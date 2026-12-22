@@ -140,7 +140,7 @@ pub(super) fn add(
     seed: &Value,
     elements: &BTreeMap<String, Value>,
 ) -> Result<()> {
-    let common = [SCHEMA, "urn:openaec:reference:schema"];
+    let common = [SCHEMA];
     let mut quantities = vec![];
     let mut costs = vec![];
     let mut formulas = vec![];
@@ -204,16 +204,17 @@ pub(super) fn add(
         costs,
     );
     let mut planning = vec![];
-    let mut previous = None;
+    let mut previous: Option<String> = None;
     for (i, ((level, category), ids)) in groups.into_iter().enumerate() {
         let id = format!("/planning/work-{i}");
-        let mut activity = json!({"start":format!("2027-{:02}-01",1+i/4),"endExclusive":format!("2027-{:02}-{:02}",1+i/4,8+(i%4)*5),"status":"example"});
+        let name = format!("{level} · {category}");
+        let kind = if category == "Installaties" { "INSTALLATION" } else { "CONSTRUCTION" };
         if i % 4 == 0 {
             if let Some(ref p) = previous {
-                activity["predecessor"] = json!(p);
+                planning.push(node(&format!("/planning/sequence-{i}"),&format!("Volgorde naar {name}"),json!({"openaec::planning::sequence":{"relatingProcess":p,"relatedProcess":id,"sequenceType":"FINISH_START"}}),vec![]));
             }
         }
-        planning.push(node(&id,&format!("{level} · {category}"),json!({"openaec::planning::activity":activity,"openaec::provenance":provenance("example","/sources/building-ifc","Illustratieve werkpakketten per bronverdieping/categorie; geen bronplanning.")}),ids.iter().map(|s|link("schedules",s)).collect()));
+        planning.push(node(&id,&name,json!({"openaec::planning::activity":{"name":name,"predefinedType":kind,"start":format!("2027-{:02}-01",1+i/4),"endExclusive":format!("2027-{:02}-{:02}",1+i/4,8+(i%4)*5)},"openaec::provenance":provenance("example","/sources/building-ifc","Illustratieve werkpakketten per bronverdieping/categorie; geen bronplanning.")}),ids.iter().map(|s|link("schedules",s)).collect()));
         previous = Some(id);
     }
     write(
@@ -230,11 +231,7 @@ pub(super) fn add(
         &common,
         formulas,
     );
-    let cad_imports = [
-        SCHEMA,
-        "urn:openaec:reference:schema",
-        "urn:example:ifccad:0.1.0",
-    ];
+    let cad_imports = [SCHEMA, "urn:example:ifccad:0.1.0"];
     for (number, (key, name, axis, value)) in [
         ("ground", "Begane grond", 2, 1.2),
         ("first", "Eerste verdieping", 2, 4.52),

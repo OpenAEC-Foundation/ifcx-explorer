@@ -24,6 +24,10 @@ Nodes hebben projectbreed dezelfde identiteit via `path`. Dezelfde node kan in m
 
 De loader bewaart vreemde envelopvelden, nodes en attributen. Niet-herkende attributen krijgen `UNKNOWN_ATTRIBUTE`: hun betekenis is niet gevalideerd. Actieve `inherits` wordt met `UNSUPPORTED_INHERITANCE` afgewezen. Null in children/inherits blijft behouden en levert geen actieve verwijzing op. Een null-attribuut blijft met een melding behouden; er wordt geen verwijdersemantiek verondersteld.
 
+Twee verschillende definities voor dezelfde naam geven `SCHEMA_CONFLICT`. Eén uitzondering: het gedeelde OpenAEC-schema bevat een nieuwer IFCCAD-profiel dan onze tekenbladen. Brengt een pakket zelf een IFCCAD-profiel mee, dan geldt dat voor de `ifccad::`-namen.
+
+De versie van het OpenAEC-schema staat in de import. Een pakket zonder die import kan haar in `header.openaecSchema` noemen. Wijken ze van elkaar af, dan geldt de import en volgt de melding `SCHEMA_VERSION_MISMATCH`.
+
 Children en schemagetypeerde `Reference`-waarden moeten in het samengestelde project bestaan. `openaec::links` bevat `{relation,target}` en maakt relaties als `depicts`, `analyses`, `quantifies`, `checks`, `costs`, `schedules` en `documents` expliciet. De viewer gebruikt de afgeleide omgekeerde index om van modelobject naar domeinobject te navigeren. Eén analytische staaf kan zo een fysieke ligger analyseren zonder die ligger of zijn hoeveelheid te dupliceren.
 
 Ondersteunde schemabeschrijvingen: String, DateTime/Blob als string, Real, Integer, Boolean, Enum, Array, Object en Reference. Arraylengte en vereiste/optionele objectvelden worden gecontroleerd. Dit is **beperkte semantische validatie**; onder andere datumformaten, eenheden, numerieke restricties, gesloten union-types en de volledige IFCX/IFCCAD-conformiteit zijn hiermee niet bewezen. De onafhankelijke IFCCAD-readerproef staat los van deze validatie.

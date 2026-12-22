@@ -60,6 +60,9 @@ pub struct Diagnostic {
 pub struct LoadedProject {
     pub manifest: Manifest,
     pub documents: Vec<String>,
+    /// OpenAEC schema versions the documents use; an import counts before a header.
+    #[serde(default, rename = "schemaVersions")]
+    pub schema_versions: Vec<String>,
     pub nodes: BTreeMap<String, IfcxDataEntry>,
     pub links: Vec<Link>,
     pub warnings: Vec<Diagnostic>,

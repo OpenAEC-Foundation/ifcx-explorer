@@ -1,4 +1,5 @@
 import type { Project } from "../project";
+import { elementPile } from "../model-elements";
 export type ExistingPileContext = {
   id: string;
   name: string;
@@ -19,7 +20,7 @@ export function existingPiles(project: Project): ExistingPileContext[] {
     .filter(
       (n) =>
         n.attributes["bsi::ifc::class"]?.code === "IfcPile" &&
-        n.attributes["openaec::pile"]?.status === "existing",
+        elementPile(n)?.status === "existing",
     )
     .sort((a, b) => a.path.localeCompare(b.path))
     .map((n, index) => {

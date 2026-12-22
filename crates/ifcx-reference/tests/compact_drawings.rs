@@ -13,29 +13,24 @@ fn non_drawing_content_matches_archive(
     }
     let mut old: Value = serde_json::from_slice(old).unwrap();
     let mut current: Value = serde_json::from_slice(current).unwrap();
-    if path == "schemas/openaec-reference.ifcx" {
-        let schemas = old["schemas"].as_object_mut().unwrap();
-        for (before, after) in [
-            ("openaec::activity", "openaec::planning::activity"),
-            ("openaec::cost", "openaec::cost::costItem"),
-        ] {
-            let schema = schemas.remove(before).unwrap();
-            assert!(schemas.insert(after.into(), schema).is_none());
-        }
-        let properties = current["schemas"]["openaec::provenance"]["value"]["objectRestrictions"]["values"]
-            .as_object_mut()
-            .unwrap();
-        for name in ["sourceClass", "representation"] {
-            assert_eq!(properties.remove(name).unwrap()["optional"], true);
-        }
-        return old == current;
-    }
+    // The four older schema documents became one bundled release.
+    old["imports"].as_array_mut().unwrap().retain(|import| {
+        !["urn:openaec:school:schema", "urn:openaec:reference:schema", "ifc", "usd"]
+            .contains(&import["uri"].as_str().unwrap())
+    });
+    current["imports"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|import| !import["uri"].as_str().unwrap().ends_with("/openaec.ifcx"));
 
     let nodes = old["data"].as_array_mut().unwrap();
     let current_nodes = current["data"].as_array_mut().unwrap();
     for (before, after) in match path {
         "cost/estimates.ifcx" => &[("openaec::estimate", "openaec::cost::estimateItem")][..],
-        "ground/foundation.ifcx" => &[("openaec::pilePlanInput", "openaec::foundation::pilePlan")],
+        "ground/foundation.ifcx" => &[
+            ("openaec::pilePlanInput", "openaec::explorer::pilePlanInput"),
+            ("openaec::sounding", "openaec::explorer::cptProfile"),
+        ],
         "planning/work-packages.ifcx" => &[("openaec::activity", "openaec::planning::activity")],
         _ => &[],
     } {
@@ -47,7 +42,55 @@ fn non_drawing_content_matches_archive(
         }
     }
     match path {
-        "ground/foundation.ifcx" => current_nodes.retain(|n| n["path"] != "/studios/opps/plan-view"),
+        "ground/foundation.ifcx" => {
+            current_nodes.retain(|n| {
+                let path = n["path"].as_str().unwrap();
+                path != "/studios/opps/plan-view"
+                    && !path.starts_with("/ground/load-points/")
+                    && !path.starts_with("/ground/cpts/")
+            });
+            for node in current_nodes {
+                node["attributes"].as_object_mut().unwrap().remove("openaec::foundation::pilePlan");
+            }
+            // The label and path carry the name and id; the source had no coordinates.
+            for node in nodes {
+                if let Some(profile) = node["attributes"].get_mut("openaec::explorer::cptProfile") {
+                    let profile = profile.as_object_mut().unwrap();
+                    for field in ["id", "name", "xy", "xyCode"] {
+                        profile.remove(field);
+                    }
+                }
+            }
+        }
+        "planning/work-packages.ifcx" => {
+            let before: std::collections::BTreeMap<String, Value> = current_nodes.iter()
+                .filter_map(|n| n["attributes"].get("openaec::planning::sequence"))
+                .map(|s| (s["relatedProcess"].as_str().unwrap().to_owned(), s["relatingProcess"].clone()))
+                .collect();
+            current_nodes.retain(|n| n["attributes"].get("openaec::planning::sequence").is_none());
+            for node in current_nodes {
+                let predecessor = before.get(node["path"].as_str().unwrap());
+                let activity = node["attributes"]["openaec::planning::activity"].as_object_mut().unwrap();
+                activity.remove("name").unwrap();
+                activity.remove("predefinedType").unwrap();
+                activity.insert("status".into(), "example".into());
+                if let Some(predecessor) = predecessor {
+                    activity.insert("predecessor".into(), predecessor.clone());
+                }
+            }
+        }
+        "models/context.ifcx" => {
+            for node in current_nodes.iter_mut().filter(|n| n["attributes"].get("openaec::opening").is_some()) {
+                let attrs = node["attributes"].as_object_mut().unwrap();
+                if attrs.remove("bsi::ifc::prop::Width").is_some() {
+                    attrs.remove("bsi::ifc::prop::Height").unwrap();
+                    attrs.remove("bsi::ifc::prop::Depth").unwrap();
+                    let note = attrs["openaec::provenance"]["note"].as_str().unwrap()
+                        .strip_suffix(" Size measured from its hole in the host mesh, in metres.").unwrap().to_owned();
+                    attrs["openaec::provenance"]["note"] = note.into();
+                }
+            }
+        }
         "cost/estimates.ifcx" | "quantities/elements.ifcx" => {
             // Fingerprints change with the model serialization. Sources, quantities,
             // prices, methods and referenced identities must still match exactly.
@@ -73,6 +116,23 @@ fn non_drawing_content_matches_archive(
             for node in current_nodes {
                 let path = node["path"].as_str().unwrap().to_owned();
                 let attrs = node["attributes"].as_object_mut().unwrap();
+                attrs.remove("bsi::ifc::prop::OperationType");
+                if attrs["bsi::ifc::class"]["code"] == "IfcPile" {
+                    let mut pile = serde_json::json!({"status": attrs["openaec::reference::phase"]});
+                    let note = attrs["openaec::provenance"]["note"].as_str().unwrap().to_owned();
+                    let (note, facts) = note.split_once(" Pile position: ").unwrap();
+                    let (position, classification) =
+                        facts.strip_suffix('.').unwrap().split_once("; classification: ").unwrap();
+                    pile["positionStatus"] = position.into();
+                    pile["classificationStatus"] = classification.into();
+                    attrs["openaec::provenance"]["note"] = note.into();
+                    if let Some(design) = attrs.remove("openaec::foundation::pile") {
+                        pile["tipNapM"] = design["tipLevel"].clone();
+                        pile["diameterMm"] = design["pileSize"].clone();
+                        pile["scheduledLengthM"] = attrs.remove("bsi::ifc::prop::Length").unwrap();
+                    }
+                    attrs.insert("openaec::pile".into(), pile);
+                }
                 let mut original = serde_json::json!({
                     "storey": storeys[&path],
                     "billable": quantified.contains(path.as_str()),
@@ -122,8 +182,8 @@ fn compact_defaults_keep_archive_lineage_all_domains_and_six_linked_source_sheet
     for (path, bytes) in &archive.files {
         if path.starts_with("drawings/") || [
             "manifest.json", "project.ifcx", "analysis/entrance.ifcx",
-            "calculations/illustrations.ifcx", "schemas/openaec-building.ifcx", "sources/register.ifcx",
-        ].contains(&path.as_str()) {
+            "calculations/illustrations.ifcx", "sources/register.ifcx",
+        ].contains(&path.as_str()) || (path.starts_with("schemas/") && path != "schemas/ifccad-profile-0.1.0.ifcx") {
             continue;
         }
         assert!(non_drawing_content_matches_archive(path, bytes, &files[path], &p), "Non-drawing domain changed: {path}");

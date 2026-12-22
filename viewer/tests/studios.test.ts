@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { studioFile } from "../src/studios/adapters.ts";
 import { validateProjection } from "../src/project.ts";
+import { asPublished } from "./fixtures/published-names.ts";
 
 const pilePath = "/ground/pile-plan-integration";
 const planViewPath = "/studios/opps/plan-view";
@@ -172,44 +173,32 @@ test("English Studio files translate curated project and work-package titles wit
   }
 });
 
-test("new Studio namespaces preserve native handoffs from legacy reference packages", () => {
-  const oldKeys = {
-    "openaec::planning::activity": "openaec::activity",
-    "openaec::cost::estimateItem": "openaec::estimate",
-    "openaec::foundation::pilePlan": "openaec::pilePlanInput",
-  };
-  const legacy = {
-    ...project,
-    nodes: { ...project.nodes },
-    links: project.links.filter((link: { source: string }) => link.source !== planViewPath),
-  };
-  delete legacy.nodes[planViewPath];
-  for (const [canonical, old] of Object.entries(oldKeys)) {
-    let matches = 0;
-    for (const [path, node] of Object.entries(project.nodes) as [string, { path: string; attributes: Record<string, unknown> }][]) {
-      if (!Object.hasOwn(node.attributes, canonical)) continue;
-      assert.ok(!Object.hasOwn(node.attributes, old), `New package still writes ${old}`);
-      const attributes = { ...node.attributes, [old]: node.attributes[canonical] };
-      delete attributes[canonical];
-      legacy.nodes[path] = { ...node, attributes };
-      matches++;
-    }
-    assert.ok(matches > 0, `No ${canonical} records in new package`);
-  }
-  for (const studio of ["planner", "calc", "pile"] as const)
-    assert.deepEqual(studioFile(studio, project), studioFile(studio, legacy));
+test("the current package hands over the same files as one with the names of v2026.52.0 or older", () => {
+  const legacy = asPublished(project);
+  validateProjection(legacy);
+  // Only the current package knows what kind of work an activity is.
+  const planner = studioFile("planner", project);
+  assert.match(planner.contents, /\.INSTALLATION\.\)/);
+  assert.equal(studioFile("planner", legacy).contents, planner.contents.replaceAll(".INSTALLATION.)", ".CONSTRUCTION.)"));
+  for (const studio of ["calc", "pile"] as const)
+    assert.deepEqual(studioFile(studio, legacy), studioFile(studio, project));
 
-  const preview = { ...project, nodes: { ...legacy.nodes } };
-  for (const [path, node] of Object.entries(legacy.nodes) as [string, { path: string; attributes: Record<string, unknown> }][]) {
-    if (!Object.hasOwn(node.attributes, "openaec::estimate")) continue;
-    const attributes = { ...node.attributes };
-    attributes["openaec::costing::estimateItem"] = attributes["openaec::estimate"];
-    delete attributes["openaec::estimate"];
-    preview.nodes[path] = { ...node, attributes };
-  }
-  assert.deepEqual(studioFile("calc", project), studioFile("calc", preview));
-  const intermediate = legacy.nodes[pilePath].attributes;
-  intermediate["openaec::foundation::pilePlanInput"] = intermediate["openaec::pilePlanInput"];
-  delete intermediate["openaec::pilePlanInput"];
-  assert.deepEqual(studioFile("pile", project), studioFile("pile", legacy));
+  delete legacy.nodes[planViewPath];
+  const published = { ...legacy, nodes: { ...legacy.nodes } };
+  for (const [current, olders] of Object.entries({
+    "openaec::planning::activity": ["openaec::activity"],
+    "openaec::cost::estimateItem": ["openaec::estimate", "openaec::costing::estimateItem"],
+    "openaec::foundation::pilePlan": ["openaec::pilePlanInput", "openaec::foundation::pilePlanInput"],
+  }))
+    for (const older of olders) {
+      let matches = 0;
+      for (const [path, { attributes: { [current]: value, ...attributes }, ...node }] of Object.entries(legacy.nodes)) {
+        if (value === undefined) continue;
+        published.nodes[path] = { ...node, attributes: { ...attributes, [older]: value } };
+        matches++;
+      }
+      assert.ok(matches > 0, `No ${current} records`);
+      for (const studio of ["planner", "calc", "pile"] as const)
+        assert.deepEqual(studioFile(studio, published), studioFile(studio, legacy));
+    }
 });

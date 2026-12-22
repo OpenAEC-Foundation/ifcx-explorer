@@ -1,5 +1,5 @@
 //! Complete curated school model. Original documents are not required at generation time.
-use super::{array, desc, doc, link, node, object, optional};
+use super::{doc, link, node};
 use ifcx_project::{seal_files, Files, ProjectError, Result};
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, io::Read};
@@ -17,7 +17,8 @@ mod ground_drawing;
 mod source_drawings;
 #[path="english_drawings.rs"]
 mod english_drawings;
-pub(super) const SCHEMA: &str = "urn:openaec:school:schema";
+/// Address of the bundled release; the package fails to load when schemas/openaec.ifcx is another one.
+pub(super) const SCHEMA: &str = "https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.1/openaec.ifcx";
 pub(super) fn write(files: &mut Files, path: &str, id: &str, imports: &[&str], data: Vec<Value>) {
     let mut d = doc(id, imports, data);
     d["header"]["openaecProfile"] = json!("openaec-building:0.1");
@@ -27,114 +28,13 @@ pub(super) fn write(files: &mut Files, path: &str, id: &str, imports: &[&str], d
 pub(super) fn provenance(status: &str, source: &str, note: &str) -> Value {
     json!({"status":status,"source":source,"note":note})
 }
-fn schemas() -> Value {
-    let r = || desc("Reference");
-    let s = || desc("String");
-    let n = || desc("Real");
-    let o = || desc("Object");
-    let mut d = doc(SCHEMA, &[], vec![]);
-    for (name, value) in [
-        ("reference::elementRole", s()),
-        ("reference::category", s()),
-        ("reference::phase", s()),
-        ("elementType", r()),
-        ("materialLayerSet", r()),
-        ("assignedMaterials", array(r())),
-        (
-            "spatial",
-            object(&[("kind", s()), ("elevationM", optional(n()))]),
-        ),
-        ("type", object(&[("sourceClass", s())])),
-        ("material", object(&[("name", s())])),
-        (
-            "materialLayers",
-            object(&[(
-                "layers",
-                array(object(&[("material", r()), ("thicknessM", n())])),
-            )]),
-        ),
-        ("system", object(&[("members", array(r()))])),
-        ("opening", object(&[("host", r()), ("fills", array(r()))])),
-        (
-            "space",
-            object(&[
-                ("number", s()),
-                ("use", s()),
-                ("areaM2", n()),
-                ("storey", r()),
-                ("boundaryStatus", s()),
-            ]),
-        ),
-        ("properties", o()),
-        ("parameters", o()),
-        ("pile", o()),
-        ("appearance", o()),
-        ("bounds", array(array(n()))),
-        ("sourcePlacement", array(array(n()))),
-        ("coverage", o()),
-        ("sounding", o()),
-        (
-            "foundation",
-            object(&[
-                ("piles", array(r())),
-                ("soundings", array(r())),
-                ("sourceGroups", array(o())),
-            ]),
-        ),
-        (
-            "formula",
-            object(&[
-                ("expression", s()),
-                ("inputs", o()),
-                ("value", n()),
-                ("unit", s()),
-                ("status", s()),
-                ("assumption", s()),
-            ]),
-        ),
-        (
-            "drawing",
-            object(&[
-                ("name", s()),
-                ("kind", s()),
-                ("axis", desc("Integer")),
-                ("valueM", n()),
-                ("layout", r()),
-                ("unit", s()),
-            ]),
-        ),
-        ("drawingRef", r()),
-        ("annotation", o()),
-        ("measurement", o()),
-        ("cadPreview", o()),
-        ("analysisContext", o()),
-        ("spaceRegistration",object(&[("version",desc("Integer")),("status",s()),("drawing",r()),("sourceToModelXY",array(array(n()))),("controlCount",desc("Integer")),("maxResidualM",n()),("controls",array(o()))])),
-        ("spaceContext",object(&[("version",desc("Integer")),("status",s()),("room",r()),("drawing",r()),("annotation",r()),("registration",r()),("anchor",array(n())),("sourcePositionMm",array(n())),("focusBounds",array(array(n()))),("radiusM",n()),("method",s()),("members",array(object(&[("element",r()),("role",s()),("evidence",s()),("samples",desc("Integer")),("minDistanceM",n())]))),("displayRegion",optional(o()))])),
-        ("environmentalReport", object(&[("version",desc("Integer")),("status",s()),("kind",s()),("date",s()),("source",r()),("page",desc("Integer")),("sourceNumber",s()),("sourceName",s()),("areaM2",n()),("storey",r()),("mappingStatus",s()),("noteNl",s()),("noteEn",s()),("room",optional(r())),("sourceUse",optional(s())),("minPersons",optional(n())),("persons",optional(n())),("requiredFlowDm3S",optional(n())),("requiredM2",optional(n())),("equivalentM2",optional(n())),("sourceVerdict",optional(s())),("windows",optional(array(o())))])),
-        ("ventilationBalance", object(&[("version",desc("Integer")),("source",r()),("date",s()),("floors",array(o()))])),
-        ("structuralSourceReport", object(&[("version",desc("Integer")),("kind",s()),("source",r()),("drawing",r()),("modelRefs",array(r())),("payload",o())])),
-        ("structuralReport", object(&[("beamNumber",optional(desc("Integer"))),("sourceMemberNumber",optional(desc("Integer"))),("outputPages",optional(o())),("element",r()),("member",r()),("drawing",r()),("source",r()),("supports",array(o())),("version",desc("Integer")),("status",s()),("program",s()),("date",s()),("sourceSection",s()),("pages",array(desc("Integer"))),("lengthMm",n()),("modelExtentMm",n()),("widthMm",n()),("heightMm",n()),("material",s()),("reinforcement",s()),("effectiveEMpa",n()),("mapping",o()),("loads",array(o())),("combinations",array(o())),("forces",array(o())),("displacements",array(o())),("bending",array(o())),("coverage",o())])),
-        ("assessment", o()),
-    ] {
-        d["schemas"][format!("openaec::{name}")] = json!({"value":value});
-    }
-    for key in [
-        "openaec::foundation::pilePlan",
-        "openaec::opps::planView",
-        "openaec::cost::estimateItem",
-    ] {
-        d["schemas"][key] = super::studio_schema(key);
-    }
-    // These primitive property mappings occur in the upstream Hello Wall example.
-    for (name, kind) in [
-        ("TypeName", "String"),
-        ("IsExternal", "Boolean"),
-        ("Volume", "Real"),
-        ("Height", "Real"),
-    ] {
-        d["schemas"][format!("bsi::ifc::prop::{name}")] = json!({"value":desc(kind)});
-    }
-    d
+/// The reviewed drawing seeds still name the schema documents of their own time.
+pub(super) fn drawing_imports() -> Value {
+    json!([{"uri": SCHEMA}, {"uri": "urn:example:ifccad:0.1.0"}])
+}
+/// Measured from the committed seed and plans by tools/building_import/openings.py.
+fn opening_geometry() -> Value {
+    serde_json::from_str(include_str!("../data/opening-geometry.json")).expect("opening geometry JSON")
 }
 pub fn building_files() -> Result<Files> {
     let mut raw = String::new();
@@ -147,12 +47,8 @@ pub fn building_files() -> Result<Files> {
     let mut files = Files::new();
     for (path, bytes) in [
         (
-            "schemas/ifc-core-v5a.ifcx",
-            include_bytes!("../schemas/ifc-core-v5a.ifcx").as_slice(),
-        ),
-        (
-            "schemas/usd-v1.ifcx",
-            include_bytes!("../schemas/usd-v1.ifcx").as_slice(),
+            "schemas/openaec.ifcx",
+            include_bytes!("../schemas/openaec.ifcx").as_slice(),
         ),
         (
             "schemas/ifccad-profile-0.1.0.ifcx",
@@ -161,29 +57,8 @@ pub fn building_files() -> Result<Files> {
     ] {
         files.insert(path.into(), bytes.to_vec());
     }
-    // The entrance fixture still exercises the original reference profile.
-    let mut reference_schema = super::schemas();
-    let attributes = reference_schema["schemas"].as_object_mut().unwrap();
-    let origin = &mut attributes.get_mut("openaec::provenance").unwrap()["value"]
-        ["objectRestrictions"]["values"];
-    origin["sourceClass"] = optional(desc("String"));
-    origin["representation"] = optional(desc("String"));
-    for (legacy, canonical) in [
-        ("openaec::activity", "openaec::planning::activity"),
-        ("openaec::cost", "openaec::cost::costItem"),
-    ] {
-        let schema = attributes.remove(legacy).expect("reference attribute schema");
-        attributes.insert(canonical.into(), schema);
-    }
-    files.insert(
-        "schemas/openaec-reference.ifcx".into(),
-        serde_json::to_vec(&reference_schema).unwrap(),
-    );
-    files.insert(
-        "schemas/openaec-building.ifcx".into(),
-        serde_json::to_vec(&schemas()).unwrap(),
-    );
-    let imports = [SCHEMA, "urn:openaec:reference:schema", "ifc", "usd"];
+    let imports = [SCHEMA];
+    let measured = opening_geometry();
     let mut context = vec![
         node(
             "/site",
@@ -250,12 +125,28 @@ pub fn building_files() -> Result<Files> {
         context.push(node(system["id"].as_str().unwrap(),system["name"].as_str().unwrap(),json!({"bsi::ifc::class":{"code":"IfcSystem","uri":"urn:openaec:school:IfcSystem"},"openaec::system":{"members":system["members"]}}),vec![]));
     }
     for opening in seed["openings"].as_array().unwrap() {
-        context.push(node(opening["id"].as_str().unwrap(),"Bronopening",json!({"bsi::ifc::class":{"code":"IfcOpeningElement","uri":"urn:openaec:school:IfcOpeningElement"},"openaec::opening":{"host":opening["host"],"fills":opening["fills"]},"openaec::provenance":provenance("source","/sources/building-ifc","Opening is subtracted in source tessellation; not rendered as physical filling.")}),vec![]));
+        let id = opening["id"].as_str().unwrap();
+        let mut n = node(id,"Bronopening",json!({"bsi::ifc::class":{"code":"IfcOpeningElement","uri":"urn:openaec:school:IfcOpeningElement"},"openaec::opening":{"host":opening["host"],"fills":opening["fills"]},"openaec::provenance":provenance("source","/sources/building-ifc","Opening is subtracted in source tessellation; not rendered as physical filling.")}),vec![]);
+        if let Some(size) = measured["openings"].get(id) {
+            for (name, value) in [
+                ("Width", &size["width"]),
+                ("Height", &size["height"]),
+                ("Depth", &size["depth"]),
+            ] {
+                n["attributes"][format!("bsi::ifc::prop::{name}")] = value.clone();
+            }
+            n["attributes"]["openaec::provenance"]["note"] = json!("Opening is subtracted in source tessellation; not rendered as physical filling. Size measured from its hole in the host mesh, in metres.");
+        }
+        context.push(n);
     }
     for room in seed["rooms"].as_array().unwrap() {
         let number = room["number"].as_str().unwrap();
         context.push(node(&format!("/spaces/{number}"),&format!("{number} · {}",room["name"].as_str().unwrap()),json!({"bsi::ifc::class":{"code":"IfcSpace","uri":"urn:openaec:school:IfcSpace"},"openaec::space":{"number":number,"use":room["use"],"areaM2":room["areaM2"],"storey":format!("/storeys/{}",room["storey"].as_str().unwrap()),"boundaryStatus":"not available; room register from plan annotations"},"openaec::provenance":provenance("source","/sources/plans","Room number, use and area from plan annotation; no invented exact boundaries.")}),vec![]));
     }
+    let pile_input: Value = serde_json::from_str(include_str!("../data/pile-integration.json")).expect("curated pile integration input");
+    let loads: BTreeMap<_, _> = pile_input["loads"].as_array().unwrap().iter()
+        .map(|load| (load["element"].as_str().unwrap(), load))
+        .collect();
     let mut models: BTreeMap<&str, Vec<Value>> = BTreeMap::new();
     let mut element_nodes = BTreeMap::new();
     for e in seed["elements"].as_array().unwrap() {
@@ -297,11 +188,33 @@ pub fn building_files() -> Result<Files> {
             ("appearance", "openaec::appearance"),
             ("sourcePlacementM", "openaec::sourcePlacement"),
             ("parameters", "openaec::parameters"),
-            ("pile", "openaec::pile"),
         ] {
             if !e[source].is_null() {
                 attrs[target] = e[source].clone();
             }
+        }
+        let pile = &e["pile"];
+        if !pile.is_null() {
+            attrs["openaec::provenance"]["note"] = json!(format!(
+                "{} Pile position: {}; classification: {}.",
+                attrs["openaec::provenance"]["note"].as_str().unwrap(),
+                pile["positionStatus"].as_str().unwrap(),
+                pile["classificationStatus"].as_str().unwrap()
+            ));
+        }
+        // An existing pile has no load point, size or tip level in the source, so it stays
+        // an IfcPile in phase "existing".
+        if let Some(load) = loads.get(id) {
+            attrs["openaec::foundation::pile"] = json!({
+                "loadPoint": format!("/ground/load-points/{}", load["number"]),
+                "pileNumber": load["number"].to_string(),
+                "pileSize": pile["diameterMm"],
+                "tipLevel": pile["tipNapM"]
+            });
+            attrs["bsi::ifc::prop::Length"] = pile["scheduledLengthM"].clone();
+        }
+        if let Some(operation) = measured["doors"].get(id) {
+            attrs["bsi::ifc::prop::OperationType"] = operation.clone();
         }
         if let Some(external) = e["properties"]
             .as_object()
@@ -381,7 +294,7 @@ pub fn building_files() -> Result<Files> {
         &imports,
         sources,
     );
-    let mut ground:Vec<Value>=seed["soundings"].as_array().unwrap().iter().map(|s|node(s["id"].as_str().unwrap(),s["name"].as_str().unwrap(),json!({"openaec::sounding":s,"openaec::provenance":provenance("source","/sources/geotechnical","Numeric GEF columns by quantity code; original ground level retained; no XY registration where absent in source.")}),vec![])).collect();
+    let mut ground:Vec<Value>=seed["soundings"].as_array().unwrap().iter().map(|s|node(s["id"].as_str().unwrap(),s["name"].as_str().unwrap(),json!({"openaec::explorer::cptProfile":{"groundElevationM":s["groundElevationM"],"samples":s["samples"],"units":s["units"],"verticalCode":s["verticalCode"]},"openaec::provenance":provenance("source","/sources/geotechnical","Numeric GEF columns by quantity code; original ground level retained; no XY registration where absent in source.")}),vec![])).collect();
     let piles: Vec<Value> = seed["elements"]
         .as_array()
         .unwrap()
@@ -395,9 +308,14 @@ pub fn building_files() -> Result<Files> {
         .iter()
         .map(|s| s["id"].clone())
         .collect();
-    let pile_input: Value = serde_json::from_str(include_str!("../data/pile-integration.json")).expect("curated pile integration input");
+    for load in pile_input["loads"].as_array().unwrap() {
+        ground.push(node(&format!("/ground/load-points/{}",load["number"]),&format!("Belastingpunt {}",load["number"]),json!({"openaec::foundation::loadPoint":{"number":load["number"],"x":load["xMm"],"y":load["yMm"],"fed":load["designLoadKn"]},"openaec::provenance":provenance("source-derived","/sources/plans","PP-21 design load in kN at the pile centre in model millimetres.")}),vec![]));
+    }
+    for cpt in pile_input["cpts"].as_array().unwrap() {
+        ground.push(node(&format!("/ground/cpts/{}",cpt["number"]),&format!("Sonderingsplaats {}",cpt["number"]),json!({"openaec::cpt":{"number":cpt["number"],"x":cpt["xMm"],"y":cpt["yMm"]},"openaec::provenance":provenance("indicative-registration-test","/sources/plans","ST-2 digitized relative layout in model millimetres, not surveyed. Source GEF profiles lack XY coordinates, so no measured profile is assigned to this position.")}),vec![]));
+    }
     let links = pile_input["loads"].as_array().unwrap().iter().map(|l| link("loads", l["element"].as_str().unwrap())).collect();
-    ground.push(node("/ground/pile-plan-integration", "TESTPROJECT – synthetische draagkracht", json!({"openaec::foundation::pilePlan":pile_input,"openaec::provenance":provenance("synthetic-integration-test","/sources/plans","PP-21 loads are source-derived; ST-2 placement has an illustrative model anchor; capacities are fictional test values, not engineering advice.")}),links));
+    ground.push(node("/ground/pile-plan-integration", "TESTPROJECT – synthetische draagkracht", json!({"openaec::foundation::pilePlan":{"variantId":"ifcx-test"},"openaec::explorer::pilePlanInput":pile_input,"openaec::provenance":provenance("synthetic-integration-test","/sources/plans","PP-21 loads are source-derived; ST-2 placement has an illustrative model anchor; capacities are fictional test values, not engineering advice.")}),links));
     ground.push(node(
         "/studios/opps/plan-view",
         "Pile Plan Studio plan view",

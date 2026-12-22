@@ -30,6 +30,11 @@ fn visit(
     order.push(id.into());
     Ok(())
 }
+/// Version of the shared OpenAEC schema when this is the address of one of its releases.
+fn release_version(uri: &str) -> Option<&str> {
+    uri.strip_prefix("https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v")?
+        .strip_suffix("/openaec.ifcx")
+}
 fn merge<T: Clone + PartialEq>(
     target: &mut HashMap<String, T>,
     incoming: &HashMap<String, T>,
@@ -69,6 +74,8 @@ pub(crate) fn load(
     let mut source_equivalence: BTreeMap<String, bool> =
         order.iter().map(|id| (id.clone(), true)).collect();
     let mut schemas: BTreeMap<String, Value> = BTreeMap::new();
+    let mut released = BTreeSet::new();
+    let mut versions = BTreeSet::new();
     let mut warnings = Vec::new();
     for id in &order {
         let doc = docs.get_mut(id).expect("visited document exists");
@@ -78,9 +85,47 @@ pub(crate) fn load(
             .get("openaecComposition")
             .and_then(Value::as_str)
             == Some("overlay");
+        let release = release_version(id);
+        let imported: BTreeSet<&str> = doc
+            .imports
+            .iter()
+            .filter_map(|import| release_version(&import.uri))
+            .collect();
+        let declared = doc
+            .header
+            .additional
+            .get("openaecSchema")
+            .and_then(Value::as_str);
+        if let Some(version) = declared.filter(|v| !imported.is_empty() && !imported.contains(v)) {
+            warnings.push(Diagnostic {
+                code: "SCHEMA_VERSION_MISMATCH".into(),
+                message: format!(
+                    "{id}: header names OpenAEC schema {version}; the imported {} is used",
+                    imported.iter().copied().collect::<Vec<_>>().join(", ")
+                ),
+                node: None,
+            });
+        }
+        if imported.is_empty() {
+            versions.extend(declared.map(str::to_owned));
+        } else {
+            versions.extend(imported.into_iter().map(str::to_owned));
+        }
         for (k, v) in &doc.schemas {
             if schemas.get(k).is_some_and(|prior| prior != v) {
-                return Err(error("SCHEMA_CONFLICT", k));
+                // The release also describes a newer IFCCAD profile than the one our
+                // drawings are pinned to. The profile a package brings itself decides.
+                if !k.starts_with("ifccad::") || release.is_some() == released.contains(k) {
+                    return Err(error("SCHEMA_CONFLICT", k));
+                }
+                if release.is_some() {
+                    continue;
+                }
+            }
+            if release.is_some() {
+                released.insert(k.clone());
+            } else {
+                released.remove(k);
             }
             schemas.insert(k.clone(), v.clone());
         }
@@ -243,6 +288,7 @@ pub(crate) fn load(
     Ok(LoadedProject {
         manifest,
         documents: order,
+        schema_versions: versions.into_iter().collect(),
         nodes,
         links,
         warnings,

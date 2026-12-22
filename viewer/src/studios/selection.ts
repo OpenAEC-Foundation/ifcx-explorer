@@ -1,5 +1,6 @@
 import { readAttribute, studioAttributes } from "../studio-attributes";
 import { existingPiles } from "./pile-context";
+import { elementPile } from "../model-elements";
 import { costLinkTarget, relatedObjects, singlePilePlan, type Project } from "../project";
 import type { Studio } from "./adapters";
 export type StudioSelection = {
@@ -28,12 +29,12 @@ export function studioSelection(
   } else if (relation === "pile") {
     const loads = readAttribute(
       singlePilePlan(p),
-      studioAttributes.pilePlan,
+      studioAttributes.pilePlanInput,
     )?.loads;
     const load = loads?.find((n: any) => n.element === element);
     if (load) return { app: "pile", selection: { ids: [String(load.number)] } };
     if (
-      p.nodes[element]?.attributes["openaec::pile"]?.status === "existing" &&
+      elementPile(p.nodes[element])?.status === "existing" &&
       existingPiles(p).some((e) => e.id === element)
     )
       return { app: "pile", selection: { ids: [element] } };

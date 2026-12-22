@@ -218,3 +218,50 @@ fn source_equivalence_matches_exact_final_nodes_for_collisions_partial_overlays_
     let p = load_files(seal(files)).unwrap();
     assert!(!p.source_equivalence.contains_key("urn:test:unused"));
 }
+
+const RELEASE: &str =
+    "https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.1/openaec.ifcx";
+fn with_release(ifccad: Value, imported_first: bool) -> Files {
+    let mut files = fixture();
+    let mut release = doc(RELEASE, &[], json!([]));
+    release["schemas"] = json!({
+        "test::target": {"value": {"dataType": "Reference"}},
+        "ifccad::drawing": {"value": {"dataType": "String"}}
+    });
+    files.insert("openaec.ifcx".into(), serde_json::to_vec(&release).unwrap());
+    edit(&mut files, "common.ifcx", |d| d["schemas"]["ifccad::drawing"] = json!({"value": ifccad}));
+    edit(&mut files, "a.ifcx", |d| {
+        d["imports"] = if imported_first {
+            json!([{"uri": RELEASE}, {"uri": "urn:test:common"}])
+        } else {
+            json!([{"uri": "urn:test:common"}, {"uri": RELEASE}])
+        };
+        d["data"][0]["attributes"]["ifccad::drawing"] = json!(1);
+    });
+    files
+}
+#[test]
+fn the_profile_a_package_brings_itself_decides_over_the_ifccad_part_of_the_release() {
+    for imported_first in [true, false] {
+        let own = with_release(json!({"dataType": "Integer"}), imported_first);
+        load_files(seal(own.clone())).unwrap();
+        // Only IFCCAD: any other name with two meanings is still refused.
+        let mut other = own;
+        edit(&mut other, "common.ifcx", |d| d["schemas"]["test::target"]["value"]["dataType"] = json!("String"));
+        assert_eq!(load_files(seal(other)).unwrap_err().code, "SCHEMA_CONFLICT");
+    }
+}
+#[test]
+fn the_import_names_the_schema_version_and_a_different_header_warns() {
+    assert!(load_files(fixture()).unwrap().schema_versions.is_empty());
+    let mut files = fixture();
+    edit(&mut files, "b.ifcx", |d| d["header"]["openaecSchema"] = json!("2026.52.0"));
+    let p = load_files(seal(files)).unwrap();
+    assert_eq!(p.schema_versions, ["2026.52.0"]);
+    assert!(!p.warnings.iter().any(|w| w.code == "SCHEMA_VERSION_MISMATCH"));
+    let mut files = with_release(json!({"dataType": "Integer"}), true);
+    edit(&mut files, "a.ifcx", |d| d["header"]["openaecSchema"] = json!("2026.52.0"));
+    let p = load_files(seal(files)).unwrap();
+    assert_eq!(p.schema_versions, ["2026.52.1"]);
+    assert_eq!(p.warnings.iter().filter(|w| w.code == "SCHEMA_VERSION_MISMATCH").count(), 1);
+}
