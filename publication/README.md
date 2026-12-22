@@ -21,6 +21,28 @@ pnpm check:publication
 
 **Bouw vóór de tests:** `build:site` genereert de WASM- en publieke assets die de tests nodig hebben. De OCS-, Calc-, Planner- en Pile Plan-runtimes worden uit vastgezette assets meegeleverd.
 
+## Vaste schemaregel voor iedere Explorer-release
+
+`pnpm build:site` selecteert bij de start de twee hoogste stabiele
+versienummers uit [ifcx-schema](https://github.com/OpenAEC-Foundation/ifcx-schema/releases).
+De [selectie](../viewer/scripts/schema-releases.mjs) vergelijkt jaar, week
+en patch numeriek. Concepten en prereleases tellen niet mee. De bouw
+haalt het originele `openaec.ifcx` voor beide versies op en controleert
+de bron-URI, bestandsgrootte, SHA-256 en schemaheader. Als deze stap
+mislukt, stopt de bouw. De selectie valt nooit stilzwijgend terug op een
+oudere versie. De vaste versie voor de voorbeelden en IFC/USD-selecties
+blijft ook beschikbaar. De afzonderlijke pins voor de referentieschool
+en de Studio’s blijven hun eigen acceptatieproces volgen.
+
+`release-manifest.json` en `release-report.json` vermelden onder
+`schemaReleases` per versie de bron, het pad, de grootte en SHA-256.
+`pnpm verify:site` controleert de opgenomen bestanden tegen deze gegevens.
+Voor de bouw is toegang tot de publieke GitHub-API en releasebestanden nodig.
+De [lichte viewer](../docs/reference/losse-ifcx.md#hoe-de-proef-het-schema-gebruikt)
+haalt overige versies alleen op als een geopend bestand ernaar verwijst.
+Sta daarvoor in de browser verbindingen toe met `https://api.github.com`
+en `https://raw.githubusercontent.com`.
+
 ## Uitvoer voor de workflow
 
 | Pad | Gebruik |

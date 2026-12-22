@@ -1,10 +1,35 @@
 # IFCX Explorer
 
-IFCX Explorer van OpenAEC is een experimentele uitwerking van één verbonden bouwproject in IFCX: modelobjecten, tekeningen, rekenstaven, controles, hoeveelheden, kosten en planning delen dezelfde identiteit.
+IFCX Explorer opent lokale IFCX-bestanden als lagen. Selecteer een object in de
+lijst, tabel, tekening of 3D-weergave en volg de eigenschappen terug naar het
+bestand, het type of de instantie. Je bestanden blijven op je computer.
+
+## Snel beginnen
+
+Installeer Rust met het doel `wasm32-unknown-unknown`, `wasm-pack`, Node
+22.12+ en pnpm. Start in `viewer/` met `pnpm install --frozen-lockfile` en
+`pnpm dev:inspect`. De eerste start bouwt [ifcx-core voor de browser](docs/reference/inspector-api.md#browserkern).
+Open [de Explorer](http://127.0.0.1:5173/). De bestaande link `/inspect.html` blijft werken.
+
+[Probeer de voorbeelden](docs/reference/losse-ifcx.md) of sleep meerdere
+bestanden in het venster. Alleen de 3D-weergave heeft WebGL 2 nodig. De
+[roadmap](docs/reference/roadmap.md) beschrijft de stappen van Hello Wall naar
+het volledige Beatrixgebouw. De klassieke pakketviewer blijft beschikbaar
+via `/beatrix.html` bij een volledige installatie.
+
+## IFCX binnen OpenAEC
+
+| Repository | Verantwoordelijkheid |
+| --- | --- |
+| [ifcx](https://github.com/OpenAEC-Foundation/ifcx) | De [architectuur](https://github.com/OpenAEC-Foundation/ifcx/tree/main/architecture) en de Rust-bibliotheek `ifcx-core` voor lezen, schrijven en laagcompositie. |
+| [ifcx-schema](https://github.com/OpenAEC-Foundation/ifcx-schema) | Gedeelde domeinbegrippen en applicatiespecifieke definities, samen uitgegeven als [`openaec.ifcx`](https://github.com/OpenAEC-Foundation/ifcx-schema/releases). |
+| **ifcx-explorer** (deze repository) | Het referentiegebouw, de viewer en de koppelingen met Studio’s waarmee we de afspraken in de praktijk toetsen. |
+
+## Het referentieproject
 
 **In uitvoering** · Bjorn Fidder werkt aan de aansluiting van Planner, Calc en Pile Plan op het gedeelde IFCX-schema. De [roadmap](docs/reference/roadmap.md) beschrijft wat je al kunt toetsen en welke afspraken nog openstaan.
 
-De viewer opent het **volledige referentiegebouw**: 2.848 bouwdelen op vier niveaus, met 37 bronruimten, installaties, materiaalopbouwen, fundering en zes sonderingen. Zes IFCCAD-bronbladen, hoeveelheden, voorbeeldbegroting, werkpakketten en berekeningen verwijzen naar diezelfde bouwdelen.
+De pakketviewer opent het **volledige referentiegebouw**: 2.848 bouwdelen op vier niveaus, met 37 bronruimten, installaties, materiaalopbouwen, fundering en zes sonderingen. Zes IFCCAD-bronbladen, hoeveelheden, voorbeeldbegroting, werkpakketten en berekeningen verwijzen naar diezelfde bouwdelen.
 
 De bediening ondersteunt Nederlands en Engels. Standaard volgt de viewer de eerste ondersteunde browsertaal (anders Engels). **Instellingen** in de header groepeert taal en de vijf Blueprint-thema’s in één paneel. Taal biedt Automatisch, Nederlands en English; handmatige keuzes worden lokaal onthouden. Taalwissels behouden model, filters, selectie en Studio-frames. De referentieschool en de zes tekeningstitels hebben Engelse weergavenamen. Originele namen, gegevens en koppelingen in het IFCX-pakket blijven behouden. Calc volgt de keuze via zijn bestaande taal-API; de andere ingebouwde Studio’s hebben hun eigen taalinstellingen.
 
@@ -18,13 +43,19 @@ Alle **37 ruimten** zijn bovendien met afgeleide relaties verbonden aan bestaand
 
 ## Gedeelde IFCX-kern
 
-Dit is de zelfstandige experimentele referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [OpenAEC-Foundation/ifcx](https://github.com/OpenAEC-Foundation/ifcx), vastgezet op commit `ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b` van de publieke `main`. De kern bewaart onbekende IFCX-velden en ondersteunt `null` in relaties.
+De Explorer gebruikt de Rust-parser en het documentmodel van `ifcx-core`.
+De [Inspector](compat/inspector-wasm/Cargo.toml) gebruikt revisie `9495134`.
+De [Cargo-configuratie van de pakketviewer](Cargo.toml) verwijst naar [commit `ed94ae8`](https://github.com/OpenAEC-Foundation/ifcx/commit/ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b).
+De kern bewaart onbekende IFCX-velden en ondersteunt `null` in relaties.
 
-Deze repository beheert `ifcx-project` (het experimentele pakketprofiel), `ifcx-reference` (de generator), de kleine WASM-pakketbrug en de viewer. Algemene verbeteringen aan parsing, documentmodel en kernvalidatie horen in `OpenAEC-Foundation/ifcx`. Referentiegegevens, projectdomeinen en appkoppelingen horen hier. De meegeleverde codec/CAD-afhankelijkheden houden hun eigen herkomst en licenties; zie THIRD_PARTY_NOTICES.md.
+Hier ontwikkelen we het experimentele pakketprofiel (`ifcx-project`), de generator
+(`ifcx-reference`), de WASM-pakketbrug en de viewer.
+Zie [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) voor de herkomst en licenties
+van de meegeleverde codec- en CAD-afhankelijkheden.
 
 Begroting, Planning en Fundering openen nu ook echte ingebouwde Calc-, Planner- en Pile Plan-panelen met native geconverteerde projecten. De panelen laden bij eerste gebruik en behouden documenten en bewerkingen bij tabwissels. Verbonden hoeveelheden, kostenposten, activiteiten en nieuwe palen selecteren nu het bijbehorende native gegeven in het paneel. Zie [ingebouwde Studio’s](docs/reference/embedded-studios.md) en [losse webapps en testaannamen](integrations/README.md).
 
-## Bekijken
+## De klassieke Beatrix-viewer bouwen
 
 Vereist: Rust, `wasm-pack`, de target `wasm32-unknown-unknown`, Node 22.12+ en pnpm. De browser moet WebGL ondersteunen.
 
@@ -36,7 +67,7 @@ pnpm prepare:assets
 pnpm dev
 ```
 
-Open de lokale link die de server toont, gewoonlijk <http://127.0.0.1:5173/>. Het voorbeeldpakket wordt meegeleverd. `Pakket openen` controleert een lokaal `.ifcx.zip`-pakket met dezelfde Rust-loader als de CLI. Gegevens worden niet geüpload. Na installatie/bouw worden alle fonts, logo's, code, schema's en voorbeeldgegevens lokaal geleverd.
+Open [de pakketviewer](http://127.0.0.1:5173/beatrix.html). Het voorbeeldpakket wordt meegeleverd. `Pakket openen` controleert een lokaal `.ifcx.zip`-pakket met dezelfde Rust-loader als de CLI. Gegevens worden niet geüpload. Na installatie/bouw worden alle fonts, logo's, code, schema's en voorbeeldgegevens lokaal geleverd.
 
 Selecteer een onderdeel in 3D of in de projectboom. Filter op bronverdieping, categorie of naam; maak een horizontale snede of toon de palen. Focus en isoleren werken ook op samenstellingen. Tekenbladkeuze, begrotingsregels, werkpakketten, ruimtestaat, systeemleden en sonderingen staan in de domeinpanelen. Het grote pakket wordt in een aparte worker gecontroleerd; de eerste controle van het uitgebreide tekenpakket kan enkele minuten duren. De viewer ondersteunt dit experimentele referentieprofiel.
 
@@ -102,7 +133,7 @@ De viewertests laden het echte pakket via de gebouwde WASM-module. Voer dus eers
 - [Laadoptimalisatie: meetresultaten en native verificatie](docs/reference/efficient-loading-verification.json)
 - [Beganegrondtekening en ingesloten Open CAD Studio](docs/reference/ground-drawing.md)
 - [Inhoud, herkomst, dekking en vervolgstappen](docs/reference/slice-coverage.md)
-- [Ontwerp voor het volledige referentiegebouw](docs/superpowers/specs/2026-10-26-openaec-ifcx-reference-design.md)
+- [Modelleerprincipes voor gedeelde objecten en verwijzingen](https://github.com/OpenAEC-Foundation/ifcx/blob/main/architecture/modelling-principles.md)
 - [Bronnen en overgenomen assets](THIRD_PARTY_NOTICES.md)
 
 De IFCX-envelop volgt het onderzochte IFC5-alpha-checkpoint. De container en `openaec::`-betekenissen zijn OpenAEC-voorstellen. Bronresultaten zijn getranscribeerd, niet herberekend. Kosten en planningsdatums zijn expliciet fictief. Originele projectdocumenten worden niet meegeleverd.

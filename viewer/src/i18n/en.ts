@@ -78,6 +78,7 @@ export const english: Readonly<Record<string, string>> = {
   Donker: "Dark",
   "Hoog contrast donker": "High contrast dark",
   "Hoog contrast licht": "High contrast light",
+  "Los IFCX-bestand": "Single IFCX file",
   "Pakket openen": "Open package",
   "Gebouw laden en controleren…": "Loading and validating building…",
   "Referentiegebouw laden": "Load reference building",

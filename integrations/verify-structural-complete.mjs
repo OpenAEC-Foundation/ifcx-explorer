@@ -6,7 +6,7 @@ const p=await b.newPage({viewport:{width:1600,height:1100}}),errors=[];
 p.on('pageerror',e=>errors.push(e.message));
 await p.addInitScript(()=>{localStorage.setItem('openaec-ifcx-language','nl');window.acks=[];window.addEventListener('message',e=>{if(e.data?.channel==='ocdraw-ocs')window.acks.push(e.data.status);});});
 try{
- await p.goto((process.env.IFCX_VIEWER_URL || 'http://127.0.0.1:5173/')+'?cad-preload=off');
+ await p.goto((process.env.IFCX_VIEWER_URL || 'http://127.0.0.1:5173/beatrix.html')+'?cad-preload=off');
  await p.locator('#message').filter({hasText:/gecontroleerd/}).waitFor({timeout:120000});
  await p.locator('[data-tab="checks"]').click();
  for(let i=1;i<=19;i++){const id='/structural/foundation-b'+i;await p.locator(`[data-structural-report="${id}"]`).click();assert.equal(await p.locator('[data-report]').getAttribute('data-report'),id);}

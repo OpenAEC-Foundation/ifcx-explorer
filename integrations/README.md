@@ -1,6 +1,6 @@
 # IFCX → Planner, Calc en Pile Plan Studio
 
-De viewer opent drie zelfstandige lokale webapps met een native projectbestand. Gebruik de knoppen op **Planning**, **Begroting** en **Fundering** op http://127.0.0.1:5173/. Een geslaagde overdracht wordt pas gemeld nadat de app de native invoer heeft geladen. De downloadknop levert hetzelfde bestand voor handmatige import. Een ontbrekende lokale server, geblokkeerd tabblad of mislukte import levert een zichtbare foutmelding.
+De viewer opent drie zelfstandige lokale webapps met een native projectbestand. Gebruik de knoppen op **Planning**, **Begroting** en **Fundering** op http://127.0.0.1:5173/beatrix.html. Een geslaagde overdracht wordt pas gemeld nadat de app de native invoer heeft geladen. De downloadknop levert hetzelfde bestand voor handmatige import. Een ontbrekende lokale server, geblokkeerd tabblad of mislukte import levert een zichtbare foutmelding.
 
 | App | Lokale webapp | Native project | Overgedragen inhoud |
 |---|---|---|---|

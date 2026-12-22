@@ -4,7 +4,7 @@ const b=await chromium.launch({executablePath:process.env.STUDIO_BROWSER,headles
 const p=await b.newPage({viewport:{width:1600,height:1100}});
 await p.addInitScript(()=>localStorage.setItem('openaec-ifcx-language','nl'));
 try{
- await p.goto((process.env.IFCX_VIEWER_URL || 'http://127.0.0.1:5173/')+'?cad-preload=off');await p.locator('#message').filter({hasText:/gecontroleerd/}).waitFor({timeout:120000});await p.locator('[data-tab="checks"]').click();
+ await p.goto((process.env.IFCX_VIEWER_URL || 'http://127.0.0.1:5173/beatrix.html')+'?cad-preload=off');await p.locator('#message').filter({hasText:/gecontroleerd/}).waitFor({timeout:120000});await p.locator('[data-tab="checks"]').click();
  for(let i=1;i<=19;i++){
   await p.locator(`[data-structural-report="/structural/foundation-b${i}"]`).click();
   const failures=await p.locator('.structural-member-diagram').evaluateAll(svgs=>svgs.flatMap((svg,index)=>{

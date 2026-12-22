@@ -24,6 +24,16 @@ uitgegeven door OpenAEC Foundation onder de [Mozilla Public License 2.0](license
 De selectie behoudt de oorspronkelijke definities en voegt bron, versie, checksum
 en licentie toe. Het [selectiescript](tools/studio_schema.py) maakt deze bron reproduceerbaar.
 
+De losse viewer levert ook ongewijzigde bestanden `openaec.ifcx` uit de
+[schemareleases van OpenAEC Foundation](https://github.com/OpenAEC-Foundation/ifcx-schema/releases)
+mee onder dezelfde MPL-2.0. Het uitgiftemanifest vermeldt per bestand de
+bron-URI, versie en SHA-256. Voor de IFC- en USD-definities gelden de
+oorspronkelijke licenties zoals vermeld bij de alphaschema’s.
+
+De schemavergelijking bevat ook het ongewijzigde
+[wandvoorbeeld van v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/blob/v2026.52.1/examples/voorbeeld.ifcx)
+als `viewer/src/inspect/samples/voorbeeld-2026.52.1.ifcx` onder MPL-2.0.
+
 ## OpenAEC-Blueprint
 
 De viewer gebruikt het gedeelde webpakket uit **OpenAEC Foundation, OpenAEC-Blueprint**, commit `cff396557c54271815d1de208b2737805ccd98db`:
@@ -58,6 +68,20 @@ Gecureerde feitelijke gegevens zijn gebaseerd op de privé aangeleverde construc
 ## Externe IFCX-kern
 
 De referentie gebruikt `ifcx-core` als externe Cargo git-afhankelijkheid van `OpenAEC-Foundation/ifcx`, commit `ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b` op de publieke `main` (MIT OR LGPL-3.0-or-later volgens de upstream crate). De parser-/documentkern is niet in deze repository gekopieerd. De lockfile legt de exacte bron vast.
+
+De standaardlezer [inspector-wasm](compat/inspector-wasm/Cargo.toml)
+gebruikt dezelfde externe bibliotheek op [9495134](https://github.com/OpenAEC-Foundation/ifcx/tree/9495134fb8cb8a855d4fdf769823bc53529c2433)
+(MIT OR LGPL-3.0-or-later). De websitebundel bevat de WASM-lezer. De adapter heeft een eigen Cargo.lock.
+
+## Losse IFCX-bestanden
+
+`viewer/src/inspect/samples/` bevat ongewijzigde bestanden uit
+[OpenAEC ifcx-schema v2026.52.0](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.0).
+De releasebijlage `openaec.ifcx` en de twee [voorbeelden](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/54e260a/examples)
+zijn als bronbestanden meegeleverd. Zie [MPL-2.0](licenses/IFCCAD-MPL-2.0.txt)
+en de [bronvermelding van ifcx-schema](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/54e260a#licentie).
+De IFCCAD-definities en het huis komen uit IFCCAD. De bijdragen van buildingSMART
+en OpenUSD behouden hun eigen licenties.
 
 ## Ingebouwde Calc, Planner en Pile Plan
 

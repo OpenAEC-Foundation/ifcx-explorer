@@ -39,7 +39,7 @@ const report = {
   errors,
 };
 try {
-  const url = new URL(process.env.IFCX_VIEWER_URL || "http://127.0.0.1:5173/");
+  const url = new URL(process.env.IFCX_VIEWER_URL || "http://127.0.0.1:5173/beatrix.html");
   url.searchParams.set("cad-preload", "off");
   await page.goto(url.href);
   await page

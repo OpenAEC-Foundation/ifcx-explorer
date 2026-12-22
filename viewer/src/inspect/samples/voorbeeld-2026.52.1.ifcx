@@ -1,0 +1,69 @@
+{
+  "header": {
+    "id": "urn:openaec:voorbeeld:wand",
+    "ifcxVersion": "ifcx_alpha",
+    "dataVersion": "1.0.0",
+    "author": "OpenAEC Foundation",
+    "timestamp": "2026-12-22T00:00:00Z"
+  },
+  "imports": [
+    {
+      "uri": "https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.1/openaec.ifcx"
+    }
+  ],
+  "schemas": {},
+  "data": [
+    {
+      "path": "project",
+      "children": {
+        "wand": "wand-1",
+        "hoeveelheid": "hoeveelheid-1",
+        "activiteit": "activiteit-1"
+      },
+      "attributes": {
+        "openaec::label": "Voorbeeldproject"
+      }
+    },
+    {
+      "path": "wand-1",
+      "attributes": {
+        "bsi::ifc::class": {
+          "code": "IfcWall",
+          "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcWall"
+        },
+        "openaec::label": "Buitenwand noord",
+        "openaec::material": {
+          "name": "Kalkzandsteen"
+        },
+        "bsi::ifc::prop::Height": 2.8,
+        "bsi::ifc::prop::Volume": 2.1,
+        "bsi::ifc::prop::IsExternal": true
+      }
+    },
+    {
+      "path": "hoeveelheid-1",
+      "attributes": {
+        "openaec::label": "Volume buitenwand noord",
+        "openaec::quantity": {
+          "formula": "5.0 * 2.8 * 0.15",
+          "status": "voorbeeld",
+          "unit": "m3",
+          "value": 2.1,
+          "element": "wand-1"
+        }
+      }
+    },
+    {
+      "path": "activiteit-1",
+      "attributes": {
+        "openaec::label": "Buitenwand noord lijmen",
+        "openaec::planning::activity": {
+          "name": "Buitenwand noord lijmen",
+          "predefinedType": "CONSTRUCTION",
+          "start": "2027-01-11",
+          "endExclusive": "2027-01-13"
+        }
+      }
+    }
+  ]
+}

@@ -30,7 +30,7 @@ context.on("page", (p) => p.on("pageerror", (e) => errors.push(String(e))));
 page.on("pageerror", (e) => errors.push(String(e)));
 const results = {};
 try {
-  await page.goto("http://127.0.0.1:5173/", { waitUntil: "domcontentloaded" });
+  await page.goto("http://127.0.0.1:5173/beatrix.html", { waitUntil: "domcontentloaded" });
   await page
     .locator("#message")
     .filter({ hasText: "2848 bouwdelen" })
