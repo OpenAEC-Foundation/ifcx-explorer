@@ -387,7 +387,7 @@
   "inputs": [
     {
       "path": "Cargo.lock",
-      "sha256": "b64f96e6418a4039f45a41ceb0c9c7896e7dad8522adb22a0378a6c745bf7fb0"
+      "sha256": "92f2b88eb30a2740ea7298cd1a8f642541d9ab10c5ee257003661679190a6833"
     },
     {
       "path": "integrations/embedded-receiver.ts",
@@ -569,6 +569,12 @@
     "review": "Executable scripts, local 7zip ES6 recipe/env, source/runtime locks and UTF-8 verification checked; see docs/reference/source-delivery-verification.json"
   },
   "evidence": {
+    "ifcxCoreAddress": {
+      "commit": "b72e2b94b7003979bdda3ecc1e5272b09d11a993",
+      "changed": "Cargo.lock names ifcx-core at https://github.com/OpenAEC-Foundation/ifcx.git instead of ifcx-rs.git, at the same revision ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b.",
+      "verification": "cargo vendor --locked --versioned-dirs from the current Cargo.lock gives the same 9399 files as reference/cargo-vendor in this archive, apart from CRLF line endings and the .cargo-checksum.json files that follow from them.",
+      "unchanged": "Archive parts and components. publication/source-release.py writes the address from Cargo.lock into the Cargo configuration it ships and refuses a revision that the archive does not hold."
+    },
     "existingPileUpdate": {
       "archiveSha256": "4d7efb960ae97536be02b7acbb36af3df7e19fdfb32a33ea3346fb8065b95251",
       "sourceFiles": 60503,
