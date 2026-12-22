@@ -2,7 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { inspect, parseFile, releaseUri } from "../src/inspect/document";
+import {
+  composeLayers,
+  inspect,
+  parseFile,
+  releaseUri,
+  type Layer,
+} from "../src/inspect/document";
 import { plan } from "../src/inspect/plan";
 
 function sample(name: string, hash: string) {
@@ -247,6 +253,138 @@ test("last key wins before checking types and building reverse references", () =
     model.nodes.get("a")!.rows.find((r) => r.key === "inherits.remove")!.value,
     null,
   );
+});
+function layer(
+  name: string,
+  data: unknown[],
+  schemas = {},
+  header = {},
+): Layer {
+  const text = JSON.stringify({ header, schemas, data });
+  return {
+    name,
+    doc: parseFile(text),
+    enabled: true,
+    bytes: Buffer.byteLength(text),
+  };
+}
+
+test("layer order controls the winner and preserves file-local source positions, also with duplicate filenames", () => {
+  const base = layer(
+    "wall.ifcx",
+    [
+      { path: "context" },
+      {
+        path: "wall",
+        attributes: { height: 3, style: { old: true, color: "red" } },
+      },
+      { path: "wall", attributes: { height: 4 } },
+    ],
+    {
+      height: { value: { dataType: "Real" } },
+      style: { value: { dataType: "Object" } },
+    },
+  );
+  const revision = layer("wall.ifcx", [
+    { path: "wall", attributes: { style: { color: "blue" } } },
+  ]);
+  const model = composeLayers([base, revision], {});
+  const wall = model.nodes.get("wall")!;
+  assert.deepEqual(model.issues, []);
+  assert.deepEqual(wall.attrs.style, { color: "blue" });
+  assert.equal(wall.attrs.height, 4);
+  const history = wall.rows.map((r) =>
+    r.origins!.map((o) => {
+      const e = model.entries[o.entry];
+      return [e.layer, e.index, o.value];
+    }),
+  );
+  assert.deepEqual(history, [
+    [
+      [0, 1, 3],
+      [0, 2, 4],
+    ],
+    [
+      [0, 1, { old: true, color: "red" }],
+      [1, 0, { color: "blue" }],
+    ],
+  ]);
+  for (const layers of [
+    [revision, base],
+    [base, { ...revision, enabled: false }],
+  ]) {
+    const changed = composeLayers(layers, {});
+    assert.deepEqual(changed.nodes.get("wall")!.attrs.style, {
+      old: true,
+      color: "red",
+    });
+  }
+  assert.equal(base.doc.data.length, 3);
+  assert.deepEqual(base.doc.data[1].attributes, {
+    height: 3,
+    style: { old: true, color: "red" },
+  });
+});
+
+test("typed references, children and inherits resolve across active layers after null overrides", () => {
+  const base = layer(
+    "base.ifcx",
+    [
+      {
+        path: "wall",
+        attributes: { ref: "external" },
+        children: { part: "external" },
+        inherits: { type: "old" },
+      },
+    ],
+    { ref: { value: { dataType: "Reference" } } },
+  );
+  const overlay = layer("overlay.ifcx", [
+    { path: "external" },
+    { path: "wall", children: { part: null }, inherits: { type: "external" } },
+  ]);
+  const model = composeLayers([base, overlay], {});
+  const wall = model.nodes.get("wall")!;
+  assert.deepEqual(model.issues, []);
+  assert.deepEqual(
+    model.nodes.get("external")!.incoming.map((e) => e.field),
+    ["ref", "inherits.type"],
+  );
+  assert.deepEqual(wall.rows.find((r) => r.key === "children.part")!.origins, [
+    { entry: 0, value: "external" },
+    { entry: 2, value: null },
+  ]);
+  const reduced = composeLayers([base, { ...overlay, enabled: false }], {});
+  assert.equal(reduced.nodes.size, 1);
+  assert.deepEqual(
+    reduced.issues.map((i) => i.reason),
+    ["target", "target", "target"],
+  );
+});
+
+test("schema conflicts, versions and validation follow active layers", () => {
+  const first = layer(
+    "a.ifcx",
+    [{ path: "a", attributes: { x: 1 } }],
+    { x: { value: { dataType: "Integer" } } },
+    { openaecSchema: "1" },
+  );
+  const last = layer(
+    "b.ifcx",
+    [{ path: "a", attributes: { x: "ok" } }],
+    { x: { value: { dataType: "String" } } },
+    { openaecSchema: "2" },
+  );
+  const model = composeLayers([first, last], {});
+  assert.deepEqual(model.issues, []);
+  assert.equal(model.inlineLayers.get("x"), 1);
+  assert.ok(model.conflicts.has("x"));
+  assert.equal(model.mismatch, true);
+  const base = composeLayers([first, { ...last, enabled: false }], {});
+  assert.equal(base.inlineLayers.get("x"), 0);
+  assert.equal(base.mismatch, false);
+  assert.equal(base.conflicts.size, 0);
+  assert.equal(base.nodes.get("a")!.rows[0].type, "Integer");
 });
 test("invalid inputs do not collapse entries into a misleading object", () => {
   assert.throws(() => parseFile("{}"), /format/);

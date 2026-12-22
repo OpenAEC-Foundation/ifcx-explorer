@@ -1,4 +1,4 @@
-# Een los IFCX-bestand onderzoeken
+# IFCX-bestanden als lagen onderzoeken
 
 Bjorn Fidder werkt aan een lichte ingang voor IFCX Explorer. Het doel is dat je
 ook een hoeveelheid, activiteit of eigen attribuut kunt onderzoeken als je
@@ -25,9 +25,46 @@ Deze ingang gebruikt geen WASM-bouw, schoolpakket of Studio’s.
 4. Open **ifccad-huis.ifcx**, zoom in en klik op een raam. Volg `definition` bij
    `ifccad::blockInstance` naar het blok. **Bron** toont de JSON van het gekozen
    object. Via **Relaties** kun je terug naar de instanties van het blok.
-5. Sleep een eigen bestand op de pagina of gebruik **Bestand openen**.
+5. Sleep één of meer bestanden op de pagina of gebruik **Openen**.
    De browser leest het bestand lokaal. Imports veroorzaken geen externe
    verzoeken. Alleen taal en thema worden als voorkeur opgeslagen.
+
+## Werken met lagen
+
+Bij **Openen** of slepen op het hoofdvenster vervangt de selectie de huidige
+set. Gebruik **Lagen → Toevoegen** of sleep bestanden op de lagenlijst om de
+set uit te breiden. Je kunt ook Shift ingedrukt houden tijdens het slepen.
+De viewer verwerkt de bestanden in de volgorde die de browser doorgeeft.
+Als een bestand niet leesbaar is, blijft de vorige set in beeld.
+
+- De pijlen verplaatsen een laag. De onderste actieve laag heeft voorrang bij
+  dezelfde sleutel op hetzelfde pad. Het vinkje schakelt een laag tijdelijk uit.
+  Met het kruis haal je een bestand uit de viewer. Eén laag blijft actief.
+- Het laagnummer en de bestandsnaam bij een eigenschap of relatie geven de bron
+  van de huidige waarde aan. Het nummer is de positie in de lijst. Zo kun je
+  ook twee bestanden met dezelfde naam onderscheiden.
+- Bij meerdere bijdragen aan dezelfde sleutel staat die eigenschap bovenaan.
+  Klik op de bestandsnaam voor de actuele en eerdere waarden. **Bekijk bijdrage**
+  opent de oorspronkelijke regel in **Bron**. De index in `data` hoort bij het
+  vermelde bestand. Voor een object of lijst geldt de bron voor de hele waarde.
+- Klik op het type om te zien uit welk schema de definitie komt. Actieve
+  imports vormen samen de beschikbare selectie. Inline definities volgen
+  daarna in laagvolgorde. Bij tegenstrijdige definities meldt de viewer het
+  verschil en gebruikt hij de laatste inline definitie voor de weergave.
+
+### Drie controles
+
+1. **Voorbeelden → Wand in twee lagen** opent `voorbeeld.ifcx` met de
+   [synthetische wijziging](../../viewer/src/inspect/samples/wijziging.ifcx).
+   De hoogte gaat van 2,8 naar 3 en het volume van 2,1 naar 2,25. Schakel
+   de tweede laag uit om de oorspronkelijke waarden terug te zien.
+2. Open [base en annotation](https://github.com/OpenAEC-Foundation/ifcx/tree/d1032f1/examples/shared-path)
+   uit `ifcx`. De naam `Window` en het label `W-01` komen uit verschillende
+   bestanden. Samen vormen ze [één object](https://github.com/OpenAEC-Foundation/ifcx/blob/d1032f1/conformance/shared-path.json).
+3. Open uit [Hello Wall](https://github.com/buildingSMART/IFC5-development/tree/1a63082ada967c683cfacee2005f8f749c8e1b79/examples/Hello%20Wall)
+   de bestanden `hello-wall.ifcx`, `hello-wall-add-fire-rating-30.ifcx` en
+   `hello-wall-add-fire-rating-60.ifcx` in deze volgorde. Bij de wand toont
+   `FireRating` nu R60. Verplaats de laatste laag één positie omhoog voor R30.
 
 ## Eén object met meerdere bijdragen
 
@@ -90,10 +127,13 @@ voorbeeld of het profiel wijzigen. De proef converteert de schooltekeningen niet
 
 ## Grenzen en verificatie
 
-De leesproef verwerkt één JSON-document tot 32 MiB met één of meer bijdragen per pad.
+De leesproef verwerkt maximaal 32 MiB aan geopende bestanden samen, inclusief
+uitgeschakelde lagen. De viewer groepeert bijdragen met exact hetzelfde pad.
+Verwijzingen kunnen tussen actieve bestanden lopen.
 Hij controleert onder meer typen, verplichte velden en lokale verwijzingen.
-Hij schrijft niets terug en voert geen compositie van meerdere bestanden, overerving of volledige
-conformiteitstoets uit. De [IFCX-kern](https://github.com/OpenAEC-Foundation/ifcx)
+Hij schrijft niets terug. De viewer toont `inherits` als relatie. Hij berekent
+geen overgeërfde eigenschappen of paden van specifieke exemplaren en doet geen
+volledige conformiteitstoets. De [IFCX-kern](https://github.com/OpenAEC-Foundation/ifcx)
 blijft de plek voor gedeeld gedrag.
 
 Voer in `viewer/` de gerichte tests uit met
@@ -102,5 +142,7 @@ De bundeltest werkt in het geheugen. Voor de [browsertest](../../integrations/ve
 gebruik je vanuit de projectmap `node integrations/verify-inspector.mjs` bij
 de draaiende ontwikkelviewer. Stel `IFCX_EXAMPLES` in op de map `examples` van
 een lokale checkout van `ifcx-schema` om de originelen te openen. Zonder die
-instelling leest de test de meegeleverde exemplaren. De test gebruikt Playwright
+instelling leest de test de meegeleverde exemplaren. Gebruik `IFCX_REPO` en
+`IFC5_REPO` voor de hoofdmappen van respectievelijk `ifcx` en `IFC5-development`
+om ook de twee externe laagvoorbeelden te toetsen. De test gebruikt Playwright
 en ondersteunt `PLAYWRIGHT_MODULE`, `STUDIO_BROWSER` en `IFCX_INSPECT_URL`.

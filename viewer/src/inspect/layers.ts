@@ -1,0 +1,95 @@
+import type { Layer, Model, Row } from "./document";
+import { icon, esc } from "./icons";
+import { getLanguage } from "../i18n/language";
+
+const t = (nl: string, en: string) => (getLanguage() === "nl" ? nl : en);
+const chip = (i: number) =>
+  `<span class="layer-number" data-tone="${i % 5}">${i + 1}</span>`;
+export const fileLabel = (model: Model, i: number) =>
+  `${i + 1} · ${esc(model.layers[i].name)}`;
+
+export function layerList(
+  container: HTMLElement,
+  layers: readonly Layer[],
+  update: (next: Layer[]) => void,
+  info: (i: number) => void,
+) {
+  const count = layers.length;
+  const active = layers.filter((l) => l.enabled).length;
+  const scroll = container.querySelector(".stack")?.scrollTop || 0;
+  container.innerHTML = `<div class="stack">${layers
+    .map((layer, i) => {
+      const label = esc(layer.name);
+      const action = (
+        key: string,
+        title: string,
+        img: "down" | "x",
+        blocked: boolean,
+      ) =>
+        `<button data-action="${key}" title="${title}" aria-label="${title} · ${label}" ${blocked ? "disabled" : ""}>${icon(img, 14)}</button>`;
+      const locked = layer.enabled && active === 1;
+      return `<div class="layer-row" data-index="${i}" data-enabled="${layer.enabled}">
+    <input type="checkbox" aria-label="${t("Laag actief", "Layer enabled")} · ${label}" ${layer.enabled ? "checked" : ""} ${locked ? "disabled" : ""}>
+    <button class="layer-file" data-action="info" title="${label}">${chip(i)}<span>${label}</span></button>
+    ${count > 1 ? action("up", t("Omhoog", "Move up"), "down", !i) + action("down", t("Omlaag", "Move down"), "down", i === count - 1) + action("remove", t("Laag verwijderen", "Remove layer"), "x", locked) : ""}
+    </div>`;
+    })
+    .join(
+      "",
+    )}</div>${count > 1 ? `<div class="hint">${t("De onderste actieve laag heeft voorrang.", "The last enabled layer takes precedence.")}</div>` : ""}`;
+  const stack = container.querySelector(".stack")!;
+  stack.scrollTop = scroll;
+  container.onclick = (e) => {
+    const button = (e.target as Element).closest<HTMLElement>("button,input");
+    if (!button) return;
+    const i = Number(button.closest<HTMLElement>(".layer-row")!.dataset.index);
+    const next = [...layers];
+    const action = button.dataset.action;
+    if (action === "info") return info(i);
+    let focus = i;
+    if (action === "remove") next.splice(i, 1);
+    else if (action === "up" || action === "down") {
+      focus = i + (action === "up" ? -1 : 1);
+      [next[i], next[focus]] = [next[focus], next[i]];
+    } else next[i] = { ...next[i], enabled: !layers[i].enabled };
+    update(next);
+    const row = container.querySelector<HTMLElement>(
+      `[data-index="${Math.min(focus, next.length - 1)}"]`,
+    );
+    const target = row?.querySelector<HTMLElement>(
+      action ? `[data-action="${action}"]:enabled` : "input:enabled",
+    );
+    (target || row?.querySelector<HTMLElement>(".layer-file"))?.focus({
+      preventScroll: true,
+    });
+    row?.scrollIntoView({ block: "nearest" });
+  };
+}
+
+export function originButton(model: Model, row: Row, position: number) {
+  const history = row.origins;
+  if (!history?.length || model.layers.length === 1) return "";
+  const { layer, index } = model.entries[history[history.length - 1].entry];
+  const name = esc(model.layers[layer].name);
+  return `<button class="origin" data-row="${position}" title="${name} · data[${index}]" aria-label="${t("Herkomst", "Source")} · ${name}">${chip(layer)}<span>${name}</span>${history.length > 1 ? `<b>+${history.length - 1}</b>` : ""}</button>`;
+}
+
+export function originDetails(model: Model, row: Row) {
+  const history = row.origins!;
+  return (
+    `<h3>${esc(row.key)}</h3>` +
+    history
+      .map((o, i) => {
+        const { layer, index } = model.entries[o.entry];
+        const current = i === history.length - 1;
+        return `<div class="origin-value" data-current="${current}">
+      <div>${chip(layer)}<strong>${esc(model.layers[layer].name)}</strong> <code>data[${index}]</code></div>
+      <small>${current ? t("Actuele waarde", "Current value") : t("Overschreven", "Overridden")}</small>
+      <pre>${esc(JSON.stringify(o.value, null, 2))}</pre>
+      <button class="ref" data-entry="${o.entry}">${icon("code", 14)}${t("Bekijk bijdrage", "View contribution")}</button>
+    </div>`;
+      })
+      .reverse()
+      .join("")
+  );
+}

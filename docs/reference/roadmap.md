@@ -9,8 +9,11 @@ Het doel is dat je bij een bouwdeel kunt zien welke gegevens andere applicaties 
 ## Nu in ontwikkeling
 
 Bjorn ontwikkelt [een lichte viewer voor losse IFCX-bestanden](losse-ifcx.md).
-De eerste twee stappen komen hier samen. Je opent één bestand zonder ZIP of
-3D-model en onderzoekt de eigenschappen vanuit het gedeelde schema.
+Je opent één of meer bestanden zonder ZIP of 3D-model. De viewer voegt
+[actieve lagen](losse-ifcx.md#werken-met-lagen) op hetzelfde pad samen.
+Bij elke eigenschap zie je het bronbestand en eventuele overschreven
+waarden. De volgorde is aanpasbaar. De controles gebruiken onder meer
+het gedeelde raampad uit `ifcx` en de brandwerendheidslagen van Hello Wall.
 De voorbeelden uit `ifcx-schema` zijn de eerste praktijktest. Het huis toont
 negen verschillen met de huidige definities. De [inventarisatie](losse-ifcx.md#wat-het-huisvoorbeeld-laat-zien)
 maakt die bespreekbaar met de schemabeheerders.

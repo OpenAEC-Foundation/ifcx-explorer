@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE || "playwright"
@@ -109,10 +110,119 @@ try {
   assert.equal((await source()).attributes["demo::dist"], 5);
   await find("#contribution").selectOption("2");
   assert.deepEqual((await source()).attributes, { "demo::dist": 23 });
+  // Open several files together and inspect each winner and overridden source.
+  const input = (name, value) => ({
+    name,
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        header: {},
+        data: [{ path: "a", attributes: { "demo::dist": value } }],
+        schemas: { "demo::dist": { value: { dataType: "Real", unit: "cm" } } },
+      }),
+    ),
+  });
+  const first = input("original.ifcx", 21),
+    second = input("revision.ifcx", 42);
+  await open([first, second]);
+  const details = find("#details .origin").first();
+  await details.filter({ hasText: "revision.ifcx" }).waitFor();
+  assert.match(await text("#details"), /42 cm/);
+  await details.click();
+  assert.match(await text(".origin-value[data-current=true]"), /revision.ifcx/);
+  assert.match(
+    await text(".origin-value[data-current=false]"),
+    /original.ifcx/,
+  );
+  await click(".origin-value[data-current=false] button");
+  assert.equal((await source()).attributes["demo::dist"], 21);
+  assert.match(
+    await text("#contribution option:checked"),
+    /original.ifcx.*data\[0\]/,
+  );
+  await click('[data-index="1"] [data-action="up"]');
+  assert.match(await text("#details"), /21 cm/);
+  await click('[data-index="1"] input');
+  assert.match(await text("#details"), /42 cm/);
+  assert.equal(await find("#details .origin b").count(), 0);
+  await click('[data-index="1"] [data-action="remove"]');
+  assert.equal(await text("#filename"), "revision.ifcx");
+  await find("#append").setInputFiles(first);
+  await details.filter({ hasText: "original.ifcx" }).waitFor();
+  assert.match(await text("#details"), /21 cm/);
+  await open([
+    {
+      name: "invalid.ifcx",
+      mimeType: "application/json",
+      buffer: Buffer.from('{"header":{},"data":[{}]}'),
+    },
+    second,
+  ]);
+  await find("#error").waitFor();
+  assert.match(await text("#error"), /invalid.ifcx/);
+  assert.match(await text("#details"), /21 cm/);
+  const dropped = await page.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    for (const n of ["one", "two"])
+      dt.items.add(
+        new File(
+          [JSON.stringify({ header: {}, data: [{ path: n }] })],
+          n + ".ifcx",
+        ),
+      );
+    return dt;
+  });
+  await page.dispatchEvent("body", "drop", { dataTransfer: dropped });
+  await find('.layer-file[title="two.ifcx"]').waitFor();
+  assert.equal(await text("#count"), "2");
+
+  if (process.env.IFCX_REPO) {
+    const repo = process.env.IFCX_REPO;
+    await open(
+      ["base", "annotation"].map((f) =>
+        path.join(repo, "examples/shared-path", f + ".ifcx"),
+      ),
+    );
+    await find('.layer-file[title="annotation.ifcx"]').waitFor();
+    assert.equal(await text("#count"), "1");
+    assert.equal(await find("#details .origin").count(), 2);
+    await click("#code");
+    assert.deepEqual(
+      [await source()],
+      JSON.parse(
+        readFileSync(path.join(repo, "conformance/shared-path.json"), "utf8"),
+      ),
+    );
+  }
+  if (process.env.IFC5_REPO) {
+    const hello = path.join(
+      process.env.IFC5_REPO,
+      "examples/Hello Wall/hello-wall",
+    );
+    await open(
+      ["", "-add-fire-rating-30", "-add-fire-rating-60"].map(
+        (f) => hello + f + ".ifcx",
+      ),
+    );
+    await find(
+      '.layer-file[title="hello-wall-add-fire-rating-60.ifcx"]',
+    ).waitFor();
+    const fire = find("#details .field").filter({ hasText: "FireRating" });
+    assert.equal(await text("#count"), "27");
+    assert.match(await fire.innerText(), /60.ifcx[\s\S]*R60/);
+    await click('[data-index="2"] [data-action="up"]');
+    assert.match(await fire.innerText(), /30.ifcx[\s\S]*R30/);
+    await click('[data-index="2"] input');
+    assert.match(await fire.innerText(), /60.ifcx[\s\S]*R60/);
+  }
+  await click("#examples");
+  await click("#demo-layers");
+  await find('.layer-file[title="wijziging.ifcx"]').waitFor();
+  assert.equal(await text("#count"), "4");
   await click("#settings");
   await find("#lang").selectOption("en");
-  assert.equal(await text("#open"), "Open file");
-  assert.equal(await text("#filename"), "test.ifcx");
+  assert.equal(await text("#open"), "Open");
+  assert.match(await text("#filename"), /2 layers/);
   await page.setViewportSize({ width: 390, height: 812 });
   assert.ok(
     await page.evaluate(

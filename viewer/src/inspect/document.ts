@@ -1,4 +1,4 @@
-// Read-only inspection of a single JSON document. No package composition.
+// Read-only inspection of ordered IFCX documents, independent of the ZIP viewer.
 type Dict = Record<string, unknown>;
 export const record = (v: unknown): v is Dict =>
   !!v && typeof v === "object" && !Array.isArray(v);
@@ -9,7 +9,16 @@ export const release = "2026.52.0";
 export const releaseUri = `https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v${release}/openaec.ifcx`;
 export const cadUri = "urn:example:ifccad:0.15.0";
 
+export type Layer = {
+  name: string;
+  doc: Document;
+  enabled: boolean;
+  bytes: number;
+};
+type Contribution = { layer: number; index: number; raw: Dict };
+type Origin = { entry: number; value: unknown };
 export type Row = {
+  origins?: Origin[];
   key: string;
   type: string;
   value: unknown;
@@ -58,6 +67,14 @@ export function parseFile(text: string) {
     (Array.isArray(d.imports) && d.imports.length > 1000)
   )
     throw Error("limit");
+  for (const entry of d.data) {
+    if (
+      !record(entry) ||
+      !string(entry.path).trim() ||
+      sections.some((k) => k in entry && !record(entry[k]))
+    )
+      throw Error("node");
+  }
   const imports = ((d.imports ?? []) as unknown[]).map((i) => {
     if (!record(i) || !string(i.uri)) throw Error("format");
     return string(i.uri);
@@ -66,7 +83,7 @@ export function parseFile(text: string) {
     header: d.header,
     imports,
     schemas: dict(d.schemas),
-    data: d.data as unknown[],
+    data: d.data as Dict[],
     raw: d,
   };
 }
@@ -100,6 +117,7 @@ function describe(path: string, attrs: Dict) {
   const title =
     text ||
     string(attrs["openaec::label"]) ||
+    string(attrs["example::name"]) ||
     string(attrs["bsi::ifc::prop::Name"]) ||
     string(attrs["bsi::ifc::prop::TypeName"]) ||
     string(dict(attrs["bsi::ifc::material"]).code) ||
@@ -124,31 +142,47 @@ const sections = ["attributes", "children", "inherits"] as const;
 
 // Same ordering as ifcx-core compose: later keys replace whole values.
 // Keep the original data entries intact, including overridden values and nulls.
-function groupEntries(data: unknown[]) {
-  const groups = new Map<string, { raw: Dict; indices: number[] }>();
-  for (const [index, entry] of data.entries()) {
-    if (
-      !record(entry) ||
-      !string(entry.path).trim() ||
-      sections.some((k) => k in entry && !record(entry[k]))
-    )
-      throw Error("node");
-    const path = string(entry.path);
-    let group = groups.get(path);
-    if (!group) {
-      group = { raw: { ...entry }, indices: [] };
-      groups.set(path, group);
-    }
-    group.indices.push(index);
-    for (const section of sections) {
-      if (!(section in entry)) continue;
-      // Use a fresh null-prototype dictionary for arbitrary IFCX keys.
-      if (group.indices.length === 1 || !group.raw[section])
-        group.raw[section] = Object.create(null);
-      Object.assign(dict(group.raw[section]), entry[section]);
+function groupEntries(layers: readonly Layer[]) {
+  const groups = new Map<
+    string,
+    { raw: Dict; indices: number[]; origins: Map<string, Origin[]> }
+  >();
+  const entries: Contribution[] = [];
+  let keys = 0;
+  for (const [layer, file] of layers.entries()) {
+    if (!file.enabled) continue;
+    for (const [index, entry] of file.doc.data.entries()) {
+      const path = string(entry.path);
+      const id = entries.length;
+      if (id >= 100000) throw Error("limit");
+      entries.push({ layer, index, raw: entry });
+      let group = groups.get(path);
+      if (!group) {
+        group = { raw: { ...entry }, indices: [], origins: new Map() };
+        groups.set(path, group);
+      }
+      group.indices.push(id);
+      for (const section of sections) {
+        if (!(section in entry)) continue;
+        // Use a fresh null-prototype dictionary for arbitrary IFCX keys.
+        if (group.indices.length === 1 || !group.raw[section])
+          group.raw[section] = Object.create(null);
+        const values = dict(group.raw[section]);
+        for (const [key, value] of Object.entries(dict(entry[section]))) {
+          if (++keys > 300000) throw Error("limit");
+          values[key] = value;
+          const field = section + "." + key;
+          let history = group.origins.get(field);
+          if (!history) {
+            history = [];
+            group.origins.set(field, history);
+          }
+          history.push({ entry: id, value });
+        }
+      }
     }
   }
-  return groups;
+  return { groups, entries };
 }
 
 const ifcCore = "https://ifcx.dev/@standards.buildingsmart.org/ifc/core/";
@@ -163,18 +197,30 @@ const imports = new Map([
 ]);
 
 export function inspect(doc: Document, library: Dict) {
+  return {
+    ...composeLayers([{ name: "", doc, enabled: true, bytes: 0 }], library),
+    doc,
+  };
+}
+
+export function composeLayers(layers: readonly Layer[], library: Dict) {
+  const active = layers.filter((l) => l.enabled);
+  const uris = new Set(active.flatMap((l) => l.doc.imports));
+  const inlineLayers = new Map<string, number>();
   const schemas = new Map<string, unknown>();
   const unavailable: string[] = [],
     conflicts = new Set<string>();
   const versions = new Set<string>();
-  const headerVersion = string(doc.header.openaecSchema);
+  const headers = new Set(
+    active.map((l) => string(l.doc.header.openaecSchema)).filter(Boolean),
+  );
   const local = Object.entries(library);
   const add = (key: string, value: unknown) => {
     if (schemas.has(key) && schemaKey(schemas.get(key)) !== schemaKey(value))
       conflicts.add(key);
     schemas.set(key, value);
   };
-  for (const uri of new Set(doc.imports)) {
+  for (const uri of uris) {
     const version = uri.match(
       /^https:\/\/github\.com\/OpenAEC-Foundation\/ifcx-schema\/releases\/download\/v([0-9]+\.[0-9]+\.[0-9]+)\/openaec\.ifcx$/,
     )?.[1];
@@ -190,11 +236,18 @@ export function inspect(doc: Document, library: Dict) {
       if (k.startsWith(prefix)) add(k, v);
     }
   }
-  for (const [k, v] of Object.entries(doc.schemas)) add(k, v);
+  for (const [i, layer] of layers.entries()) {
+    if (!layer.enabled) continue;
+    for (const [k, v] of Object.entries(layer.doc.schemas)) {
+      add(k, v);
+      inlineLayers.set(k, i);
+    }
+  }
   const nodes = new Map<string, Item>();
   if (schemas.size > 20000) throw Error("limit");
   const issues: Issue[] = [];
-  for (const [path, { raw, indices }] of groupEntries(doc.data)) {
+  const { groups, entries } = groupEntries(layers);
+  for (const [path, { raw, indices }] of groups) {
     const attrs = dict(raw.attributes);
     nodes.set(path, {
       path,
@@ -328,25 +381,34 @@ export function inspect(doc: Document, library: Dict) {
       }
       return row;
     }
+    const origins = groups.get(node.path)!.origins;
     for (const [k, v] of Object.entries(node.attrs)) {
       const schema = dict(schemas.get(k));
-      node.rows.push(
-        visit(k, v, dict(schema.value ?? schema), k, 0, string(schema.unit)),
+      const row = visit(
+        k,
+        v,
+        dict(schema.value ?? schema),
+        k,
+        0,
+        string(schema.unit),
       );
+      row.origins = origins.get("attributes." + k);
+      node.rows.push(row);
     }
     for (const kind of ["children", "inherits"] as const) {
-      for (const [k, v] of Object.entries(dict(node.raw[kind])))
-        node.rows.push(
-          visit(
-            kind + "." + k,
-            v,
-            { dataType: "Reference" },
-            kind + "." + k,
-            0,
-            "",
-            kind,
-          ),
+      for (const [k, v] of Object.entries(dict(node.raw[kind]))) {
+        const row = visit(
+          kind + "." + k,
+          v,
+          { dataType: "Reference" },
+          kind + "." + k,
+          0,
+          "",
+          kind,
         );
+        row.origins = origins.get(kind + "." + k);
+        node.rows.push(row);
+      }
     }
   }
   // Many IFC5 examples use UUIDs as paths and put readable names on the parent.
@@ -356,14 +418,17 @@ export function inspect(doc: Document, library: Dict) {
     if (link) node.title = link.field.slice("children.".length);
     else if (node.kind !== "Object") node.title = node.kind;
   }
-  const version = [...versions].join(", ") || headerVersion;
+  const version = [...(versions.size ? versions : headers)].join(", ");
   const sources = new Map(
     [...schemas.keys()].map(
-      (k) => [k, Object.hasOwn(doc.schemas, k) ? "inline" : "release"] as const,
+      (k) => [k, inlineLayers.has(k) ? "inline" : "release"] as const,
     ),
   );
   return {
-    doc,
+    layers,
+    entries,
+    uris,
+    inlineLayers,
     nodes,
     schemas,
     sources,
@@ -372,8 +437,7 @@ export function inspect(doc: Document, library: Dict) {
     unavailable,
     conflicts,
     version,
-    mismatch:
-      versions.size > 1 || !!(headerVersion && version !== headerVersion),
+    mismatch: new Set([...versions, ...headers]).size > 1,
   };
 }
-export type Model = ReturnType<typeof inspect>;
+export type Model = ReturnType<typeof composeLayers>;

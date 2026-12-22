@@ -1,0 +1,35 @@
+{
+  "header": {
+    "id": "urn:openaec:explorer:voorbeeld:wijziging",
+    "ifcxVersion": "ifcx_alpha",
+    "dataVersion": "1.0.0",
+    "author": "OpenAEC",
+    "openaecSchema": "2026.52.0"
+  },
+  "imports": [
+    {
+      "uri": "https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.0/openaec.ifcx"
+    }
+  ],
+  "schemas": {},
+  "data": [
+    {
+      "path": "wand-1",
+      "attributes": {
+        "bsi::ifc::prop::Height": 3,
+        "bsi::ifc::prop::Volume": 2.25
+      }
+    },
+    {
+      "path": "hoeveelheid-1",
+      "attributes": {
+        "openaec::quantity": {
+          "formula": "5.0 * 3.0 * 0.15",
+          "status": "voorbeeld",
+          "unit": "m3",
+          "value": 2.25
+        }
+      }
+    }
+  ]
+}
