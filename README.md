@@ -1,6 +1,17 @@
 # IFCX Explorer
 
-IFCX Explorer van OpenAEC is een experimentele uitwerking van één verbonden bouwproject in IFCX: modelobjecten, tekeningen, rekenstaven, controles, hoeveelheden, kosten en planning delen dezelfde identiteit.
+IFCX Explorer laat in één referentieproject zien hoe tekeningen, berekeningen,
+hoeveelheden, kosten en planning naar dezelfde bouwdelen verwijzen.
+
+## IFCX binnen OpenAEC
+
+| Repository | Verantwoordelijkheid |
+| --- | --- |
+| [ifcx](https://github.com/OpenAEC-Foundation/ifcx) | De [architectuur](https://github.com/OpenAEC-Foundation/ifcx/tree/main/architecture) en de Rust-bibliotheek `ifcx-core` voor lezen, schrijven en laagcompositie. |
+| [ifcx-schema](https://github.com/OpenAEC-Foundation/ifcx-schema) | Gedeelde domeinbegrippen en applicatiespecifieke definities, samen uitgegeven als [`openaec.ifcx`](https://github.com/OpenAEC-Foundation/ifcx-schema/releases). |
+| **ifcx-explorer** (deze repository) | Het referentiegebouw, de viewer en de koppelingen met Studio’s waarmee we de afspraken in de praktijk toetsen. |
+
+## Het referentieproject
 
 **In uitvoering** · Bjorn Fidder werkt aan de aansluiting van Planner, Calc en Pile Plan op het gedeelde IFCX-schema. De [roadmap](docs/reference/roadmap.md) beschrijft wat je al kunt toetsen en welke afspraken nog openstaan.
 
@@ -20,9 +31,14 @@ Alle **37 ruimten** zijn bovendien met afgeleide relaties verbonden aan bestaand
 
 ## Gedeelde IFCX-kern
 
-Dit is de zelfstandige experimentele referentie-uitwerking van OpenAEC. De Rust-parser en het IFCX-documentmodel worden gebruikt als externe `ifcx-core`-afhankelijkheid uit [OpenAEC-Foundation/ifcx](https://github.com/OpenAEC-Foundation/ifcx), vastgezet op commit `ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b` van de publieke `main`. De kern bewaart onbekende IFCX-velden en ondersteunt `null` in relaties.
+De Explorer gebruikt de Rust-parser en het documentmodel van `ifcx-core`.
+De [Cargo-configuratie](Cargo.toml) verwijst naar [commit `ed94ae8`](https://github.com/OpenAEC-Foundation/ifcx/commit/ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b).
+De kern bewaart onbekende IFCX-velden en ondersteunt `null` in relaties.
 
-Deze repository beheert `ifcx-project` (het experimentele pakketprofiel), `ifcx-reference` (de generator), de kleine WASM-pakketbrug en de viewer. Algemene verbeteringen aan parsing, documentmodel en kernvalidatie horen in `OpenAEC-Foundation/ifcx`. Referentiegegevens, projectdomeinen en appkoppelingen horen hier. De meegeleverde codec/CAD-afhankelijkheden houden hun eigen herkomst en licenties; zie THIRD_PARTY_NOTICES.md.
+Hier ontwikkelen we het experimentele pakketprofiel (`ifcx-project`), de generator
+(`ifcx-reference`), de WASM-pakketbrug en de viewer.
+Zie [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) voor de herkomst en licenties
+van de meegeleverde codec- en CAD-afhankelijkheden.
 
 Begroting, Planning en Fundering openen nu ook echte ingebouwde Calc-, Planner- en Pile Plan-panelen met native geconverteerde projecten. De panelen laden bij eerste gebruik en behouden documenten en bewerkingen bij tabwissels. Verbonden hoeveelheden, kostenposten, activiteiten en nieuwe palen selecteren nu het bijbehorende native gegeven in het paneel. Zie [ingebouwde Studio’s](docs/reference/embedded-studios.md) en [losse webapps en testaannamen](integrations/README.md).
 
@@ -104,7 +120,7 @@ De viewertests laden het echte pakket via de gebouwde WASM-module. Voer dus eers
 - [Laadoptimalisatie: meetresultaten en native verificatie](docs/reference/efficient-loading-verification.json)
 - [Beganegrondtekening en ingesloten Open CAD Studio](docs/reference/ground-drawing.md)
 - [Inhoud, herkomst, dekking en vervolgstappen](docs/reference/slice-coverage.md)
-- [Ontwerp voor het volledige referentiegebouw](docs/superpowers/specs/2026-10-26-openaec-ifcx-reference-design.md)
+- [Modelleerprincipes voor gedeelde objecten en verwijzingen](https://github.com/OpenAEC-Foundation/ifcx/blob/main/architecture/modelling-principles.md)
 - [Bronnen en overgenomen assets](THIRD_PARTY_NOTICES.md)
 
 De IFCX-envelop volgt het onderzochte IFC5-alpha-checkpoint. De container en `openaec::`-betekenissen zijn OpenAEC-voorstellen. Bronresultaten zijn getranscribeerd, niet herberekend. Kosten en planningsdatums zijn expliciet fictief. Originele projectdocumenten worden niet meegeleverd.
