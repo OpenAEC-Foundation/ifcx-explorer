@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
 
-test("the default entry bundles only inspector WASM and loads Three on demand", async () => {
+test("the default entry bundles only inspector WASM and keeps the model and Three on demand", async () => {
   const { output } = await build({
     root: fileURLToPath(new URL("../", import.meta.url)),
     configFile: false,
@@ -32,6 +32,7 @@ test("the default entry bundles only inspector WASM and loads Three on demand", 
         f.fileName.endsWith(".ifcx"),
     ),
   );
+  assert.equal(output.filter((f) => f.fileName.endsWith(".zip")).length, 1);
   const wasm = output.filter((f) => f.fileName.endsWith(".wasm"));
   assert.equal(wasm.length, 1);
   assert.match(wasm[0].fileName, /ifcx_inspector_wasm_bg-/);
@@ -50,7 +51,7 @@ test("the default entry bundles only inspector WASM and loads Three on demand", 
         if (eager.has(file.fileName)) assert.doesNotMatch(module, /\/three\//);
         assert.doesNotMatch(
           module,
-          /\/generated\/(?!inspector\/)|\/studios?\/|\/building\.ts|\.wasm|reference-school/,
+          /\/generated\/(?!(?:inspector|beatrix)\/)|\/studios?\/|\/building\.ts|\.wasm|reference-school/,
         );
       }
     }

@@ -19,7 +19,7 @@ pnpm verify:source
 pnpm check:publication
 ```
 
-**Bouw vóór de tests:** `build:site` genereert de WASM- en publieke assets die de tests nodig hebben. De OCS-, Calc-, Planner- en Pile Plan-runtimes worden uit vastgezette assets meegeleverd.
+**Bouw vóór de tests:** `build:site` genereert de WASM- en publieke assets die de tests nodig hebben. De omgeving voor de lokale regressietests bevat ook OCS, Calc, Planner en Pile Plan. De webapp gebruikt alleen de Inspector.
 
 ## Vaste schemaregel voor iedere Explorer-release
 
@@ -58,13 +58,10 @@ en `https://raw.githubusercontent.com`.
 
 ## Bijzonderheden van deze website
 
-- Publiceren op **de root van een hostname**: pakket- en CAD-URL's gebruiken rootpaden. Een subpad zoals `/ifcx/` is momenteel niet ondersteund.
-- Statische website met frames en workers op dezelfde origin. De Studio-runtimes staan onder `/ocs/` en `/studios/`.
-- De bron-download is circa417MB en wordt alleen bij een bewuste download opgehaald. Grootste runtimebestand: circa83MB (OCS-WASM). Actuele webroot- en archiefgroottes staan in `release-report.json`; bestanden in `/release-manifest.json`.
-- `.wasm` moet `application/wasm` krijgen en `.js`/`.mjs` JavaScript. Ontbrekende assets moeten404 opleveren, geen HTML-fallback. Eigen headers moeten frames, workers en de gebruikte blob-URL's toelaten.
-- Vaste pakket-/loader-/brugpaden moeten herbevestigd worden. Cache niet heel `/ocs/` of `/studios/` als immutable: die bevatten ook vaste bestandsnamen.
-- `build:site` negeert lokale `.env.local` en selecteert alleen de gecontroleerde assetinventarissen. `/legal/` bevat de bronvermelding en het bron-/patchsupplement.
-- `build:site` verwerkt het vaste voorbeeld vooraf met de bestaande IFCX-lezer. De browser gebruikt `/reference-startup.json` en gecomprimeerde, inhoudsgeadresseerde bestanden onder `/reference/`. Bij ontbrekende of beschadigde startgegevens valt hij terug op het IFCX-pakket; eigen uploads blijven de volledige pakketcontrole gebruiken.
+- Publiceer de site op de root van een hostname. De oude link `/beatrix.html` opent `/?example=beatrix`.
+- De startpagina laadt het Beatrix-model pas na een keuze. `verify:site` controleert de hash van het gegenereerde IFCX-pakket, de enkele WASM-module en de afwezigheid van de oude opstartbestanden en Studio-runtimes.
+- Serveer `.wasm` als `application/wasm` en `.js` en `.mjs` als JavaScript. Ontbrekende bestanden moeten HTTP 404 opleveren. Gebruik HTTPS voor de integriteitscontrole van het pakket in de browser.
+- De actuele bestandsgroottes staan in `release-report.json` en de inventaris staat in `/release-manifest.json`. Onder `/legal/` staan de licenties en het volledige bronpakket inclusief de lokale proeven. De browser haalt het bronpakket alleen bij een bewuste download op.
 
 ## Publicatiecontrole
 
@@ -86,18 +83,19 @@ De eigen bouw- en deployworkflow draagt een gecontroleerd bouwarchief over aan d
 
 ## Repo-specifieke acceptatie
 
-Voer `integrations/verify-embedded-studios.mjs` vanuit de checkout uit met `IFCX_VIEWER_URL` naar de uiteindelijke testwebsite. `PLAYWRIGHT_MODULE`, `STUDIO_BROWSER` en eventueel `STUDIO_TEST_OUTPUT` staan beschreven in [de inbouwdocumentatie](../docs/reference/embedded-studios.md). Deze controle test echte native imports, bewerkingen/exports, gebouwselecties, behoud van Studio-sessies, OCS en pakketvervanging.
+Controleer dat Hello Wall zonder download van het gebouw opent. Open daarna
+`/beatrix.html`, kies een niveau, selecteer een bouwdeel, download het pakket
+en open het opnieuw. Zie [Beatrix](../docs/reference/losse-ifcx.md#beatrix).
 
-Controleer ook alle zes tekenbladen en de pakketdownload. De lokale verificatieresultaten staan in [het publicatieregister](../docs/reference/publication-handoff-verification.json).
+## Historische metingen voor het oorspronkelijke pakket
 
-De generatortest vergelijkt het oude entree-testvoorbeeld byte voor byte, inclusief afleidingshashes. De ronde kolom gebruikt vaste, gecontroleerde coördinaten in `crates/ifcx-reference/src/entrance-column-section.json`: platformafhankelijke sinus/cosinusafronding mag die hashes niet veranderen. CI-run `41048223105` strandde vóór deployment op deze vergelijking (`begroting/staal.ifcx`, verwijzing naar `/quantities/column-mass`). De test slaagt inmiddels ook op de Linux-runner in workflow41059731423.
-
-## Voorbereide start en tekeningen
+De volgende proef geldt alleen voor de [lokale testomgeving](../integrations/README.md).
+De publicatiebouw levert deze opstartroute niet meer.
 
 Na de eerste gebouwweergave start OCS op de achtergrond. De begane grond komt eerst, daarna de overige vijf tekeningen, één voor één. Import gebeurt uitsluitend via de bestaande OpenCADDocument-route en de bevestigde native importkoppelingen. De viewer toont de voortgang onderaan. Achtergrondimport pauzeert als het tekenpaneel zichtbaar is of de browsertab verborgen is. Een handmatige tekeningkeuze krijgt voorrang op nog niet begonnen werk; een lopende native import mag eerst veilig afronden. Geopende documenten blijven in dezelfde OCS-werkruimte. Een ander geaccepteerd pakket ruimt het oude werk op.
 
 De voorbereide modelweergave is 19,7 MB en de zes losse tekenbronnen samen 6,6 MB, plus een klein manifest. `.bin` bevat gzip-data met SHA-256 en een begrensde uitgepakte grootte; deze extensie voorkomt automatisch HTTP-uitpakken vóór de integriteitscontrole. De bestaande IFCX-download blijft ongewijzigd. Er is geen extra serverproces nodig.
 
-Lokale ontwikkeling: na `prepare:assets` eenmaal `pnpm prepare:reference` uitvoeren en na een gewijzigd voorbeeld opnieuw uitvoeren. De publicatiebouw doet dit automatisch. `?startup=legacy&cad-preload=off` is de vergelijkingsroute; `?cad-preload=off` gebruikt het voorbereide model zonder achtergrondimport. Dit zijn meetopties, geen alternatieve gegevensbestanden.
+Lokale ontwikkeling: na `prepare:assets` eenmaal `pnpm prepare:reference` uitvoeren en na een gewijzigd voorbeeld opnieuw uitvoeren. `?startup=legacy&cad-preload=off` is de vergelijkingsroute; `?cad-preload=off` gebruikt het voorbereide model zonder achtergrondimport. Dit zijn meetopties, geen alternatieve gegevensbestanden.
 
 Metingen: `integrations/measure-startup.mjs`, browserregressies: `integrations/verify-prepared-startup.mjs`. Gebruik dezelfde Playwright-/browserinstellingen als de bestaande integratietests. Resultaten en beperkingen staan in `docs/reference/startup-performance.json`. In twee lokale productiemetingen daalde de eerste modelweergave gemiddeld van 20,7 s naar 2,6 s; privégeheugen van 3,49 GB naar 2,09 GB. In één native proef waren alle zes tekeningen na 47,1 s vanaf paginastart voorbereid; wisselen duurde daarna 0,3–1,1 s. Met zes documenten voorbereid was circa 3,90 GB privégeheugen in gebruik, na zichtbaar doorlopen circa 4,40 GB. Dit zijn browserprocesmetingen met software-rendering op deze machine, geen universele wachttijden of gegarandeerde geheugentoppen.

@@ -1,6 +1,5 @@
 import { readFile, readdir, mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
-import { gunzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
@@ -17,7 +16,9 @@ const manifest = JSON.parse(
   await readFile(path.join(site, "release-manifest.json"), "utf8"),
 );
 assert.deepEqual(report.schemaReleases, manifest.schemaReleases);
-await verifySchemaReleases(manifest.schemaReleases, name => readFile(path.join(site, name)));
+await verifySchemaReleases(manifest.schemaReleases, (name) =>
+  readFile(path.join(site, name)),
+);
 const actual = [];
 let total = 0;
 async function walk(dir, prefix = "") {
@@ -56,15 +57,11 @@ for (const name of [
   "index.html",
   "inspect.html",
   "beatrix.html",
-  "reference-school.ifcx.zip",
   "legal/index.html",
+  "legal/licenses/ocs-LICENSE",
+  "legal/licenses/ocdocument-LICENSE",
   "legal/ifcx-source.tar.gz",
   "legal/source-report.json",
-  "studios/calc/index.html",
-  "studios/calc/isolated.js",
-  "studios/planner/index.html",
-  "studios/pile/index.html",
-  "ocs/app/index.html",
 ])
   assert.ok(actual.includes(name), name);
 const bytes = await readFile(path.join(release, "ifcx-website.tar.gz"));
@@ -161,40 +158,31 @@ assert.ok(
 );
 console.log("SOURCE_DOWNLOAD_VERIFIED");
 
-// Prepared startup is built from the same exact downloadable IFCX reference.
-const startup = JSON.parse(
-  await readFile(path.join(site, "reference-startup.json"), "utf8"),
+// Only the integrity-checked IFC example is distributed with the Inspector.
+const packageIndex = JSON.parse(
+  await readFile(
+    path.join(root, "viewer/generated/beatrix/index.json"),
+    "utf8",
+  ),
 );
-assert.equal(startup.version, 1);
+const packages = actual.filter((p) => p.endsWith(".zip"));
+assert.equal(packages.length, 1);
 assert.equal(
-  startup.packageSha256,
-  sha256(await readFile(path.join(site, "reference-school.ifcx.zip"))),
+  sha256(await readFile(path.join(site, packages[0]))),
+  packageIndex.sha256,
 );
-async function preparedBlob(b) {
-  assert.equal(
-    b.path,
-    "/reference/" + startup.packageSha256 + "/" + b.sha256 + ".bin",
-  );
-  const bytes = await readFile(path.join(site, safeSitePath(b.path.slice(1))));
-  assert.equal(bytes.length, b.bytes);
-  assert.equal(sha256(bytes), b.sha256);
-  const raw = gunzipSync(bytes, { maxOutputLength: b.rawBytes });
-  assert.equal(raw.length, b.rawBytes);
-  return JSON.parse(raw.toString("utf8"));
-}
-const preparedProject = await preparedBlob(startup.projection);
-assert.deepEqual(
-  Object.keys(startup.drawings).sort(),
-  Object.keys(preparedProject.cadSources).sort(),
+assert.equal(actual.filter((n) => n.endsWith(".wasm")).length, 1);
+assert.ok(
+  !actual.some(
+    (n) =>
+      n.startsWith("studios/") ||
+      n.startsWith("reference/") ||
+      n === "reference-startup.json" ||
+      n.startsWith("ocs/"),
+  ),
 );
-for (const [sheet, blob] of Object.entries(startup.drawings)) {
-  const source = await preparedBlob(blob);
-  const descriptor = preparedProject.cadSources[sheet];
-  assert.equal(source.name, descriptor.name);
-  assert.equal(source.sha256, descriptor.sha256);
-  assert.equal(sha256(Buffer.from(source.data, "base64")), descriptor.sha256);
-}
-console.log(
-  "PREPARED_REFERENCE_VERIFIED",
-  Object.keys(startup.drawings).length,
+assert.match(
+  await readFile(path.join(site, "beatrix.html"), "utf8"),
+  /\?example=beatrix/,
 );
+console.log("IFC_MODEL_VERIFIED");

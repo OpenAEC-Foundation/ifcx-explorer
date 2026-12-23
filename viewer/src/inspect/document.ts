@@ -1,4 +1,4 @@
-import { Source, compose } from "./reader";
+import { Source, compose, readModel } from "./reader";
 // Read-only inspection of ordered IFCX documents, independent of the ZIP viewer.
 import { inherit, type Group } from "./inheritance";
 import { release, schemaUri, releaseNumber } from "./schema-source";
@@ -63,13 +63,15 @@ export type Issue = {
   row: Row;
   reason: NonNullable<Row["issue"]>;
 };
-export function parseFile(text: string) {
-  const source = new Source(text);
+export function parseFile(text: string, packaged = false) {
   // Preserve the original JSON for inspection and source key order. Only
   // ifcx-core parses IFCX and supplies composed fields.
+  const parsed = packaged ? undefined : new Source(text);
   const raw = JSON.parse(text.replace(/^\uFEFF/, "")) as Dict;
+  const source = parsed ?? readModel(raw);
   return {
     source,
+    packaged,
     header: dict(raw.header),
     imports: ((raw.imports ?? []) as { uri: string }[]).map((i) => i.uri),
     schemas: dict(raw.schemas),
@@ -348,6 +350,14 @@ export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
   const nodes = new Map<string, Item>();
   const issues: Issue[] = [];
   const { groups, entries } = groupEntries(layers);
+  const packedMeshes = new WeakSet<object>();
+  for (const layer of layers) {
+    if (!layer.enabled || !layer.doc.packaged) continue;
+    for (const entry of layer.doc.data) {
+      const mesh = dict(entry.attributes)["usd::usdgeom::mesh"];
+      if (record(mesh)) packedMeshes.add(mesh);
+    }
+  }
   const { effective, aliases } = inherit(groups);
   for (const [path, { raw, indices, occurrence, origins }] of effective) {
     const attrs = dict(raw.attributes);
@@ -461,6 +471,14 @@ export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
           problem(row, field, "unsupported");
       }
       if (!valid) problem(row, field, "type");
+      // Do not create millions of UI rows for a vertex buffer.
+      if (
+        depth === 0 &&
+        key === "usd::usdgeom::mesh" &&
+        record(value) &&
+        packedMeshes.has(value)
+      )
+        return row;
       if (record(value)) {
         const defs = dict(dict(spec.objectRestrictions).values);
         for (const [k, v] of Object.entries(value)) {

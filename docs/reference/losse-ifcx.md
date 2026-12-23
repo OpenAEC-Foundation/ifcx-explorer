@@ -2,7 +2,7 @@
 
 Bjorn Fidder werkt aan een lichte ingang voor IFCX Explorer. Het doel is dat je
 ook een hoeveelheid, activiteit of eigen attribuut kunt onderzoeken als je
-geen gebouwmodel hebt. De referentieschool blijft beschikbaar in de pakketviewer.
+geen gebouwmodel hebt.
 De keuze welke Studio’s op termijn nodig zijn, staat nog open.
 
 ## Zelf proberen
@@ -10,7 +10,6 @@ De keuze welke Studio’s op termijn nodig zijn, staat nog open.
 Start na de [installatie](../../README.md#snel-beginnen) in `viewer/` met
 `pnpm dev:inspect` en open [de lokale Explorer](http://127.0.0.1:5173/).
 De [WASM-lezer](inspector-api.md#browserkern) werkt zelfstandig.
-Bij de volledige installatie opent **Voorbeelden → Beatrix** de pakketviewer.
 
 1. In **Voorbeelden** staat het kleine project al open. Kies de hoeveelheid.
    Rechts staat de waarde 2,1 met de eenheid `m3` uit het bestand. De hoogte van
@@ -29,6 +28,25 @@ Bij de volledige installatie opent **Voorbeelden → Beatrix** de pakketviewer.
    Je bestanden blijven lokaal. Voor een ontbrekende OpenAEC-release kan
    de browser [het schema ophalen bij GitHub](#hoe-de-proef-het-schema-gebruikt).
    Alleen taal en thema worden als voorkeur opgeslagen.
+
+## Beatrix
+
+Kies **Voorbeelden → Beatrix · IFC** of open [het gebouw lokaal](http://127.0.0.1:5173/?example=beatrix).
+Selecteer boven het model een van de vier niveaus. Klik op een bouwdeel en volg
+de selectie naar de eigenschappen en **Bron**. De coördinaten en driehoekindices
+blijven in de bron beschikbaar zonder voor elk getal een tabelrij te maken.
+
+Je kunt het pakket downloaden en in dezelfde Explorer-versie opnieuw openen.
+Deze eerste ZIP-lezer controleert grootte en SHA-256 tegen het meegebouwde pakket.
+Andere ZIP-archieven en rechtstreekse STEP-import van `.ifc` worden niet ondersteund.
+Losse IFCX-bestanden met verschillende extensies blijven bruikbaar als lagen.
+
+Het model bevat de IFC-objecten, materialen en bestaande geometrie in meters
+met de Z-as omhoog. De plaatsingen zijn al verwerkt in de coördinaten.
+Het pakket bevat ook het [OpenAEC-schema v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.1).
+Van 44 openingen is de maat gemeten in de geometrie, van 23 deuren de draairichting in de plattegrond.
+Tekeningen, de 37 daaruit afgeleide ruimten en de Studio-gegevens blijven
+in het oorspronkelijke referentiearchief.
 
 ## Werken met lagen
 

@@ -7,15 +7,18 @@ bestand, het type of de instantie. Je bestanden blijven op je computer.
 ## Snel beginnen
 
 Installeer Rust met het doel `wasm32-unknown-unknown`, `wasm-pack`, Node
-22.12+ en pnpm. Start in `viewer/` met `pnpm install --frozen-lockfile` en
+22.12+, Python 3.12+ en pnpm. Start in `viewer/` met `pnpm install --frozen-lockfile` en
 `pnpm dev:inspect`. De eerste start bouwt [ifcx-core voor de browser](docs/reference/inspector-api.md#browserkern).
 Open [de Explorer](http://127.0.0.1:5173/). De bestaande link `/inspect.html` blijft werken.
 
 [Probeer de voorbeelden](docs/reference/losse-ifcx.md) of sleep meerdere
-bestanden in het venster. Alleen de 3D-weergave heeft WebGL 2 nodig. De
-[roadmap](docs/reference/roadmap.md) beschrijft de stappen van Hello Wall naar
-het volledige Beatrixgebouw. De klassieke pakketviewer blijft beschikbaar
-via `/beatrix.html` bij een volledige installatie.
+bestanden in het venster. Alleen de 3D-weergave heeft WebGL 2 nodig.
+
+Kies **Voorbeelden → Beatrix · IFC** of [open het gebouw direct](http://127.0.0.1:5173/?example=beatrix).
+De Explorer laadt het IFC-model uit het bestaande referentiearchief op aanvraag.
+Het nieuwe pakket bevat vier niveaus en 2.848 bouwdelen met het OpenAEC-schema
+`v2026.52.1`. De oude link `/beatrix.html` opent dit voorbeeld.
+De [roadmap](docs/reference/roadmap.md) beschrijft de volgende stappen.
 
 ## IFCX binnen OpenAEC
 
@@ -25,11 +28,11 @@ via `/beatrix.html` bij een volledige installatie.
 | [ifcx-schema](https://github.com/OpenAEC-Foundation/ifcx-schema) | Gedeelde domeinbegrippen en applicatiespecifieke definities, samen uitgegeven als [`openaec.ifcx`](https://github.com/OpenAEC-Foundation/ifcx-schema/releases). |
 | **ifcx-explorer** (deze repository) | Het referentiegebouw, de viewer en de koppelingen met Studio’s waarmee we de afspraken in de praktijk toetsen. |
 
-## Het referentieproject
+## Oorspronkelijk referentieproject en regressietests
 
 **In uitvoering** · Bjorn Fidder werkt aan de aansluiting van Planner, Calc en Pile Plan op het gedeelde IFCX-schema. De [roadmap](docs/reference/roadmap.md) beschrijft wat je al kunt toetsen en welke afspraken nog openstaan.
 
-De pakketviewer opent het **volledige referentiegebouw**: 2.848 bouwdelen op vier niveaus, met 37 bronruimten, installaties, materiaalopbouwen, fundering en zes sonderingen. Zes IFCCAD-bronbladen, hoeveelheden, voorbeeldbegroting, werkpakketten en berekeningen verwijzen naar diezelfde bouwdelen.
+De lokale testomgeving voor het oorspronkelijke pakket opent het **volledige referentiegebouw**: 2.848 bouwdelen op vier niveaus, met 37 bronruimten, installaties, materiaalopbouwen, fundering en zes sonderingen. Zes IFCCAD-bronbladen, hoeveelheden, voorbeeldbegroting, werkpakketten en berekeningen verwijzen naar diezelfde bouwdelen.
 
 De bediening ondersteunt Nederlands en Engels. Standaard volgt de viewer de eerste ondersteunde browsertaal (anders Engels). **Instellingen** in de header groepeert taal en de vijf Blueprint-thema’s in één paneel. Taal biedt Automatisch, Nederlands en English; handmatige keuzes worden lokaal onthouden. Taalwissels behouden model, filters, selectie en Studio-frames. De referentieschool en de zes tekeningstitels hebben Engelse weergavenamen. Originele namen, gegevens en koppelingen in het IFCX-pakket blijven behouden. Calc volgt de keuze via zijn bestaande taal-API; de andere ingebouwde Studio’s hebben hun eigen taalinstellingen.
 
@@ -55,7 +58,7 @@ van de meegeleverde codec- en CAD-afhankelijkheden.
 
 Begroting, Planning en Fundering openen nu ook echte ingebouwde Calc-, Planner- en Pile Plan-panelen met native geconverteerde projecten. De panelen laden bij eerste gebruik en behouden documenten en bewerkingen bij tabwissels. Verbonden hoeveelheden, kostenposten, activiteiten en nieuwe palen selecteren nu het bijbehorende native gegeven in het paneel. Zie [ingebouwde Studio’s](docs/reference/embedded-studios.md) en [losse webapps en testaannamen](integrations/README.md).
 
-## De klassieke Beatrix-viewer bouwen
+## Lokale regressietests voor de oude pakketviewer
 
 Vereist: Rust, `wasm-pack`, de target `wasm32-unknown-unknown`, Node 22.12+ en pnpm. De browser moet WebGL ondersteunen.
 
@@ -67,7 +70,7 @@ pnpm prepare:assets
 pnpm dev
 ```
 
-Open [de pakketviewer](http://127.0.0.1:5173/beatrix.html). Het voorbeeldpakket wordt meegeleverd. `Pakket openen` controleert een lokaal `.ifcx.zip`-pakket met dezelfde Rust-loader als de CLI. Gegevens worden niet geüpload. Na installatie/bouw worden alle fonts, logo's, code, schema's en voorbeeldgegevens lokaal geleverd.
+Open [de lokale testpagina](http://127.0.0.1:5173/tests/package-harness.html). Deze pagina blijft buiten de website. Het voorbeeldpakket wordt meegeleverd. `Pakket openen` controleert een lokaal `.ifcx.zip`-pakket met dezelfde Rust-loader als de CLI. Gegevens worden niet geüpload. Na installatie/bouw worden alle fonts, logo's, code, schema's en voorbeeldgegevens lokaal geleverd.
 
 Selecteer een onderdeel in 3D of in de projectboom. Filter op bronverdieping, categorie of naam; maak een horizontale snede of toon de palen. Focus en isoleren werken ook op samenstellingen. Tekenbladkeuze, begrotingsregels, werkpakketten, ruimtestaat, systeemleden en sonderingen staan in de domeinpanelen. Het grote pakket wordt in een aparte worker gecontroleerd; de eerste controle van het uitgebreide tekenpakket kan enkele minuten duren. De viewer ondersteunt dit experimentele referentieprofiel.
 
@@ -83,22 +86,14 @@ De vormgeving is gebaseerd op het gedeelde webpakket van OpenAEC-Blueprint: Lich
 
 De repo-specifieke bouwcommando’s, uitvoermappen, hostingvereisten en open publicatiepunten staan in [publication/README.md](publication/README.md). `pnpm build:site` maakt een schone website en uploadarchief; `pnpm verify:site` controleert de uitgiftebestanden. `pnpm check:publication` houdt de nog open licentie-/bronleveringspunten zichtbaar. De bouw publiceert niets.
 
-## Toekomstige publicatie: vooraf verwerkt voorbeeld
+## Beatrix als IFC-model
 
-Voorgenomen vervolgstap voor het publiceren van de website; deze route is nog niet geïmplementeerd. Doel is dat bezoekers het meegeleverde referentiegebouw snel kunnen bekijken, doordat het uitpakken, controleren en samenstellen van het IFCX-pakket al tijdens de websitebouw gebeurt.
+[De generator](viewer/scripts/beatrix.py) leest `examples/reference-school.ifcx.zip`
+bij de voorbereiding van de Inspector. Hij controleert de bronbestanden en schrijft
+`viewer/generated/beatrix/beatrix.ifcx.zip` met manifest, model en schema.
+Het oorspronkelijke archief blijft ongewijzigd. Zie [gebruik en grenzen](docs/reference/losse-ifcx.md#beatrix).
 
-De publicatiebouw moet hetzelfde pakket met dezelfde integriteits-, schema-, verwijzings-, compositie- en stale-controles verwerken als de huidige loader. Daaruit worden compacte webgegevens afgeleid: geometrie voor de eerste modelweergave, objectidentiteiten, belangrijkste eigenschappen en de benodigde relatie-indexen. De volledige huidige browserprojectie bevat ook veel CAD-detailgegevens; die integraal vooraf als één groot JSON-bestand meesturen zou het overdrachtsprobleem behouden. De beoogde webweergave verdeelt de gegevens daarom naar gebruik:
-
-- Het compacte gebouwmodel en de belangrijkste eigenschappen laden eerst.
-- Tekeningen, berekeningen en overige detailgegevens worden pas opgehaald wanneer nodig. De oorspronkelijke gecontroleerde IFCX-tekenbytes blijven beschikbaar voor de bestaande eenmalige import en validatie in OCS; Studio start bij het eerste tekengebruik en behoudt zijn geopende documenten.
-- Versiegebonden bestanden kunnen via browsercache en eventueel een CDN worden hergebruikt. Een lokale projectcache voor volgende bezoeken moet gekoppeld zijn aan de pakketchecksum en de versies van profiel en webexport, zodat oude en nieuwe projectgegevens niet vermengen.
-- Het oorspronkelijke `.ifcx.zip`-pakket blijft beschikbaar voor downloaden en openen in andere applicaties. Zelf gekozen lokale pakketten blijven de bestaande volledige laad- en controleroute gebruiken.
-
-Deze webgegevens zijn een afgeleide van hetzelfde IFCX-project. Object-ID's, model-/CAD-koppelingen en bronchecksums moeten behouden blijven. Bij een gewijzigde bron of exporter wordt de webuitvoer opnieuw gegenereerd en als één samenhangende versie gepubliceerd. De statische tekenbronnen moeten ook zonder een actieve pakketworker opvraagbaar zijn; dit vraagt bij implementatie een bronvoorziening naast de huidige workerroute. Publicatie gebruikt uitsluitend de gecureerde referentiegegevens; de oorspronkelijke dossierstukken blijven buiten de website.
-
-Downloaden, gegevens in de browser opbouwen en tekenen blijven nodig; een onmiddellijk zichtbaar model betekent geen gegarandeerd laadtijdloze website of direct geopende CAD-omgeving. Meet bij uitwerking de eerste bruikbare modelweergave, de eerste CAD-opening en herhaalbezoeken met en zonder cache. Vergelijk daarbij modelaantallen, bronversies en selecties in beide richtingen met het oorspronkelijke pakket. De huidige [laadverificatie](docs/reference/efficient-loading-verification.json) is de uitgangsmeting.
-
-## Pakket genereren en controleren
+## Oorspronkelijk pakket genereren en controleren
 
 Uitvoer staat in `examples/reference-school/`, met het bijbehorende `reference-school.ifcx.zip`-pakket. Grote IFCX-documenten zijn compacte JSON. Bestaande bestemmingen worden niet overschreven. De gebouwgenerator gebruikt een gecureerde openbare seed; originele projectdocumenten zijn niet nodig.
 

@@ -1,6 +1,6 @@
 # Roadmap voor IFCX Explorer en het gedeelde schema
 
-**In uitvoering · Bjorn Fidder · 22 december 2026**
+**In uitvoering · Bjorn Fidder · 23 december 2026**
 
 Bjorn werkt aan de aansluiting van Planner, Calc en Pile Plan in IFCX Explorer.
 Stem wijzigingen aan deze koppelingen af via [Explorer #6](https://github.com/OpenAEC-Foundation/ifcx-explorer/issues/6).
@@ -11,8 +11,9 @@ Het doel is dat je bij een bouwdeel kunt zien welke gegevens andere applicaties 
 De standaardingang `/` opent de lichte Inspector. `/inspect.html` blijft werken. Gebruikers kunnen lokale IFCX-bestanden
 onderzoeken zonder installatie, account of upload. De interface groeit mee met
 de attributen, veldtypen en verwijzingen in het geopende model. Voor bewerkingen
-willen we de bijbehorende Studio apart kunnen openen. De klassieke pakketviewer op `/beatrix.html`
-blijft beschikbaar zolang de overdracht en het teruglezen daar nodig zijn.
+willen we de bijbehorende Studio apart kunnen openen.
+De oude link `/beatrix.html` opent het gebouw in de Inspector. De oorspronkelijke
+pakketviewer wordt alleen nog gebruikt voor lokale regressietests.
 
 1. **Eén selectie voor alle weergaven.** Een objectpad verbindt lijst, tabel,
    eigenschappen, relaties, tekening, 3D en bron. Elke weergave gebruikt dezelfde
@@ -42,12 +43,16 @@ blijft beschikbaar zolang de overdracht en het teruglezen daar nodig zijn.
 | Gecombineerde proef | Open de [gecureerde referentieschool uit het Beatrixdossier](building-sources.md) op aanvraag. Volg een gekoppeld bouwdeel vanaf een tekenblad naar het 3D-model, de tabel en zijn bron. Controleer dat de selectie na een laagwijziging geldig blijft en dat de lichte start geen gebouw of Studio downloadt. |
 
 De eerste 3D-proef werkt met [Hello Wall](losse-ifcx.md). Selectie van de
-twee ramen toont R30 van het type en R60 van de instantie. Test hierna meer
-plaatsingen, materiaalvarianten en grotere bestanden. Meet bij het Beatrixgebouw
-de laadtijd en geheugendruk per verdieping. Controleer vervolgens de vier niveaus,
-2.848 bouwdelen, zes tekenbladen en hun onderlinge koppelingen tegen de klassieke
-viewer. Houd die beschikbaar totdat ook de relevante Studio-overdrachten zijn
-gecontroleerd. De oorspronkelijke privédocumenten blijven buiten de viewer.
+twee ramen toont R30 van het type en R60 van de instantie.
+
+Ook [Beatrix](losse-ifcx.md#beatrix) werkt nu als IFC-model. De 2.848 bouwdelen
+behouden hun objectpaden en verdiepingen. Voor 2.746 objecten bevat het archief
+eigen geometrie. De Inspector toont die per niveau of voor het hele gebouw.
+
+Controleer als volgende stap de laadtijd en het geheugengebruik per verdieping.
+Koppel daarna één tekenblad aan de bestaande objectpaden en controleer de selectie
+in beide richtingen voordat de overige vijf volgen. Houd de oorspronkelijke
+privédocumenten buiten de viewer.
 
 ## Nu in ontwikkeling
 
@@ -64,7 +69,7 @@ De voorbeelden uit `ifcx-schema` zijn de eerste praktijktest. Het huis toont
 negen verschillen met de huidige definities. De [inventarisatie](losse-ifcx.md#wat-het-huisvoorbeeld-laat-zien)
 maakt die bespreekbaar met de schemabeheerders.
 
-De lichte viewer werkt zelfstandig. De pakketviewer houdt de Studio’s
+De lichte viewer werkt zelfstandig. De lokale testomgeving houdt de Studio’s
 beschikbaar voor bewerken en teruglezen. We willen per werkproces bepalen
 wanneer een aparte app nodig is en wat Explorer zelf moet tonen.
 
@@ -79,9 +84,10 @@ Project API te betrekken. Behoud daarbij de regressieproef met 62 bijdragen,
 
 ### Referentiegebouw en Studio’s
 
-De referentieschool blijft het praktijkvoorbeeld. Het pakket importeert het hele gedeelde schema
-uit [OpenAEC v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.1).
-In **Instellingen** staat de versie van Explorer, bij **IFCX-gegevens** die van het geopende pakket.
+Het IFC-pakket van Beatrix en het volledige referentiearchief gebruiken allebei
+[OpenAEC v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.1).
+Het archief importeert het hele gedeelde schema. In **Instellingen** van de lokale testpagina
+staat de versie van Explorer, bij **IFCX-gegevens** die van het geopende pakket.
 De ingesloten Studio’s blijven hun eigen bestanden openen en opslaan.
 
 | Studio | Wat we nu aansluiten | Hoe je dat controleert |

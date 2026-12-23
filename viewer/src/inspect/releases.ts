@@ -88,6 +88,7 @@ export async function fetchRelease(
 const cache = new Map<string, Promise<Dict>>();
 export async function loadSchemas(
   layers: readonly Layer[],
+  local: Libraries = {},
 ): Promise<Libraries> {
   const versions = new Set(
     layers
@@ -95,10 +96,11 @@ export async function loadSchemas(
       .map(requiredVersion)
       .filter((v): v is string => !!v),
   );
-  const result: Libraries = {};
+  const result: Libraries = { ...local };
   let remote = 0;
   await Promise.all(
     [...versions].map(async (version) => {
+      if (result[version]) return;
       if (!bundled.has(version) && ++remote > 4) return;
       let task = cache.get(version);
       if (!task) {

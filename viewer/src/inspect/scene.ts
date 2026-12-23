@@ -30,7 +30,7 @@ export function createScene(
 
   const shapes = new Map<
     string,
-    { body: T.BufferGeometry; edges: T.EdgesGeometry }
+    { body: T.BufferGeometry; edges?: T.EdgesGeometry }
   >();
   const labels = new Map<string, { box: T.Box3; button: HTMLButtonElement }>();
   const bounds = new T.Box3();
@@ -42,7 +42,13 @@ export function createScene(
       const body = new T.BufferGeometry();
       body.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
       body.setIndex(indices);
-      shape = { body, edges: new T.EdgesGeometry(body, 25) };
+      shape = {
+        body,
+        edges:
+          data.instances.length > 500
+            ? undefined
+            : new T.EdgesGeometry(body, 25),
+      };
       shapes.set(i.mesh, shape);
     }
     const material = new T.MeshStandardMaterial({
@@ -59,11 +65,13 @@ export function createScene(
     const mesh = new T.Mesh(shape.body, material);
     mesh.matrixAutoUpdate = false;
     mesh.matrix.fromArray(i.matrix);
-    const lines = new T.LineSegments(
-      shape.edges,
-      new T.LineBasicMaterial({ transparent: true }),
-    );
-    mesh.add(lines);
+    const lines =
+      shape.edges &&
+      new T.LineSegments(
+        shape.edges,
+        new T.LineBasicMaterial({ transparent: true }),
+      );
+    if (lines) mesh.add(lines);
     scene.add(mesh);
     mesh.userData.path = i.path;
     const box = new T.Box3().setFromObject(mesh);
@@ -102,6 +110,7 @@ export function createScene(
   scene.add(grid);
   const root = document.createElement("div");
   root.className = "model-view";
+  root.dataset.meshes = String(objects.length);
   root.innerHTML = `<div class="model-tools">
  <button class="iso" title="${t("Schuin aanzicht", "Axonometric")}">${icon("box")} 3D</button>
  <button class="front">${t("Voor", "Front")}</button>
@@ -184,19 +193,37 @@ export function createScene(
     fit(new T.Vector3(0, -1, 0));
   root.querySelector<HTMLButtonElement>(".reset")!.onclick = () =>
     fit(camera.position.clone().sub(controls.target));
-  let selected = "";
+  let selected = "",
+    level = "";
+  if (Object.keys(data.levels).length > 1 && objects.every((o) => o.i.storey)) {
+    const selectLevel = document.createElement("select");
+    selectLevel.setAttribute("aria-label", t("Verdieping", "Storey"));
+    selectLevel.className = "level";
+    selectLevel.add(new Option(t("Alle niveaus", "All levels"), ""));
+    for (const [path, name] of Object.entries(data.levels))
+      selectLevel.add(new Option(name, path));
+    selectLevel.onchange = () => {
+      level = selectLevel.value;
+      highlight(selected);
+    };
+    root.querySelector(".model-tools")!.prepend(selectLevel);
+  }
   function highlight(path: string) {
     selected = path;
     for (const { mesh, lines, i } of objects) {
-      mesh.visible = spaces || !i.space;
+      mesh.visible = (spaces || !i.space) && (!level || level === i.storey);
       const on = path === i.path || path === i.mesh;
       mesh.material.color.fromArray(i.color);
+      if (i.srgb) mesh.material.color.convertSRGBToLinear();
       if (on) mesh.material.color.lerp(new T.Color(0xffac45), 0.55);
-      lines.material.color.set(on ? 0xe78319 : 0x29394d);
-      lines.material.opacity = on ? 1 : i.space ? 0.25 : 0.52;
+      if (lines) lines.material.color.set(on ? 0xe78319 : 0x29394d);
+      if (lines) lines.material.opacity = on ? 1 : i.space ? 0.25 : 0.52;
     }
-    for (const [key, { button }] of labels)
+    for (const [key, { button }] of labels) {
+      button.hidden =
+        !!level && !objects.some((o) => o.mesh.visible && o.i.path === key);
       button.setAttribute("aria-pressed", String(key === path));
+    }
     draw();
   }
   const toggle = root.querySelector<HTMLButtonElement>(".spaces");
@@ -250,11 +277,11 @@ export function createScene(
       controls.dispose();
       for (const { mesh, lines } of objects) {
         mesh.material.dispose();
-        lines.material.dispose();
+        lines?.material.dispose();
       }
       for (const { body, edges } of shapes.values()) {
         body.dispose();
-        edges.dispose();
+        edges?.dispose();
       }
       grid.dispose();
       renderer.dispose();

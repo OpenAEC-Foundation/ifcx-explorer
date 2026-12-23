@@ -51,7 +51,7 @@ const selectReport = async (kind, floor, num) => {
   return page.locator("[data-environmental-detail]");
 };
 try {
-  const url = new URL(process.env.IFCX_VIEWER_URL || "http://127.0.0.1:5173/beatrix.html");
+  const url = new URL(process.env.IFCX_VIEWER_URL || "http://127.0.0.1:5173/tests/package-harness.html");
   url.searchParams.set("cad-preload", "off");
   await page.goto(url.href);
   await page
