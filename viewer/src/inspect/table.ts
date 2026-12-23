@@ -7,7 +7,12 @@ const t = (nl: string, en: string) => (getLanguage() === "nl" ? nl : en);
 // Keep only UI choices here. All column discovery, paging and values come from the API.
 export function tableView() {
   let key: string | undefined;
-  return (canvas: HTMLElement, selected: string, { execute }: Inspector) => {
+  return (
+    canvas: HTMLElement,
+    selected: string,
+    { execute }: Inspector,
+    linked: ReadonlySet<string>,
+  ) => {
     const choices = execute("table.list", {});
     if (!choices.length) {
       canvas.innerHTML = `<p class="table-empty">${t("Geen attributen in de actieve lagen.", "No attributes in enabled layers.")}</p>`;
@@ -51,7 +56,7 @@ export function tableView() {
             origin && source
               ? `${origin.layer + 1} · ${origin.name}${source.via ? " · via " + source.via : ""}`
               : "";
-          return `<tr data-path="${esc(path)}" aria-current="${path === selected}"><th scope="row"><button title="${esc(path)}">${esc(title)}</button><small title="${esc(hint)}">${esc(hint)}</small></th>
+          return `<tr data-path="${esc(path)}" aria-current="${path === selected}" data-linked="${linked.has(path)}"><th scope="row"><button title="${esc(path)}">${esc(title)}</button><small title="${esc(hint)}">${esc(hint)}</small></th>
           ${cells
             .map((c) => {
               const text =

@@ -10,21 +10,16 @@ const repo =
   fileURLToPath(new URL("../../../IFC5-development/", import.meta.url));
 const dir = path.join(repo, "examples", "Hello Wall");
 const destination = new URL("../generated/hello-wall/", import.meta.url);
-const samples = [
-  [
-    "hello-wall.ifcx",
-    "4294362c0bd17f27af2c53e68c3f2bffd86f2d71f1b1b5d08b3d86fc8de6332b",
-  ],
-  [
-    "hello-wall-add-specific-fire-rating.ifcx",
-    "cc18df602ef4e43153ee4dc86760903072177741fde7d8db1a9381d5360993e6",
-  ],
-];
+const manifest = new URL("../src/inspect/hello-wall.json", import.meta.url);
+const { files: samples } = JSON.parse(await readFile(manifest, "utf8"));
 async function prepare() {
   const files = [];
-  for (const [name, hash] of samples) {
+  for (const { name, integrity } of samples) {
     const bytes = await readFile(path.join(dir, name));
-    if (createHash("sha256").update(bytes).digest("hex") !== hash)
+    if (
+      "sha256-" + createHash("sha256").update(bytes).digest("base64") !==
+      integrity
+    )
       throw Error("Unexpected Hello Wall revision");
     files.push({ name, bytes });
   }

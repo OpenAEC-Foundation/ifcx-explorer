@@ -145,17 +145,31 @@ export function workData(model: Model) {
 
 export type WorkData = ReturnType<typeof workData>;
 
-/** Project a selection onto the building without changing the inspected node. */
-export function selectionElements(model: Model, work: WorkData, path: string) {
+/** Follow explicit links only. Never expand a shared view, layer or task
+ * reached in reverse into all of its other objects. */
+export function selectionLinks(model: Model, work: WorkData, path: string) {
   const task = work.tasks.find((t) => t.path === path);
-  if (task) return task.elements;
-  const a = model.nodes.get(path)?.attrs ?? {};
-  const result = new Set<string>();
+  const node = model.nodes.get(path);
+  const a = node?.attrs ?? {};
+  const result = new Set<string>([path, ...(task?.elements ?? [])]);
   const add = (ids: unknown) => {
     if (Array.isArray(ids))
       for (const id of ids) if (typeof id === "string") result.add(id);
   };
   add(dict(a["openaec::projection::source"]).elements);
+  for (const edge of node?.incoming ?? []) {
+    if (edge.field === "openaec::foundation::pile.loadPoint")
+      result.add(edge.from);
+  }
+  for (const edge of node?.outgoing ?? []) {
+    if (edge.field.startsWith("ifccad::dimension.associations[")) {
+      result.add(edge.to);
+      add(
+        dict(model.nodes.get(edge.to)?.attrs["openaec::projection::source"])
+          .elements,
+      );
+    }
+  }
   add(dict(a["openaec::work"]).elements);
   for (const ref of references(a["openaec::work::reference"]))
     add(ref.elements);
@@ -166,5 +180,24 @@ export function selectionElements(model: Model, work: WorkData, path: string) {
     ).element,
   );
   if (element) result.add(element);
+  // Keep the exact picked line or dimension. A wall can have many cuts
+  // elsewhere on the plan that are not involved in this measurement.
+  if (node?.kind !== "dimension" && !a["openaec::projection::source"]) {
+    for (const id of [...result]) {
+      for (const edge of model.nodes.get(id)?.incoming ?? []) {
+        if (edge.field.startsWith("openaec::projection::source.elements["))
+          result.add(edge.from);
+      }
+    }
+  }
+  if (node?.kind !== "dimension") {
+    for (const id of [...result]) {
+      const item = model.nodes.get(id);
+      if (item?.kind !== "lineSegment") continue;
+      for (const edge of item.incoming)
+        if (edge.field.startsWith("ifccad::dimension.associations["))
+          result.add(edge.from);
+    }
+  }
   return result;
 }

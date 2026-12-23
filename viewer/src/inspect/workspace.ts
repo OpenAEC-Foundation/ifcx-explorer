@@ -203,6 +203,15 @@ export class Workspace {
     this.menu.setAttribute("popover", "auto");
     root.append(this.menu);
   }
+  // A language change replaces the surrounding controls. Keep the existing
+  // split tree, rendered views and detached windows.
+  reattach(root: HTMLElement) {
+    root.parentElement!.style.cssText = this.root.parentElement!.style.cssText;
+    this.root = root;
+    this.back = root.querySelector("#back")!;
+    sidebars(root);
+    this.signature = "";
+  }
   reset() {
     this.observer.disconnect();
     this.tree = undefined;
@@ -306,16 +315,7 @@ export class Workspace {
       'style,link[rel="stylesheet"]',
     ))
       doc.head.append(sheet.cloneNode(true));
-    const tab = this.tabs.find((tab) => tab.view === view)!;
-    doc.title = tab.label + " · IFCX Explorer";
     const host = element("section", "detached");
-    const nav = element("nav", "detached-header");
-    nav.append(tab.label, element("span", "space"));
-    const text = t("Terugzetten", "Dock back");
-    const button = control(text, "shrink", () => this.restore(view));
-    button.append(text);
-    nav.append(button);
-    host.append(nav);
     doc.body.append(host);
     host.onclick = this.handleClick;
     this.windows.set(view, { win, host });
@@ -330,6 +330,20 @@ export class Workspace {
     );
     this.tree = retain(this.tree!, keep)!;
     this.rebuild(groups(this.tree)[0].active);
+  }
+  private windowHeader(view: View, host: HTMLElement) {
+    const doc = host.ownerDocument;
+    doc.documentElement.lang = getLanguage();
+    const tab = this.tabs.find((tab) => tab.view === view)!;
+    doc.title = tab.label + " · IFCX Explorer";
+    const nav = element("nav", "detached-header");
+    nav.append(tab.label, element("span", "space"));
+    const text = t("Terugzetten", "Dock back");
+    const button = control(text, "shrink", () => this.restore(view));
+    button.append(text);
+    nav.append(button);
+    host.querySelector("nav")?.remove();
+    host.prepend(nav);
   }
   theme() {
     for (const { host } of this.windows.values())
@@ -509,6 +523,8 @@ export class Workspace {
       for (const view of enabled)
         if (!known.includes(view)) first.tabs.push(view);
       this.signature = next;
+      for (const [view, { host }] of this.windows)
+        this.windowHeader(view, host);
       this.targets.clear();
       this.root.replaceChildren(this.mount(this.tree), this.menu);
     }

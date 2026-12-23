@@ -12,6 +12,7 @@ import {
 const tabs: View[] = [
   "view3d",
   "plan",
+  "piles",
   "schedule",
   "budget",
   "graph",
@@ -51,6 +52,7 @@ test("tabs move across edges, merge, reorder, and never leave empty groups", () 
   tree = dock(tree, "schedule", first, "center", "graph");
   assert.deepEqual(first.tabs, [
     "view3d",
+    "piles",
     "budget",
     "schedule",
     "graph",

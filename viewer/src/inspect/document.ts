@@ -488,7 +488,12 @@ export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
       const restrictions = dict(spec.arrayRestrictions);
       const options = dict(spec.enumRestrictions).options;
       let valid = true;
-      switch (type) {
+      // The weekly IFCCAD schema still encodes dimension anchors as strings.
+      // Keep that declared type in Properties, and follow only the source path.
+      const anchor =
+        type === "String" &&
+        /^ifccad::dimension\.associations\[\d+\]\.source$/.test(field);
+      switch (anchor ? "Reference" : type) {
         case "":
           break;
         case "Object":

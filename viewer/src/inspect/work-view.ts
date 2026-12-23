@@ -25,18 +25,48 @@ export function workView(data: WorkData) {
   let groupIndex = single ? 0 : -1,
     page = 0,
     taskPage = 0;
+  const last = new Map<string, string>();
   function show(
     canvas: HTMLElement,
     mode: "budget" | "schedule",
     selected: string,
+    linked: ReadonlySet<string>,
     switchTab: (tab: "budget" | "schedule") => void,
   ) {
     const same = canvas.querySelector<HTMLElement>(".work-" + mode);
     const top = same?.scrollTop ?? 0;
     const left = same?.scrollLeft ?? 0;
-    const again = () => show(canvas, mode, selected, switchTab);
+    const again = () => show(canvas, mode, selected, linked, switchTab);
     const schedule = mode === "schedule";
     const example = schedule ? data.tasks.some((t) => t.example) : data.example;
+    const changed = !same || last.get(mode) !== selected;
+    last.set(mode, selected);
+    const taskMatches = (task: WorkData["tasks"][number]) => {
+      if (linked.has(task.path) || task.works.some((w) => linked.has(w)))
+        return true;
+      for (const path of task.elements) if (linked.has(path)) return true;
+      return false;
+    };
+    const matches = (line: WorkData["groups"][number]["lines"][number]) =>
+      linked.has(line.path) || linked.has(line.element);
+    const groupMatches = (group: WorkData["groups"][number]) =>
+      linked.has(group.work) || group.lines.some(matches);
+    if (changed) {
+      if (schedule) {
+        const index = data.tasks.findIndex(taskMatches);
+        if (index >= 0) taskPage = Math.floor(index / pageSize);
+      } else {
+        const index = data.groups.findIndex(groupMatches);
+        if (index >= 0) {
+          if (groupIndex < 0) page = Math.floor(index / pageSize);
+          else {
+            if (!groupMatches(data.groups[groupIndex])) groupIndex = index;
+            const line = data.groups[groupIndex].lines.findIndex(matches);
+            page = Math.floor(Math.max(0, line) / pageSize);
+          }
+        }
+      }
+    }
     const group = data.groups[groupIndex];
     const currencyTotal = [...data.totals]
       .map(([c, n]) => money(n / 100, c))
@@ -101,10 +131,7 @@ export function workView(data: WorkData) {
         data.tasks,
       )
         .map((task) => {
-          const active =
-            task.path === selected ||
-            task.elements.has(selected) ||
-            task.works.includes(selected);
+          const active = taskMatches(task);
           const r = task.range;
           const dates = r
             ? `${date(r.start)}${r.last === r.start ? "" : " – " + date(r.last)}`
@@ -125,7 +152,7 @@ export function workView(data: WorkData) {
         )
           .map(
             (g, i) =>
-              `<button class="cost-row" data-budget="${i + page * pageSize}" data-active="${g.lines.some((l) => l.element === selected || l.path === selected)}"><span><strong>${esc(g.name || t("Overige posten", "Other items"))}</strong><i style="width:${(Math.abs(g.cents) * 100) / max}%"></i></span><span>${g.lines.length}</span><b>${money(g.cents / 100, g.currency)} ${icon("right", 14)}</b></button>`,
+              `<button class="cost-row" data-budget="${i + page * pageSize}" data-active="${groupMatches(g)}"><span><strong>${esc(g.name || t("Overige posten", "Other items"))}</strong><i style="width:${(Math.abs(g.cents) * 100) / max}%"></i></span><span>${g.lines.length}</span><b>${money(g.cents / 100, g.currency)} ${icon("right", 14)}</b></button>`,
           )
           .join("")}</div>`;
       }
@@ -134,7 +161,7 @@ export function workView(data: WorkData) {
       )
         .map(
           (l) =>
-            `<div class="cost-line" data-active="${l.path === selected || l.element === selected}"><button data-path="${esc(l.path)}" title="${esc(l.name)}"><strong>${esc(l.name)}</strong></button><span>${l.value === undefined ? "–" : l.value.toLocaleString(t("nl-NL", "en-GB"), { maximumFractionDigits: 9 }) + " " + esc(l.unit)}</span><span>${l.rate === undefined ? "–" : money(l.rate, group.currency)}</span><b>${money(l.total, group.currency)}</b>${l.element ? `<button data-path="${esc(l.element)}" title="${t("Selecteer bouwdeel", "Select element")}" aria-label="${t("Selecteer bouwdeel", "Select element")}">${icon("box", 15)}</button>` : ""}</div>`,
+            `<div class="cost-line" data-active="${matches(l)}"><button data-path="${esc(l.path)}" title="${esc(l.name)}"><strong>${esc(l.name)}</strong></button><span>${l.value === undefined ? "–" : l.value.toLocaleString(t("nl-NL", "en-GB"), { maximumFractionDigits: 9 }) + " " + esc(l.unit)}</span><span>${l.rate === undefined ? "–" : money(l.rate, group.currency)}</span><b>${money(l.total, group.currency)}</b>${l.element ? `<button data-path="${esc(l.element)}" title="${t("Selecteer bouwdeel", "Select element")}" aria-label="${t("Selecteer bouwdeel", "Select element")}">${icon("box", 15)}</button>` : ""}</div>`,
         )
         .join("")}</div>`;
     }
@@ -142,11 +169,25 @@ export function workView(data: WorkData) {
     const area = canvas.querySelector<HTMLElement>(".work-scroll")!;
     area.scrollTop = top;
     area.scrollLeft = left;
+    if (changed) {
+      const active = area.querySelector<HTMLElement>('[data-active="true"]');
+      if (active) {
+        const row = active.getBoundingClientRect();
+        const bounds = area.getBoundingClientRect();
+        const header = area.querySelector(".work-axis")?.clientHeight ?? 0;
+        if (row.top < bounds.top + header || row.bottom > bounds.bottom)
+          area.scrollTop += row.top - bounds.top - header;
+      }
+    }
     for (const btn of canvas.querySelectorAll<HTMLButtonElement>(
       "[data-budget]",
     ))
       btn.onclick = () => {
         groupIndex = Number(btn.dataset.budget);
+        // Opening the highlighted group should reveal the selected item
+        // even if its page is not the first. Respect manual paging afterwards.
+        if (groupIndex < 0 || groupMatches(data.groups[groupIndex]))
+          last.delete("budget");
         page = 0;
         area.scrollTop = 0;
         if (schedule) switchTab("budget");

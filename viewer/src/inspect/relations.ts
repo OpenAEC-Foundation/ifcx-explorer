@@ -20,6 +20,8 @@ export function neighbours(active: Item, side: Side) {
 function label(edge: Edge) {
   if (edge.kind === "children") return t("onderdeel", "child");
   if (edge.kind === "inherits") return t("overerving", "inherits");
+  if (edge.field.startsWith("ifccad::dimension.associations["))
+    return t("meetpunt", "anchor");
   return edge.field
     .split(".")
     .pop()!

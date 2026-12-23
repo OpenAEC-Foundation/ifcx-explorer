@@ -14,9 +14,10 @@ Open [de Explorer](http://127.0.0.1:5173/). De bestaande link `/inspect.html` bl
 [Probeer de voorbeelden](docs/reference/losse-ifcx.md) of sleep meerdere
 bestanden in het venster. Alleen de 3D-weergave heeft WebGL 2 nodig.
 
-Kies **Voorbeelden → Beatrix**. De Explorer laadt op aanvraag één pakket met
-het 3D-model, de plattegrond van de begane grond, de voorbeeldplanning en
+De Explorer opent standaard **Beatrix** in 3D. Het pakket bevat
+het 3D-model, de plattegrond van de begane grond, een fictief palenplan, de voorbeeldplanning en
 de begroting met fictieve tarieven. De oude link `/beatrix.html` opent hetzelfde voorbeeld.
+Met `/?example=voorbeeld.ifcx` open je direct het kleine wandvoorbeeld.
 De [roadmap](docs/reference/roadmap.md) beschrijft de volgende stappen.
 
 ## IFCX binnen OpenAEC
@@ -89,7 +90,7 @@ De repo-specifieke bouwcommando’s, uitvoermappen, hostingvereisten en open pub
 
 [De generator](viewer/scripts/beatrix.py) leest `examples/reference-school.ifcx.zip`
 en de [gecontroleerde aanvullingen](docs/reference/beatrix-work.md). Hij maakt
-`viewer/generated/beatrix/beatrix.ifcx.zip` met manifest, offline schema en acht gegevenslagen.
+`viewer/generated/beatrix/beatrix.ifcx.zip` met manifest, offline schema en negen gegevenslagen.
 Het oorspronkelijke archief blijft ongewijzigd. Zie [gebruik en grenzen](docs/reference/losse-ifcx.md#beatrix).
 
 ## Oorspronkelijk pakket genereren en controleren

@@ -57,9 +57,13 @@ def build():
         domains = list(beatrix_work.layers(read, uri))
         project = read("project")
         node = project["data"][0]
+        # Reserve /project for the whole package, including non-IFC layers.
+        if node["path"] != "/project":
+            raise ValueError("Unexpected IFC project path in reference archive")
+        node["path"] = "/model"
         node["children"] = {"site": "/site"}
         attrs = node["attributes"]
-        attrs["openaec::label"] = "Beatrix · IFC"
+        attrs["openaec::label"] = "IFC-gebouwmodel"
         coverage = attrs["openaec::coverage"]
         coverage["issues"] = [
             item for item in coverage["issues"]
@@ -106,7 +110,8 @@ def build():
             raise ValueError("Non-triangular IFC geometry")
     model = encode(project)
     view = json.loads(projection)["data"][0]
-    if view["attributes"]["openaec::projection::view"]["sourceRevision"] != digest(model):
+    settings = view["attributes"]["openaec::projection::view"]
+    if settings["source"] != node["path"] or settings["sourceRevision"] != digest(model):
         raise ValueError("Regenerate the plan from this version of the IFC model")
     # Keep both the source revision of the IFC model and the native CAD
     # document intact. Project membership is contributed by the package.
@@ -116,16 +121,16 @@ def build():
         header={**domains[0][1]["header"], "id": "urn:openaec:beatrix:project"},
         imports=[dict(uri=uri)], schemas={},
         data=[
-            dict(path="/beatrix", attributes={"openaec::label": "Beatrix"},
-                 children=dict(model="/project", drawing=drawing_id)),
+            dict(path="/project", attributes={"openaec::label": "Beatrix"},
+                 children=dict(model=node["path"], drawing=drawing_id)),
             dict(path=drawing_id, attributes={"openaec::label": "Plattegrond begane grond"}),
             dict(path=view["path"], attributes={"openaec::label": "Snede begane grond +1,20 m"}),
         ],
     )
     files = [
         ("schemas/openaec.ifcx", schema),
-        ("beatrix.ifcx", encode(root)),
-        ("project.ifcx", model),
+        ("project.ifcx", encode(root)),
+        ("model.ifcx", model),
         ("drawings/begane-grond.ifccad", drawing),
         ("drawings/projectie.ifcx", projection),
         *((name, encode(domain)) for name, domain in domains),
@@ -137,7 +142,7 @@ def build():
         files=[], layerOrder=[],
     )
     for name, raw in files:
-        header = project["header"] if name == "project.ifcx" else json.loads(raw)["header"]
+        header = project["header"] if name == "model.ifcx" else json.loads(raw)["header"]
         manifest["files"].append(dict(
             id=header["id"], path=name, sha256=digest(raw),
             profile=header.get("openaecProfile", "ifcx-alpha"),

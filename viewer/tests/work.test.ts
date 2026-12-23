@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { composeLayers, parseFile } from "../src/inspect/document";
 import { workData } from "../src/inspect/work";
+import { pileData } from "../src/inspect/piles";
 
 const layer = (items: Record<string, unknown>, enabled = true) => {
   const raw = {
@@ -23,6 +24,35 @@ const layer = (items: Record<string, unknown>, enabled = true) => {
   };
 };
 const work = "openaec::work::reference";
+test("loose pile plans use point references, preserve zeroes and skip unresolved positions", () => {
+  const load = "openaec::foundation::loadPoint",
+    pile = "openaec::foundation::pile";
+  const points = layer({
+    a: { [load]: { number: 5, x: 0, y: -800, fed: 0 } },
+    b: { [load]: { number: 6, x: 10, y: 12 } },
+    c: { ["openaec::cpt"]: { number: 1, x: 40, y: 25 } },
+  });
+  const items = layer({
+    first: {
+      [pile]: {
+        loadPoint: "a",
+        pileNumber: "P2",
+        pileSize: 250,
+        tipLevel: -10,
+      },
+    },
+    missing: { [pile]: { loadPoint: "unknown" } },
+  });
+  const data = pileData(composeLayers([points, items], {}))!;
+  assert.equal(data.piles.length, 1);
+  assert.equal(data.piles[0].x, 0);
+  assert.equal(data.piles[0].y, -800);
+  assert.equal(data.piles[0].detail, "250 mm · -10 m · 0 kN");
+  assert.equal(data.loads.length, 2);
+  assert.equal(data.cpts.length, 1);
+  assert.equal(data.missing, 1);
+  assert.equal(pileData(composeLayers([items], {})), undefined);
+});
 const activity = "openaec::planning::activity";
 const estimate = "openaec::cost::estimateItem";
 const job = { [work]: [{ work: "job" }] };

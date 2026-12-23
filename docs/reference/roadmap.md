@@ -8,7 +8,8 @@ Het doel is dat je bij een bouwdeel kunt zien welke gegevens andere applicaties 
 
 ## Richting voor de Inspector
 
-De standaardingang `/` opent de lichte Inspector. `/inspect.html` blijft werken. Gebruikers kunnen lokale IFCX-bestanden
+De standaardingang `/` opent Beatrix in de 3D-weergave van de Inspector.
+`/inspect.html` blijft werken. Gebruikers kunnen lokale IFCX-bestanden
 onderzoeken zonder installatie, account of upload. De interface groeit mee met
 de attributen, veldtypen en verwijzingen in het geopende model. Voor bewerkingen
 willen we de bijbehorende Studio apart kunnen openen.
@@ -33,7 +34,10 @@ beschrijft de herkomst van de tekening, planning en begroting.
 
 1. **Eén selectie voor alle weergaven.** Een objectpad verbindt lijst, tabel,
    eigenschappen, relaties, tekening, 3D en bron. Elke weergave gebruikt dezelfde
-   actieve lagen en toont de herkomst van de selectie.
+   actieve lagen en toont de herkomst van de selectie. Ook in een los venster
+   volgen [gekoppelde selecties](losse-ifcx.md#gekoppelde-selectie) de
+   expliciete relaties tussen bouwdelen, tekenlijnen, maten, palen,
+   planning en begroting. De eigenschappen blijven bij het gekozen object.
 2. **Lokale leesopdrachten.** De [Inspector API](inspector-api.md) levert gegevens
    aan de weergaven. De eerste toepassingen zijn de objectlijst, de tabel en de 3D-weergave.
    De [Project API van IFCX](https://github.com/OpenAEC-Foundation/ifcx/blob/d8ec3f6a3e6fc4a116d2408fc3ed4dbdeec5d6bf/architecture/project-api.md)
@@ -56,12 +60,12 @@ beschrijft de herkomst van de tekening, planning en begroting.
 | --- | --- |
 | 2D | De huidige schets van het IFCCAD-huis uitbreiden met tekenbladen, eenheden en plaatsingen. Een geselecteerde lijn moet naar de juiste bronbijdrage leiden. |
 | 3D | Begin met Hello Wall. Controleer mesh, plaatsingsmatrices en herhaalde instanties. Selectie van de twee ramen moet hun verschillende brandwerendheid tonen. Meld ontbrekende geometrie en niet ondersteunde transformaties. |
-| Gecombineerde proef | Open de [gecureerde referentieschool uit het Beatrixdossier](building-sources.md) op aanvraag. Volg een gekoppeld bouwdeel vanaf een tekenblad naar het 3D-model, de tabel en zijn bron. Controleer dat de selectie na een laagwijziging geldig blijft en dat de lichte start geen gebouw of Studio downloadt. |
+| Gecombineerde proef | Open de [gecureerde referentieschool uit het Beatrixdossier](building-sources.md) standaard. Volg een gekoppeld bouwdeel vanaf een tekenblad naar het 3D-model, de tabel en zijn bron. Controleer dat de selectie na een laagwijziging geldig blijft en dat directe links naar kleinere voorbeelden geen Beatrix-pakket of Studio downloaden. |
 
 De eerste 3D-proef werkt met [Hello Wall](losse-ifcx.md). Selectie van de
 twee ramen toont R30 van het type en R60 van de instantie.
 
-In [Beatrix](losse-ifcx.md#beatrix) staan de planning, begroting en plattegrond
+In [Beatrix](losse-ifcx.md#beatrix) staan het proefpalenplan, de planning, begroting en plattegrond
 van de begane grond naast het model in één pakket. De 2.848 bouwdelen
 behouden hun objectpaden en verdiepingen. Voor 2.746 objecten bevat het archief
 eigen geometrie. De Inspector toont die per niveau of voor het hele gebouw.

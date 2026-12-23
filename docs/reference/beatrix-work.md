@@ -1,6 +1,6 @@
-# Beatrix met planning en begroting
+# Beatrix met tekening, palenplan, planning en begroting
 
-Kies **Voorbeelden → Beatrix** voor één `beatrix.ifcx.zip`. De 22 taken en
+De Explorer opent standaard één `beatrix.ifcx.zip`. De 22 taken en
 de tarieven zijn fictief. Het totaal van € 397.443,12 is de som van de 2.703
 geprijsde voorbeeldposten uit het [referentiearchief](../../examples/reference-school.ifcx.zip).
 Het is geen offerte. Er is geen opslag of btw bij berekend.
@@ -37,18 +37,30 @@ open. De indeling geldt voor de geopende set bestanden.
 
 ## Project en model
 
-Open **Relaties** na het laden van het voorbeeld. Het hoofdobject `/beatrix`
-heeft vier onderdelen. De laag `beatrix.ifcx` koppelt via `children` het
-IFC-model en de tekening. De planning en begroting voegen elk hun eigen
+Open **Relaties** na het laden van het voorbeeld. Het hoofdobject **Beatrix**
+(`/project`) heeft vijf onderdelen. De paden identificeren de objecten.
+De relaties in `children` bepalen wat bij het project hoort.
+De laag `project.ifcx` koppelt het **IFC-gebouwmodel** (`/model` in
+`model.ifcx`) en de tekening. Palenplan, planning en begroting voegen elk hun eigen
 onderdeel toe op hetzelfde hoofdobject. Bij uitschakelen van een van die
 lagen verdwijnt ook de bijbehorende relatie. De planningsgroep heeft alleen
 een label en taken, omdat het archief geen werkkalender levert.
 
-De projectie gebruikt `/project` (het bestaande `IfcProject`) als bron en
+De projectie gebruikt `/model` (het bestaande `IfcProject`) als bron en
 `/storeys/ground` als referentiepeil. Ook een object van een andere verdieping
 kan de snede kruisen. Per tekenlijn verwijst `openaec::projection::source`
-naar het aanzicht en de bijdragende bouwdelen. Deze indeling is een keuze
-voor dit voorbeeld en laat de bronbestanden en bestaande paden intact.
+naar het aanzicht en de bijdragende bouwdelen. De pakketgenerator controleert
+zowel het bronpad als de SHA-256 van de modellaag tegen de projectie.
+
+## Palenplan
+
+De laag `piles.ifcx` zet het fictieve proefplan uit `ground/foundation.ifcx`
+om naar de gedeelde funderingsattributen. De 36 geplande palen krijgen
+`openaec::foundation::pile` op hun bestaande IFC-pad. Elke paal verwijst
+via `loadPoint` naar een belastingpunt met XY in mm en belasting in kN.
+De paalmaat is in mm en het puntniveau in m. De 35 bestaande palen blijven
+alleen in het IFC-model. De ligging van de zes sonderingen is indicatief.
+Het voorbeeld bevat geen berekening van de draagkracht en geeft geen funderingsadvies.
 
 ## Lokaal maken
 
@@ -75,11 +87,23 @@ snijlijnen zijn opgenomen. De [projectielaag](../../examples/beatrix/projectie.i
 behoudt alle 5.053 bijdragen van 426 bouwdelen. De lijn met pad
 `e6576958-66e2-85b2-86fd-44200000000a` heeft twee bronnen.
 
+De tekening bevat ook zes lineaire maten op **A-Maatvoering**. Selecteer
+bijvoorbeeld de maat 4300 en open **Relaties**. Elk meetpunt volgt een
+lijn via `ifccad::dimension.associations[].source` en een selector voor
+begin of einde. De lijn verwijst naar de snede en de bouwdelen. De Explorer
+volgt specifiek dit bronveld ook als het schema het als `String` beschrijft.
+Bij een nieuwe laag leest de schets de eindpunten opnieuw uit de samengestelde
+lijnen. Voor andere selectoren en lokale assen blijft de opgeslagen maatdefinitie
+gelden. De drie teksten op **A-Tekst** hebben een eigen positie, laag en
+tekststijl en staan los van de projectie.
+
 De [offline schemakopie](../../examples/beatrix/openaec.ifcx) is gemaakt met
 `scripts/harmonize.py` uit [ifcx-schema op 0f9eaa8](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/0f9eaa8e56edf621ea531cda90ea3a54fb7f3ce7)
 onder MPL-2.0. Deze ontwikkelversie bevat de projectiedefinities en de
 IFCCAD-definities voor UUID's. Controleer die bij de eerstvolgende release.
-Het model behoudt de oorspronkelijke IFCX-paden uit het referentiearchief.
+Bij het overnemen van het IFC-model uit het referentiearchief verandert
+alleen het pad van het `IfcProject` van `/project` naar `/model`.
+De bouwdelen behouden hun oorspronkelijke IFCX-paden.
 De bestandsnaam of een tijdelijk CAD-nummer wordt nergens als objectpad gebruikt.
 
 ## Van archief naar gedeelde attributen

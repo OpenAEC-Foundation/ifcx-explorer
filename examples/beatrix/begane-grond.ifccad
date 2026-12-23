@@ -20,7 +20,11 @@
         "e6576958-66e2-85b2-86fd-4420000011da": "e6576958-66e2-85b2-86fd-442000000006",
         "e6576958-66e2-85b2-86fd-4420000011db": "e6576958-66e2-85b2-86fd-442000000001",
         "e6576958-66e2-85b2-86fd-4420000011dc": "e6576958-66e2-85b2-86fd-442000000005",
-        "e6576958-66e2-85b2-86fd-4420000011dd": "e6576958-66e2-85b2-86fd-442000000004"
+        "e6576958-66e2-85b2-86fd-4420000011dd": "e6576958-66e2-85b2-86fd-442000000004",
+        "4854d095-e389-5dbb-9247-66306e2bb737": "f51eba45-31cd-5ff6-bcda-96165f18aa46",
+        "bed8d14d-6407-509c-be3c-ab865a8e49e2": "08448415-62db-5cea-bb0d-ef0931784e4b",
+        "7207f67f-cc03-514d-8622-74c1a4c859a0": "7a3bcf5e-4e05-5cc1-9c06-4b714df57683",
+        "12297f1b-23e9-5794-b205-fafe373038bb": "79326624-19b7-5f41-9a00-118dbe39d669"
       },
       "attributes": {
         "ifccad::drawing": {
@@ -4674,7 +4678,16 @@
         "e6576958-66e2-85b2-86fd-4420000023ac": "e6576958-66e2-85b2-86fd-4420000011d5",
         "e6576958-66e2-85b2-86fd-4420000023ad": "e6576958-66e2-85b2-86fd-4420000011d6",
         "e6576958-66e2-85b2-86fd-4420000023ae": "e6576958-66e2-85b2-86fd-4420000011d7",
-        "e6576958-66e2-85b2-86fd-4420000023af": "e6576958-66e2-85b2-86fd-4420000011d8"
+        "e6576958-66e2-85b2-86fd-4420000023af": "e6576958-66e2-85b2-86fd-4420000011d8",
+        "42db0601-5cf0-5549-bc3c-2b1f43091ff9": "fb560cee-a2b1-510f-861b-cf1c0238561b",
+        "c6053261-3d03-5d79-87d1-5b2e2dd4fcd4": "4dea49fb-6d06-5a45-9ae3-2a1845e84710",
+        "330ef6b6-25bc-5929-8b15-3d45159a667a": "1e4f8cac-8ad1-54ba-8bc3-bacf8bf70021",
+        "ad27a734-ffba-522a-8e55-550c8a29947a": "80676e82-9241-5f8c-910e-4b086b1b14c2",
+        "5c5022e8-e46f-571f-a735-9cc4d8743b30": "f3a55443-d0e6-567e-aa2a-2148c80fb467",
+        "4256713e-8bbe-5917-93ff-4341eb32457d": "0408132d-7e68-5e65-bee0-8349763a9992",
+        "208767d3-62a7-5480-9985-7a92572070fa": "2ac59982-8356-52f4-9abf-9a8e0751dd0b",
+        "11f906f2-c74b-5168-8bc7-d1dff8d7cc43": "a03da7f9-8153-515f-b3e9-3270e138bf5e",
+        "0d12516c-23c5-5766-ad91-542fbef2ad0b": "61d2296d-532b-5697-9a29-85874a629abd"
       },
       "attributes": {
         "ifccad::drawOrder": [
@@ -9239,7 +9252,16 @@
           "e6576958-66e2-85b2-86fd-4420000023ac",
           "e6576958-66e2-85b2-86fd-4420000023ad",
           "e6576958-66e2-85b2-86fd-4420000023ae",
-          "e6576958-66e2-85b2-86fd-4420000023af"
+          "e6576958-66e2-85b2-86fd-4420000023af",
+          "42db0601-5cf0-5549-bc3c-2b1f43091ff9",
+          "c6053261-3d03-5d79-87d1-5b2e2dd4fcd4",
+          "330ef6b6-25bc-5929-8b15-3d45159a667a",
+          "ad27a734-ffba-522a-8e55-550c8a29947a",
+          "5c5022e8-e46f-571f-a735-9cc4d8743b30",
+          "4256713e-8bbe-5917-93ff-4341eb32457d",
+          "208767d3-62a7-5480-9985-7a92572070fa",
+          "11f906f2-c74b-5168-8bc7-d1dff8d7cc43",
+          "0d12516c-23c5-5766-ad91-542fbef2ad0b"
         ],
         "ifccad::layout": {
           "kind": "Model",
@@ -82266,6 +82288,788 @@
           "start": [
             21996.0,
             150.0
+          ]
+        }
+      }
+    },
+    {
+      "path": "f51eba45-31cd-5ff6-bcda-96165f18aa46",
+      "attributes": {
+        "ifccad::layer::color": {
+          "kind": "Foreground"
+        },
+        "ifccad::layer::linePattern": "e6576958-66e2-85b2-86fd-442000000001",
+        "ifccad::layer::lineWeight": 0.25,
+        "ifccad::layer::name": "A-Maatvoering"
+      }
+    },
+    {
+      "path": "08448415-62db-5cea-bb0d-ef0931784e4b",
+      "attributes": {
+        "ifccad::layer::color": {
+          "kind": "Foreground"
+        },
+        "ifccad::layer::linePattern": "e6576958-66e2-85b2-86fd-442000000001",
+        "ifccad::layer::lineWeight": 0.25,
+        "ifccad::layer::name": "A-Tekst"
+      }
+    },
+    {
+      "path": "7a3bcf5e-4e05-5cc1-9c06-4b714df57683",
+      "attributes": {
+        "ifccad::textStyle": {
+          "name": "Annotaties",
+          "font": {
+            "cadFontName": "Arial"
+          }
+        }
+      }
+    },
+    {
+      "path": "79326624-19b7-5f41-9a00-118dbe39d669",
+      "attributes": {
+        "ifccad::dimensionStyle": {
+          "name": "Maten in mm",
+          "settings": {
+            "arrows": {
+              "centerMark": {
+                "kind": "none"
+              },
+              "first": {
+                "kind": "closedFilled"
+              },
+              "flipFirst": false,
+              "flipSecond": false,
+              "second": {
+                "kind": "closedFilled"
+              },
+              "size": 220,
+              "tickSize": 220
+            },
+            "dimensionLine": {
+              "appearance": {
+                "color": {
+                  "mode": "inheritEntity"
+                },
+                "linePattern": {
+                  "mode": "inheritEntity"
+                },
+                "lineWeight": {
+                  "mode": "inheritEntity"
+                },
+                "opacity": {
+                  "mode": "inheritEntity"
+                }
+              },
+              "extension": 0.0,
+              "suppressFirst": false,
+              "suppressSecond": false
+            },
+            "extensionLines": {
+              "first": {
+                "appearance": {
+                  "color": {
+                    "mode": "inheritEntity"
+                  },
+                  "linePattern": {
+                    "mode": "inheritEntity"
+                  },
+                  "lineWeight": {
+                    "mode": "inheritEntity"
+                  },
+                  "opacity": {
+                    "mode": "inheritEntity"
+                  }
+                },
+                "extension": 160,
+                "length": {
+                  "kind": "automatic"
+                },
+                "offset": 130,
+                "suppressed": false
+              },
+              "second": {
+                "appearance": {
+                  "color": {
+                    "mode": "inheritEntity"
+                  },
+                  "linePattern": {
+                    "mode": "inheritEntity"
+                  },
+                  "lineWeight": {
+                    "mode": "inheritEntity"
+                  },
+                  "opacity": {
+                    "mode": "inheritEntity"
+                  }
+                },
+                "extension": 160,
+                "length": {
+                  "kind": "automatic"
+                },
+                "offset": 130,
+                "suppressed": false
+              }
+            },
+            "fit": {
+              "forceTextInside": false,
+              "keepDimensionLineOutside": true,
+              "preferredPlacement": "bestFit"
+            },
+            "numbers": {
+              "primary": {
+                "angleFormat": "decimalDegrees",
+                "application": "allOwners",
+                "arcSymbol": "before",
+                "decimalSeparator": ".",
+                "format": "decimal",
+                "fractionLayout": "inline",
+                "fractionScale": 1.0,
+                "measurementFactor": 1.0,
+                "precision": 0,
+                "prefix": "",
+                "roundingIncrement": 0.0,
+                "suffix": "",
+                "zeroSuppression": {
+                  "leading": false,
+                  "trailing": true,
+                  "zeroFeet": false,
+                  "zeroInches": false
+                }
+              },
+              "tolerance": {
+                "kind": "none"
+              }
+            },
+            "presentationScale": {
+              "factor": 1.0,
+              "kind": "fixed"
+            },
+            "text": {
+              "appearance": {
+                "color": {
+                  "mode": "inheritEntity"
+                },
+                "linePattern": {
+                  "mode": "inheritEntity"
+                },
+                "lineWeight": {
+                  "mode": "inheritEntity"
+                },
+                "opacity": {
+                  "mode": "inheritEntity"
+                }
+              },
+              "attachment": "middleCenter",
+              "background": {
+                "kind": "none"
+              },
+              "gap": 210,
+              "height": 880,
+              "insideOrientation": "aligned",
+              "lineSpacing": {
+                "factor": 1.0,
+                "kind": "atLeast"
+              },
+              "movement": "addLeader",
+              "outsideOrientation": "horizontal",
+              "style": "7a3bcf5e-4e05-5cc1-9c06-4b714df57683"
+            }
+          },
+          "typeOverrides": {}
+        }
+      }
+    },
+    {
+      "path": "fb560cee-a2b1-510f-861b-cf1c0238561b",
+      "attributes": {
+        "ifccad::dimension": {
+          "associations": [
+            {
+              "role": "firstPoint",
+              "source": "e6576958-66e2-85b2-86fd-4420000004a7",
+              "selector": {
+                "kind": "end"
+              }
+            },
+            {
+              "role": "secondPoint",
+              "source": "e6576958-66e2-85b2-86fd-4420000003e5",
+              "selector": {
+                "kind": "end"
+              }
+            }
+          ],
+          "definition": {
+            "dimensionLinePoint": [
+              3496,
+              1750
+            ],
+            "directionAngle": 0,
+            "firstPoint": [
+              3496.0,
+              150.0,
+              0
+            ],
+            "kind": "linear",
+            "secondPoint": [
+              8014.0,
+              150.0,
+              0
+            ]
+          },
+          "label": {
+            "kind": "generated"
+          },
+          "overrides": {
+            "arrows": {},
+            "dimensionLine": {
+              "appearance": {}
+            },
+            "extensionLines": {
+              "first": {
+                "appearance": {}
+              },
+              "second": {
+                "appearance": {}
+              }
+            },
+            "fit": {},
+            "numbers": {
+              "primary": {}
+            },
+            "text": {
+              "appearance": {},
+              "gap": 210,
+              "height": 880
+            }
+          },
+          "style": "79326624-19b7-5f41-9a00-118dbe39d669",
+          "textPlacement": {
+            "kind": "styleDriven"
+          }
+        },
+        "ifccad::entity::layer": "f51eba45-31cd-5ff6-bcda-96165f18aa46"
+      }
+    },
+    {
+      "path": "4dea49fb-6d06-5a45-9ae3-2a1845e84710",
+      "attributes": {
+        "ifccad::dimension": {
+          "associations": [
+            {
+              "role": "firstPoint",
+              "source": "e6576958-66e2-85b2-86fd-4420000003e5",
+              "selector": {
+                "kind": "end"
+              }
+            },
+            {
+              "role": "secondPoint",
+              "source": "e6576958-66e2-85b2-86fd-442000000300",
+              "selector": {
+                "kind": "end"
+              }
+            }
+          ],
+          "definition": {
+            "dimensionLinePoint": [
+              8014,
+              1750
+            ],
+            "directionAngle": 0,
+            "firstPoint": [
+              8014.0,
+              150.0,
+              0
+            ],
+            "kind": "linear",
+            "secondPoint": [
+              12314.0,
+              150.0,
+              0
+            ]
+          },
+          "label": {
+            "kind": "generated"
+          },
+          "overrides": {
+            "arrows": {},
+            "dimensionLine": {
+              "appearance": {}
+            },
+            "extensionLines": {
+              "first": {
+                "appearance": {}
+              },
+              "second": {
+                "appearance": {}
+              }
+            },
+            "fit": {},
+            "numbers": {
+              "primary": {}
+            },
+            "text": {
+              "appearance": {},
+              "gap": 210,
+              "height": 880
+            }
+          },
+          "style": "79326624-19b7-5f41-9a00-118dbe39d669",
+          "textPlacement": {
+            "kind": "styleDriven"
+          }
+        },
+        "ifccad::entity::layer": "f51eba45-31cd-5ff6-bcda-96165f18aa46"
+      }
+    },
+    {
+      "path": "1e4f8cac-8ad1-54ba-8bc3-bacf8bf70021",
+      "attributes": {
+        "ifccad::dimension": {
+          "associations": [
+            {
+              "role": "firstPoint",
+              "source": "e6576958-66e2-85b2-86fd-442000000300",
+              "selector": {
+                "kind": "end"
+              }
+            },
+            {
+              "role": "secondPoint",
+              "source": "e6576958-66e2-85b2-86fd-44200000020f",
+              "selector": {
+                "kind": "end"
+              }
+            }
+          ],
+          "definition": {
+            "dimensionLinePoint": [
+              12314,
+              1750
+            ],
+            "directionAngle": 0,
+            "firstPoint": [
+              12314.0,
+              150.0,
+              0
+            ],
+            "kind": "linear",
+            "secondPoint": [
+              16203.0,
+              150.0,
+              0
+            ]
+          },
+          "label": {
+            "kind": "generated"
+          },
+          "overrides": {
+            "arrows": {},
+            "dimensionLine": {
+              "appearance": {}
+            },
+            "extensionLines": {
+              "first": {
+                "appearance": {}
+              },
+              "second": {
+                "appearance": {}
+              }
+            },
+            "fit": {},
+            "numbers": {
+              "primary": {}
+            },
+            "text": {
+              "appearance": {},
+              "gap": 210,
+              "height": 880
+            }
+          },
+          "style": "79326624-19b7-5f41-9a00-118dbe39d669",
+          "textPlacement": {
+            "kind": "styleDriven"
+          }
+        },
+        "ifccad::entity::layer": "f51eba45-31cd-5ff6-bcda-96165f18aa46"
+      }
+    },
+    {
+      "path": "80676e82-9241-5f8c-910e-4b086b1b14c2",
+      "attributes": {
+        "ifccad::dimension": {
+          "associations": [
+            {
+              "role": "firstPoint",
+              "source": "e6576958-66e2-85b2-86fd-4420000004a7",
+              "selector": {
+                "kind": "end"
+              }
+            },
+            {
+              "role": "secondPoint",
+              "source": "e6576958-66e2-85b2-86fd-44200000020f",
+              "selector": {
+                "kind": "end"
+              }
+            }
+          ],
+          "definition": {
+            "dimensionLinePoint": [
+              3496,
+              3750
+            ],
+            "directionAngle": 0,
+            "firstPoint": [
+              3496.0,
+              150.0,
+              0
+            ],
+            "kind": "linear",
+            "secondPoint": [
+              16203.0,
+              150.0,
+              0
+            ]
+          },
+          "label": {
+            "kind": "generated"
+          },
+          "overrides": {
+            "arrows": {},
+            "dimensionLine": {
+              "appearance": {}
+            },
+            "extensionLines": {
+              "first": {
+                "appearance": {}
+              },
+              "second": {
+                "appearance": {}
+              }
+            },
+            "fit": {},
+            "numbers": {
+              "primary": {}
+            },
+            "text": {
+              "appearance": {},
+              "gap": 210,
+              "height": 880
+            }
+          },
+          "style": "79326624-19b7-5f41-9a00-118dbe39d669",
+          "textPlacement": {
+            "kind": "styleDriven"
+          }
+        },
+        "ifccad::entity::layer": "f51eba45-31cd-5ff6-bcda-96165f18aa46"
+      }
+    },
+    {
+      "path": "f3a55443-d0e6-567e-aa2a-2148c80fb467",
+      "attributes": {
+        "ifccad::dimension": {
+          "associations": [
+            {
+              "role": "firstPoint",
+              "source": "e6576958-66e2-85b2-86fd-4420000010fd",
+              "selector": {
+                "kind": "start"
+              }
+            },
+            {
+              "role": "secondPoint",
+              "source": "e6576958-66e2-85b2-86fd-442000000008",
+              "selector": {
+                "kind": "end"
+              }
+            }
+          ],
+          "definition": {
+            "dimensionLinePoint": [
+              30450,
+              -1100
+            ],
+            "directionAngle": 0,
+            "firstPoint": [
+              30450.0,
+              -3000.184,
+              0
+            ],
+            "kind": "linear",
+            "secondPoint": [
+              39750.0,
+              -3000.184,
+              0
+            ]
+          },
+          "label": {
+            "kind": "generated"
+          },
+          "overrides": {
+            "arrows": {},
+            "dimensionLine": {
+              "appearance": {}
+            },
+            "extensionLines": {
+              "first": {
+                "appearance": {}
+              },
+              "second": {
+                "appearance": {}
+              }
+            },
+            "fit": {},
+            "numbers": {
+              "primary": {}
+            },
+            "text": {
+              "appearance": {},
+              "gap": 210,
+              "height": 880
+            }
+          },
+          "style": "79326624-19b7-5f41-9a00-118dbe39d669",
+          "textPlacement": {
+            "kind": "styleDriven"
+          }
+        },
+        "ifccad::entity::layer": "f51eba45-31cd-5ff6-bcda-96165f18aa46"
+      }
+    },
+    {
+      "path": "0408132d-7e68-5e65-bee0-8349763a9992",
+      "attributes": {
+        "ifccad::dimension": {
+          "associations": [
+            {
+              "role": "firstPoint",
+              "source": "e6576958-66e2-85b2-86fd-442000000ee7",
+              "selector": {
+                "kind": "end"
+              }
+            },
+            {
+              "role": "secondPoint",
+              "source": "e6576958-66e2-85b2-86fd-442000000008",
+              "selector": {
+                "kind": "end"
+              }
+            }
+          ],
+          "definition": {
+            "dimensionLinePoint": [
+              41900,
+              -14110.184
+            ],
+            "directionAngle": 1.5707963267948966,
+            "firstPoint": [
+              39750.0,
+              -14110.184,
+              0
+            ],
+            "kind": "linear",
+            "secondPoint": [
+              39750.0,
+              -3000.184,
+              0
+            ]
+          },
+          "label": {
+            "kind": "generated"
+          },
+          "overrides": {
+            "arrows": {},
+            "dimensionLine": {
+              "appearance": {}
+            },
+            "extensionLines": {
+              "first": {
+                "appearance": {}
+              },
+              "second": {
+                "appearance": {}
+              }
+            },
+            "fit": {},
+            "numbers": {
+              "primary": {}
+            },
+            "text": {
+              "appearance": {},
+              "gap": 210,
+              "height": 880
+            }
+          },
+          "style": "79326624-19b7-5f41-9a00-118dbe39d669",
+          "textPlacement": {
+            "kind": "styleDriven"
+          }
+        },
+        "ifccad::entity::layer": "f51eba45-31cd-5ff6-bcda-96165f18aa46"
+      }
+    },
+    {
+      "path": "2ac59982-8356-52f4-9abf-9a8e0751dd0b",
+      "attributes": {
+        "ifccad::entity::layer": "08448415-62db-5cea-bb0d-ef0931784e4b",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "text": "Beatrix"
+          }
+        ],
+        "ifccad::text::height": 1700,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "7a3bcf5e-4e05-5cc1-9c06-4b714df57683",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              13400,
+              -48900,
+              0,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "a03da7f9-8153-515f-b3e9-3270e138bf5e",
+      "attributes": {
+        "ifccad::entity::layer": "08448415-62db-5cea-bb0d-ef0931784e4b",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "text": "Plattegrond begane grond"
+          }
+        ],
+        "ifccad::text::height": 1160,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "7a3bcf5e-4e05-5cc1-9c06-4b714df57683",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              13400,
+              -51100,
+              0,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "path": "61d2296d-532b-5697-9a29-85874a629abd",
+      "attributes": {
+        "ifccad::entity::layer": "08448415-62db-5cea-bb0d-ef0931784e4b",
+        "ifccad::text": {
+          "layout": {
+            "kind": "anchored"
+          }
+        },
+        "ifccad::text::backward": false,
+        "ifccad::text::content": [
+          {
+            "text": "Snede +1,20 m  ·  Maten in mm"
+          }
+        ],
+        "ifccad::text::height": 890,
+        "ifccad::text::horizontal": "left",
+        "ifccad::text::obliqueAngle": 0.0,
+        "ifccad::text::rotation": 0.0,
+        "ifccad::text::style": "7a3bcf5e-4e05-5cc1-9c06-4b714df57683",
+        "ifccad::text::thickness": 0.0,
+        "ifccad::text::upsideDown": false,
+        "ifccad::text::vertical": "baseline",
+        "ifccad::text::widthFactor": 1.0,
+        "usd::xformop": {
+          "transform": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              13400,
+              -53100,
+              0,
+              1
+            ]
           ]
         }
       }

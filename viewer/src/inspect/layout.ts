@@ -1,6 +1,7 @@
 export type View =
   | "view3d"
   | "plan"
+  | "piles"
   | "graph"
   | "code"
   | "inheritance"

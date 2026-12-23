@@ -1,5 +1,47 @@
-"""Derive shared Planner and Open Calc attributes from the curated archive."""
+"""Derive shared Planner, Open Calc and Pile Plan attributes from the curated archive."""
 from decimal import Decimal
+
+
+def pile_plan(read):
+    ground = read("ground/foundation")["data"]
+    plan, = (v["attributes"]["openaec::foundation::pilePlan"] for v in ground
+             if "openaec::foundation::pilePlan" in v["attributes"])
+    planned = {v["path"] for v in read("models/foundation")["data"]
+               if v["attributes"].get("openaec::pile", {}).get("status") == "planned"}
+    loads = plan["loads"]
+    if (plan["status"] != "synthetic-integration-test" or len(loads) != 36
+            or len(planned) != 36 or planned != {p["element"] for p in loads}):
+        raise ValueError("Unexpected Beatrix pile plan or IFC membership")
+    children = {}
+    yield dict(path="/project", children=dict(pilePlan="/pile-plan"))
+    yield dict(path="/pile-plan", children=children, attributes={
+        "openaec::label": "Palenplan · fictief",
+        "openaec::foundation::pilePlan": dict(variantId="beatrix-example"),
+        "openaec::project::units": dict(coordinates="mm", pileSize="mm", levels="m", force="kN", costs="EUR"),
+    })
+    # Contribute to the existing IfcPile paths. Keep the 3D geometry in model.ifcx.
+    for load in loads:
+        number = load["number"]
+        point = f"/pile-plan/load-{number}"
+        children[f"load-{number}"] = point
+        children[f"pile-{number}"] = load["element"]
+        yield dict(path=point, attributes={
+            "openaec::label": f"Belastingpunt {number}",
+            "openaec::foundation::loadPoint": dict(number=number, x=load["xMm"], y=load["yMm"],
+                                                  fed=load["designLoadKn"]),
+        })
+        yield dict(path=load["element"], attributes={
+            "openaec::foundation::pile": dict(loadPoint=point, pileNumber=f"P{number}",
+                                             pileSize=load["diameterMm"], tipLevel=load["tipNapM"]),
+        })
+    for cpt in plan["cpts"]:
+        number = cpt["number"]
+        path = f"/pile-plan/cpt-{number}"
+        children[f"cpt-{number}"] = path
+        yield dict(path=path, attributes={
+            "openaec::label": f"Sondering {number} · indicatief",
+            "openaec::cpt": dict(number=number, x=cpt["xMm"], y=cpt["yMm"]),
+        })
 
 
 def layers(read, uri):
@@ -88,14 +130,14 @@ def layers(read, uri):
     # layer removes the membership as well as the data. The source has no
     # working calendar, so this is a grouping node, not a Planner workplan.
     planning = [
-        dict(path="/beatrix", children=dict(planning="/planning")),
+        dict(path="/project", children=dict(planning="/planning")),
         dict(path="/planning", attributes={"openaec::label": "Voorbeeldplanning"},
              children={task["path"].split("/")[-1]: task["path"] for task in tasks}),
         *tasks, *sequences,
     ]
-    budget = [dict(path="/beatrix", children=dict(budget="/estimates")), schedule, *items]
+    budget = [dict(path="/project", children=dict(budget="/estimates")), schedule, *items]
     for name, nodes in [("work", work), ("planning", planning), ("quantities", quantities),
-                        ("budget", budget)]:
+                        ("budget", budget), ("piles", list(pile_plan(read)))]:
         header = dict(id="urn:openaec:beatrix:" + name, ifcxVersion="ifcx_alpha", dataVersion="1",
                       author="OpenAEC Foundation", timestamp="2026-12-23T00:00:00Z")
         yield f"{name}.ifcx", dict(

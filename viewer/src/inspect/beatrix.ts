@@ -30,7 +30,7 @@ export async function readBeatrix(file: Blob): Promise<Layer[]> {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     layers.push({
       name: name.split("/").pop()!,
-      doc: parseFile(text, name === "project.ifcx"),
+      doc: parseFile(text, name === "model.ifcx"),
       bytes: size,
       enabled: true,
       indexedExample: true,

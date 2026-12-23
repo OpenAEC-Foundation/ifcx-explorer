@@ -16,9 +16,10 @@
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
   cursor: auto;
-  background: var(--bg);
+  color: var(--oa-text);
+  background: var(--oa-panel);
   font-variant-numeric: tabular-nums;
-  --bar: color-mix(in srgb, #259681 78%, var(--ink));
+  --work-line: var(--oa-border-subtle, var(--oa-border));
 }
 .work-view button {
   border-radius: 4px;
@@ -33,7 +34,7 @@
 .work-head {
   padding: 18px 20px;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--work-line);
 }
 .work-head button {
   padding: 3px;
@@ -48,6 +49,11 @@
 .work-totals {
   font-size: 15px;
   font-weight: 600;
+}
+.work-totals,
+.cost-row > :not(:first-child),
+.cost-line > :is(span, b) {
+  font-family: var(--oa-font-numbers);
 }
 .work-pages {
   font-size: 12px;
@@ -80,7 +86,7 @@
   display: grid;
   align-items: center;
   gap: 8px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--work-line);
   width: 100%;
   padding: 0 8px;
   min-height: 44px;
@@ -99,18 +105,24 @@
   color: var(--oa-accent-text);
   padding: 4px;
 }
-.work-view [data-active="true"] {
-  background: var(--highlight);
-}
-.work-row:hover,
-.cost-line:hover {
+.work-view [data-active="false"]:hover {
   background-color: var(--oa-hover);
+}
+.work-grid [data-active="true"],
+.work-grid button[data-active="true"]:enabled:hover {
+  background: var(--oa-selected);
+  box-shadow: inset 3px 0 var(--oa-selected-bar);
+}
+.work-grid [data-active="true"] button:hover:enabled {
+  background: transparent;
+  color: var(--oa-accent-text);
 }
 .work-axis {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--bg);
+  background: var(--oa-panel);
+  border-bottom-color: var(--oa-border-strong);
   font-weight: 600;
   min-height: 36px;
 }
@@ -129,17 +141,14 @@
   line-height: 36px;
 }
 .track i {
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--work-line);
 }
 .track b {
   height: 13px;
   margin: auto 0;
-  background: var(--bar);
+  background: var(--oa-accent);
   min-width: 3px;
   border-radius: 3px;
-}
-.work-row[data-active="true"] b {
-  background: var(--accent);
 }
 .cost-row {
   grid-template-columns: minmax(0, 1fr) 64px 140px;
@@ -154,7 +163,7 @@
   display: block;
   height: 4px;
   margin-top: 4px;
-  background: var(--bar);
+  background: var(--oa-accent);
   border-radius: 3px;
 }
 .cost-row b {
