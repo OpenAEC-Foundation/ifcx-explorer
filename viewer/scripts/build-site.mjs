@@ -12,9 +12,8 @@ import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { build } from "vite";
 import { prepareSchemaReleases, schemaPlugin, verifySchemaReleases } from "./schema-releases.mjs";
-import { prepareReference } from "./prepare-reference.mjs";
 import { sourceDeliveryStatus } from "./source-delivery.mjs";
-import { siteInventory } from "./site-inventory.mjs";
+import { blueprintInventory } from "./site-inventory.mjs";
 import {
   stageFiles,
   safeSitePath,
@@ -78,7 +77,9 @@ await removeOwned("site");
 const sourceStatus = await sourceDeliveryStatus(root);
 if (!sourceStatus.valid) throw Error("Source delivery: " + sourceStatus.reason);
 run(process.env.PYTHON ?? "python", ["publication/source-release.py", "build"]);
-const entries = await siteInventory(root);
+// The web app ships just the Inspector. Keep the native Studio fixtures
+// available for regression tests and their license texts in the source kit.
+const entries = await blueprintInventory(root);
 async function extra(source, dest) {
   const bytes = await readFile(path.join(root, source));
   entries.push({
@@ -88,6 +89,8 @@ async function extra(source, dest) {
   });
 }
 for (const [source, dest] of [
+  ["viewer/public/ocs/app/LICENSE","legal/licenses/ocs-LICENSE"],
+  ["viewer/public/ocs/app/document/LICENSE","legal/licenses/ocdocument-LICENSE"],
   ["viewer/release/ifcx-source.tar.gz", "legal/ifcx-source.tar.gz"],
   ["viewer/release/source-report.json", "legal/source-report.json"],
   [
@@ -183,9 +186,8 @@ if (
     "legal/licenses/calc-LICENSE",
   );
 await stageFiles(entries, path.join(release, "public"));
-await prepareReference(path.join(release, "public"));
 const { blockers: blocked } = await publicationStatus(root);
-const legal = `<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bronnen en licenties · IFCX Explorer</title><style>body{font:16px system-ui;max-width:60rem;margin:3rem auto;padding:0 1rem;line-height:1.6}a{color:#a76100}</style><h1>Bronnen en licenties</h1><p>OpenAEC IFCX-referentie · experimenteel voorbeeld. Planning, tarieven en draagkracht bevatten fictieve testwaarden.</p><p><a href="ifcx-source.tar.gz">Bronpakket downloaden</a> · <a href="source-report.json">Omvang en SHA-256</a> · <a href="THIRD_PARTY_NOTICES.md">Volledige bronvermelding</a> · <a href="source-supplement/README.md">Bronversies, wijzigingen en beschikbaarheid</a> · <a href="/">Terug naar het gebouw</a></p><ul><li><a href="licenses/Explorer-LICENSE.txt">IFCX Explorer · MIT OR LGPL-3.0-or-later</a> · <a href="licenses/Explorer-MIT.txt">MIT</a> · <a href="licenses/Explorer-LGPL-3.0.txt">LGPL3</a> · <a href="licenses/Explorer-GPL-3.0.txt">GPL3</a></li><li><a href="/ocs/app/LICENSE">Open CAD Studio · GPL3</a></li><li><a href="/ocs/app/document/LICENSE">OpenCADDocument · MPL2</a></li><li><a href="licenses/planner-LICENSE">Planner · licentietekst</a></li><li><a href="licenses/pile-LICENSE">Pile Plan · licentietekst</a></li><li><a href="licenses/calc-LICENSE">Calc · LGPL3</a> · <a href="source-supplement/studios/calc-license-origin.json">herkomst</a></li><li><a href="licenses/Three-MIT.txt">Three.js · MIT</a></li><li><a href="/blueprint/LICENSE-CC-BY-SA-4.0.txt">OpenAEC Blueprint · CC BY-SA4.0</a></li></ul><p>${blocked.length ? "Dit is een publicatiekandidaat. De open punten staan in " : "De vastgelegde publicatiepunten staan in "}<a href="release-gates.json">het uitgifteregister</a>.</p></html>`;
+const legal = `<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bronnen en licenties · IFCX Explorer</title><style>body{font:16px system-ui;max-width:60rem;margin:3rem auto;padding:0 1rem;line-height:1.6}a{color:#a76100}</style><h1>Bronnen en licenties</h1><p>Beatrix · IFC-model uit het gecureerde referentiearchief. De Studio’s en technische proeven uit het bronpakket zijn geen onderdeel van de webapp.</p><p><a href="ifcx-source.tar.gz">Bronpakket downloaden</a> · <a href="source-report.json">Omvang en SHA-256</a> · <a href="THIRD_PARTY_NOTICES.md">Volledige bronvermelding</a> · <a href="source-supplement/README.md">Bronversies, wijzigingen en beschikbaarheid</a> · <a href="/">Terug naar Explorer</a></p><ul><li><a href="licenses/Explorer-LICENSE.txt">IFCX Explorer · MIT OR LGPL-3.0-or-later</a> · <a href="licenses/Explorer-MIT.txt">MIT</a> · <a href="licenses/Explorer-LGPL-3.0.txt">LGPL3</a> · <a href="licenses/Explorer-GPL-3.0.txt">GPL3</a></li><li><a href="licenses/ocs-LICENSE">Open CAD Studio · GPL3</a></li><li><a href="licenses/ocdocument-LICENSE">OpenCADDocument · MPL2</a></li><li><a href="licenses/planner-LICENSE">Planner · licentietekst</a></li><li><a href="licenses/pile-LICENSE">Pile Plan · licentietekst</a></li><li><a href="licenses/calc-LICENSE">Calc · LGPL3</a> · <a href="source-supplement/studios/calc-license-origin.json">herkomst</a></li><li><a href="licenses/Three-MIT.txt">Three.js · MIT</a></li><li><a href="/blueprint/LICENSE-CC-BY-SA-4.0.txt">OpenAEC Blueprint · CC BY-SA4.0</a></li></ul><p>${blocked.length ? "Dit is een publicatiekandidaat. De open punten staan in " : "De vastgelegde publicatiepunten staan in "}<a href="release-gates.json">het uitgifteregister</a>.</p></html>`;
 await writeFile(path.join(release, "public/legal/index.html"), legal);
 await build({
   root: viewer,

@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import "./style.css";
+import { packageUrl, readBeatrix } from "./beatrix";
 import { meshKey } from "./geometry";
 import { createInspector, type Inspector } from "./api";
 import { initialize } from "./reader";
@@ -126,7 +127,7 @@ function shell() {
       <article id="details"></article>
     </main>
     <footer><button id="summary"></button><span class="space"></span><button id="schema"></button></footer>
-    <dialog id="modal"></dialog><div id="error" role="alert" hidden></div>
+    <div id="loading" role="status" hidden></div><dialog id="modal"></dialog><div id="error" role="alert" hidden></div>
     <div id="drop" hidden>${t("Open IFCX-bestanden", "Open IFCX files")}</div>`;
   by("open").onclick = () => by("file").click();
   by("app")
@@ -271,6 +272,18 @@ async function openHello() {
     render();
   }
 }
+function openBeatrix() {
+  return load([
+    {
+      name: "beatrix.ifcx.zip",
+      async file() {
+        const response = await fetch(packageUrl);
+        if (!response.ok) throw Error("package");
+        return response.blob();
+      },
+    },
+  ]);
+}
 function showExamples() {
   modal(
     t("Voorbeelden", "Examples"),
@@ -285,10 +298,12 @@ function showExamples() {
       (available
         ? `<button class="sample" id="demo-3d">${symbol("box")}<span><strong>Hello Wall · 3D</strong><br>${t("Wand met twee ramen", "Wall with two windows")}</span>${icon("arrow")}</button><button class="sample" id="demo-inheritance">${symbol("layer")}<span><strong>Hello Wall · ${t("Overerving", "Inheritance")}</strong><br>WT01 · R30 / R60</span>${icon("arrow")}</button>`
         : "") +
-      (import.meta.env.INSPECT_ONLY
-        ? ""
-        : `<a class="sample" href="/beatrix.html">${symbol("box")}<span><strong>Beatrix</strong><br>${t("Open de klassieke pakketviewer", "Open the classic package viewer")}</span>${icon("arrow")}</a>`),
+      `<button class="sample" id="demo-beatrix">${symbol("box")}<span><strong>Beatrix · IFC</strong><br>${t("4 niveaus · 2.848 bouwdelen", "4 levels · 2,848 elements")}</span>${icon("arrow")}</button><a class="ref" href="${packageUrl.href}" download="beatrix.ifcx.zip">${t("IFC-model downloaden", "Download IFC model")} · 12 MB</a>`,
   );
+  by("demo-beatrix").onclick = () => {
+    by<HTMLDialogElement>("modal").close();
+    openBeatrix();
+  };
   if (available)
     by("demo-3d").onclick = () => {
       by<HTMLDialogElement>("modal").close();
@@ -391,7 +406,12 @@ function report(message: string) {
     `${icon("alert")}<span>${esc(message)}</span>${button("dismiss", t("Sluiten", "Close"), "x")}`;
   by("dismiss").onclick = () => (by("error").hidden = true);
 }
-type Input = { name: string; size?: number; text: () => Promise<string> };
+type Input = {
+  name: string;
+  size?: number;
+  text?: () => Promise<string>;
+  file?: () => Promise<Blob>;
+};
 function example(name: string, url: URL): Input {
   return {
     name,
@@ -409,6 +429,10 @@ function sample(index: number) {
 
 function showError(filename: string, e: unknown) {
   const messages: Record<string, string> = {
+    package: t(
+      "Kies het IFC-model uit Voorbeelden of een los IFCX-bestand. Andere ZIP-pakketten worden nog niet ondersteund.",
+      "Choose the IFC model from Examples or a loose IFCX file. Other ZIP packages are not supported yet.",
+    ),
     coreUnavailable: t(
       "De IFCX-lezer kon niet laden. Vernieuw de pagina.",
       "Could not load the IFCX reader. Reload the page.",
@@ -449,13 +473,41 @@ async function load(files: Input[], append = false) {
   const base = append && model ? [...model.layers] : [];
   let total = base.reduce((sum, l) => sum + l.bytes, 0);
   let name = "";
+  let packaged = false;
+  let library: Libraries = append ? schemas : {};
+  const loading = by("loading");
+  loading.hidden = true;
   try {
     if (!(await ready)) throw Error("coreUnavailable");
     // Preserve the supplied order even when reads take different amounts of time.
     for (const input of files) {
       name = input.name;
       if (total + (input.size ?? 0) > maxBytes) throw Error("size");
-      const text = await input.text();
+      const zip =
+        input.file ||
+        (input instanceof File && /\.zip$/i.test(input.name)
+          ? async () => input
+          : undefined);
+      if (zip) {
+        if (packaged) throw Error("package");
+        packaged = true;
+        loading.textContent = t(
+          "Beatrix · IFC-model laden…",
+          "Beatrix · Loading IFC model…",
+        );
+        loading.hidden = false;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+        const blob = await zip();
+        const result = await readBeatrix(blob);
+        if (token !== serial) return;
+        library = { ...library, ...result.library };
+        const doc = parseFile(result.text, true);
+        total += blob.size;
+        if (total > maxBytes) throw Error("size");
+        base.push({ name, doc, bytes: blob.size, enabled: true });
+        continue;
+      }
+      const text = await input.text!();
       if (token !== serial) return;
       const bytes = input.size ?? new TextEncoder().encode(text).length;
       total += bytes;
@@ -463,19 +515,22 @@ async function load(files: Input[], append = false) {
       const doc = parseFile(text);
       base.push({ name, doc, bytes, enabled: true });
     }
-    const resolved = await loadSchemas(base);
+    const resolved = await loadSchemas(base, library);
     if (token !== serial) return;
-    applyLayers(base, append, resolved);
+    applyLayers(base, append, resolved, packaged);
     schemas = resolved;
     if (!model.nodes.size && model.schemas.size) definitions();
     return true;
   } catch (e) {
     if (token === serial) showError(name, e);
+  } finally {
+    if (token === serial) loading.hidden = true;
   }
 }
 
 function changeLayers(next: Layer[]) {
   ++serial;
+  by("loading").hidden = true;
   by("error").hidden = true;
   try {
     applyLayers(next, true);
@@ -485,7 +540,12 @@ function changeLayers(next: Layer[]) {
   }
 }
 
-function applyLayers(layers: Layer[], keep: boolean, libraries = schemas) {
+function applyLayers(
+  layers: Layer[],
+  keep: boolean,
+  libraries = schemas,
+  open3d = false,
+) {
   const scroll = by("details").scrollTop;
   const next = composeLayers(layers, libraries);
   const drawing = plan(next);
@@ -504,7 +564,7 @@ function applyLayers(layers: Layer[], keep: boolean, libraries = schemas) {
   preview = drawing;
   camera = undefined;
   mode =
-    keep && mode === "view3d" && meshes
+    (open3d || (keep && mode === "view3d")) && meshes
       ? "view3d"
       : keep && mode === "table" && model.nodes.size
         ? "table"
@@ -537,6 +597,7 @@ function applyLayers(layers: Layer[], keep: boolean, libraries = schemas) {
     if (occurrence && mode !== "table" && mode !== "view3d")
       mode = "inheritance";
   }
+  if (open3d && next.nodes.has("/project")) selected = "/project";
   followSelection(preserve);
   if (!keep) by("list").scrollTop = 0;
   render();
@@ -663,6 +724,12 @@ function field(r: Row, depth = 0, position = -1): string {
     ? `<em tabindex="-1" id="notice-${r.notice}">${reason(r.issue)}</em>`
     : "";
   const label = `<span class="key">${key}</span>${type}${issue}${depth === 0 ? originButton(model, model.nodes.get(selected)!, r, position) : ""}`;
+  if (
+    r.key === meshKey &&
+    !r.fields.length &&
+    Array.isArray(dict(r.value).points)
+  )
+    return `<div class="field"><div>${label}</div><strong>${(dict(r.value).points as unknown[]).length} ${t("punten · zie bron", "points · see source")}</strong></div>`;
   if (r.fields.length)
     return `<details ${r.fields.length < 7 && depth < 1 ? "open" : ""}><summary>${label}</summary>${r.fields
       .slice(0, 100)
@@ -1005,7 +1072,9 @@ window.addEventListener("drop", (e) => {
   if (e.dataTransfer?.files.length)
     load(Array.from(e.dataTransfer.files), appendDrop(e));
 });
-if (
+if (new URLSearchParams(location.search).get("example") === "beatrix")
+  openBeatrix();
+else if (
   available &&
   new URLSearchParams(location.search).get("example") === "hello-wall"
 )

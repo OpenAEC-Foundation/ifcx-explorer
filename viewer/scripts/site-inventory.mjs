@@ -3,7 +3,7 @@ import path from "node:path";
 import { sha256, safeSitePath } from "./site-files.mjs";
 const json = async (file) => JSON.parse(await readFile(file, "utf8"));
 /** Native files are selected by recorded manifests, never by the developer's public directory inventory. */
-export async function siteInventory(root) {
+export async function blueprintInventory(root) {
   const entries = [];
   const add = (source, dest, hash) =>
     entries.push({ source, path: safeSitePath(dest), sha256: hash });
@@ -20,6 +20,12 @@ export async function siteInventory(root) {
     "blueprint/source.json",
     sha256(await readFile(path.join(blueprint, "source.json"))),
   );
+  return entries;
+}
+export async function siteInventory(root) {
+  const entries = await blueprintInventory(root);
+  const add = (source, dest, hash) =>
+    entries.push({ source, path: safeSitePath(dest), sha256: hash });
   const ocs = await json(path.join(root, "viewer/vendor/ocs/manifest.json"));
   for (const f of [...ocs.files, ...ocs.bridge].filter(
     (f) => !f.path.startsWith("document/") || f.path === "document/LICENSE",

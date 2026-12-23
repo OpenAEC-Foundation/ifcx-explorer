@@ -65,6 +65,8 @@ type Instance = Style & {
   title: string;
   rating: string;
   inherited: boolean;
+  storey?: string;
+  srgb: boolean;
 };
 export function geometry(model: Model) {
   const targets = new Set<string>();
@@ -74,6 +76,15 @@ export function geometry(model: Model) {
   }
   const shapes = new Map<string, NonNullable<ReturnType<typeof triangles>>>();
   const instances: Instance[] = [];
+  const storeys = new Map<string, string>();
+  const levels = new Map<string, string>();
+  for (const node of model.nodes.values()) {
+    if (node.kind !== "IfcBuildingStorey") continue;
+    levels.set(node.path, node.title);
+    for (const edge of node.outgoing)
+      if (edge.kind === "children") storeys.set(edge.to, node.path);
+  }
+  const placements = new Set<string>();
   const active = new Set<string>();
   let skipped = 0,
     visits = 0,
@@ -97,8 +108,12 @@ export function geometry(model: Model) {
       return;
     }
     if (string(dict(attrs["bsi::ifc::class"]).code)) owner = node;
-    const color = attrs["bsi::ifc::presentation::diffuseColor"],
-      opacity = attrs["bsi::ifc::presentation::opacity"];
+    const color =
+        attrs["bsi::ifc::presentation::diffuseColor"] ??
+        dict(attrs["openaec::appearance"]).color,
+      opacity =
+        attrs["bsi::ifc::presentation::opacity"] ??
+        dict(attrs["openaec::appearance"]).opacity;
     const material = {
       color:
         vector(color, 3) && color.every((v) => v >= 0 && v <= 1)
@@ -109,12 +124,15 @@ export function geometry(model: Model) {
           ? opacity
           : style.opacity,
     };
-    if (meshKey in attrs && material.opacity > 0) {
+    const placementKey =
+      meshKey in attrs ? JSON.stringify([owner?.path, path, matrix]) : "";
+    if (placementKey && material.opacity > 0 && !placements.has(placementKey)) {
+      placements.add(placementKey);
       const shape = shapes.get(path) ?? triangles(attrs[meshKey]);
       if (!shape) skipped++;
       else {
         faces += shape.indices.length / 3;
-        if (faces > 1000000) throw Error("limit");
+        if (faces > 2000000) throw Error("limit");
         shapes.set(path, shape);
         const item = owner ?? node;
         instances.push({
@@ -122,6 +140,10 @@ export function geometry(model: Model) {
           matrix: matrix.slice(),
           path: item.path,
           title: item.title,
+          storey: storeys.get(item.path),
+          srgb:
+            !!attrs["openaec::appearance"] &&
+            !attrs["bsi::ifc::presentation::diffuseColor"],
           mesh: path,
           space: item.kind === "IfcSpace",
           rating: string(item.attrs[fire]),
@@ -141,6 +163,11 @@ export function geometry(model: Model) {
   for (const path of model.nodes.keys())
     if (!targets.has(path))
       visit(path, identity, { color: [0.58, 0.64, 0.7], opacity: 1 });
-  return { shapes: Object.fromEntries(shapes), instances, skipped };
+  return {
+    shapes: Object.fromEntries(shapes),
+    instances,
+    skipped,
+    levels: Object.fromEntries(levels),
+  };
 }
 export type Geometry = ReturnType<typeof geometry>;

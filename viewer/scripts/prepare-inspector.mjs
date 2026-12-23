@@ -5,6 +5,11 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
+execFileSync(
+  process.env.PYTHON ?? "python",
+  [path.join(root, "viewer/scripts/beatrix.py")],
+  { cwd: root, stdio: "inherit", windowsHide: true },
+);
 const dir = path.join(root, "viewer/generated/inspector");
 const inputs = ["Cargo.toml", "Cargo.lock", "src/lib.rs"].map((name) =>
   path.join(root, "compat/inspector-wasm", name),

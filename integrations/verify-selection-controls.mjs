@@ -89,7 +89,7 @@ async function empty() {
 }
 try {
   await page.goto(
-    (process.env.IFCX_VIEWER_URL || "http://127.0.0.1:5173/beatrix.html") +
+    (process.env.IFCX_VIEWER_URL || "http://127.0.0.1:5173/tests/package-harness.html") +
       "?cad-preload=off",
   );
   await page
