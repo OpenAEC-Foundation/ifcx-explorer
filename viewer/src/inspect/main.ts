@@ -1,15 +1,22 @@
 /// <reference types="vite/client" />
 import "./style.css";
+import { helloWall } from "./hello-wall";
+import { Workspace } from "./workspace";
+import type { View } from "./layout";
 import { packageUrl, readBeatrix } from "./beatrix";
 import { meshKey } from "./geometry";
 import { createInspector, type Inspector } from "./api";
 import { initialize } from "./reader";
 import { tableView } from "./table";
+import { workData, selectionLinks } from "./work";
+import { relationGraph } from "./relations";
+import { workView } from "./work-view";
 import { bundledVersions, loadSchemas } from "./releases";
 import { comparison, family } from "./comparison";
 import { layerList, fileLabel, originButton, originDetails } from "./layers";
 import { catalog, schemaLink } from "./catalog";
 import { plan } from "./plan";
+import { pileData, pileView } from "./piles";
 import {
   dict,
   composeLayers,
@@ -29,13 +36,15 @@ import {
 import { icon, symbol, esc } from "./icons";
 import { themes, readTheme, saveTheme, type ThemeName } from "../theme";
 import {
+  detectLanguage,
   initializeLanguage,
+  getLanguagePreference,
+  type LanguagePreference,
   getLanguage,
   setLanguagePreference,
 } from "../i18n/language";
 
-const languages = navigator.languages;
-initializeLanguage(localStorage, languages);
+initializeLanguage(localStorage, navigator.languages);
 document.documentElement.dataset.oaTheme = readTheme(
   localStorage,
   matchMedia("(prefers-color-scheme: dark)").matches,
@@ -55,16 +64,28 @@ let model: Model,
   serial = 0,
   page = 0;
 let meshes = false;
+let linked = new Set<string>();
+const drawings = new WeakMap<
+  HTMLElement,
+  {
+    preview: ReturnType<typeof plan>;
+    entities: Map<string, SVGElement>;
+    active: Set<string>;
+  }
+>();
 let scene: ReturnType<typeof import("./scene").createScene> | undefined;
 function closeScene() {
   scene?.dispose();
   scene = undefined;
 }
 async function showScene(host: HTMLElement, source: Inspector) {
-  if (scene) return scene.highlight(selected);
+  if (scene) return scene.highlight(selected, linked);
   host.textContent = t("3D-weergave laden…", "Loading 3D view…");
   const current = () =>
-    mode === "view3d" && source === inspector && host.isConnected && !scene;
+    host.dataset.view === "view3d" &&
+    source === inspector &&
+    host.isConnected &&
+    !scene;
   try {
     const { createScene } = await import("./scene");
     if (!current()) return;
@@ -77,7 +98,7 @@ async function showScene(host: HTMLElement, source: Inspector) {
       return;
     }
     scene = createScene(host, data, select, t);
-    scene.highlight(selected);
+    scene.highlight(selected, linked);
   } catch (e) {
     if (current())
       host.textContent =
@@ -92,8 +113,22 @@ async function showScene(host: HTMLElement, source: Inspector) {
             );
   }
 }
-let mode: "view3d" | "plan" | "graph" | "code" | "inheritance" | "table" =
-  "graph";
+let work: ReturnType<typeof workData>;
+let piles: ReturnType<typeof pileData>;
+let pileViews = new WeakMap<HTMLElement, ReturnType<typeof pileView>>();
+let showWork: ReturnType<typeof workView>;
+let mode: View = "graph";
+let workspace: Workspace;
+let visible = new Map<View, HTMLElement>();
+function activate(tab: View) {
+  mode = tab;
+  render();
+}
+function contribution() {
+  return visible
+    .get("code")!
+    .querySelector<HTMLSelectElement>("#contribution")!;
+}
 let inspector: Inspector;
 const ready = initialize().then(
   () => true,
@@ -101,38 +136,87 @@ const ready = initialize().then(
 );
 let table = tableView();
 let preview: ReturnType<typeof plan>;
-let camera: { x: number; y: number; scale: number } | undefined;
+const cameras = new Map<View, { x: number; y: number; scale: number }>();
 let previous: string[] = [];
 const button = (id: string, title: string, image: Parameters<typeof icon>[0]) =>
   `<button id="${id}" title="${title}" aria-label="${title}">${icon(image)}</button>`;
+function settings() {
+  const automatic =
+    detectLanguage(navigator.languages) === "nl" ? "Nederlands" : "English";
+  const names: Record<ThemeName, string> = {
+    light: "Light",
+    dark: "Dark",
+    blueprint: "Blueprint",
+    "high-contrast-dark": "High contrast dark",
+    "high-contrast-light": "High contrast light",
+  };
+  modal(
+    t("Instellingen", "Settings"),
+    `<div class="preferences">
+    <label>${t("Taal", "Language")}<select id="lang">
+      <option value="auto">${t("Automatisch", "Automatic")} (${automatic})</option>
+      <option value="nl">Nederlands</option><option value="en">English</option>
+    </select></label>
+    <label>${t("Thema", "Theme")}<select id="theme">${themes.map(([k, n]) => `<option value="${k}">${t(n, names[k])}</option>`).join("")}</select></label>
+    ${import.meta.env.MODE === "publication" ? `<a href="/legal/">${t("Broncode en licenties", "Source and licenses")}</a>` : ""}
+    </div>`,
+  );
+  const lang = by<HTMLSelectElement>("lang"),
+    theme = by<HTMLSelectElement>("theme");
+  lang.value = getLanguagePreference();
+  theme.value = document.documentElement.dataset.oaTheme!;
+  theme.onchange = () => {
+    document.documentElement.dataset.oaTheme = theme.value;
+    workspace.theme();
+    saveTheme(localStorage, theme.value as ThemeName);
+  };
+  lang.onchange = () => changeLanguage(lang.value as LanguagePreference);
+}
+
+function changeLanguage(preference: LanguagePreference) {
+  const before = getLanguage();
+  const editing = by<HTMLDialogElement>("modal").open && !!by("lang");
+  setLanguagePreference(preference, navigator.languages, localStorage);
+  if (before !== getLanguage()) {
+    shell();
+    if (model) render();
+  }
+  if (editing) {
+    settings();
+    by("lang").focus();
+  }
+}
+window.addEventListener("languagechange", () => {
+  if (getLanguagePreference() === "auto") changeLanguage("auto");
+});
+
 function shell() {
-  closeScene();
+  scene?.localize();
+  const planCanvas = visible.get("plan");
+  if (planCanvas) drawings.delete(planCanvas);
+  pileViews = new WeakMap();
   document.documentElement.lang = getLanguage();
   by("app").innerHTML =
-    `<header><div class="brand"><img alt="OpenAEC" src="/blueprint/openaec-symbol-transparent-3x.png">IFCX <b>Explorer</b></div>
-    <button id="file-info">${icon("file")}<strong id="filename"></strong>${icon("info", 15)}</button>
-    <div class="actions"><button id="examples">${t("Voorbeelden", "Examples")} ${icon("down", 14)}</button>
-    <button id="open" title="${t("Eén of meer IFCX-bestanden openen", "Open one or more IFCX files")}">${icon("open")}${t("Openen", "Open")}</button>
-    ${button("settings", t("Instellingen", "Settings"), "adjust")}</div>
+    `<header><img class="mark" alt="OpenAEC" src="/blueprint/openaec-symbol-transparent-3x.png">
+    <div class="actions">
+    <button id="open" title="${t("Eén of meer IFCX-bestanden openen", "Open one or more IFCX files")}">${icon("open")}<span>${t("Openen", "Open")}</span></button>
+    <button id="examples" title="${t("Voorbeelden", "Examples")}">${icon("library")}<span>${t("Voorbeelden", "Examples")}</span>${icon("down", 14)}</button></div>
+    <div class="brand">IFCX <b>Explorer</b></div>
+    ${button("settings", t("Instellingen", "Settings"), "adjust")}
     <input id="file" type="file" multiple hidden><input id="append" type="file" multiple hidden></header>
     <main>
-      <aside><div id="layers"><div class="heading">${icon("layer")} ${t("Lagen", "Layers")}<small id="layer-count"></small><span class="space"></span><button id="add-layer" title="${t("Lagen toevoegen", "Add layers")}">${icon("plus", 15)}${t("Toevoegen", "Add")}</button></div><div id="layer-list"></div></div>
+      <aside><div id="layers"><div class="heading"><button id="file-info" title="${t("Bestandsdetails van alle lagen", "File details for all layers")}">${icon("layer")} ${t("Lagen", "Layers")}<small id="layer-count"></small></button><span class="space"></span><button id="add-layer" title="${t("Lagen toevoegen", "Add layers")}">${icon("plus", 15)}${t("Toevoegen", "Add")}</button></div><div id="layer-list"></div></div>
       <div class="heading">${icon("box")} ${t("Objecten", "Objects")}<small id="count"></small></div>
         <label class="search">${icon("search")}<input type="search" id="search" placeholder="${t("Zoek naam, type of pad", "Search name, type or path")}"><kbd>/</kbd></label>
         <div id="list"></div><div id="pages"></div>
       </aside>
-      <section><nav><div id="tabs"></div><span class="space"></span>${button("back", t("Vorige selectie", "Previous selection"), "back")}</nav>
-      <div id="canvas"></div><div id="zoom">${button("out", t("Uitzoomen", "Zoom out"), "minus")}<span id="percent"></span>${button("in", t("Inzoomen", "Zoom in"), "plus")}${button("fit", t("Alles in beeld", "Fit view"), "fit")}</div>
-      </section>
+      <div id="workspace">${button("back", t("Vorige selectie", "Previous selection"), "back")}</div>
       <article id="details"></article>
     </main>
     <footer><button id="summary"></button><span class="space"></span><button id="schema"></button></footer>
     <div id="loading" role="status" hidden></div><dialog id="modal"></dialog><div id="error" role="alert" hidden></div>
     <div id="drop" hidden>${t("Open IFCX-bestanden", "Open IFCX files")}</div>`;
   by("open").onclick = () => by("file").click();
-  by("app")
-    .querySelector(".brand")!
-    .insertAdjacentHTML("beforeend", '<small class="core-badge">WASM</small>');
   by("add-layer").onclick = () => by("append").click();
   for (const id of ["file", "append"]) {
     const input = by<HTMLInputElement>(id);
@@ -145,32 +229,7 @@ function shell() {
   by("file-info").onclick = () => info();
   by("schema").onclick = () => definitions();
   by("summary").onclick = () => diagnostics();
-  by("settings").onclick = () => {
-    modal(
-      t("Instellingen", "Settings"),
-      `<label>${t("Taal", "Language")}<select id="lang"><option value="nl">Nederlands</option><option value="en">English</option></select></label>
-    <label>${t("Thema", "Theme")}<select id="theme">${themes.map(([k, n]) => `<option value="${k}">${t(n, k.replaceAll("-", " "))}</option>`).join("")}</select></label>
-    <p>${t("Meegeleverde schema’s", "Bundled schemas")} · OpenAEC ${offline}</p>
-    <p>${t("Voor andere versies haalt Explorer het schema op bij GitHub. Alleen het versienummer gaat mee. Je bestanden blijven lokaal.", "Explorer fetches other OpenAEC schemas from GitHub using only the version number. Your files stay local.")}</p>${import.meta.env.MODE === "publication" ? `<a href="/legal/">${t("Broncode en licenties", "Source and licenses")}</a>` : ""}`,
-    );
-    const lang = by<HTMLSelectElement>("lang"),
-      theme = by<HTMLSelectElement>("theme");
-    lang.value = getLanguage();
-    theme.value = document.documentElement.dataset.oaTheme!;
-    theme.onchange = () => {
-      document.documentElement.dataset.oaTheme = theme.value;
-      saveTheme(localStorage, theme.value as ThemeName);
-    };
-    lang.onchange = () => {
-      setLanguagePreference(
-        lang.value === "nl" ? "nl" : "en",
-        languages,
-        localStorage,
-      );
-      shell();
-      if (model) render();
-    };
-  };
+  by("settings").onclick = settings;
   const search = by<HTMLInputElement>("search");
   search.value = query;
   search.oninput = () => {
@@ -182,7 +241,7 @@ function shell() {
     const id = previous.pop();
     if (id) select(id, false);
   };
-  by("app").onclick = (e) => {
+  const handleClick = (e: MouseEvent) => {
     const origin = (e.target as Element).closest<HTMLElement>("[data-row]");
     if (origin) {
       e.preventDefault();
@@ -196,7 +255,7 @@ function shell() {
           by<HTMLDialogElement>("modal").close();
           mode = "code";
           select(owner.path);
-          const picker = by<HTMLSelectElement>("contribution");
+          const picker = contribution();
           picker.value = b.dataset.entry!;
           picker.dispatchEvent(new Event("change"));
         };
@@ -242,7 +301,12 @@ function shell() {
       }
     }
   };
+  by("app").onclick = handleClick;
+  if (workspace) workspace.reattach(by("workspace"));
+  else
+    workspace = new Workspace(by("workspace"), activate, report, handleClick);
 }
+window.addEventListener("pagehide", () => workspace.reset());
 function modal(title: string, html: string) {
   const d = by<HTMLDialogElement>("modal");
   if (d.open) d.close();
@@ -251,26 +315,8 @@ function modal(title: string, html: string) {
   by("close").onclick = () => d.close();
   d.showModal();
 }
-// The local dev server stages the unmodified upstream examples if available.
-const helloFiles = import.meta.env.DEV
-  ? import.meta.glob<string>("/generated/hello-wall/*.ifcx", {
-      query: "?raw",
-      import: "default",
-    })
-  : {};
-const hello = [
-  "hello-wall.ifcx",
-  "hello-wall-add-specific-fire-rating.ifcx",
-].map((name) => ({
-  name,
-  text: helloFiles["/generated/hello-wall/" + name],
-}));
-const available = hello.every((file) => typeof file.text === "function");
 async function openHello() {
-  if ((await load(hello)) && meshes) {
-    mode = "view3d";
-    render();
-  }
+  if ((await load(helloWall)) && meshes) activate("view3d");
 }
 function openBeatrix() {
   return load([
@@ -285,63 +331,59 @@ function openBeatrix() {
   ]);
 }
 function showExamples() {
+  const examples = [
+    {
+      id: "demo-beatrix",
+      name: "Beatrix",
+      image: "building",
+      description: t(
+        "3D-model, plattegrond, palenplan, planning en begroting",
+        "3D model, floor plan, pile plan, schedule and budget",
+      ),
+      open: openBeatrix,
+    },
+    {
+      id: "demo0",
+      name: samples[0][0],
+      image: "wall",
+      description: t(
+        "Wand, hoeveelheid en planning",
+        "Wall, quantity and schedule",
+      ),
+      open: () => sample(0),
+    },
+    {
+      id: "demo1",
+      name: samples[1][0],
+      image: "plan",
+      description: t("Plattegrond van een huis", "House floor plan"),
+      open: () => sample(1),
+    },
+    {
+      id: "demo-3d",
+      name: "Hello Wall",
+      image: "box",
+      description: t(
+        "3D en overerving bij twee ramen",
+        "3D and inheritance for two windows",
+      ),
+      open: openHello,
+    },
+  ] as const;
+  const row = ({ id, name, image, description }: (typeof examples)[number]) =>
+    `<button class="sample" id="${id}"><i class="symbol">${icon(image, id === "demo-beatrix" ? 24 : 18)}</i>
+       <span><strong>${name}</strong><small>${description}</small></span>${icon("arrow")}</button>`;
   modal(
     t("Voorbeelden", "Examples"),
-    samples
-      .map(
-        ([n], i) =>
-          `<button class="sample" id="demo${i}">${symbol(i ? "drawing" : "wall")}<span><strong>${n}</strong><br>${i ? t("Plattegrond van een huis", "House floor plan") : t("Wand, hoeveelheid en planning", "Wall, quantity and schedule")}</span>${icon("arrow")}</button>`,
-      )
-      .join("") +
-      `<button class="sample" id="demo-layers">${symbol("layer")}<span><strong>${t("Wand in twee lagen", "Wall in two layers")}</strong><br>voorbeeld.ifcx + wijziging.ifcx</span>${icon("arrow")}</button>` +
-      `<button class="sample" id="demo-versions">${symbol("layer")}<span><strong>${t("Vergelijk schemaversies", "Compare schema versions")}</strong><br>${t("Wand", "Wall")} · v2026.52.0 / v2026.52.1</span>${icon("arrow")}</button>` +
-      (available
-        ? `<button class="sample" id="demo-3d">${symbol("box")}<span><strong>Hello Wall · 3D</strong><br>${t("Wand met twee ramen", "Wall with two windows")}</span>${icon("arrow")}</button><button class="sample" id="demo-inheritance">${symbol("layer")}<span><strong>Hello Wall · ${t("Overerving", "Inheritance")}</strong><br>WT01 · R30 / R60</span>${icon("arrow")}</button>`
-        : "") +
-      `<button class="sample" id="demo-beatrix">${symbol("box")}<span><strong>Beatrix · IFC</strong><br>${t("4 niveaus · 2.848 bouwdelen", "4 levels · 2,848 elements")}</span>${icon("arrow")}</button><a class="ref" href="${packageUrl.href}" download="beatrix.ifcx.zip">${t("IFC-model downloaden", "Download IFC model")} · 12 MB</a>`,
+    `<div class="featured-example">${row(examples[0])}
+      <a href="${packageUrl.href}" download="beatrix.ifcx.zip">${icon("download", 15)}${t("Pakket downloaden", "Download package")}</a>
+    </div>` + examples.slice(1).map(row).join(""),
   );
-  by("demo-beatrix").onclick = () => {
-    by<HTMLDialogElement>("modal").close();
-    openBeatrix();
-  };
-  if (available)
-    by("demo-3d").onclick = () => {
+  for (const entry of examples)
+    by(entry.id).onclick = () => {
       by<HTMLDialogElement>("modal").close();
-      openHello();
+      void entry.open();
     };
-  if (available)
-    by("demo-inheritance").onclick = () => {
-      by<HTMLDialogElement>("modal").close();
-      load(hello);
-    };
-  by("demo-versions").onclick = async () => {
-    by<HTMLDialogElement>("modal").close();
-    const loaded = await load([
-      example("wand-2026.52.0.ifcx", samples[0][1]),
-      example(
-        "wand-2026.52.1.ifcx",
-        new URL("./samples/voorbeeld-2026.52.1.ifcx", import.meta.url),
-      ),
-    ]);
-    if (loaded) definitions("openaec::planning::activity", 0, 1);
-  };
-  by("demo-layers").onclick = () => {
-    by<HTMLDialogElement>("modal").close();
-    load([
-      example(...samples[0]),
-      example(
-        "wijziging.ifcx",
-        new URL("./samples/wijziging.ifcx", import.meta.url),
-      ),
-    ]);
-  };
-  samples.forEach(
-    (_, i) =>
-      (by("demo" + i).onclick = () => {
-        by<HTMLDialogElement>("modal").close();
-        sample(i);
-      }),
-  );
 }
 const json = (v: unknown) => `<pre>${esc(JSON.stringify(v, null, 2))}</pre>`;
 function definitions(key = "", scope?: number, compare?: number | string) {
@@ -391,7 +433,7 @@ function info(index?: number) {
   modal(
     t("Bestandsdetails", "File details"),
     details +
-      `${index === undefined ? alerts() : ""}<p>${t("Meegeleverde schema’s", "Bundled schemas")} · OpenAEC ${offline}</p>
+      `${index === undefined ? alerts() + `<p>${t("Voor andere schemaversies stuurt Explorer alleen het versienummer naar GitHub. Je bestanden blijven lokaal.", "To fetch other schemas, Explorer sends only the version number to GitHub. Your files stay local.")}</p>` : ""}<p>${t("Meegeleverde schema’s", "Bundled schemas")} · OpenAEC ${offline}</p>
     <p>${model.schemas.size} ${t("definities in de actieve lagen", "definitions in enabled layers")}</p>`,
   );
   for (const button of by("modal").querySelectorAll<HTMLButtonElement>(
@@ -430,8 +472,12 @@ function sample(index: number) {
 function showError(filename: string, e: unknown) {
   const messages: Record<string, string> = {
     package: t(
-      "Kies het IFC-model uit Voorbeelden of een los IFCX-bestand. Andere ZIP-pakketten worden nog niet ondersteund.",
-      "Choose the IFC model from Examples or a loose IFCX file. Other ZIP packages are not supported yet.",
+      "Kies Beatrix uit Voorbeelden of een los IFCX-bestand. Andere ZIP-pakketten worden nog niet ondersteund.",
+      "Choose Beatrix from Examples or a loose IFCX file. Other ZIP packages are not supported yet.",
+    ),
+    helloUnavailable: t(
+      "Hello Wall kon niet van GitHub worden geladen of gecontroleerd. Probeer het later opnieuw.",
+      "Could not load or verify Hello Wall from GitHub. Try again later.",
     ),
     coreUnavailable: t(
       "De IFCX-lezer kon niet laden. Vernieuw de pagina.",
@@ -479,6 +525,10 @@ async function load(files: Input[], append = false) {
   loading.hidden = true;
   try {
     if (!(await ready)) throw Error("coreUnavailable");
+    if (files === helloWall) {
+      loading.textContent = t("Hello Wall laden…", "Loading Hello Wall…");
+      loading.hidden = false;
+    }
     // Preserve the supplied order even when reads take different amounts of time.
     for (const input of files) {
       name = input.name;
@@ -492,19 +542,19 @@ async function load(files: Input[], append = false) {
         if (packaged) throw Error("package");
         packaged = true;
         loading.textContent = t(
-          "Beatrix · IFC-model laden…",
-          "Beatrix · Loading IFC model…",
+          "Beatrix · Pakket laden…",
+          "Beatrix · Loading package…",
         );
         loading.hidden = false;
         await new Promise((resolve) => setTimeout(resolve, 25));
-        const blob = await zip();
-        const result = await readBeatrix(blob);
         if (token !== serial) return;
-        library = { ...library, ...result.library };
-        const doc = parseFile(result.text, true);
+        const blob = await zip();
+        if (token !== serial) return;
         total += blob.size;
         if (total > maxBytes) throw Error("size");
-        base.push({ name, doc, bytes: blob.size, enabled: true });
+        const layers = await readBeatrix(blob);
+        if (token !== serial) return;
+        base.push(...layers);
         continue;
       }
       const text = await input.text!();
@@ -560,11 +610,24 @@ function applyLayers(
   meshes = [...next.nodes.values()].some((n) => meshKey in n.attrs);
   model = next;
   inspector = createInspector(next);
-  if (!keep) table = tableView();
+  work = workData(next);
+  piles = pileData(next);
+  pileViews = new WeakMap();
+  showWork = workView(work);
+  if (!keep) {
+    table = tableView();
+    workspace.reset();
+  }
   preview = drawing;
-  camera = undefined;
-  mode =
-    (open3d || (keep && mode === "view3d")) && meshes
+  cameras.clear();
+  const keepWork =
+    keep &&
+    ((mode === "schedule" && work.tasks.length) ||
+      (mode === "budget" && work.count) ||
+      (mode === "piles" && piles));
+  mode = keepWork
+    ? mode
+    : (open3d || (keep && mode === "view3d")) && meshes
       ? "view3d"
       : keep && mode === "table" && model.nodes.size
         ? "table"
@@ -576,9 +639,11 @@ function applyLayers(
               ? "graph"
               : preview
                 ? "plan"
-                : model.nodes.size
-                  ? "graph"
-                  : "code";
+                : piles
+                  ? "piles"
+                  : model.nodes.size
+                    ? "graph"
+                    : "code";
   previous = keep ? previous.filter((id) => model.nodes.has(id)) : [];
   if (!preserve) {
     let focus: Item | undefined;
@@ -594,7 +659,7 @@ function applyLayers(
     );
     selected =
       occurrence?.path || focus?.path || model.nodes.keys().next().value || "";
-    if (occurrence && mode !== "table" && mode !== "view3d")
+    if (occurrence && !keepWork && mode !== "table" && mode !== "view3d")
       mode = "inheritance";
   }
   if (open3d && next.nodes.has("/project")) selected = "/project";
@@ -739,7 +804,7 @@ function field(r: Row, depth = 0, position = -1): string {
       )}${r.fields.length > 100 ? `<p>+ ${r.fields.length - 100} · ${t("zie bron", "see source")}</p>` : ""}</details>`;
   const value =
     r.ref && model.nodes.has(r.ref)
-      ? `<button class="ref" data-path="${esc(r.ref)}">${esc(r.ref)} ${icon("arrow", 14)}</button>`
+      ? `<button class="ref" data-path="${esc(r.ref)}" title="${esc(r.ref)}">${esc(model.nodes.get(r.ref)?.cadType ? model.nodes.get(r.ref)!.title : r.ref)} ${icon("arrow", 14)}</button>`
       : esc(
           r.value === undefined
             ? "—"
@@ -755,9 +820,8 @@ function sourceIndices(n: Item) {
     for (const o of row.origins ?? []) indices.add(o.entry);
   return [...indices];
 }
-function source(n?: Item) {
+function source(canvas: HTMLElement, n?: Item) {
   const indices = n ? sourceIndices(n) : [];
-  const canvas = by("canvas");
   if (!n) {
     const docs = model.layers.filter((l) => l.enabled).map((l) => l.doc.raw);
     canvas.innerHTML = json(docs.length === 1 ? docs[0] : docs);
@@ -781,7 +845,7 @@ function source(n?: Item) {
     </select>
     ${json(n.raw)}
   </div>`;
-  const picker = by<HTMLSelectElement>("contribution");
+  const picker = contribution();
   picker.onchange = () => {
     const pre = canvas.querySelector("pre")!;
     pre.textContent = JSON.stringify(
@@ -819,7 +883,7 @@ function details(n: Item) {
     ${
       n.incoming.length
         ? `<details><summary>${t("Verwijzingen naar dit object", "References to this object")} <small>${n.incoming.length}</small></summary>
-    ${n.incoming.map((e) => `<button class="ref incoming" data-path="${esc(e.from)}">${esc(e.from)} · ${esc(e.field)}</button>`).join("")}</details>`
+    ${n.incoming.map((e) => `<button class="ref incoming" data-path="${esc(e.from)}" title="${esc(e.from)}">${esc(model.nodes.get(e.from)?.title || e.from)} · ${esc(e.field)}</button>`).join("")}</details>`
         : ""
     }
     ${positions.map((i) => field(n.rows[i], 0, i)).join("")}</div>`;
@@ -827,7 +891,7 @@ function details(n: Item) {
     by("sources").onclick = () => {
       mode = "code";
       render();
-      by("contribution").focus();
+      contribution().focus();
     };
   if (by("local")) by("local").onclick = () => diagnostics(n.path);
   by("details").scrollTop = 0;
@@ -842,8 +906,6 @@ function render() {
     definitions("", i),
   );
   document.title = name + " · IFCX Explorer";
-  by("filename").textContent = name;
-  by("filename").title = name;
   by<HTMLButtonElement>("back").disabled = !previous.length;
   list();
   const total =
@@ -865,135 +927,153 @@ function render() {
     );
   const related = n && family(model, n);
   if (!related && mode === "inheritance") mode = "graph";
-  by("tabs").innerHTML =
-    `${preview ? `<button id="plan" aria-pressed="${mode === "plan"}">${icon("plan")}${t("Tekening", "Drawing")}</button>` : ""}<button id="graph" ${n ? "" : "disabled"} aria-pressed="${mode === "graph"}">${icon("graph")}${t("Relaties", "Relations")}</button>${related ? `<button id="inheritance" aria-pressed="${mode === "inheritance"}">${icon("layer")}${t("Overerving", "Inheritance")}</button>` : ""}<button id="code" aria-pressed="${mode === "code"}">${icon("code")}${t("Bron", "Source")}</button>`;
+  const tabs: Parameters<Workspace["update"]>[0] = [];
+  if (meshes) tabs.push({ view: "view3d", label: "3D", image: "box" });
+  if (preview)
+    tabs.push({ view: "plan", label: t("Tekening", "Drawing"), image: "plan" });
+  if (piles)
+    tabs.push({
+      view: "piles",
+      label: t("Palenplan", "Pile plan"),
+      image: "piles",
+    });
+  if (work.tasks.length)
+    tabs.push({
+      view: "schedule",
+      label: t("Planning", "Schedule"),
+      image: "calendar",
+    });
+  if (work.count)
+    tabs.push({
+      view: "budget",
+      label: t("Begroting", "Budget"),
+      image: "budget",
+    });
   if (n)
-    by("code").insertAdjacentHTML(
-      "beforebegin",
-      `<button id="table" aria-pressed="${mode === "table"}">${icon("table")}${t("Tabel", "Table")}</button>`,
-    );
-  if (meshes)
-    by("tabs").insertAdjacentHTML(
-      "afterbegin",
-      `<button id="view3d" aria-pressed="${mode === "view3d"}">${icon("box")}3D</button>`,
-    );
-  for (const tab of [
-    "view3d",
-    "plan",
-    "graph",
-    "inheritance",
-    "table",
-    "code",
-  ] as const)
-    if (by(tab))
-      by(tab).onclick = () => {
-        mode = tab;
-        render();
-      };
-  if (mode !== "view3d") closeScene();
-  const flat =
-    mode === "view3d" ||
-    mode === "code" ||
-    mode === "inheritance" ||
-    mode === "table" ||
-    !n;
-  const canvas = by("canvas");
-  canvas.classList.toggle("source", flat);
-  if (flat) {
-    canvas.onpointerdown = null;
-    canvas.onpointermove = null;
-    canvas.onwheel = null;
-  }
-  by("zoom").hidden = flat;
+    tabs.push({
+      view: "graph",
+      label: t("Relaties", "Relations"),
+      image: "graph",
+    });
+  if (related)
+    tabs.push({
+      view: "inheritance",
+      label: t("Overerving", "Inheritance"),
+      image: "layer",
+    });
+  if (n)
+    tabs.push({ view: "table", label: t("Tabel", "Table"), image: "table" });
+  tabs.push({ view: "code", label: t("Bron", "Source"), image: "code" });
+  linked = selectionLinks(model, work, selected);
+  visible = workspace.update(tabs, mode);
+  if (!visible.has("view3d")) closeScene();
+  for (const [tab, canvas] of visible) renderView(tab, canvas, n, related);
+}
+function renderView(
+  mode: View,
+  canvas: HTMLElement,
+  n: Item | undefined,
+  related: ReturnType<typeof family> | undefined,
+) {
+  canvas.classList.toggle(
+    "source",
+    mode !== "graph" && mode !== "plan" && mode !== "piles",
+  );
+  const zoom = (width: number, height: number) =>
+    panZoom(canvas, mode, width, height);
   if (mode === "view3d") void showScene(canvas, inspector);
-  else if (mode === "code" || !n) source(n);
-  else if (mode === "table") table(canvas, selected, inspector);
+  else if (mode === "piles" && piles) {
+    if (!pileViews.has(canvas))
+      pileViews.set(canvas, pileView(piles, canvas, zoom));
+    pileViews.get(canvas)!(selected, linked);
+  } else if (mode === "schedule" || mode === "budget")
+    showWork(canvas, mode, selected, linked, activate);
+  else if (mode === "code" || !n) source(canvas, n);
+  else if (mode === "table") table(canvas, selected, inspector, linked);
   else if (mode === "inheritance" && related) {
     canvas.innerHTML = comparison(model, n, related);
     canvas
       .querySelector("thead .current")
       ?.scrollIntoView({ block: "nearest", inline: "nearest" });
   } else if (mode === "plan" && preview) {
-    by("canvas").innerHTML =
-      `<div id="board"><svg class="floor" stroke="currentColor" fill="none" stroke-linejoin="round"><g transform="scale(1,-1)">${preview.svg}</g></svg></div>
+    let drawing = drawings.get(canvas);
+    if (drawing?.preview !== preview) {
+      canvas.innerHTML = `<div class="board"><svg class="floor" stroke="currentColor" fill="none" stroke-linejoin="round"><g transform="scale(1,-1)">${preview.svg}</g></svg></div>
     <div class="caption">${t("Modelschets", "Model sketch")} · ${preview.count}/${preview.total}${preview.unit ? " · " + esc(preview.unit) : ""}</div>`;
-    const svg = document.querySelector<SVGSVGElement>(".floor")!;
-    for (const entity of svg.querySelectorAll("[data-path]"))
-      if (entity.getAttribute("data-path") === selected)
-        entity.classList.add("active");
-    const { x, y, width, height } = svg.getBBox();
-    svg.setAttribute(
-      "viewBox",
-      [x - 10, y - 10, width + 20, height + 20].join(" "),
-    );
-    const h = 690,
-      w = Math.max(1, (h * (width + 20)) / (height + 20));
-    svg.setAttribute("width", String(w));
-    svg.setAttribute("height", String(h));
-    panZoom(w, h);
-  } else graph(n);
-}
-function graph(active: Item) {
-  const first = model.nodes.values().next().value!;
-  const root =
-    !active.outgoing.length &&
-    active.incoming.length === 1 &&
-    first.outgoing.length <= 6 &&
-    first.outgoing.some((e) => e.to === active.path)
-      ? first
-      : active;
-  const all = [...root.outgoing, ...root.incoming];
-  const links = all.slice(0, 7);
-  const height = Math.max(1, links.length) * 116,
-    width = links.length ? 620 : 222;
-  const card = (path: string, x: number, y: number) => {
-    const node = model.nodes.get(path);
-    return `<button class="node" data-path="${esc(path)}" style="left:${x}px;top:${y - 38}px" aria-current="${path === active.path}" ${node ? "" : "disabled"}>${symbol(node?.kind || "")}<span><strong>${esc(node?.title || path)}</strong><small>${esc(path)}</small></span></button>`;
-  };
-  let cards = card(root.path, 0, height / 2),
-    lines = "";
-  links.forEach((e, i) => {
-    const y = i * 116 + 58,
-      forward = e.from === root.path;
-    cards += card(forward ? e.to : e.from, 398, y);
-    lines += `<path d="M222 ${height / 2} C305 ${height / 2} 282 ${y} 398 ${y}"/><path d="${forward ? `M390 ${y - 5}l7 5-7 5` : `M230 ${height / 2 - 5}l-7 5 7 5`}"/>`;
-    cards += `<span class="edge" style="top:${y - 24}px">${esc(e.field.split(".").pop())}</span>`;
-  });
-  const canvas = by("canvas");
-  canvas.innerHTML = `<div id="board"><svg width="${width}" height="${height}" fill="none" stroke="currentColor" stroke-width="1.6">${lines}</svg>${cards}</div>${all.length > links.length ? `<button id="all-links">${t("Alle relaties", "All relations")} (${all.length})</button>` : ""}`;
-  if (by("all-links"))
-    by("all-links").onclick = () =>
-      modal(
-        t("Relaties", "Relations"),
-        all
-          .map((e) => {
-            const id = e.from === root.path ? e.to : e.from;
-            return `<button class="ref incoming" data-path="${esc(id)}" ${model.nodes.has(id) ? "" : "disabled"}>${esc(e.from)} → ${esc(e.to)} · ${esc(e.field)}</button>`;
-          })
-          .join(""),
+      const svg = canvas.querySelector<SVGSVGElement>(".floor")!;
+      const entities = new Map<string, SVGElement>();
+      for (const entity of svg.querySelectorAll<SVGElement>("[data-path]"))
+        entities.set(entity.dataset.path!, entity);
+      drawing = { preview, entities, active: new Set() };
+      drawings.set(canvas, drawing);
+      const { x, y, width, height } = svg.getBBox();
+      svg.setAttribute(
+        "viewBox",
+        [x - 10, y - 10, width + 20, height + 20].join(" "),
       );
-  panZoom(width, height);
+      const h = 690,
+        w = Math.max(1, (h * (width + 20)) / (height + 20));
+      svg.setAttribute("width", String(w));
+      svg.setAttribute("height", String(h));
+      zoom(w, h);
+    }
+    for (const id of drawing.active)
+      if (!linked.has(id)) drawing.entities.get(id)?.classList.remove("active");
+    for (const id of linked)
+      if (!drawing.active.has(id))
+        drawing.entities.get(id)?.classList.add("active");
+    drawing.active = linked;
+  } else relationGraph(canvas, model, n, zoom);
 }
-function panZoom(width: number, height: number) {
-  const canvas = by("canvas"),
-    board = by("board");
+function panZoom(
+  canvas: HTMLElement,
+  mode: View,
+  width: number,
+  height: number,
+) {
+  const board = canvas.querySelector<HTMLElement>(".board")!;
+  canvas.insertAdjacentHTML(
+    "beforeend",
+    `<div class="zoom"><button class="out" title="${t("Uitzoomen", "Zoom out")}">${icon("minus")}</button><span class="percent"></span><button class="in" title="${t("Inzoomen", "Zoom in")}">${icon("plus")}</button><button class="fit" title="${t("Alles in beeld", "Fit view")}">${icon("fit")}</button></div>`,
+  );
+  const tool = (name: string) =>
+    canvas.querySelector<HTMLElement>(".zoom ." + name)!;
   let scale = 1,
     x = 0,
     y = 0;
   function paint() {
-    if (mode === "plan") camera = { x, y, scale };
+    if (mode === "plan" || mode === "piles") cameras.set(mode, { x, y, scale });
+    if (mode === "piles") {
+      board.classList.toggle(
+        "show-numbers",
+        scale >= (board.querySelector(".dense") ? 5 : 1.45),
+      );
+      board.style.setProperty(
+        "--marker-scale",
+        String(Math.min(1, 1.3 / scale)),
+      );
+      board.style.setProperty("--label-scale", String(1 / scale));
+    }
     board.style.transform = `translate(${x - (width * scale) / 2}px,${y - (height * scale) / 2}px) scale(${scale})`;
-    by("percent").textContent = Math.round(scale * 100) + "%";
+    tool("percent").textContent = Math.round(scale * 100) + "%";
   }
   function fit() {
     x = 0;
-    y = canvas.clientHeight < 300 ? -14 : -20;
+    y = mode === "graph" ? 0 : canvas.clientHeight < 300 ? -14 : -20;
     scale = Math.max(
       0.01,
       Math.min(
         1.2,
         (canvas.clientWidth - 38) / width,
-        (canvas.clientHeight - (canvas.clientHeight < 300 ? 52 : 98)) / height,
+        (canvas.clientHeight -
+          (mode === "graph"
+            ? canvas.clientHeight < 300
+              ? 88
+              : 134
+            : canvas.clientHeight < 300
+              ? 52
+              : 98)) /
+          height,
       ),
     );
     paint();
@@ -1005,23 +1085,20 @@ function panZoom(width: number, height: number) {
     scale = target;
     paint();
   }
-  by("fit").onclick = fit;
-  by("in").onclick = () => zoom(1.2);
-  by("out").onclick = () => zoom(1 / 1.2);
+  tool("fit").onclick = fit;
+  tool("in").onclick = () => zoom(1.2);
+  tool("out").onclick = () => zoom(1 / 1.2);
   canvas.onwheel = (e) => {
-    if (mode !== "code") {
-      e.preventDefault();
-      const box = canvas.getBoundingClientRect();
-      zoom(
-        e.deltaY < 0 ? 1.12 : 1 / 1.12,
-        e.clientX - box.x - box.width / 2,
-        e.clientY - box.y - box.height / 2,
-      );
-    }
+    e.preventDefault();
+    const box = canvas.getBoundingClientRect();
+    zoom(
+      e.deltaY < 0 ? 1.12 : 1 / 1.12,
+      e.clientX - box.x - box.width / 2,
+      e.clientY - box.y - box.height / 2,
+    );
   };
   canvas.onpointerdown = (e) => {
-    if (mode === "code" || (e.target as Element).closest("button,[data-path]"))
-      return;
+    if ((e.target as Element).closest("button,[data-path]")) return;
     canvas.setPointerCapture(e.pointerId);
     const a = e.clientX - x,
       b = e.clientY - y;
@@ -1033,14 +1110,12 @@ function panZoom(width: number, height: number) {
       }
     };
   };
-  if (mode === "plan" && camera) {
+  const camera = cameras.get(mode);
+  if (camera) {
     ({ x, y, scale } = camera);
     paint();
   } else fit();
 }
-window.addEventListener("resize", () => {
-  if (mode === "graph" || mode === "plan") by("fit")?.click();
-});
 shell();
 document.addEventListener("keydown", (e) => {
   if (by<HTMLDialogElement>("modal").open) return;
@@ -1072,11 +1147,10 @@ window.addEventListener("drop", (e) => {
   if (e.dataTransfer?.files.length)
     load(Array.from(e.dataTransfer.files), appendDrop(e));
 });
-if (new URLSearchParams(location.search).get("example") === "beatrix")
-  openBeatrix();
-else if (
-  available &&
-  new URLSearchParams(location.search).get("example") === "hello-wall"
-)
-  openHello();
-else sample(0);
+const startupExample = new URLSearchParams(location.search).get("example");
+if (!startupExample || startupExample === "beatrix") openBeatrix();
+else if (startupExample === "hello-wall") openHello();
+else {
+  const index = samples.findIndex(([name]) => name === startupExample);
+  sample(index < 0 ? 0 : index);
+}

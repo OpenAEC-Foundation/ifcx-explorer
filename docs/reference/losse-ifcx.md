@@ -11,12 +11,19 @@ Start na de [installatie](../../README.md#snel-beginnen) in `viewer/` met
 `pnpm dev:inspect` en open [de lokale Explorer](http://127.0.0.1:5173/).
 De [WASM-lezer](inspector-api.md#browserkern) werkt zelfstandig.
 
-1. In **Voorbeelden** staat het kleine project al open. Kies de hoeveelheid.
+Bij **Instellingen → Taal** volgt **Automatisch** de eerste ondersteunde
+taal van je browser. Explorer ondersteunt Nederlands en Engels en valt terug
+op Engels. Je kunt ook zelf een taal kiezen. De browser onthoudt de keuze.
+De namen uit je bestanden blijven in de oorspronkelijke taal.
+
+1. De Explorer opent standaard [Beatrix](#beatrix) in 3D.
+   Kies **Voorbeelden → voorbeeld.ifcx** en selecteer de hoeveelheid.
    Rechts staat de waarde 2,1 met de eenheid `m3` uit het bestand. De hoogte van
    de wand heeft geen opgegeven eenheid. De viewer vult deze niet zelf in.
 2. Klik op een type bij een attribuut om de definitie te bekijken. Rechtsonder
-   kun je alle definities doorzoeken. Klik bovenaan op de bestandsnaam om de
-   gevraagde schemaversie en de herkomst per bestand te bekijken.
+   kun je alle definities doorzoeken. Klik onder **Lagen** op een bestandsnaam
+   voor de gevraagde schemaversie en de herkomst. Klik op de kop **Lagen**
+   voor de bestandsdetails van alle lagen samen.
 3. De drie pijlen vanuit het project komen uit `children`. De namen van de wand,
    hoeveelheid en activiteit suggereren een verband. Het voorbeeld bevat geen
    rechtstreekse verwijzing tussen die drie objecten. Explorer tekent die dus
@@ -31,7 +38,10 @@ De [WASM-lezer](inspector-api.md#browserkern) werkt zelfstandig.
 
 ## Beatrix
 
-Kies **Voorbeelden → Beatrix · IFC** of open [het gebouw lokaal](http://127.0.0.1:5173/?example=beatrix).
+Na het openen van een ander bestand kom je via **Voorbeelden → Beatrix**
+terug bij het startproject. Je kunt ook direct een kleiner voorbeeld laden met
+`/?example=voorbeeld.ifcx`, `/?example=ifccad-huis.ifcx` of `/?example=hello-wall`.
+
 Selecteer boven het model een van de vier niveaus. Klik op een bouwdeel en volg
 de selectie naar de eigenschappen en **Bron**. De coördinaten en driehoekindices
 blijven in de bron beschikbaar zonder voor elk getal een tabelrij te maken.
@@ -43,10 +53,37 @@ Losse IFCX-bestanden met verschillende extensies blijven bruikbaar als lagen.
 
 Het model bevat de IFC-objecten, materialen en bestaande geometrie in meters
 met de Z-as omhoog. De plaatsingen zijn al verwerkt in de coördinaten.
-Het pakket bevat ook het [OpenAEC-schema v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.1).
 Van 44 openingen is de maat gemeten in de geometrie, van 23 deuren de draairichting in de plattegrond.
-Tekeningen, de 37 daaruit afgeleide ruimten en de Studio-gegevens blijven
-in het oorspronkelijke referentiearchief.
+
+Onder **Tekening** staat de begane grond. [Planning en begroting](beatrix-work.md)
+gebruiken dezelfde bouwdelen. De Studio's en de oorspronkelijke tekenbladen
+blijven buiten het pakket. Het ontwikkelschema zit voor offline gebruik in de ZIP.
+
+## Gekoppelde selectie
+
+Kies **Vier vakken** in het indelingsmenu boven het model. Klik op een wand op
+de begane grond. De bijbehorende snijlijnen, taken en begrotingsgroepen lichten
+op. Open een gemarkeerde begrotingsgroep om naar de post te gaan. Omgekeerd
+selecteer je vanuit de tekening, planning of begroting de bijbehorende
+bouwdelen in 3D. Ook een losgemaakt venster volgt dezelfde selectie.
+
+Het aangeklikte object blijft centraal in **Eigenschappen** en **Relaties**.
+Een maatlijn markeert de gekoppelde lijnen en de bouwdelen waaruit die lijnen
+komen. Een tekening toont alleen bouwdelen die aan die projectie bijdragen.
+Losse teksten blijven dus op zichzelf staan.
+
+## Palenplan
+
+Open een IFCX-bestand uit Open Pile Plan Studio of kies **Palenplan** in
+Beatrix. De Explorer tekent palen op de XY-positie van hun belastingpunt.
+De knoppen bovenaan tonen aantallen en schakelen palen, belastingpunten
+en sonderingen afzonderlijk in en uit. Zet de palen uit om een belastingpunt
+op dezelfde positie te selecteren. Zoom in voor de paalnummers.
+
+Klik op een paal voor de eigenschappen en volg via **Relaties** het
+belastingpunt. In [Beatrix](beatrix-work.md#palenplan) selecteert **3D**
+dezelfde IFC-paal. Het proefplan is fictief en de sonderingsposities zijn
+indicatief. De Explorer toont opgeslagen gegevens en berekent geen draagkracht.
 
 ## Werken met lagen
 
@@ -63,6 +100,13 @@ onleesbaar bestand blijft de vorige set in beeld.
 - De pijlen verplaatsen een laag. De onderste actieve laag heeft voorrang bij
   dezelfde sleutel op hetzelfde pad. Het vinkje schakelt een laag tijdelijk uit.
   Met het kruis haal je een bestand uit de viewer. Eén laag blijft actief.
+- In **Relaties** staat het gekozen object in het midden. Links staan objecten
+  die ernaar verwijzen, rechts de objecten waarnaar het zelf verwijst. Je kunt
+  per kant bladeren. Klik op een buur om die in het midden te zetten.
+- IFCCAD-objecten krijgen waar mogelijk hun naam of tekst. De viewer nummert
+  naamloze objecten per soort in de volgorde van de actieve bestanden, zoals
+  `Line 1`. Deze nummers kunnen veranderen als je lagen wisselt. Het originele
+  pad blijft zichtbaar in **Eigenschappen** en als je over een kaart beweegt.
 - Het laagnummer en de bestandsnaam bij een eigenschap of relatie geven de bron
   van de huidige waarde aan. Het nummer is de positie in de lijst. Zo kun je
   ook twee bestanden met dezelfde naam onderscheiden.
@@ -83,9 +127,10 @@ van objecten blijven gelijk. Rechtsonder open je het schema van alle actieve
 lagen samen. De controle van waarden en verwijzingen gebruikt dat samengestelde
 schema. De vergelijking is geen afzonderlijke validatie per bestand.
 
-1. Kies **Voorbeelden → Vergelijk schemaversies**. Dit opent de wand uit
-   [v2026.52.0](../../viewer/src/inspect/samples/voorbeeld.ifcx) en
-   [v2026.52.1](../../viewer/src/inspect/samples/voorbeeld-2026.52.1.ifcx).
+1. Kies **Voorbeelden → voorbeeld.ifcx** voor de wand uit
+   [v2026.52.0](../../viewer/src/inspect/samples/voorbeeld.ifcx). Voeg via
+   **Lagen → Toevoegen** de [versie uit v2026.52.1](../../viewer/src/inspect/samples/voorbeeld-2026.52.1.ifcx)
+   toe en open de schemadefinities rechtsonder.
    Bij `openaec::planning::activity` verandert `start` van `String` in
    een optionele `DateTime`. De nieuwe definitie vraagt ook om `name` en
    `predefinedType`.
@@ -101,8 +146,9 @@ schema. De vergelijking is geen afzonderlijke validatie per bestand.
 
 ### Drie controles
 
-1. **Voorbeelden → Wand in twee lagen** opent `voorbeeld.ifcx` met de
-   [synthetische wijziging](../../viewer/src/inspect/samples/wijziging.ifcx).
+1. Open **Voorbeelden → voorbeeld.ifcx**. Voeg de
+   [synthetische wijziging](../../viewer/src/inspect/samples/wijziging.ifcx)
+   toe via **Lagen → Toevoegen**.
    De hoogte gaat van 2,8 naar 3 en het volume van 2,1 naar 2,25. Schakel
    de tweede laag uit om de oorspronkelijke waarden terug te zien.
 2. Open [base en annotation](https://github.com/OpenAEC-Foundation/ifcx/tree/d1032f1/examples/shared-path)
@@ -115,22 +161,23 @@ schema. De vergelijking is geen afzonderlijke validatie per bestand.
 
 ## Type en instantie vergelijken
 
-Kies [Hello Wall · 3D](http://127.0.0.1:5173/?example=hello-wall) in de lokale
-ontwikkelviewer. Draai met de muis, zoom met het wiel en klik op een raam of
-het label. Met **Vergroten** vult het model het browservenster. Klik opnieuw
+Kies **Voorbeelden → Hello Wall** om de wand in 3D te bekijken.
+Sleep met de linkermuisknop om te draaien. Houd het muiswiel
+ingedrukt en sleep om het beeld te verschuiven. Scroll om te zoomen. Klik op
+een raam of het label om het te selecteren. Met **Vergroten** vult het model
+het browservenster. Klik opnieuw
 of druk op Escape om terug te gaan. **Alles in beeld** kadert het model in
 de huidige kijkrichting. Links erft **Window** R30 van WT01. Rechts heeft **Window_001**
 een eigen R60. **Ruimtes** toont ook het ruimtevolume. De weergave ondersteunt
 driehoeksnetten in `usd::usdgeom::mesh` met een 4×4-matrix in `usd::xformop`.
-De voorbeelden blijven lokaal. Je kunt beide bestanden ook zelf openen en **3D** kiezen.
+Selecteer een raam en kies **Overerving** om de waarden te vergelijken.
 
-Kies **Voorbeelden → Hello Wall · Overerving** in de lokale ontwikkelviewer.
-Bij `npm run dev:inspect` zoekt de viewer de oorspronkelijke voorbeelden
-in de naastgelegen map `IFC5-development` of in de map die je opgeeft met
-`IFC5_REPO`. De snelkoppeling gebruikt twee lokaal gekopieerde bestanden
-met een [gecontroleerde hash](../../viewer/scripts/prepare-hello-wall.mjs).
-Ze blijven buiten de productiebundel. Je kunt beide bestanden ook zelf
-openen uit [Hello Wall van buildingSMART](https://github.com/buildingSMART/IFC5-development/tree/1a63082ada967c683cfacee2005f8f749c8e1b79/examples/Hello%20Wall).
+Bij `pnpm dev:inspect` gebruikt Explorer de lokale voorbeelden uit de
+naastgelegen map `IFC5-development` of uit `IFC5_REPO` als die beschikbaar zijn.
+Zonder lokale kopie haalt Explorer de twee bestanden pas bij openen op uit
+[Hello Wall van buildingSMART](https://github.com/buildingSMART/IFC5-development/tree/1a63082ada967c683cfacee2005f8f749c8e1b79/examples/Hello%20Wall).
+De [revisie en SHA-256 per bestand](../../viewer/src/inspect/hello-wall.json)
+liggen vast. De bestanden blijven buiten de productiebundel.
 
 1. Open `hello-wall.ifcx` en `hello-wall-add-specific-fire-rating.ifcx` samen.
    In **Overerving** staan de eigenschappen van type `WT01` en de twee ramen

@@ -14,10 +14,10 @@ Open [de Explorer](http://127.0.0.1:5173/). De bestaande link `/inspect.html` bl
 [Probeer de voorbeelden](docs/reference/losse-ifcx.md) of sleep meerdere
 bestanden in het venster. Alleen de 3D-weergave heeft WebGL 2 nodig.
 
-Kies **Voorbeelden → Beatrix · IFC** of [open het gebouw direct](http://127.0.0.1:5173/?example=beatrix).
-De Explorer laadt het IFC-model uit het bestaande referentiearchief op aanvraag.
-Het nieuwe pakket bevat vier niveaus en 2.848 bouwdelen met het OpenAEC-schema
-`v2026.52.1`. De oude link `/beatrix.html` opent dit voorbeeld.
+De Explorer opent standaard **Beatrix** in 3D. Het pakket bevat
+het 3D-model, de plattegrond van de begane grond, een fictief palenplan, de voorbeeldplanning en
+de begroting met fictieve tarieven. De oude link `/beatrix.html` opent hetzelfde voorbeeld.
+Met `/?example=voorbeeld.ifcx` open je direct het kleine wandvoorbeeld.
 De [roadmap](docs/reference/roadmap.md) beschrijft de volgende stappen.
 
 ## IFCX binnen OpenAEC
@@ -86,11 +86,11 @@ De vormgeving is gebaseerd op het gedeelde webpakket van OpenAEC-Blueprint: Lich
 
 De repo-specifieke bouwcommando’s, uitvoermappen, hostingvereisten en open publicatiepunten staan in [publication/README.md](publication/README.md). `pnpm build:site` maakt een schone website en uploadarchief; `pnpm verify:site` controleert de uitgiftebestanden. `pnpm check:publication` houdt de nog open licentie-/bronleveringspunten zichtbaar. De bouw publiceert niets.
 
-## Beatrix als IFC-model
+## Beatrix als projectpakket
 
 [De generator](viewer/scripts/beatrix.py) leest `examples/reference-school.ifcx.zip`
-bij de voorbereiding van de Inspector. Hij controleert de bronbestanden en schrijft
-`viewer/generated/beatrix/beatrix.ifcx.zip` met manifest, model en schema.
+en de [gecontroleerde aanvullingen](docs/reference/beatrix-work.md). Hij maakt
+`viewer/generated/beatrix/beatrix.ifcx.zip` met manifest, offline schema en negen gegevenslagen.
 Het oorspronkelijke archief blijft ongewijzigd. Zie [gebruik en grenzen](docs/reference/losse-ifcx.md#beatrix).
 
 ## Oorspronkelijk pakket genereren en controleren

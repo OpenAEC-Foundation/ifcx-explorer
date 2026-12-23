@@ -158,7 +158,7 @@ assert.ok(
 );
 console.log("SOURCE_DOWNLOAD_VERIFIED");
 
-// Only the integrity-checked IFC example is distributed with the Inspector.
+// Only the integrity-checked Beatrix package is distributed with the Inspector.
 const packageIndex = JSON.parse(
   await readFile(
     path.join(root, "viewer/generated/beatrix/index.json"),

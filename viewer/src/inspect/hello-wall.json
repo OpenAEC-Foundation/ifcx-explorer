@@ -1,0 +1,13 @@
+{
+  "revision": "1a63082ada967c683cfacee2005f8f749c8e1b79",
+  "files": [
+    {
+      "name": "hello-wall.ifcx",
+      "integrity": "sha256-QpQ2LAvRfyevLFPmjD8r/9hvLXHxsbXQiz2G/I3mMys="
+    },
+    {
+      "name": "hello-wall-add-specific-fire-rating.ifcx",
+      "integrity": "sha256-zBjfYC705DFT7k3IZ2CQMHIXd0H959jbGpOB1TYJk+Y="
+    }
+  ]
+}

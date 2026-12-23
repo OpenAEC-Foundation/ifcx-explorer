@@ -1,5 +1,6 @@
 # IFCX files and their manifest are checksummed bytes; never rewrite their newlines.
 *.ifcx -text whitespace=cr-at-eol
+examples/beatrix/*.ifccad -text whitespace=cr-at-eol
 *.zip -text
 viewer/public/blueprint/** -text whitespace=cr-at-eol
 *.gz -text

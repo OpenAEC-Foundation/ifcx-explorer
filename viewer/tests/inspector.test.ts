@@ -16,6 +16,7 @@ import {
 } from "../src/inspect/document";
 import { fetchRelease, loadSchemas } from "../src/inspect/releases";
 import { plan } from "../src/inspect/plan";
+import { neighbours } from "../src/inspect/relations";
 import { compareDefinitions } from "../src/inspect/catalog";
 
 function sample(name: string, hash: string) {
@@ -462,6 +463,52 @@ function layer(
     bytes: Buffer.byteLength(text),
   };
 }
+
+test("CAD titles use names, text or type-specific numbers independently of UUID slots and pages", () => {
+  const line = {
+    "ifccad::entity::layer": "a",
+    "ifccad::geom::lineSegment": {},
+  };
+  const model = read([
+    {
+      path: "model",
+      children: {
+        "bf17d1ec-9587-81f9-8aa2-ded862276b9a": "l1",
+        "0": "l2",
+        Detail: "l3",
+        "3": "l1",
+      },
+    },
+    { path: "a", attributes: { "ifccad::layer::visible": true } },
+    { path: "b", attributes: { "ifccad::layer": { name: "Walls" } } },
+    { path: "l1", attributes: line },
+    { path: "l2", attributes: line },
+    { path: "l3", attributes: line },
+    {
+      path: "note",
+      attributes: {
+        "ifccad::text::content": [{ text: "Door" }, { text: " 12" }],
+      },
+    },
+    { path: "custom", attributes: { ...line, "openaec::label": "Datum" } },
+    {
+      path: "/cad/d1/e8",
+      attributes: { "ifccad::entity": {}, "ifccad::geom::circle": {} },
+    },
+  ]);
+  const title = (id: string) => model.nodes.get(id)?.title;
+  assert.equal(title("a"), "Layer 1");
+  assert.equal(title("b"), "Walls");
+  assert.equal(title("l1"), "Line 1");
+  assert.equal(title("l2"), "Line 2");
+  assert.equal(title("l3"), "Detail");
+  assert.equal(title("note"), "Door 12");
+  assert.equal(title("custom"), "Datum");
+  assert.equal(title("/cad/d1/e8"), "Circle 1");
+  const node = model.nodes.get("l1")!;
+  assert.equal(neighbours(node, "incoming")[0].fields.length, 2);
+  assert.deepEqual(neighbours(node, "outgoing"), []);
+});
 
 test("layer order controls the winner and preserves file-local source positions, also with duplicate filenames", () => {
   const base = layer(

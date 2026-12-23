@@ -11,17 +11,11 @@ export function createScene(
 ) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   const canvas = renderer.domElement;
-  canvas.setAttribute(
-    "aria-label",
-    t(
-      "Draai door te slepen, scroll om te zoomen en klik om te selecteren",
-      "Drag to orbit, scroll to zoom and click to select",
-    ),
-  );
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera();
   camera.up.set(0, 0, 1);
   const controls = new OrbitControls(camera, canvas);
+  controls.mouseButtons.MIDDLE = T.MOUSE.PAN;
   controls.minZoom = 0.1;
   controls.maxZoom = 100;
   const light = new T.DirectionalLight(0xfff5e1, 2.4);
@@ -83,18 +77,12 @@ export function createScene(
         button.dataset.path = i.path;
         button.className = "rating";
         button.textContent = i.rating;
-        button.title =
-          i.title +
-          " · " +
-          (i.inherited
-            ? t("Van type", "From type")
-            : t("Eigen waarde", "Own value"));
         label = { button, box: new T.Box3() };
         labels.set(i.path, label);
       }
       label.box.union(box);
     }
-    return { i, mesh, lines };
+    return { i, mesh, lines, active: undefined as boolean | undefined };
   });
   const center = bounds.getCenter(new T.Vector3()),
     size = bounds.getSize(new T.Vector3());
@@ -112,12 +100,12 @@ export function createScene(
   root.className = "model-view";
   root.dataset.meshes = String(objects.length);
   root.innerHTML = `<div class="model-tools">
- <button class="iso" title="${t("Schuin aanzicht", "Axonometric")}">${icon("box")} 3D</button>
- <button class="front">${t("Voor", "Front")}</button>
- ${!spaces && data.instances.some((i) => i.space) ? `<button class="spaces" aria-pressed="false">${t("Ruimtes", "Spaces")}</button>` : ""}
- <button class="reset" title="${t("Alles in beeld", "Fit view")}">${icon("frame")}</button>
+ <button class="iso">${icon("box")} 3D</button>
+ <button class="front"></button>
+ ${!spaces && data.instances.some((i) => i.space) ? `<button class="spaces" aria-pressed="false"></button>` : ""}
+ <button class="reset">${icon("frame")}</button>
  <button class="expand"></button></div>
- <span class="model-hint">${data.skipped ? data.skipped + t(" overgeslagen · ", " skipped · ") : ""}${t("Sleep om te draaien · Scroll om te zoomen", "Drag to orbit · Scroll to zoom")}</span>`;
+ <span class="model-hint"></span>`;
   root.prepend(canvas);
   for (const { button } of labels.values()) root.append(button);
   host.replaceChildren(root);
@@ -131,7 +119,6 @@ export function createScene(
     expand.setAttribute("aria-label", expand.title);
     expand.setAttribute("aria-expanded", String(on));
   }
-  maximize(false);
   expand.onclick = () => maximize(!root.classList.contains("expanded"));
   function escape(event: KeyboardEvent) {
     if (event.key === "Escape" && root.classList.contains("expanded")) {
@@ -139,7 +126,7 @@ export function createScene(
       expand.focus({ preventScroll: true });
     }
   }
-  document.addEventListener("keydown", escape);
+  root.addEventListener("keydown", escape);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   function draw() {
     renderer.render(scene, camera);
@@ -193,13 +180,13 @@ export function createScene(
     fit(new T.Vector3(0, -1, 0));
   root.querySelector<HTMLButtonElement>(".reset")!.onclick = () =>
     fit(camera.position.clone().sub(controls.target));
+  let linked = new Set<string>();
   let selected = "",
     level = "";
   if (Object.keys(data.levels).length > 1 && objects.every((o) => o.i.storey)) {
     const selectLevel = document.createElement("select");
-    selectLevel.setAttribute("aria-label", t("Verdieping", "Storey"));
     selectLevel.className = "level";
-    selectLevel.add(new Option(t("Alle niveaus", "All levels"), ""));
+    selectLevel.add(new Option("", ""));
     for (const [path, name] of Object.entries(data.levels))
       selectLevel.add(new Option(name, path));
     selectLevel.onchange = () => {
@@ -208,23 +195,37 @@ export function createScene(
     };
     root.querySelector(".model-tools")!.prepend(selectLevel);
   }
-  function highlight(path: string) {
+  const accent = new T.Color(0xffac45);
+  function highlight(path: string, elements = linked) {
+    linked = elements;
+    let highlighted = 0;
+    let changed = false;
     selected = path;
-    for (const { mesh, lines, i } of objects) {
-      mesh.visible = (spaces || !i.space) && (!level || level === i.storey);
-      const on = path === i.path || path === i.mesh;
+    for (const object of objects) {
+      const { mesh, lines, i } = object;
+      const visible = (spaces || !i.space) && (!level || level === i.storey);
+      const on = path === i.path || path === i.mesh || linked.has(i.path);
+      if (on && visible) highlighted++;
+      if (mesh.visible === visible && on === object.active) continue;
+      changed = true;
+      mesh.visible = visible;
+      object.active = on;
       mesh.material.color.fromArray(i.color);
       if (i.srgb) mesh.material.color.convertSRGBToLinear();
-      if (on) mesh.material.color.lerp(new T.Color(0xffac45), 0.55);
+      if (on) mesh.material.color.lerp(accent, 0.72);
       if (lines) lines.material.color.set(on ? 0xe78319 : 0x29394d);
       if (lines) lines.material.opacity = on ? 1 : i.space ? 0.25 : 0.52;
     }
+    root.dataset.highlighted = String(highlighted);
     for (const [key, { button }] of labels) {
       button.hidden =
         !!level && !objects.some((o) => o.mesh.visible && o.i.path === key);
-      button.setAttribute("aria-pressed", String(key === path));
+      button.setAttribute(
+        "aria-pressed",
+        String(key === path || linked.has(key)),
+      );
     }
-    draw();
+    if (changed) draw();
   }
   const toggle = root.querySelector<HTMLButtonElement>(".spaces");
   if (toggle)
@@ -233,9 +234,50 @@ export function createScene(
       toggle.setAttribute("aria-pressed", String(spaces));
       highlight(selected);
     };
+  function localize() {
+    canvas.setAttribute(
+      "aria-label",
+      t(
+        "Sleep met links om te draaien en met de middelste muisknop om te verschuiven. Scroll om te zoomen en klik om te selecteren.",
+        "Drag with the left button to orbit or the middle button to pan. Scroll to zoom and click to select.",
+      ),
+    );
+
+    root.querySelector<HTMLButtonElement>(".iso")!.title = t(
+      "Schuin aanzicht",
+      "Axonometric",
+    );
+    root.querySelector(".front")!.textContent = t("Voor", "Front");
+    root.querySelector<HTMLButtonElement>(".reset")!.title = t(
+      "Alles in beeld",
+      "Fit view",
+    );
+    root.querySelector(".model-hint")!.textContent =
+      `${data.skipped ? data.skipped + t(" overgeslagen · ", " skipped · ") : ""}${t("Links slepen om te draaien · Wiel ingedrukt om te pannen · Scroll om te zoomen", "Left drag to orbit · Middle drag to pan · Scroll to zoom")}`;
+    maximize(root.classList.contains("expanded"));
+    if (toggle) toggle.textContent = t("Ruimtes", "Spaces");
+    const levelPicker = root.querySelector<HTMLSelectElement>(".level");
+    if (levelPicker) {
+      levelPicker.setAttribute("aria-label", t("Verdieping", "Storey"));
+      levelPicker.options[0].text = t("Alle niveaus", "All levels");
+    }
+    for (const i of data.instances) {
+      const button = labels.get(i.path)?.button;
+      if (button && i.rating) {
+        button.title =
+          i.title +
+          " · " +
+          (i.inherited
+            ? t("Van type", "From type")
+            : t("Eigen waarde", "Own value"));
+      }
+    }
+  }
+  localize();
   let down: PointerEvent | undefined;
   canvas.onpointerdown = (e) => {
-    down = e;
+    if (e.button === 1) e.preventDefault(); // Avoid browser autoscroll while panning.
+    down = e.button === 0 ? e : undefined;
   };
   canvas.onpointercancel = () => {
     down = undefined;
@@ -271,8 +313,9 @@ export function createScene(
   iso();
   return {
     highlight,
+    localize,
     dispose() {
-      document.removeEventListener("keydown", escape);
+      root.removeEventListener("keydown", escape);
       observer.disconnect();
       controls.dispose();
       for (const { mesh, lines } of objects) {

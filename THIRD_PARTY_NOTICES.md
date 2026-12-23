@@ -30,6 +30,13 @@ mee onder dezelfde MPL-2.0. Het uitgiftemanifest vermeldt per bestand de
 bron-URI, versie en SHA-256. Voor de IFC- en USD-definities gelden de
 oorspronkelijke licenties zoals vermeld bij de alphaschema’s.
 
+Het Beatrix-voorbeeld bevat daarnaast een eigen offline kopie van het
+[OpenAEC-ontwikkelschema op 0f9eaa8](https://github.com/OpenAEC-Foundation/ifcx-schema/tree/0f9eaa8e56edf621ea531cda90ea3a54fb7f3ce7)
+van OpenAEC Foundation onder de [Mozilla Public License 2.0](licenses/IFCCAD-MPL-2.0.txt).
+Het via `scripts/harmonize.py` samengestelde bestand staat in
+`examples/beatrix/openaec.ifcx` in het bronpakket. Het geldt alleen voor
+dit voorbeeld. De oorspronkelijke licenties van de alphaschema’s blijven van toepassing.
+
 De schemavergelijking bevat ook het ongewijzigde
 [wandvoorbeeld van v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/blob/v2026.52.1/examples/voorbeeld.ifcx)
 als `viewer/src/inspect/samples/voorbeeld-2026.52.1.ifcx` onder MPL-2.0.

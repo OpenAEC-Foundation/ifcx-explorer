@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
 
-test("the default entry bundles only inspector WASM and keeps the model and Three on demand", async () => {
+test("the inspector ships one WASM module and keeps Beatrix and Three separate from the entry chunk", async () => {
   const { output } = await build({
     root: fileURLToPath(new URL("../", import.meta.url)),
     configFile: false,

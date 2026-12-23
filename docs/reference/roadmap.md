@@ -8,16 +8,36 @@ Het doel is dat je bij een bouwdeel kunt zien welke gegevens andere applicaties 
 
 ## Richting voor de Inspector
 
-De standaardingang `/` opent de lichte Inspector. `/inspect.html` blijft werken. Gebruikers kunnen lokale IFCX-bestanden
+De standaardingang `/` opent Beatrix in de 3D-weergave van de Inspector.
+`/inspect.html` blijft werken. Gebruikers kunnen lokale IFCX-bestanden
 onderzoeken zonder installatie, account of upload. De interface groeit mee met
 de attributen, veldtypen en verwijzingen in het geopende model. Voor bewerkingen
 willen we de bijbehorende Studio apart kunnen openen.
 De oude link `/beatrix.html` opent het gebouw in de Inspector. De oorspronkelijke
 pakketviewer wordt alleen nog gebruikt voor lokale regressietests.
 
+### Planning en begroting in het projectpakket
+
+De Inspector toont **Planning** bij `openaec::planning::activity` en
+**Begroting** bij geprijsde `openaec::cost::estimateItem`-posten. Beide
+weergaven lezen de actieve lagen. De taakbalk eindigt op de dag vóór
+`endExclusive`. Bij een post verwijst `quantity` naar de gemeten hoeveelheid
+en `openaec::quantity.element` naar het bouwdeel. Een taak en een post
+vinden elkaar via `openaec::work::reference`. Ook als meerdere taken
+hetzelfde werk delen, telt de post maar één keer. De prijs op de Calc-regel
+en de totalen van hoofdstukken en middelen tellen niet nogmaals mee.
+
+Kies **Voorbeelden → Beatrix**. De [uitleg bij het pakket](beatrix-work.md)
+beschrijft de herkomst van de tekening, planning en begroting.
+
+### Architectuur
+
 1. **Eén selectie voor alle weergaven.** Een objectpad verbindt lijst, tabel,
    eigenschappen, relaties, tekening, 3D en bron. Elke weergave gebruikt dezelfde
-   actieve lagen en toont de herkomst van de selectie.
+   actieve lagen en toont de herkomst van de selectie. Ook in een los venster
+   volgen [gekoppelde selecties](losse-ifcx.md#gekoppelde-selectie) de
+   expliciete relaties tussen bouwdelen, tekenlijnen, maten, palen,
+   planning en begroting. De eigenschappen blijven bij het gekozen object.
 2. **Lokale leesopdrachten.** De [Inspector API](inspector-api.md) levert gegevens
    aan de weergaven. De eerste toepassingen zijn de objectlijst, de tabel en de 3D-weergave.
    De [Project API van IFCX](https://github.com/OpenAEC-Foundation/ifcx/blob/d8ec3f6a3e6fc4a116d2408fc3ed4dbdeec5d6bf/architecture/project-api.md)
@@ -40,18 +60,19 @@ pakketviewer wordt alleen nog gebruikt voor lokale regressietests.
 | --- | --- |
 | 2D | De huidige schets van het IFCCAD-huis uitbreiden met tekenbladen, eenheden en plaatsingen. Een geselecteerde lijn moet naar de juiste bronbijdrage leiden. |
 | 3D | Begin met Hello Wall. Controleer mesh, plaatsingsmatrices en herhaalde instanties. Selectie van de twee ramen moet hun verschillende brandwerendheid tonen. Meld ontbrekende geometrie en niet ondersteunde transformaties. |
-| Gecombineerde proef | Open de [gecureerde referentieschool uit het Beatrixdossier](building-sources.md) op aanvraag. Volg een gekoppeld bouwdeel vanaf een tekenblad naar het 3D-model, de tabel en zijn bron. Controleer dat de selectie na een laagwijziging geldig blijft en dat de lichte start geen gebouw of Studio downloadt. |
+| Gecombineerde proef | Open de [gecureerde referentieschool uit het Beatrixdossier](building-sources.md) standaard. Volg een gekoppeld bouwdeel vanaf een tekenblad naar het 3D-model, de tabel en zijn bron. Controleer dat de selectie na een laagwijziging geldig blijft en dat directe links naar kleinere voorbeelden geen Beatrix-pakket of Studio downloaden. |
 
 De eerste 3D-proef werkt met [Hello Wall](losse-ifcx.md). Selectie van de
 twee ramen toont R30 van het type en R60 van de instantie.
 
-Ook [Beatrix](losse-ifcx.md#beatrix) werkt nu als IFC-model. De 2.848 bouwdelen
+In [Beatrix](losse-ifcx.md#beatrix) staan het proefpalenplan, de planning, begroting en plattegrond
+van de begane grond naast het model in één pakket. De 2.848 bouwdelen
 behouden hun objectpaden en verdiepingen. Voor 2.746 objecten bevat het archief
 eigen geometrie. De Inspector toont die per niveau of voor het hele gebouw.
 
 Controleer als volgende stap de laadtijd en het geheugengebruik per verdieping.
-Koppel daarna één tekenblad aan de bestaande objectpaden en controleer de selectie
-in beide richtingen voordat de overige vijf volgen. Houd de oorspronkelijke
+Beproef daarna de volgende plattegrond met de gedeelde projectiedefinities.
+Controleer de bronverwijzingen bij een gewijzigde projectie. Houd de oorspronkelijke
 privédocumenten buiten de viewer.
 
 ## Nu in ontwikkeling
@@ -84,9 +105,10 @@ Project API te betrekken. Behoud daarbij de regressieproef met 62 bijdragen,
 
 ### Referentiegebouw en Studio’s
 
-Het IFC-pakket van Beatrix en het volledige referentiearchief gebruiken allebei
+Het volledige referentiearchief importeert het hele gedeelde schema uit
 [OpenAEC v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.1).
-Het archief importeert het hele gedeelde schema. In **Instellingen** van de lokale testpagina
+Het Beatrix-pakket komt daaruit en gebruikt voorlopig het
+[ontwikkelschema](beatrix-work.md#plattegrond-en-schema). In **Instellingen** van de lokale testpagina
 staat de versie van Explorer, bij **IFCX-gegevens** die van het geopende pakket.
 De ingesloten Studio’s blijven hun eigen bestanden openen en opslaan.
 
