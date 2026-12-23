@@ -3,7 +3,8 @@ import "./style.css";
 import { helloWall } from "./hello-wall";
 import { Workspace } from "./workspace";
 import type { View } from "./layout";
-import { packageUrl, readBeatrix } from "./beatrix";
+import { packageUrl, readUpload } from "./beatrix";
+import { addressLabel, inputBytes, isZip } from "./sections";
 import { meshKey } from "./geometry";
 import { createInspector, type Inspector } from "./api";
 import { initialize } from "./reader";
@@ -13,7 +14,15 @@ import { relationGraph } from "./relations";
 import { workView } from "./work-view";
 import { bundledVersions, loadSchemas } from "./releases";
 import { comparison, family } from "./comparison";
-import { layerList, fileLabel, originButton, originDetails } from "./layers";
+import {
+  layerList,
+  fileLabel,
+  originButton,
+  originDetails,
+  packageSummary,
+  sectionOverview,
+  showSection,
+} from "./layers";
 import { catalog, schemaLink } from "./catalog";
 import { plan } from "./plan";
 import { pileData, pileView } from "./piles";
@@ -318,14 +327,19 @@ function modal(title: string, html: string) {
 async function openHello() {
   if ((await load(helloWall)) && meshes) activate("view3d");
 }
-function openBeatrix() {
+function openBeatrix(sections = false) {
   return load([
     {
-      name: "beatrix.ifcx.zip",
+      name: sections ? "Beatrix.ifcx" : "beatrix.ifcx.zip",
       async file() {
-        const response = await fetch(packageUrl);
+        const response = await fetch(
+          sections ? "/generated/beatrix/Beatrix.ifcx" : packageUrl,
+        );
+        if (sections && !response.ok) throw Error("missingSections");
         if (!response.ok) throw Error("package");
-        return response.blob();
+        const blob = await response.blob();
+        if (sections && !(await isZip(blob))) throw Error("missingSections");
+        return blob;
       },
     },
   ]);
@@ -424,7 +438,7 @@ function info(index?: number) {
     .map((l, i) =>
       index !== undefined && i !== index
         ? ""
-        : `<h3>${fileLabel(model, i)}</h3>
+        : `<h3>${fileLabel(model, i)}</h3>${index !== undefined ? packageSummary(l) : ""}
     <p>${l.enabled ? t("Actief", "Enabled") : t("Uitgeschakeld", "Disabled")} · ${l.doc.data.length} ${t("bijdragen", "contributions")}</p>${layerSchemas(l)}
     <button class="ref" data-catalog="${i}">${t("Schema van deze laag", "Schema of this layer")} ${icon("arrow", 14)}</button>
     ${json(l.doc.header)}<h3>Imports</h3>${json(l.doc.imports)}`,
@@ -432,10 +446,27 @@ function info(index?: number) {
     .join("");
   modal(
     t("Bestandsdetails", "File details"),
-    details +
+    (index === undefined ? sectionOverview(model) : "") +
+      details +
       `${index === undefined ? alerts() + `<p>${t("Voor andere schemaversies stuurt Explorer alleen het versienummer naar GitHub. Je bestanden blijven lokaal.", "To fetch other schemas, Explorer sends only the version number to GitHub. Your files stay local.")}</p>` : ""}<p>${t("Meegeleverde schema’s", "Bundled schemas")} · OpenAEC ${offline}</p>
     <p>${model.schemas.size} ${t("definities in de actieve lagen", "definitions in enabled layers")}</p>`,
   );
+  for (const button of by("modal").querySelectorAll<HTMLButtonElement>(
+    "[data-section]",
+  )) {
+    const layer =
+      model.layers[
+        Number(
+          button.closest<HTMLElement>("[data-package-layer]")!.dataset
+            .packageLayer,
+        )
+      ];
+    const section = layer.packageSource?.sections.find(
+      (s) => s.index === Number(button.dataset.section),
+    );
+    if (section)
+      button.onclick = () => showSection(model, layer, section, modal);
+  }
   for (const button of by("modal").querySelectorAll<HTMLButtonElement>(
     "[data-catalog]",
   ))
@@ -471,9 +502,21 @@ function sample(index: number) {
 
 function showError(filename: string, e: unknown) {
   const messages: Record<string, string> = {
+    missingSections: t(
+      "Maak het proefbestand eerst met python viewer/scripts/beatrix_sections.py.",
+      "Generate the example first with python viewer/scripts/beatrix_sections.py.",
+    ),
     package: t(
-      "Kies Beatrix uit Voorbeelden of een los IFCX-bestand. Andere ZIP-pakketten worden nog niet ondersteund.",
-      "Choose Beatrix from Examples or a loose IFCX file. Other ZIP packages are not supported yet.",
+      "Open één pakket tegelijk of kies Beatrix uit Voorbeelden.",
+      "Open one package at a time or choose Beatrix from Examples.",
+    ),
+    sections: t(
+      "Ongeldig of onbekend pakket. Kies een OpenAEC-sectiepakket 0.1 of het huidige Beatrix-voorbeeld.",
+      "Invalid or unsupported package. Choose an OpenAEC sections 0.1 package or the current Beatrix example.",
+    ),
+    checksum: t(
+      "De inhoud van een laag of schema wijkt af van de controlesom in het pakket.",
+      "A reconstructed layer or schema does not match the package checksum.",
     ),
     helloUnavailable: t(
       "Hello Wall kon niet van GitHub worden geladen of gecontroleerd. Probeer het later opnieuw.",
@@ -517,7 +560,7 @@ async function load(files: Input[], append = false) {
   const token = ++serial;
   by("error").hidden = true;
   const base = append && model ? [...model.layers] : [];
-  let total = base.reduce((sum, l) => sum + l.bytes, 0);
+  let total = inputBytes(base);
   let name = "";
   let packaged = false;
   let library: Libraries = append ? schemas : {};
@@ -535,15 +578,16 @@ async function load(files: Input[], append = false) {
       if (total + (input.size ?? 0) > maxBytes) throw Error("size");
       const zip =
         input.file ||
-        (input instanceof File && /\.zip$/i.test(input.name)
+        (input instanceof File && (await isZip(input))
           ? async () => input
           : undefined);
+      if (token !== serial) return;
       if (zip) {
         if (packaged) throw Error("package");
         packaged = true;
         loading.textContent = t(
-          "Beatrix · Pakket laden…",
-          "Beatrix · Loading package…",
+          name + " · Pakket laden…",
+          name + " · Loading package…",
         );
         loading.hidden = false;
         await new Promise((resolve) => setTimeout(resolve, 25));
@@ -552,7 +596,7 @@ async function load(files: Input[], append = false) {
         if (token !== serial) return;
         total += blob.size;
         if (total > maxBytes) throw Error("size");
-        const layers = await readBeatrix(blob);
+        const layers = await readUpload(blob, name);
         if (token !== serial) return;
         base.push(...layers);
         continue;
@@ -839,7 +883,7 @@ function source(canvas: HTMLElement, n?: Item) {
               (k) => k !== "path" && k !== "attributes",
             ),
           ].join(", ");
-          return `<option value="${index}">${fileLabel(model, layer)} · data[${localIndex}] · ${esc(fields)}</option>`;
+          return `<option value="${index}">${fileLabel(model, layer)} · ${addressLabel(model.layers[layer], localIndex)} · ${esc(fields)}</option>`;
         })
         .join("")}
     </select>
@@ -897,13 +941,27 @@ function details(n: Item) {
   by("details").scrollTop = 0;
 }
 function render() {
+  const sections = model.layers.reduce(
+    (n, l) => n + (l.packageSource?.sections.length ?? 0),
+    0,
+  );
+  const dataLayers = model.layers.filter(
+    (l) => l.packageSource?.sections.length !== 0,
+  ).length;
   const name =
     model.layers.length === 1
       ? model.layers[0].name
-      : `${model.layers.length} ${t("lagen", "layers")} · ${model.entries.length} ${t("bijdragen", "contributions")}`;
-  by("layer-count").textContent = String(model.layers.length);
-  layerList(by("layer-list"), model, changeLayers, info, (i) =>
-    definitions("", i),
+      : `${dataLayers} ${t("lagen", "layers")} · ${model.entries.length} ${t("bijdragen", "contributions")}`;
+  by("layer-count").textContent = sections
+    ? `${dataLayers} · ${sections} sections`
+    : String(model.layers.length);
+  layerList(
+    by("layer-list"),
+    model,
+    changeLayers,
+    info,
+    (i) => definitions("", i),
+    (layer, section) => showSection(model, layer, section, modal),
   );
   document.title = name + " · IFCX Explorer";
   by<HTMLButtonElement>("back").disabled = !previous.length;
@@ -1149,6 +1207,8 @@ window.addEventListener("drop", (e) => {
 });
 const startupExample = new URLSearchParams(location.search).get("example");
 if (!startupExample || startupExample === "beatrix") openBeatrix();
+else if (import.meta.env.DEV && startupExample === "beatrix-sections")
+  openBeatrix(true);
 else if (startupExample === "hello-wall") openHello();
 else {
   const index = samples.findIndex(([name]) => name === startupExample);

@@ -406,6 +406,84 @@ kbd {
   flex: 1;
   min-width: 0;
 }
+.section-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 3px 25px;
+}
+.section-buttons button {
+  padding: 2px 6px;
+  gap: 5px;
+  font-size: 11px;
+  background: var(--board);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.section-buttons button:hover {
+  border-color: var(--oa-accent-text);
+}
+.section-overview {
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.section-overview [data-package-layer] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 0;
+  font-size: 13px;
+}
+.section-overview .section-buttons {
+  margin: 0;
+}
+.section-overview .section-buttons button {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.section-buttons span,
+.section-results small {
+  color: var(--dim);
+}
+.package-summary {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  color: var(--dim);
+}
+#section-search {
+  width: 100%;
+  margin: 12px 0 4px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--board);
+  color: var(--ink);
+}
+.section-page {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--dim);
+}
+.section-results {
+  max-height: 34vh;
+  overflow: auto;
+}
+.section-results button {
+  display: grid;
+  text-align: left;
+  width: 100%;
+  justify-content: stretch;
+}
+.section-results :is(strong, small) {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
 .layer-row .layer-version {
   display: block;
   text-align: left;

@@ -1,4 +1,5 @@
 import { Source, compose, readModel } from "./reader";
+import type { PackageSource } from "./sections";
 // Read-only inspection of ordered IFCX documents, independent of the ZIP viewer.
 import { inherit, type Group } from "./inheritance";
 import { release, schemaUri, releaseNumber } from "./schema-source";
@@ -20,6 +21,7 @@ export type Layer = {
   enabled: boolean;
   bytes: number;
   indexedExample?: boolean;
+  packageSource?: PackageSource;
 };
 type Contribution = { layer: number; index: number; raw: Dict };
 export type Origin = {
@@ -447,9 +449,10 @@ export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
     });
   }
   const edges: Edge[] = [];
-  // The locally indexed Beatrix example includes a drawing, quantities and
-  // prices. Any enabled loose file retains the regular inspection limit.
-  const maxRows = layers.every((l) => !l.enabled || l.indexedExample)
+  // Combined packages can include drawings, quantities and prices.
+  const maxRows = layers.every(
+    (l) => !l.enabled || l.indexedExample || l.packageSource,
+  )
     ? 400_000
     : 300_000;
   let count = 0;

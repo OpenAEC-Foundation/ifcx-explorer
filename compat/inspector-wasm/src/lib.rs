@@ -5,6 +5,35 @@ use ifcx_core::{compose, parser, IfcxDocument};
 use std::rc::Rc;
 use wasm_bindgen::prelude::*;
 
+/// Transfer one reconstructed source at a time. Serializing the entire
+/// package as a nested JSON string would duplicate all mesh payloads.
+#[wasm_bindgen]
+pub struct SectionPackage(ifcx_storage::Package);
+
+#[wasm_bindgen]
+impl SectionPackage {
+    #[wasm_bindgen(constructor)]
+    pub fn new(bytes: &[u8]) -> Result<SectionPackage, JsError> {
+        let package = ifcx_storage::open(bytes).map_err(|e| match e {
+            ifcx_storage::Error::Limit => JsError::new("limit"),
+            ifcx_storage::Error::Checksum(_) => JsError::new("checksum"),
+            _ => JsError::new("sections"),
+        })?;
+        Ok(Self(package))
+    }
+
+    pub fn metadata(&self) -> Result<String, JsError> {
+        Ok(serde_json::to_string(&self.0)?)
+    }
+
+    pub fn take_document(&mut self, index: usize) -> Result<String, JsError> {
+        let source = self.0.schemas.iter_mut().chain(&mut self.0.layers)
+            .nth(index).filter(|s| !s.document.is_empty())
+            .ok_or_else(|| JsError::new("sections"))?;
+        Ok(std::mem::take(&mut source.document))
+    }
+}
+
 #[wasm_bindgen]
 pub struct Source(Rc<IfcxDocument>);
 

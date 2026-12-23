@@ -47,7 +47,9 @@ Alle **37 ruimten** zijn bovendien met afgeleide relaties verbonden aan bestaand
 ## Gedeelde IFCX-kern
 
 De Explorer gebruikt de Rust-parser en het documentmodel van `ifcx-core`.
-De [Inspector](compat/inspector-wasm/Cargo.toml) gebruikt revisie `9495134`.
+De [Inspector](compat/inspector-wasm/Cargo.toml) gebruikt `ifcx-core` en
+`ifcx-storage` uit [dezelfde revisie](https://github.com/OpenAEC-Foundation/ifcx/tree/f3a53143ce0c95eb2307407d58996f3b1d2cd79f).
+Zie [Beatrix met sections](docs/reference/roadmap.md#sections-in-één-ifcx-bestand) voor de lokale proef.
 De [Cargo-configuratie van de pakketviewer](Cargo.toml) verwijst naar [commit `ed94ae8`](https://github.com/OpenAEC-Foundation/ifcx/commit/ed94ae82e759d3d58ab7a6f7e10b1cbc4eb2992b).
 De kern bewaart onbekende IFCX-velden en ondersteunt `null` in relaties.
 

@@ -1,4 +1,5 @@
 import { geometry } from "./geometry";
+import { sectionAt } from "./sections";
 // The serializable, read-only view of one composed selection of layers.
 // No DOM, file access or application-specific attribute names.
 import {
@@ -72,9 +73,13 @@ export function createInspector(model: Model) {
   }
   function source(o: Origin) {
     const { layer, index, raw } = model.entries[o.entry];
+    const section = sectionAt(model.layers[layer], index);
     return {
       layer,
       index,
+      ...(section && {
+        section: { index: section.index, node: index - section.start },
+      }),
       path: string(raw.path),
       via: o.via ?? null,
       specific: !!o.specific,
@@ -105,6 +110,9 @@ export function createInspector(model: Model) {
         enabled: l.enabled,
         versions: layerVersion(l.doc).versions,
         entries: l.doc.data.length,
+        ...(l.packageSource && {
+          packageSource: structuredClone(l.packageSource),
+        }),
       })),
       objects: objects.length,
       contributions: model.entries.length,

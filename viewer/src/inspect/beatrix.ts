@@ -1,5 +1,17 @@
 import catalog from "../../generated/beatrix/index.json";
 import { parseFile, type Layer } from "./document";
+import { readSections } from "./sections";
+
+export async function readUpload(file: Blob, name: string): Promise<Layer[]> {
+  if (file.size === catalog.bytes) {
+    try {
+      return await readBeatrix(file);
+    } catch (e) {
+      if (!(e instanceof Error && e.message === "package")) throw e;
+    }
+  }
+  return readSections(new Uint8Array(await file.arrayBuffer()), name);
+}
 
 export const packageUrl = new URL(
   "../../generated/beatrix/beatrix.ifcx.zip",

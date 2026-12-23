@@ -16,6 +16,36 @@ willen we de bijbehorende Studio apart kunnen openen.
 De oude link `/beatrix.html` opent het gebouw in de Inspector. De oorspronkelijke
 pakketviewer wordt alleen nog gebruikt voor lokale regressietests.
 
+### Sections in één IFCX-bestand
+
+De lokale Inspector leest het experimentele OpenAEC-profiel 0.1 met
+`ifcx-storage` via WASM. **Openen** en slepen herkennen ZIP aan de inhoud,
+ook bij `.ifcx`. Het gewone Beatrix-voorbeeld blijft de standaard. Een
+applicatie die alleen IFCX als JSON leest, kan deze proefbestanden nog
+niet openen. Cargo haalt de opslaglezer en het
+[testvoorbeeld](https://github.com/OpenAEC-Foundation/ifcx/tree/f3a53143ce0c95eb2307407d58996f3b1d2cd79f/examples/sections)
+uit dezelfde vastgezette revisie als `ifcx-core`.
+
+Maak het proefbestand vanuit de projectmap met
+`python viewer/scripts/beatrix_sections.py`. Dit maakt alleen een
+ontwikkelvoorbeeld in `viewer/generated/beatrix/Beatrix.ifcx`.
+Open [Beatrix met sections](http://127.0.0.1:5173/?example=beatrix-sections)
+in de lokale ontwikkelviewer of sleep het bestand naar de Explorer.
+
+Klik op **Lagen** voor het overzicht van alle sections of kies
+direct een sectionnummer onder de naam van een laag. Het
+getal ernaast telt bijdragen, ook als hetzelfde object meermaals voorkomt.
+Zoek op naam, pad of attribuut. Klik een resultaat aan om het samengestelde
+object te bekijken. De herkomst van een eigenschap toont het bestand, de
+laag, de section en de positie van de bijdrage binnen beide.
+
+In Beatrix horen S2 (basis van de plattegrond) en S3 (maatvoering, tekst
+en stijlen) bij dezelfde tekenlaag. S4 verbindt de lijnen met de projectie.
+Een funderingspaal kan eigenschappen uit S1 (gebouwmodel) en S9 (palenplan)
+combineren. Het ingebedde schema telt apart. Alleen de laag bepaalt de
+voorrang. Het hele pakket wordt ingelezen. Selectief laden en wegschrijven
+zijn vervolgonderzoek.
+
 ### Planning en begroting in het projectpakket
 
 De Inspector toont **Planning** bij `openaec::planning::activity` en

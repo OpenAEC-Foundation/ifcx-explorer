@@ -30,6 +30,13 @@ Een verandering van laagvolgorde of actieve lagen levert een nieuwe Inspector
 op. Bewaar objectpaden voor selectie. Laag- en bijdrage-indexen gelden alleen
 binnen de huidige selectie.
 
+Bij een [experimenteel sectiepakket](roadmap.md#sections-in-één-ifcx-bestand)
+geeft `document.inspect` per bron ook `packageSource` met pakketnaam,
+laag-ID, intern pad en de sections met hun metadata. In `attribute.history`
+en de rijbron van `table.read` verwijst `section.index` naar de section in
+het pakket en `section.node` naar de bijdrage daarbinnen. Beide beginnen bij
+nul. De bestaande `index` blijft de positie van de bijdrage binnen de laag.
+
 ## Aanroepen vanuit TypeScript
 
 ```ts
