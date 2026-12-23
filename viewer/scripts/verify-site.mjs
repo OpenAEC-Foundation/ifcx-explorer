@@ -158,7 +158,13 @@ assert.ok(
 );
 console.log("SOURCE_DOWNLOAD_VERIFIED");
 
-// Only the integrity-checked Beatrix package is distributed with the Inspector.
+// Check both the default sections example and the compatibility download.
+const sections = actual.filter((p) => /^assets\/Beatrix-[^/]+\.ifcx$/.test(p));
+assert.equal(sections.length, 1);
+assert.equal(
+  sha256(await readFile(path.join(site, sections[0]))),
+  sha256(await readFile(path.join(root, "viewer/generated/beatrix/Beatrix.ifcx"))),
+);
 const packageIndex = JSON.parse(
   await readFile(
     path.join(root, "viewer/generated/beatrix/index.json"),

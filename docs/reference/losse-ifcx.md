@@ -46,8 +46,10 @@ Selecteer boven het model een van de vier niveaus. Klik op een bouwdeel en volg
 de selectie naar de eigenschappen en **Bron**. De coördinaten en driehoekindices
 blijven in de bron beschikbaar zonder voor elk getal een tabelrij te maken.
 
-Je kunt het pakket downloaden en in dezelfde Explorer-versie opnieuw openen.
-Deze eerste ZIP-lezer controleert grootte en SHA-256 tegen het meegebouwde pakket.
+De startpagina en **Voorbeelden → Beatrix** openen beide `Beatrix.ifcx`.
+Klik op de bestandsnaam onder **Lagen** om de tien sections te bekijken.
+Onder **Voorbeelden** kun je dit experimentele bestand en de oudere ZIP downloaden.
+Voor de oudere ZIP controleert de lezer grootte en SHA-256 tegen het meegebouwde pakket.
 Andere ZIP-archieven en rechtstreekse STEP-import van `.ifc` worden niet ondersteund.
 Losse IFCX-bestanden met verschillende extensies blijven bruikbaar als lagen.
 

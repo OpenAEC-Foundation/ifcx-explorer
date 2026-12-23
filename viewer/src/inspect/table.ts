@@ -1,4 +1,5 @@
 import type { Inspector } from "./api";
+import { layerTitle } from "./layer-title";
 import { getLanguage } from "../i18n/language";
 import { esc, icon } from "./icons";
 
@@ -54,7 +55,7 @@ export function tableView() {
           const origin = source ? layers[source.layer] : undefined;
           const hint =
             origin && source
-              ? `${source.section ? "S" + source.section.index : origin.layer + 1} · ${origin.name}${source.via ? " · via " + source.via : ""}`
+              ? `${source.section ? "S" + source.section.index : origin.layer + 1} · ${layerTitle(origin)}${source.via ? " · via " + source.via : ""}`
               : "";
           return `<tr data-path="${esc(path)}" aria-current="${path === selected}" data-linked="${linked.has(path)}"><th scope="row"><button title="${esc(path)}">${esc(title)}</button><small title="${esc(hint)}">${esc(hint)}</small></th>
           ${cells

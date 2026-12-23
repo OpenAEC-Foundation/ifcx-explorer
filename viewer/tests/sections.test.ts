@@ -14,6 +14,7 @@ import {
   sectionAt,
 } from "../src/inspect/sections";
 import { originDetails } from "../src/inspect/layers";
+import { layerTitle } from "../src/inspect/layer-title";
 
 // Use the same checkout as the compiled reader, including on clean CI hosts.
 function sectionExamples() {
@@ -97,6 +98,16 @@ test("WASM keeps section provenance through composition, reordering and disablin
   const model = composeLayers(layers, {});
   const { execute } = createInspector(model);
   const snapshot = execute("document.inspect", {}).layers[0].packageSource!;
+  assert.equal(layerTitle({ name: "base.ifcx" }), "base.ifcx");
+  assert.equal(layerTitle(layers[0]), "Base");
+  assert.equal(
+    layerTitle({
+      name: "old-name.ifccad",
+      packageSource: { ...snapshot, id: "urn:beatrix:ground:cad" },
+    }),
+    "Plattegrond begane grond",
+  );
+  assert.equal(snapshot.path, "base.ifcx");
   assert.equal(snapshot.archive.sections, 3);
   snapshot.sections[0].index = 111;
   const key = "vendor::note";

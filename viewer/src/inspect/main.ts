@@ -3,7 +3,7 @@ import "./style.css";
 import { helloWall } from "./hello-wall";
 import { Workspace } from "./workspace";
 import type { View } from "./layout";
-import { packageUrl, readUpload } from "./beatrix";
+import { packageUrl, readUpload, sectionsUrl } from "./beatrix";
 import { addressLabel, inputBytes, isZip } from "./sections";
 import { meshKey } from "./geometry";
 import { createInspector, type Inspector } from "./api";
@@ -327,18 +327,15 @@ function modal(title: string, html: string) {
 async function openHello() {
   if ((await load(helloWall)) && meshes) activate("view3d");
 }
-function openBeatrix(sections = false) {
+function openBeatrix() {
   return load([
     {
-      name: sections ? "Beatrix.ifcx" : "beatrix.ifcx.zip",
+      name: "Beatrix.ifcx",
       async file() {
-        const response = await fetch(
-          sections ? "/generated/beatrix/Beatrix.ifcx" : packageUrl,
-        );
-        if (sections && !response.ok) throw Error("missingSections");
-        if (!response.ok) throw Error("package");
+        const response = await fetch(sectionsUrl);
+        if (!response.ok) throw Error("missingSections");
         const blob = await response.blob();
-        if (sections && !(await isZip(blob))) throw Error("missingSections");
+        if (!(await isZip(blob))) throw Error("missingSections");
         return blob;
       },
     },
@@ -390,7 +387,10 @@ function showExamples() {
   modal(
     t("Voorbeelden", "Examples"),
     `<div class="featured-example">${row(examples[0])}
-      <a href="${packageUrl.href}" download="beatrix.ifcx.zip">${icon("download", 15)}${t("Pakket downloaden", "Download package")}</a>
+      <div class="example-downloads">
+        <a href="${sectionsUrl.href}" download="Beatrix.ifcx">${icon("download", 15)}Beatrix.ifcx</a>
+        <a href="${packageUrl.href}" download="beatrix.ifcx.zip">${icon("download", 15)}${t("ZIP (compatibiliteit)", "ZIP (compatibility)")}</a>
+      </div>
     </div>` + examples.slice(1).map(row).join(""),
   );
   for (const entry of examples)
@@ -503,8 +503,8 @@ function sample(index: number) {
 function showError(filename: string, e: unknown) {
   const messages: Record<string, string> = {
     missingSections: t(
-      "Maak het proefbestand eerst met python viewer/scripts/beatrix_sections.py.",
-      "Generate the example first with python viewer/scripts/beatrix_sections.py.",
+      "Kan Beatrix.ifcx niet laden. Probeer het opnieuw.",
+      "Could not load Beatrix.ifcx. Please try again.",
     ),
     package: t(
       "Open één pakket tegelijk of kies Beatrix uit Voorbeelden.",
@@ -1206,9 +1206,12 @@ window.addEventListener("drop", (e) => {
     load(Array.from(e.dataTransfer.files), appendDrop(e));
 });
 const startupExample = new URLSearchParams(location.search).get("example");
-if (!startupExample || startupExample === "beatrix") openBeatrix();
-else if (import.meta.env.DEV && startupExample === "beatrix-sections")
-  openBeatrix(true);
+if (
+  !startupExample ||
+  startupExample === "beatrix" ||
+  startupExample === "beatrix-sections"
+)
+  openBeatrix();
 else if (startupExample === "hello-wall") openHello();
 else {
   const index = samples.findIndex(([name]) => name === startupExample);

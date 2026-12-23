@@ -93,6 +93,8 @@ De repo-specifieke bouwcommando’s, uitvoermappen, hostingvereisten en open pub
 [De generator](viewer/scripts/beatrix.py) leest `examples/reference-school.ifcx.zip`
 en de [gecontroleerde aanvullingen](docs/reference/beatrix-work.md). Hij maakt
 `viewer/generated/beatrix/beatrix.ifcx.zip` met manifest, offline schema en negen gegevenslagen.
+[De sections-generator](viewer/scripts/beatrix_sections.py) maakt hiervan het standaardvoorbeeld
+`Beatrix.ifcx` met tien sections. De ZIP blijft beschikbaar onder **Voorbeelden**.
 Het oorspronkelijke archief blijft ongewijzigd. Zie [gebruik en grenzen](docs/reference/losse-ifcx.md#beatrix).
 
 ## Oorspronkelijk pakket genereren en controleren

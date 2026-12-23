@@ -32,6 +32,11 @@ test("the inspector ships one WASM module and keeps Beatrix and Three separate f
         f.fileName.endsWith(".ifcx"),
     ),
   );
+  assert.equal(
+    output.filter((f) => /^assets\/Beatrix-[^/]+\.ifcx$/.test(f.fileName))
+      .length,
+    1,
+  );
   assert.equal(output.filter((f) => f.fileName.endsWith(".zip")).length, 1);
   const wasm = output.filter((f) => f.fileName.endsWith(".wasm"));
   assert.equal(wasm.length, 1);

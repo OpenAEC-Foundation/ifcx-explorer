@@ -18,21 +18,21 @@ pakketviewer wordt alleen nog gebruikt voor lokale regressietests.
 
 ### Sections in één IFCX-bestand
 
-De lokale Inspector leest het experimentele OpenAEC-profiel 0.1 met
+De Inspector leest het experimentele OpenAEC-profiel 0.1 met
 `ifcx-storage` via WASM. **Openen** en slepen herkennen ZIP aan de inhoud,
-ook bij `.ifcx`. Het gewone Beatrix-voorbeeld blijft de standaard. Een
+ook bij `.ifcx`. Beatrix opent standaard met negen lagen en tien sections. Een
 applicatie die alleen IFCX als JSON leest, kan deze proefbestanden nog
 niet openen. Cargo haalt de opslaglezer en het
 [testvoorbeeld](https://github.com/OpenAEC-Foundation/ifcx/tree/f3a53143ce0c95eb2307407d58996f3b1d2cd79f/examples/sections)
 uit dezelfde vastgezette revisie als `ifcx-core`.
 
-Maak het proefbestand vanuit de projectmap met
-`python viewer/scripts/beatrix_sections.py`. Dit maakt alleen een
-ontwikkelvoorbeeld in `viewer/generated/beatrix/Beatrix.ifcx`.
+De build maakt `viewer/generated/beatrix/Beatrix.ifcx` met
+`python viewer/scripts/beatrix_sections.py`. Onder **Voorbeelden** staat
+ook de oorspronkelijke ZIP als compatibiliteitsdownload.
 Open [Beatrix met sections](http://127.0.0.1:5173/?example=beatrix-sections)
 in de lokale ontwikkelviewer of sleep het bestand naar de Explorer.
 
-Klik op **Lagen** voor het overzicht van alle sections of kies
+Klik op **Beatrix.ifcx** onder **Lagen** voor het overzicht van alle sections of kies
 direct een sectionnummer onder de naam van een laag. Het
 getal ernaast telt bijdragen, ook als hetzelfde object meermaals voorkomt.
 Zoek op naam, pad of attribuut. Klik een resultaat aan om het samengestelde

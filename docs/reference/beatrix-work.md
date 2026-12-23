@@ -1,6 +1,6 @@
 # Beatrix met tekening, palenplan, planning en begroting
 
-De Explorer opent standaard één `beatrix.ifcx.zip`. De 22 taken en
+De Explorer opent standaard `Beatrix.ifcx` met tien sections. De 22 taken en
 de tarieven zijn fictief. Het totaal van € 397.443,12 is de som van de 2.703
 geprijsde voorbeeldposten uit het [referentiearchief](../../examples/reference-school.ifcx.zip).
 Het is geen offerte. Er is geen opslag of btw bij berekend.

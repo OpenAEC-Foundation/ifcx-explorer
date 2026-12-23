@@ -7,7 +7,7 @@ import path from "node:path";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 execFileSync(
   process.env.PYTHON ?? "python",
-  [path.join(root, "viewer/scripts/beatrix.py")],
+  [path.join(root, "viewer/scripts/beatrix_sections.py")],
   { cwd: root, stdio: "inherit", windowsHide: true },
 );
 const dir = path.join(root, "viewer/generated/inspector");

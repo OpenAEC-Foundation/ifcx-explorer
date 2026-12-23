@@ -13,6 +13,10 @@ export async function readUpload(file: Blob, name: string): Promise<Layer[]> {
   return readSections(new Uint8Array(await file.arrayBuffer()), name);
 }
 
+export const sectionsUrl = new URL(
+  "../../generated/beatrix/Beatrix.ifcx",
+  import.meta.url,
+);
 export const packageUrl = new URL(
   "../../generated/beatrix/beatrix.ifcx.zip",
   import.meta.url,

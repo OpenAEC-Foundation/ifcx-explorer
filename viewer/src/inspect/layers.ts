@@ -1,3 +1,4 @@
+import { layerTitle } from "./layer-title";
 import { role } from "./comparison";
 import type { Layer, Model, Row, Item } from "./document";
 import { layerVersion, cadUri, schemaUri } from "./document";
@@ -16,7 +17,7 @@ function layerNumber(model: Model, i: number) {
 const chip = (model: Model, i: number) =>
   `<span class="layer-number" data-tone="${i % 5}">${layerNumber(model, i)}</span>`;
 export const fileLabel = (model: Model, i: number) =>
-  `${layerNumber(model, i)} · ${esc(model.layers[i].name)}`;
+  `${layerNumber(model, i)} · ${esc(layerTitle(model.layers[i]))}`;
 
 export function versionLabel(layer: Layer) {
   if (layer.packageSource?.sections.length === 0)
@@ -38,7 +39,7 @@ export function layerList(
   container: HTMLElement,
   model: Model,
   update: (next: Layer[]) => void,
-  info: (i: number) => void,
+  info: (i?: number) => void,
   inspect: (i: number) => void,
   openSection: (layer: Layer, section: Section) => void,
 ) {
@@ -46,9 +47,23 @@ export function layerList(
   const count = layers.length;
   const active = layers.filter((l) => l.enabled).length;
   const scroll = container.querySelector(".stack")?.scrollTop || 0;
-  container.innerHTML = `<div class="stack">${layers
+  const archives = new Set(
+    layers.flatMap((l) => (l.packageSource ? [l.packageSource.archive] : [])),
+  );
+  const embedded = new Set(
+    layers
+      .filter((l) => l.enabled && l.packageSource?.sections.length === 0)
+      .map((l) => l.packageSource!.id),
+  );
+  const heading = [...archives]
+    .map(
+      (a) =>
+        `<button class="layer-package" data-action="package" title="${esc(a.name)} · ${t("Sections bekijken", "View sections")}">${icon("file", 16)}<span>${esc(a.name)}</span>${icon("info", 14)}</button>`,
+    )
+    .join("");
+  container.innerHTML = `${heading}<div class="stack">${layers
     .map((layer, i) => {
-      const label = esc(layer.name);
+      const label = esc(layerTitle(layer));
       const action = (
         key: string,
         title: string,
@@ -67,10 +82,16 @@ export function layerList(
           ? t("Versieverschil", "Version mismatch")
           : "";
       const version = esc(versionLabel(layer));
+      const fromPackage =
+        layer.packageSource &&
+        !versions.length &&
+        !status &&
+        layer.doc.imports.length &&
+        layer.doc.imports.every((uri) => embedded.has(uri));
       return `<div class="layer-row" data-index="${i}" data-enabled="${layer.enabled}">
     <input type="checkbox" aria-label="${t("Laag actief", "Layer enabled")} · ${label}" ${layer.enabled ? "checked" : ""} ${locked ? "disabled" : ""}>
     <div class="layer-meta"><button class="layer-file" data-action="info" title="${label}">${chip(model, i)}<span>${label}</span></button>
-    <button class="layer-version" data-action="schema" aria-label="${t("Schema bekijken", "Inspect schema")} · ${label} · ${version} ${status}">${version}${status ? " · " + status : ""}</button>
+    ${fromPackage ? "" : `<button class="layer-version" data-action="schema" aria-label="${t("Schema bekijken", "Inspect schema")} · ${label} · ${version} ${status}">${version}${status ? " · " + status : ""}</button>`}
     ${sectionButtons(layer)}</div>
     ${count > 1 ? action("up", t("Omhoog", "Move up"), "down", !i) + action("down", t("Omlaag", "Move down"), "down", i === count - 1) + action("remove", t("Laag verwijderen", "Remove layer"), "x", locked) : ""}
     </div>`;
@@ -83,6 +104,7 @@ export function layerList(
   container.onclick = (e) => {
     const button = (e.target as Element).closest<HTMLElement>("button,input");
     if (!button) return;
+    if (button.dataset.action === "package") return info();
     const i = Number(button.closest<HTMLElement>(".layer-row")!.dataset.index);
     const next = [...layers];
     const action = button.dataset.action;
@@ -174,7 +196,7 @@ export function showSection(
     "Search name, path or attribute",
   );
   modal(
-    `Section S${index} · ${esc(layer.name)}`,
+    `Section S${index} · ${esc(layerTitle(layer))}`,
     `${packageSummary(layer)}
     <p>${count} ${t("bijdragen", "contributions")} ${count ? `· data[${start}…${start + count - 1}]` : ""}</p>
     <details><summary>${t("Metadata van de section", "Section header")}</summary><pre>${esc(JSON.stringify(header, null, 2))}</pre></details>
@@ -228,7 +250,7 @@ export function originButton(
   const { layer, index } = model.entries[history[history.length - 1].entry];
   const section = sectionAt(model.layers[layer], index);
   if (model.layers.length === 1 && !badge && !section) return "";
-  const name = esc(model.layers[layer].name);
+  const name = esc(layerTitle(model.layers[layer]));
   const address = addressLabel(model.layers[layer], index);
   return `<button class="origin" data-row="${position}" title="${name} · ${address}" aria-label="${t("Herkomst", "Source")} · ${name} · ${address}">${badge}${chip(model, layer)}${section ? `<b>S${section.index}</b>` : ""}<span class="filename">${name}</span>${history.length > 1 ? `<b>+${history.length - 1}</b>` : ""}</button>`;
 }
@@ -242,8 +264,8 @@ export function originDetails(model: Model, node: Item, row: Row) {
         const { layer, index } = model.entries[o.entry];
         const current = i === history.length - 1;
         return `<div class="origin-value" data-current="${current}">
-      <div>${role(model, node, o)}${chip(model, layer)}<strong>${esc(model.layers[layer].name)}</strong> <code>${addressLabel(model.layers[layer], index)}</code></div>
-      ${model.layers[layer].packageSource ? `<small>${esc(model.layers[layer].packageSource!.archive.name)}</small>` : ""}
+      <div>${role(model, node, o)}${chip(model, layer)}<strong>${esc(layerTitle(model.layers[layer]))}</strong> <code>${addressLabel(model.layers[layer], index)}</code></div>
+      ${model.layers[layer].packageSource ? `<small>${esc(model.layers[layer].packageSource!.archive.name)} · ${esc(model.layers[layer].packageSource!.path)}</small>` : ""}
       <code class="origin-path">${esc(model.entries[o.entry].raw.path)}</code>
       <small>${current ? t("Actuele waarde", "Current value") : t("Overschreven", "Overridden")} · ${esc(versionLabel(model.layers[layer]))}</small>
       <pre>${esc(JSON.stringify(o.value, null, 2))}</pre>
