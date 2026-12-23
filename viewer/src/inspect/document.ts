@@ -19,6 +19,7 @@ export type Layer = {
   doc: Document;
   enabled: boolean;
   bytes: number;
+  indexedExample?: boolean;
 };
 type Contribution = { layer: number; index: number; raw: Dict };
 export type Origin = {
@@ -49,6 +50,7 @@ export type Item = {
   occurrence?: string;
   title: string;
   kind: string;
+  cadType?: string;
   raw: Dict;
   indices: number[];
   attrs: Dict;
@@ -81,9 +83,60 @@ export function parseFile(text: string, packaged = false) {
 }
 export type Document = ReturnType<typeof parseFile>;
 
-function describe(path: string, attrs: Dict) {
+// A layer reference or draw order can precede the actual geometry or layout.
+// Both the old object fields and the split IFCCAD attributes occur in files.
+function cadKind(attrs: Dict) {
+  const keys = Object.keys(attrs).filter((k) => k.startsWith("ifccad::"));
+  if (!keys.length) return;
+  const geometry = keys.find(
+    (k) => k.startsWith("ifccad::geom::") && k !== "ifccad::geom::placement",
+  );
+  if (geometry) return geometry.slice("ifccad::geom::".length);
+  const kinds = keys.map((k) => k.split("::")[1]);
+  return (
+    [
+      "drawing",
+      "layout",
+      "blockDefinition",
+      "blockInstance",
+      "layer",
+      "text",
+      "mText",
+      "dimension",
+      "hatch",
+      "viewport",
+    ].find((k) => kinds.includes(k)) ??
+    kinds.find(
+      (k) =>
+        ![
+          "drawOrder",
+          "attributeOrder",
+          "entity",
+          "geom",
+          "transform",
+          "annotation",
+        ].includes(k),
+    ) ??
+    "entity"
+  );
+}
+
+function cadType(kind: string) {
+  if (kind === "lineSegment") return "Line";
+  if (kind === "planarPolyline") return "Polyline";
+  if (kind === "spatialPolyline") return "3D Polyline";
+  if (kind === "mText") return "MText";
+  return (
+    kind.charAt(0).toUpperCase() +
+    kind.slice(1).replace(/([a-z])([A-Z])/g, "$1 $2")
+  );
+}
+
+function describe(attrs: Dict) {
+  const cad = cadKind(attrs);
   const kind =
     string(dict(attrs["bsi::ifc::class"]).code) ||
+    cad ||
     Object.keys(attrs)
       .find(
         (k) =>
@@ -102,21 +155,30 @@ function describe(path: string, attrs: Dict) {
       : Object.values(attrs)
           .map((v) => string(dict(v).name))
           .find(Boolean);
-  const content = dict(attrs["ifccad::text"]).content;
-  const text = Array.isArray(content)
-    ? content.map((c) => string(dict(c).text)).join("")
+  const content =
+    attrs["ifccad::text::content"] ?? dict(attrs["ifccad::text"]).content;
+  const paragraphs =
+    attrs["ifccad::mText::content"] ?? dict(attrs["ifccad::mText"]).content;
+  const runs = Array.isArray(paragraphs)
+    ? paragraphs.flatMap((p) => dict(p).inlines)
+    : content;
+  const text = Array.isArray(runs)
+    ? runs
+        .map((c) => string(dict(c).text))
+        .join("")
+        .trim()
     : "";
   const title =
-    text ||
     string(attrs["openaec::label"]) ||
+    string(attrs["ifccad::layer::name"]).trim() ||
+    text ||
     string(attrs["example::name"]) ||
     string(attrs["bsi::ifc::prop::Name"]) ||
     string(attrs["bsi::ifc::prop::TypeName"]) ||
     string(dict(attrs["bsi::ifc::material"]).code) ||
     name ||
-    path.split("/").pop() ||
-    path;
-  return { title, kind };
+    "";
+  return { title, kind, cadType: cad ? cadType(cad) : undefined };
 }
 
 export function schemaKey(definition: unknown) {
@@ -361,7 +423,7 @@ export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
   const { effective, aliases } = inherit(groups);
   for (const [path, { raw, indices, occurrence, origins }] of effective) {
     const attrs = dict(raw.attributes);
-    const description = describe(path, attrs);
+    const description = describe(attrs);
     // Keep an instance's own name when an inherited type supplies a name.
     if (raw.inherits || occurrence) {
       const own = Object.fromEntries(
@@ -369,7 +431,7 @@ export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
           ([key]) => !origins.get("attributes." + key)?.at(-1)?.via,
         ),
       );
-      description.title = describe(occurrence ?? path, own).title;
+      description.title = describe(own).title;
     }
     nodes.set(path, {
       path,
@@ -385,6 +447,11 @@ export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
     });
   }
   const edges: Edge[] = [];
+  // The locally indexed Beatrix example includes a drawing, quantities and
+  // prices. Any enabled loose file retains the regular inspection limit.
+  const maxRows = layers.every((l) => !l.enabled || l.indexedExample)
+    ? 400_000
+    : 300_000;
   let count = 0;
   for (const node of nodes.values()) {
     function problem(row: Row, field: string, reason: Issue["reason"]) {
@@ -402,7 +469,7 @@ export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
       unit = "",
       kind: Edge["kind"] = "Reference",
     ): Row {
-      if (++count > 300000 || depth > 64) throw Error("limit");
+      if (++count > maxRows || depth > 64) throw Error("limit");
       const type = string(spec.dataType);
       const row: Row = {
         key,
@@ -551,12 +618,32 @@ export function composeLayers(layers: readonly Layer[], libraries: Libraries) {
       }
     }
   }
-  // Many IFC5 examples use UUIDs as paths and put readable names on the parent.
+  // Number unnamed CAD objects once per composition, never per graph page.
+  // UUID child slots and numeric draw positions are not object names.
+  const counters = new Map<string, number>();
   for (const node of nodes.values()) {
-    if (node.title !== node.path) continue;
-    const link = node.incoming.find((e) => e.kind === "children");
-    if (link) node.title = link.field.slice("children.".length);
-    else if (node.kind !== "Object") node.title = node.kind;
+    if (node.title) continue;
+    const path = node.occurrence ?? node.path;
+    const child = node.incoming
+      .find((e) => e.kind === "children")
+      ?.field.slice("children.".length);
+    if (node.cadType) {
+      if (
+        child &&
+        !/^(?:\d+|[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12})$/i.test(child)
+      ) {
+        node.title = child;
+      } else {
+        const n = (counters.get(node.cadType) ?? 0) + 1;
+        counters.set(node.cadType, n);
+        node.title = node.cadType + " " + n;
+      }
+    } else {
+      node.title = path.split("/").pop() || path;
+      if (node.title !== node.path) continue;
+      if (child) node.title = child;
+      else if (node.kind !== "Object") node.title = node.kind;
+    }
   }
   const sources = new Map(
     [...schemas.keys()].map(

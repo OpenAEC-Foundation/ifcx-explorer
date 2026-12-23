@@ -15,8 +15,9 @@ De [WASM-lezer](inspector-api.md#browserkern) werkt zelfstandig.
    Rechts staat de waarde 2,1 met de eenheid `m3` uit het bestand. De hoogte van
    de wand heeft geen opgegeven eenheid. De viewer vult deze niet zelf in.
 2. Klik op een type bij een attribuut om de definitie te bekijken. Rechtsonder
-   kun je alle definities doorzoeken. Klik bovenaan op de bestandsnaam om de
-   gevraagde schemaversie en de herkomst per bestand te bekijken.
+   kun je alle definities doorzoeken. Klik onder **Lagen** op een bestandsnaam
+   voor de gevraagde schemaversie en de herkomst. Klik op de kop **Lagen**
+   voor de bestandsdetails van alle lagen samen.
 3. De drie pijlen vanuit het project komen uit `children`. De namen van de wand,
    hoeveelheid en activiteit suggereren een verband. Het voorbeeld bevat geen
    rechtstreekse verwijzing tussen die drie objecten. Explorer tekent die dus
@@ -31,7 +32,7 @@ De [WASM-lezer](inspector-api.md#browserkern) werkt zelfstandig.
 
 ## Beatrix
 
-Kies **Voorbeelden → Beatrix · IFC** of open [het gebouw lokaal](http://127.0.0.1:5173/?example=beatrix).
+Kies **Voorbeelden → Beatrix**. Hetzelfde pakket opent via de bestaande Beatrix-link.
 Selecteer boven het model een van de vier niveaus. Klik op een bouwdeel en volg
 de selectie naar de eigenschappen en **Bron**. De coördinaten en driehoekindices
 blijven in de bron beschikbaar zonder voor elk getal een tabelrij te maken.
@@ -43,9 +44,9 @@ Losse IFCX-bestanden met verschillende extensies blijven bruikbaar als lagen.
 
 Het model bevat de IFC-objecten, materialen en bestaande geometrie in meters
 met de Z-as omhoog. De plaatsingen zijn al verwerkt in de coördinaten.
-Het pakket bevat ook het [OpenAEC-schema v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.1).
-Tekeningen, de 37 daaruit afgeleide ruimten en de Studio-gegevens blijven
-in het oorspronkelijke referentiearchief.
+Onder **Tekening** staat de begane grond. [Planning en begroting](beatrix-work.md)
+gebruiken dezelfde bouwdelen. De Studio's en de oorspronkelijke tekenbladen
+blijven buiten het pakket. Het ontwikkelschema zit voor offline gebruik in de ZIP.
 
 ## Werken met lagen
 
@@ -62,6 +63,13 @@ onleesbaar bestand blijft de vorige set in beeld.
 - De pijlen verplaatsen een laag. De onderste actieve laag heeft voorrang bij
   dezelfde sleutel op hetzelfde pad. Het vinkje schakelt een laag tijdelijk uit.
   Met het kruis haal je een bestand uit de viewer. Eén laag blijft actief.
+- In **Relaties** staat het gekozen object in het midden. Links staan objecten
+  die ernaar verwijzen, rechts de objecten waarnaar het zelf verwijst. Je kunt
+  per kant bladeren. Klik op een buur om die in het midden te zetten.
+- IFCCAD-objecten krijgen waar mogelijk hun naam of tekst. De viewer nummert
+  naamloze objecten per soort in de volgorde van de actieve bestanden, zoals
+  `Line 1`. Deze nummers kunnen veranderen als je lagen wisselt. Het originele
+  pad blijft zichtbaar in **Eigenschappen** en als je over een kaart beweegt.
 - Het laagnummer en de bestandsnaam bij een eigenschap of relatie geven de bron
   van de huidige waarde aan. Het nummer is de positie in de lijst. Zo kun je
   ook twee bestanden met dezelfde naam onderscheiden.

@@ -15,6 +15,22 @@ willen we de bijbehorende Studio apart kunnen openen.
 De oude link `/beatrix.html` opent het gebouw in de Inspector. De oorspronkelijke
 pakketviewer wordt alleen nog gebruikt voor lokale regressietests.
 
+### Planning en begroting in het projectpakket
+
+De Inspector toont **Planning** bij `openaec::planning::activity` en
+**Begroting** bij geprijsde `openaec::cost::estimateItem`-posten. Beide
+weergaven lezen de actieve lagen. De taakbalk eindigt op de dag vóór
+`endExclusive`. Bij een post verwijst `quantity` naar de gemeten hoeveelheid
+en `openaec::quantity.element` naar het bouwdeel. Een taak en een post
+vinden elkaar via `openaec::work::reference`. Ook als meerdere taken
+hetzelfde werk delen, telt de post maar één keer. De prijs op de Calc-regel
+en de totalen van hoofdstukken en middelen tellen niet nogmaals mee.
+
+Kies **Voorbeelden → Beatrix**. De [uitleg bij het pakket](beatrix-work.md)
+beschrijft de herkomst van de tekening, planning en begroting.
+
+### Architectuur
+
 1. **Eén selectie voor alle weergaven.** Een objectpad verbindt lijst, tabel,
    eigenschappen, relaties, tekening, 3D en bron. Elke weergave gebruikt dezelfde
    actieve lagen en toont de herkomst van de selectie.
@@ -45,13 +61,14 @@ pakketviewer wordt alleen nog gebruikt voor lokale regressietests.
 De eerste 3D-proef werkt met [Hello Wall](losse-ifcx.md). Selectie van de
 twee ramen toont R30 van het type en R60 van de instantie.
 
-Ook [Beatrix](losse-ifcx.md#beatrix) werkt nu als IFC-model. De 2.848 bouwdelen
+In [Beatrix](losse-ifcx.md#beatrix) staan de planning, begroting en plattegrond
+van de begane grond naast het model in één pakket. De 2.848 bouwdelen
 behouden hun objectpaden en verdiepingen. Voor 2.746 objecten bevat het archief
 eigen geometrie. De Inspector toont die per niveau of voor het hele gebouw.
 
 Controleer als volgende stap de laadtijd en het geheugengebruik per verdieping.
-Koppel daarna één tekenblad aan de bestaande objectpaden en controleer de selectie
-in beide richtingen voordat de overige vijf volgen. Houd de oorspronkelijke
+Beproef daarna de volgende plattegrond met de gedeelde projectiedefinities.
+Controleer de bronverwijzingen bij een gewijzigde projectie. Houd de oorspronkelijke
 privédocumenten buiten de viewer.
 
 ## Nu in ontwikkeling

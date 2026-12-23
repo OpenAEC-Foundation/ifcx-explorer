@@ -139,7 +139,7 @@ export function createScene(
       expand.focus({ preventScroll: true });
     }
   }
-  document.addEventListener("keydown", escape);
+  root.addEventListener("keydown", escape);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   function draw() {
     renderer.render(scene, camera);
@@ -193,6 +193,7 @@ export function createScene(
     fit(new T.Vector3(0, -1, 0));
   root.querySelector<HTMLButtonElement>(".reset")!.onclick = () =>
     fit(camera.position.clone().sub(controls.target));
+  let linked = new Set<string>();
   let selected = "",
     level = "";
   if (Object.keys(data.levels).length > 1 && objects.every((o) => o.i.storey)) {
@@ -208,17 +209,21 @@ export function createScene(
     };
     root.querySelector(".model-tools")!.prepend(selectLevel);
   }
-  function highlight(path: string) {
+  function highlight(path: string, elements = linked) {
+    linked = elements;
+    let highlighted = 0;
     selected = path;
     for (const { mesh, lines, i } of objects) {
       mesh.visible = (spaces || !i.space) && (!level || level === i.storey);
-      const on = path === i.path || path === i.mesh;
+      const on = path === i.path || path === i.mesh || linked.has(i.path);
+      if (on && mesh.visible) highlighted++;
       mesh.material.color.fromArray(i.color);
       if (i.srgb) mesh.material.color.convertSRGBToLinear();
       if (on) mesh.material.color.lerp(new T.Color(0xffac45), 0.55);
       if (lines) lines.material.color.set(on ? 0xe78319 : 0x29394d);
       if (lines) lines.material.opacity = on ? 1 : i.space ? 0.25 : 0.52;
     }
+    root.dataset.highlighted = String(highlighted);
     for (const [key, { button }] of labels) {
       button.hidden =
         !!level && !objects.some((o) => o.mesh.visible && o.i.path === key);
@@ -272,7 +277,7 @@ export function createScene(
   return {
     highlight,
     dispose() {
-      document.removeEventListener("keydown", escape);
+      root.removeEventListener("keydown", escape);
       observer.disconnect();
       controls.dispose();
       for (const { mesh, lines } of objects) {

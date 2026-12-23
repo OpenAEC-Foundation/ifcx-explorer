@@ -1,0 +1,221 @@
+#workspace,
+.split,
+.pane,
+.tabs {
+  min-width: 0;
+  min-height: 0;
+}
+#workspace,
+.split {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+@media (min-width: 801px) {
+  main:has(#workspace) {
+    grid-template-columns:
+      min(var(--left, clamp(215px, 20vw, 335px)), 36%)
+      5px minmax(0, 1fr) 5px min(var(--right, clamp(260px, 26vw, 450px)), 36%);
+  }
+  .mobile-grip,
+  .bottom-grip {
+    display: none;
+  }
+}
+.splitter {
+  background: var(--board);
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+.splitter::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--dim) 38%, transparent);
+}
+.vertical {
+  cursor: col-resize;
+}
+.horizontal {
+  cursor: row-resize;
+}
+.vertical::before {
+  height: 33px;
+  width: 2px;
+}
+.horizontal::before {
+  height: 2px;
+  width: 33px;
+}
+.splitter:is(:hover, :active, :focus-visible) {
+  background: var(--accent);
+}
+.splitter::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: 1;
+}
+.pane-bar {
+  padding: 0 6px;
+  height: 100%;
+  gap: 3px;
+  overflow: hidden;
+}
+.pane-bar .tabs,
+.pane-bar #tabs {
+  position: relative;
+  flex: 1 1 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 2px 0;
+}
+.pane-bar button {
+  flex: none;
+  padding: 7px;
+  gap: 4px;
+}
+.tabs button {
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-x;
+}
+@media (pointer: fine) {
+  .tabs button {
+    touch-action: none;
+  }
+}
+.pane-bar .layout-button {
+  color: var(--dim);
+}
+.layout-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--bg);
+  box-shadow: var(--oa-shadow-panel);
+}
+.layout-menu button {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  padding: 8px 14px;
+}
+.dock-preview,
+.dock-out {
+  position: fixed;
+  z-index: 12;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+}
+.dock-out {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 24px;
+  background: var(--bg);
+  box-shadow: var(--oa-shadow-panel);
+}
+.dock-out.over {
+  background: var(--highlight);
+}
+.docking,
+.docking * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+.detached {
+  height: 100dvh;
+}
+.view-canvas {
+  min-height: 0;
+  min-width: 0;
+}
+#app:has(.expanded) .splitter {
+  visibility: hidden;
+}
+.pane {
+  container-type: inline-size;
+}
+@container (max-width:560px) {
+  .tabs button svg,
+  .model-hint {
+    display: none;
+  }
+  .tabs button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .model-tools {
+    max-width: 96%;
+    overflow-x: auto;
+    padding: 2px;
+    gap: 1px;
+  }
+  .model-tools button {
+    padding: 5px;
+    flex: none;
+  }
+  .model-tools select {
+    max-width: 95px;
+  }
+  .zoom {
+    bottom: 5px;
+  }
+  .directions {
+    inset-inline: 4px;
+    top: 3px;
+  }
+  .directions div {
+    font-size: 10px;
+    padding: 2px 3px;
+    gap: 2px;
+  }
+  .relations .node .symbol {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  main:has(#workspace) {
+    grid-template-columns: var(--bottom, 38%) 5px minmax(0, 1fr);
+    grid-template-rows: var(--height, 42%) 5px minmax(0, 1fr);
+  }
+  #workspace {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  .sidebar-grip {
+    display: none;
+  }
+  .mobile-grip {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .bottom-grip {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  main:has(#workspace) aside {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  main:has(#workspace) article {
+    grid-column: 3;
+    grid-row: 3;
+  }
+  .pane {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
