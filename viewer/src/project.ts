@@ -12,9 +12,11 @@ import {
 import { validateStructuralSourceReport } from "./structural-source-report";
 import { validateStructuralReport } from "./structural-report";
 import { validateCadPreview } from "./cad-state";
+import { elementBodies } from "./placement";
 import {
   assignedMaterials,
   elementCategory,
+  elementPile,
   elementStorey,
   elementType,
   isReferenceElement,
@@ -26,8 +28,10 @@ import {
 } from "./model-elements";
 export type Node = {
   path: string;
+  /** Includes what the node gets from its bases; the loader composes that. */
   attributes: Record<string, any>;
   children?: Record<string, string | null>;
+  inherits?: Record<string, string | null>;
 };
 /** Package schemas are data too; the viewer independently checks every shape it consumes. */
 export function validateProjection(project: Project): void {
@@ -146,10 +150,6 @@ export function validateProjection(project: Project): void {
             (root) => where === root || where.startsWith(root + "/"),
           );
 
-    if (Object.hasOwn(attrs, "usd::xformop"))
-      throw new Error(
-        `${where}: plaatsing usd::xformop wordt nog niet ondersteund; geen geometrie op een verkeerde positie getoond.`,
-      );
     if (!nativeOnly && Object.hasOwn(attrs, "ifccad::geom::placement")) {
       const p = record(attrs["ifccad::geom::placement"], where);
       for (const key of ["origin", "xAxis", "yAxis"]) vector(p[key], 3, where);
@@ -205,7 +205,6 @@ export function validateProjection(project: Project): void {
     for (const key of [
       "openaec::system",
       "openaec::pile",
-      "openaec::sounding",
       "openaec::foundation",
       "openaec::appearance",
       "openaec::coverage",
@@ -220,7 +219,7 @@ export function validateProjection(project: Project): void {
         fail(`${where}: bounds`);
     }
     for (const attribute of Object.keys(attrs)) {
-      const key = canonicalAttributeKey(attribute);
+      const key = canonicalAttributeKey(node, attribute);
       if (key !== attribute && Object.hasOwn(attrs, key)) continue;
       validateStudioAttribute(node, key, fail);
       if (!Object.hasOwn(specs, key)) continue;
@@ -244,13 +243,13 @@ export function validateProjection(project: Project): void {
     if (planView !== undefined) {
       const context = `${where}: ${studioAttributes.pilePlanView}`;
       const view = record(planView, context);
-      target(view.plan, studioAttributes.pilePlan, `${context}.plan`);
+      const plan = project.nodes[view.plan];
+      if (!readAttribute(plan, studioAttributes.pilePlan) && !readAttribute(plan, studioAttributes.pilePlanInput))
+        fail(`${context}.plan`);
       if (pilePlanViews.has(view.plan)) fail(`${context}.plan: ${view.plan}`);
       pilePlanViews.add(view.plan);
-      if (!Number.isInteger(view.symbolScalePercent) || view.symbolScalePercent < 10 || view.symbolScalePercent > 200)
+      if (view.symbolScalePercent < 10 || view.symbolScalePercent > 200)
         fail(`${context}.symbolScalePercent`);
-      if (view.foregroundLayer !== "load-points" && view.foregroundLayer !== "cpts")
-        fail(`${context}.foregroundLayer`);
     }
     if (Object.hasOwn(attrs, "openaec::analysisNode")) {
       const a = record(attrs["openaec::analysisNode"], where);
@@ -338,10 +337,10 @@ export function validateProjection(project: Project): void {
       vector(a.color, 3, where);
       finite(a.opacity, where);
     }
-    if (attrs["openaec::sounding"]) {
-      const s = record(attrs["openaec::sounding"], where);
-      text(s.name, where);
-      if (s.groundElevationM !== null) finite(s.groundElevationM, where);
+    const profile = readAttribute(node, studioAttributes.cptProfile);
+    if (profile) {
+      const s = record(profile, where);
+      if (s.groundElevationM != null) finite(s.groundElevationM, where);
       if (
         !Array.isArray(s.samples) ||
         !Array.isArray(s.units) ||
@@ -352,14 +351,12 @@ export function validateProjection(project: Project): void {
       s.samples.forEach((p: any) => vector(p, 3, where));
     }
     if (attrs["openaec::foundation"]) {
-      for (const [key, kind] of [
-        ["piles", "openaec::pile"],
-        ["soundings", "openaec::sounding"],
-      ]) {
-        const refs = attrs["openaec::foundation"][key];
-        if (!Array.isArray(refs)) fail(where);
-        refs.forEach((r: any) => target(r, kind, where));
-      }
+      const { piles, soundings } = attrs["openaec::foundation"];
+      if (!Array.isArray(piles) || !Array.isArray(soundings)) fail(where);
+      piles.forEach((r: any) => {
+        if (!elementPile(project.nodes[r])) fail(`${where}: piles`);
+      });
+      soundings.forEach((r: any) => target(r, studioAttributes.cptProfile, where));
     }
     const item = readAttribute(node, studioAttributes.costItem);
     const estimate = readAttribute(node, studioAttributes.estimateItem);
@@ -388,6 +385,9 @@ export function validateProjection(project: Project): void {
         studioAttributes.activity,
         `${where}: predecessor`,
       );
+    const sequence = readAttribute(node, studioAttributes.sequence);
+    for (const field of sequence ? ["relatingProcess", "relatedProcess"] : [])
+      target(sequence[field], studioAttributes.activity, `${where}: ${field}`);
     if (attrs["openaec::source"]) {
       const pages = attrs["openaec::source"].pages;
       if (
@@ -410,6 +410,7 @@ export function validateProjection(project: Project): void {
         fail(`${where}: gebogen/brede polylijnen worden nog niet ondersteund`);
     }
   }
+  elementBodies(project);
   const linkedDrawingEvidence = new Map<string, Set<string>>();
   for (const link of project.links) {
     if (link.relation !== "drawingCandidate" && link.relation !== "depicts") continue;
@@ -467,6 +468,8 @@ export type Project = {
   cadSources?: Record<string, import("./native-cad").NativeCadDescriptor>;
   manifest: { projectId: string };
   documents: string[];
+  /** OpenAEC schema versions the opened package names itself. */
+  schemaVersions?: string[];
   nodes: Record<string, Node>;
   links: { source: string; target: string; relation: string }[];
   warnings: { code: string; message: string; node: string | null }[];
@@ -575,7 +578,7 @@ export function drawingTargets(p: Project, selected: string) {
 }
 /** The embedded IFCPP adapter opens one plan. Never pick an arbitrary variant. */
 export function singlePilePlan(p: Project): Node | undefined {
-  const plans = projectIndex(p).byAttribute.get(studioAttributes.pilePlan);
+  const plans = projectIndex(p).byAttribute.get(studioAttributes.pilePlanInput);
   return plans?.length === 1 ? plans[0] : undefined;
 }
 
@@ -613,7 +616,7 @@ export function costLinkTarget(
 export function costTotal(p: Project): number {
   return (
     Math.round(
-      Object.values(p.nodes).reduce(
+      [...new Set(costItems(p))].reduce(
         (sum, n) =>
           sum +
           (readAttribute(n, studioAttributes.costItem)?.totalEur ??
@@ -660,7 +663,7 @@ export function triangles(n: Node): { points: number[]; indices: number[] } {
   return { points: points.flat(), indices };
 }
 export function label(n: Node): string {
-  return n.attributes["openaec::label"] ?? n.path;
+  return n.attributes["openaec::label"] ?? n.attributes[studioAttributes.activity]?.name ?? n.path;
 }
 export function physicalTarget(p: Project, path: string): string | undefined {
   if (isPhysical(p.nodes[path])) return path;
@@ -696,28 +699,68 @@ export function selectionFor(
 export const isPhysical = (n: Node | undefined): boolean =>
   !!n?.attributes["openaec::member"] || isReferenceElement(n);
 type Link = Project["links"][number];
+export type Dependency = {
+  before: string;
+  type: string;
+  timeLag?: string;
+  timeLagRatio?: number;
+  lagDurationType?: string;
+};
 const indexes = new WeakMap<
   Project,
   {
     physical: Node[];
+    piles: Node[];
+    /** Per activity: its sequences, or the predecessor field that older packages carry. */
+    predecessors: Map<string, Dependency[]>;
     byAttribute: Map<string, Node[]>;
     incoming: Map<string, Link[]>;
     outgoing: Map<string, Link[]>;
   }
 >();
+/**
+ * Nodes that others inherit from and that no node holds as a child. As in IFC5 they are
+ * no part of the model themselves: only what inherits from them is listed and counted.
+ */
+export function templates(p: Project): Set<string> {
+  const active = (links: Node["children"]) =>
+    Object.values(links ?? {}).filter((path): path is string => path !== null);
+  const nodes = Object.values(p.nodes);
+  const result = new Set(nodes.flatMap((n) => active(n.inherits)));
+  if (result.size) for (const n of nodes) for (const child of active(n.children)) result.delete(child);
+  return result;
+}
 export function projectIndex(p: Project) {
   let index = indexes.get(p);
   if (index) return index;
   index = {
     physical: [],
+    piles: [],
+    predecessors: new Map(),
     byAttribute: new Map(),
     incoming: new Map(),
     outgoing: new Map(),
   };
+  const precede = (after: string, dependency: Dependency) =>
+    index.predecessors.set(after, [...(index.predecessors.get(after) ?? []), dependency]);
+  const template = templates(p);
   for (const n of Object.values(p.nodes)) {
+    if (template.has(n.path)) continue;
     if (isPhysical(n)) index.physical.push(n);
+    if (elementPile(n)) index.piles.push(n);
+    const sequence = readAttribute(n, studioAttributes.sequence);
+    if (sequence)
+      precede(sequence.relatedProcess, {
+        before: sequence.relatingProcess,
+        type: sequence.sequenceType,
+        timeLag: sequence.timeLag,
+        timeLagRatio: sequence.timeLagRatio,
+        lagDurationType: sequence.lagDurationType,
+      });
+    const before = readAttribute(n, studioAttributes.activity)?.predecessor;
+    if (before) precede(n.path, { before, type: "FINISH_START" });
     for (const attribute of Object.keys(n.attributes)) {
-      const key = canonicalAttributeKey(attribute);
+      const key = canonicalAttributeKey(n, attribute);
       if (attribute !== key && Object.hasOwn(n.attributes, key)) continue;
       const list = index.byAttribute.get(key) ?? [];
       list.push(n);
@@ -771,7 +814,7 @@ export function filteredObjects(
         `${label(n)} ${n.attributes["bsi::ifc::class"]?.code ?? ""}`
           .toLocaleLowerCase()
           .includes(q)) &&
-      (filter.foundation !== false || !n.attributes["openaec::pile"])
+      (filter.foundation !== false || !elementPile(n))
     );
   });
 }

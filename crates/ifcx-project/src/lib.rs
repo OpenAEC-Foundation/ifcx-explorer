@@ -1,5 +1,6 @@
 //! Experimental, offline OpenAEC project packaging. Not a complete IFC5 validator.
 mod graph;
+mod inherit;
 mod package;
 use ifcx_core::IfcxDataEntry;
 pub use package::{
@@ -7,7 +8,7 @@ pub use package::{
     load_zip_with_document_observer, read_directory, seal_files, validate_directory,
 };
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub type Files = BTreeMap<String, Vec<u8>>;
 #[derive(Debug, thiserror::Error, Serialize)]
@@ -60,6 +61,9 @@ pub struct Diagnostic {
 pub struct LoadedProject {
     pub manifest: Manifest,
     pub documents: Vec<String>,
+    /// OpenAEC schema versions the documents use; an import counts before a header.
+    #[serde(default, rename = "schemaVersions")]
+    pub schema_versions: Vec<String>,
     pub nodes: BTreeMap<String, IfcxDataEntry>,
     pub links: Vec<Link>,
     pub warnings: Vec<Diagnostic>,
@@ -69,6 +73,9 @@ pub struct LoadedProject {
     /// Valid only for this loaded graph; mutation invalidates this provenance.
     #[serde(skip)]
     pub source_equivalence: BTreeMap<String, bool>,
+    /// Names of the attributes a node got through `inherits`. All else is what the files say.
+    #[serde(skip)]
+    pub inherited: BTreeMap<String, BTreeSet<String>>,
 }
 impl std::fmt::Debug for LoadedProject {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

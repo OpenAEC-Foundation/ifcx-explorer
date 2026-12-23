@@ -93,3 +93,18 @@ fn immutable_session_rejects_added_drawing_members_but_preserves_unrelated_addit
         assert_eq!(session.source_json("/cad/d1").is_ok(), allowed, "{label}");
     }
 }
+
+#[test]
+fn a_drawing_whose_entities_inherit_from_each_other_keeps_its_exact_source() {
+    let doc = |id: &str, imports: Value, data: Value| json!({"header":{"id":id,"ifcxVersion":"ifcx_alpha","dataVersion":"1","author":"test","timestamp":""},"imports":imports,"schemas":{},"data":data});
+    let drawing = serde_json::to_vec(&doc("urn:cad", json!([]), json!([
+        {"path":"/cad/d1","attributes":{"ifccad::drawing":{"lengthUnit":"mm"}}},
+        {"path":"/entity","attributes":{"ifccad::entity":{},"openaec::drawingRef":"/cad/d1"}},
+        {"path":"/copy","inherits":{"entity":"/entity"}}
+    ]))).unwrap();
+    let root = serde_json::to_vec(&doc("urn:root", json!([{"uri":"urn:cad"}]), json!([]))).unwrap();
+    let files = ifcx_project::seal_files("urn:project", "urn:root", [("project.ifcx".into(), root), ("drawing.ifcx".into(), drawing.clone())].into_iter().collect()).unwrap();
+    let session = ProjectSession::read(&ifcx_project::encode_zip(&files).unwrap()).unwrap();
+    let source: Value = serde_json::from_str(&session.source_json("/cad/d1").unwrap()).unwrap();
+    assert_eq!(STANDARD.decode(source["data"].as_str().unwrap()).unwrap(), drawing);
+}

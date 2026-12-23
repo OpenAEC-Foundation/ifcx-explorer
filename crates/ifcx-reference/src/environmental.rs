@@ -13,7 +13,7 @@ pub(super) fn add(files: &mut Files, elements: &BTreeMap<String,Value>) -> Resul
   }
   data.push(node(&format!("/environmental/{kind}/{floor}/{}",number.replace(',',".")),&format!("{number} · {} · {kind}",report["sourceName"].as_str().unwrap()),json!({"openaec::environmentalReport":report,"openaec::provenance":provenance("source-output","/sources/building-physics","ABB-21 technical source output. Room identity correspondence is separate from calculation applicability; no reanalysis or inferred window/object boundaries.")}),links));
  }
- write(files,"analysis/building-physics.ifcx","urn:openaec:school:building-physics",&[SCHEMA,"urn:openaec:reference:schema","urn:openaec:school:sources"],data);
+ write(files,"analysis/building-physics.ifcx","urn:openaec:school:building-physics",&[SCHEMA,"urn:openaec:school:sources"],data);
  Ok(())
 }
 #[cfg(test)]

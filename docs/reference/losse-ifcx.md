@@ -53,6 +53,8 @@ Losse IFCX-bestanden met verschillende extensies blijven bruikbaar als lagen.
 
 Het model bevat de IFC-objecten, materialen en bestaande geometrie in meters
 met de Z-as omhoog. De plaatsingen zijn al verwerkt in de coördinaten.
+Van 44 openingen is de maat gemeten in de geometrie, van 23 deuren de draairichting in de plattegrond.
+
 Onder **Tekening** staat de begane grond. [Planning en begroting](beatrix-work.md)
 gebruiken dezelfde bouwdelen. De Studio's en de oorspronkelijke tekenbladen
 blijven buiten het pakket. Het ontwikkelschema zit voor offline gebruik in de ZIP.
@@ -235,8 +237,8 @@ viewer. De lokale ontwikkelviewer gebruikt deze twee vaste testbestanden.
 
 | Release in de ontwikkelviewer | Definities | Praktijktest |
 | --- | ---: | --- |
-| [v2026.52.0](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.0) | 146 | Zelfstandig voorbeeld en de vastgezette selectie voor de pakketviewer |
-| [v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.1) | 327 | `heiwerk.ifcx` en het Pile Plan-project met de nieuwe import |
+| [v2026.52.0](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.0) | 146 | Zelfstandig voorbeeld |
+| [v2026.52.1](https://github.com/OpenAEC-Foundation/ifcx-schema/releases/tag/v2026.52.1) | 327 | `heiwerk.ifcx`, het Pile Plan-project met de nieuwe import en het schema van de pakketviewer |
 
 De twee testbestanden staan ongewijzigd in [samples](../../viewer/src/inspect/samples/).
 De [test](../../viewer/tests/inspector.test.ts) controleert hun SHA-256 en de

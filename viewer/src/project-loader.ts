@@ -87,6 +87,8 @@ export class ProjectLoader {
     const project: Project = JSON.parse(
       await this.request("load", { bytes }, [bytes]),
     );
+    // The loader leaves out what is empty; a node may only group others.
+    for (const node of Object.values(project.nodes)) node.attributes ??= {};
     if (this.closed) throw Error(tr("Projectsessie is gesloten."));
     this.project = project;
     owners.set(project, this);

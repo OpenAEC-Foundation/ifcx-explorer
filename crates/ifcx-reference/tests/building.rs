@@ -11,7 +11,7 @@ fn full_building_keeps_the_complete_source_inventory_and_real_hierarchy() {
         .collect();
     assert_eq!(elements.len(), 2848);
     assert!(!p.nodes.values().any(|node| node.attributes.contains_key("openaec::element")));
-    let schemas: serde_json::Value = serde_json::from_slice(&p.files["schemas/openaec-building.ifcx"]).unwrap();
+    let schemas: serde_json::Value = serde_json::from_slice(&p.files["schemas/openaec.ifcx"]).unwrap();
     assert!(schemas["schemas"].get("openaec::element").is_none());
     assert!(elements.iter().any(|node| {
         node.attributes["bsi::ifc::class"]["code"] != node.attributes["openaec::provenance"]["sourceClass"]
@@ -68,34 +68,61 @@ fn foundation_keeps_source_piles_and_actual_cpt_profiles() {
             .nodes
             .values()
             .filter(|n| {
-                n.attributes
-                    .get("openaec::pile")
-                    .is_some_and(|v| v["status"] == status)
+                n.attributes.get("bsi::ifc::class").is_some_and(|v| v["code"] == "IfcPile")
+                    && n.attributes.get("openaec::reference::phase").is_some_and(|v| v == status)
             })
             .collect();
         assert_eq!(piles.len(), count);
         assert!(piles
             .iter()
-            .all(|n| n.attributes["bsi::ifc::class"]["code"] == "IfcPile"));
+            .all(|n| n.attributes.contains_key("openaec::foundation::pile") == (status == "planned")));
     }
     assert_eq!(
         p.nodes
             .values()
-            .filter(|n| n.attributes.contains_key("openaec::sounding"))
+            .filter(|n| n.attributes.contains_key("openaec::explorer::cptProfile"))
             .count(),
         6
     );
     assert_eq!(
-        p.nodes["/ground/sounding-4"].attributes["openaec::sounding"]["groundElevationM"],
+        p.nodes["/ground/sounding-4"].attributes["openaec::explorer::cptProfile"]["groundElevationM"],
         1.94
     );
     assert!(
-        p.nodes["/ground/sounding-1"].attributes["openaec::sounding"]["samples"]
+        p.nodes["/ground/sounding-1"].attributes["openaec::explorer::cptProfile"]["samples"]
             .as_array()
             .unwrap()
             .len()
             > 1000
     );
+}
+#[test]
+fn measured_openings_and_doors_carry_their_size_and_operation() {
+    let p = load_files(building_files().unwrap()).unwrap();
+    let mut sized = 0;
+    for n in p.nodes.values().filter(|n| n.attributes.contains_key("openaec::opening")) {
+        let size: Vec<_> = ["Width", "Height", "Depth"]
+            .iter()
+            .filter_map(|name| n.attributes.get(&format!("bsi::ifc::prop::{name}")))
+            .collect();
+        if size.is_empty() {
+            continue;
+        }
+        sized += 1;
+        assert!(n.attributes["openaec::opening"]["fills"].as_array().unwrap().is_empty());
+        assert_eq!(size.len(), 3, "{}", n.path);
+        assert!(size.iter().all(|v| v.as_f64().is_some_and(|v| v > 0. && v < 10.)));
+    }
+    assert_eq!(sized, 44);
+    for (operation, count) in [("SINGLE_SWING_LEFT", 17), ("SINGLE_SWING_RIGHT", 6)] {
+        let doors: Vec<_> = p
+            .nodes
+            .values()
+            .filter(|n| n.attributes.get("bsi::ifc::prop::OperationType").is_some_and(|v| v == operation))
+            .collect();
+        assert_eq!(doors.len(), count);
+        assert!(doors.iter().all(|n| n.attributes["bsi::ifc::class"]["code"] == "IfcDoor"));
+    }
 }
 #[test]
 fn domains_cover_physical_leaves_without_billing_assemblies_or_existing_piles() {

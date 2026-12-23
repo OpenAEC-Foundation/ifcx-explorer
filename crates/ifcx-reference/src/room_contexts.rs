@@ -38,7 +38,7 @@ pub(super) fn add(files:&mut Files,elements:&BTreeMap<String,Value>) -> Result<(
   }
   data.push(node(&format!("/space-context/{}",room.rsplit('/').next().unwrap()),&format!("Ruimte {} · afgeleide bouwdeelkoppelingen",room.rsplit('/').next().unwrap()),json!({"openaec::spaceContext":context,"openaec::provenance":provenance("derived-spatial-context","/sources/plans","Registered source room-number label and nearby source geometry. Indicative association; may include adjoining context through openings; shared elements are not exclusively contained. No exact room boundaries or automatic calculation approval."),"openaec::derivation":super::super::derivation(&inputs,"Reviewed source-label registration and deterministic local spatial-context association; not exclusive containment.")}),links));
  }
- write(files,"models/space-context.ifcx","urn:openaec:school:space-context",&[SCHEMA,"urn:openaec:reference:schema","urn:openaec:school:sources"],data);
+ write(files,"models/space-context.ifcx","urn:openaec:school:space-context",&[SCHEMA,"urn:openaec:school:sources"],data);
  Ok(())
 }
 #[cfg(test)]

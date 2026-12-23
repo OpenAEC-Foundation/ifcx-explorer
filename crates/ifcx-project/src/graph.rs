@@ -23,12 +23,103 @@ fn visit(
     }
     let doc = docs.get(id).ok_or_else(|| error("MISSING_IMPORT", id))?;
     for import in &doc.imports {
+        if release_version(&import.uri).is_some() && !docs.contains_key(&import.uri) {
+            continue; // `release_definitions` finds a stand-in.
+        }
         visit(&import.uri, docs, active, seen, order)?;
     }
     active.remove(id);
     seen.insert(id.into());
     order.push(id.into());
     Ok(())
+}
+/// Version of the shared OpenAEC schema when this is the address of one of its releases.
+pub(crate) fn release_version(uri: &str) -> Option<&str> {
+    uri.strip_prefix("https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v")?
+        .strip_suffix("/openaec.ifcx")
+}
+/// For packages that import a release without carrying it. Most weeks bring a new one.
+pub(crate) const BUNDLED_RELEASE: &[u8] =
+    include_bytes!("../../ifcx-reference/schemas/openaec.ifcx");
+
+struct Released {
+    definitions: BTreeMap<String, Value>,
+    /// Imported versions that are not at hand, and the version used instead.
+    replaced: Option<(BTreeSet<String>, String)>,
+    differing: Differing,
+}
+/// Names that releases define differently, the versions doing so, and those that were used.
+#[derive(Default)]
+struct Differing {
+    names: BTreeSet<String>,
+    versions: BTreeSet<String>,
+    used: BTreeSet<String>,
+}
+/// What the releases at hand define. The newest one that holds a name decides what it means.
+fn release_definitions(
+    docs: &BTreeMap<String, IfcxDocument>,
+    order: &[String],
+) -> Result<Released> {
+    let bundled: IfcxDocument;
+    let mut releases: BTreeMap<&str, &IfcxDocument> = order
+        .iter()
+        .filter_map(|id| Some((release_version(id)?, &docs[id])))
+        .collect();
+    let mut missing: BTreeSet<String> = order
+        .iter()
+        .flat_map(|id| &docs[id].imports)
+        .filter_map(|import| release_version(&import.uri))
+        .filter(|version| !releases.contains_key(version))
+        .map(str::to_owned)
+        .collect();
+    let mut replaced = None;
+    if !missing.is_empty() {
+        bundled = serde_json::from_slice(BUNDLED_RELEASE)
+            .map_err(|e| error("INVALID_JSON", format!("bundled release: {e}")))?;
+        let version = release_version(&bundled.header.id)
+            .ok_or_else(|| error("UNSUPPORTED_SCHEMA", &bundled.header.id))?;
+        releases.entry(version).or_insert(&bundled);
+        missing.remove(version);
+        if !missing.is_empty() {
+            replaced = Some(missing);
+        }
+    }
+    let mut releases: Vec<_> = releases.into_iter().collect();
+    releases.sort_by_key(|(version, _)| {
+        version.split('.').map(|n| n.parse().unwrap_or(0)).collect::<Vec<u32>>()
+    });
+    let replaced = replaced.zip(releases.last().map(|(version, _)| version.to_string()));
+    let mut holders = BTreeMap::<&str, Vec<(&str, &Value)>>::new();
+    for (version, release) in &releases {
+        for (name, definition) in &release.schemas {
+            holders.entry(name).or_default().push((version, definition));
+        }
+    }
+    // For these names the package decides itself, see `load`.
+    let own_profile: BTreeSet<&str> = order
+        .iter()
+        .filter(|id| release_version(id).is_none())
+        .flat_map(|id| docs[id].schemas.keys())
+        .map(String::as_str)
+        .filter(|name| name.starts_with("ifccad::"))
+        .collect();
+    let mut definitions = BTreeMap::new();
+    let mut differing = Differing::default();
+    for (name, held) in holders {
+        let (used, definition) = held[held.len() - 1];
+        if !own_profile.contains(name)
+            && held.iter().any(|(_, other)| *other != definition)
+        {
+            differing.names.insert(name.to_owned());
+            differing.versions.extend(held.iter().map(|(version, _)| version.to_string()));
+            differing.used.insert(used.to_owned());
+        }
+        definitions.insert(name.to_owned(), definition.clone());
+    }
+    Ok(Released { definitions, replaced, differing })
+}
+fn listed(items: &BTreeSet<String>) -> String {
+    items.iter().map(String::as_str).collect::<Vec<_>>().join(", ")
 }
 fn merge<T: Clone + PartialEq>(
     target: &mut HashMap<String, T>,
@@ -68,8 +159,32 @@ pub(crate) fn load(
     let mut collisions = BTreeMap::<String, Vec<(String, String)>>::new();
     let mut source_equivalence: BTreeMap<String, bool> =
         order.iter().map(|id| (id.clone(), true)).collect();
+    let Released { definitions: released, replaced, differing } = release_definitions(&docs, &order)?;
     let mut schemas: BTreeMap<String, Value> = BTreeMap::new();
+    let mut versions = BTreeSet::new();
     let mut warnings = Vec::new();
+    if let Some((missing, used)) = &replaced {
+        let missing = listed(missing);
+        warnings.push(Diagnostic {
+            code: "SCHEMA_RELEASE_MISSING".into(),
+            message: format!(
+                "OpenAEC schema {missing} is not in the package; checked against {used}. What {used} does not know is kept unchecked"
+            ),
+            node: None,
+        });
+    }
+    if !differing.names.is_empty() {
+        warnings.push(Diagnostic {
+            code: "SCHEMA_RELEASES_DIFFER".into(),
+            message: format!(
+                "OpenAEC schema {} differ; {} is used for {}",
+                listed(&differing.versions),
+                listed(&differing.used),
+                listed(&differing.names)
+            ),
+            node: None,
+        });
+    }
     for id in &order {
         let doc = docs.get_mut(id).expect("visited document exists");
         let overlay = doc
@@ -78,11 +193,56 @@ pub(crate) fn load(
             .get("openaecComposition")
             .and_then(Value::as_str)
             == Some("overlay");
-        for (k, v) in &doc.schemas {
+        let imported: BTreeSet<&str> = doc
+            .imports
+            .iter()
+            .filter_map(|import| release_version(&import.uri))
+            .collect();
+        let declared = doc
+            .header
+            .additional
+            .get("openaecSchema")
+            .and_then(Value::as_str);
+        if let Some(version) = declared.filter(|v| !imported.is_empty() && !imported.contains(v)) {
+            warnings.push(Diagnostic {
+                code: "SCHEMA_VERSION_MISMATCH".into(),
+                message: format!(
+                    "{id}: header names OpenAEC schema {version}; the imported {} is used",
+                    imported.iter().copied().collect::<Vec<_>>().join(", ")
+                ),
+                node: None,
+            });
+        }
+        if imported.is_empty() {
+            versions.extend(declared.map(str::to_owned));
+        } else {
+            versions.extend(imported.into_iter().map(str::to_owned));
+        }
+        let mut redefined = BTreeSet::new();
+        for (k, v) in doc.schemas.iter().filter(|_| release_version(id).is_none()) {
+            // The release decides what its names mean, except for IFCCAD, below.
+            if !k.starts_with("ifccad::") {
+                if let Some(definition) = released.get(k) {
+                    if definition != v {
+                        redefined.insert(k.as_str());
+                    }
+                    continue;
+                }
+            }
             if schemas.get(k).is_some_and(|prior| prior != v) {
                 return Err(error("SCHEMA_CONFLICT", k));
             }
             schemas.insert(k.clone(), v.clone());
+        }
+        if !redefined.is_empty() {
+            warnings.push(Diagnostic {
+                code: "SCHEMA_REDEFINED".into(),
+                message: format!(
+                    "{id}: defines names of the imported OpenAEC schema differently; the release is used for {}",
+                    redefined.into_iter().collect::<Vec<_>>().join(", ")
+                ),
+                node: None,
+            });
         }
         // Documents have been traversed; move owned nodes instead of duplicating
         // every CAD/mesh array in the browser heap. Original bytes stay in files.
@@ -105,6 +265,11 @@ pub(crate) fn load(
             }
         }
     }
+    // The release also describes a newer IFCCAD profile than the one our drawings are
+    // pinned to. The profile a package brings itself decides.
+    for (k, v) in released {
+        schemas.entry(k).or_insert(v);
+    }
     for (path, originals) in collisions {
         let final_fingerprint = crate::node_fingerprint(&nodes[&path]);
         for (owner, original) in originals {
@@ -115,15 +280,6 @@ pub(crate) fn load(
     }
     let mut links = Vec::new();
     for node in nodes.values() {
-        if node.inherits.values().any(Option::is_some) {
-            return Err(error(
-                "UNSUPPORTED_INHERITANCE",
-                format!(
-                    "{}: active inheritance is not supported by the first project slice",
-                    node.path
-                ),
-            ));
-        }
         for (slot, target) in &node.children {
             if let Some(target) = target {
                 links.push(Link {
@@ -176,7 +332,8 @@ pub(crate) fn load(
                         });
                     }
                 }
-            } else {
+            } else if replaced.is_none() || !key.starts_with("openaec::") {
+                // Otherwise the missing release may define it, which is said once.
                 warnings.push(Diagnostic {
                     code: "UNKNOWN_ATTRIBUTE".into(),
                     message: format!("{key}: preserved without semantic validation"),
@@ -193,8 +350,6 @@ pub(crate) fn load(
             ));
         }
     }
-    links.sort();
-    links.dedup();
     // Recorded results remain recorded; invalidation never invents a recalculation.
     let mut stale = BTreeSet::new();
     loop {
@@ -231,6 +386,25 @@ pub(crate) fn load(
             node: Some(path),
         });
     }
+    // Last, because fingerprints, equivalence and stale results are about what the files
+    // say. Inherited values were checked above, on the node that states them.
+    let inherited = crate::inherit::compose(
+        &mut nodes,
+        &mut links,
+        order.iter().map(|id| {
+            let file = manifest.files.iter().find(|file| &file.id == id);
+            files[&file.expect("listed document").path].as_slice()
+        }),
+        |key, value| {
+            let mut targets = Vec::new();
+            if let Some(schema) = schemas.get(key).filter(|_| !value.is_null()) {
+                validate(schema.get("value").unwrap_or(schema), value, key, &mut targets)?;
+            }
+            Ok(targets)
+        },
+    )?;
+    links.sort();
+    links.dedup();
     for id in docs.keys().filter(|id| !order.contains(id)) {
         warnings.push(Diagnostic {
             code: "UNUSED_DOCUMENT".into(),
@@ -243,11 +417,13 @@ pub(crate) fn load(
     Ok(LoadedProject {
         manifest,
         documents: order,
+        schema_versions: versions.into_iter().collect(),
         nodes,
         links,
         warnings,
         files,
         source_equivalence,
+        inherited,
     })
 }
 

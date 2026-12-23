@@ -23,6 +23,8 @@ Paalpuntdiepten in NAP en IFC/GEF-hoogten worden niet zonder bewezen datumtransf
 
 Installeer `tools/building_import/requirements.txt` in een afzonderlijke Python-omgeving en voer `curate.py <private-dossier-root> <output.json.gz>` uit. De dossiermap moet de oorspronkelijke BIM-/tekening-/sonderingmappen bevatten. Uitvoer gebruikt stabiele afgeleide identiteiten, gesorteerde JSON en gzip zonder variabele tijdstempel. Tessellatiebytes kunnen tussen platformen/OCC-versies verschillen; de ingecheckte seed is de reproduceerbare basis voor Rust-generatie.
 
+`openings.py <building.json.gz> <map met ground.ifcx en first.ifcx> <opening-geometry.json>` meet daarna de maten van openingen en de draairichting van deuren uit die seed en de plattegronden. Wat niet eenduidig is, blijft weg.
+
 `curate_properties` bevat de technische allowlist. Tests controleren identiteiten, privacyvelden, volumes, ruimte-extractie, sonderingkolommen en paalclassificatie. Audit van de seed vond geen e-mailadressen of lokale bestandspaden. Technische familie- en materiaalnamen blijven behouden. Het gzip-bestand is geen kopie van de oorspronkelijke IFC.
 
 Kosten, werkdatums, aangenomen volumiek gewicht en afgeleide tekenbladen zijn aanvullende referentiegegevens; geen oorspronkelijke begroting, planning, constructieve goedkeuring of originele werktekening.

@@ -49,6 +49,12 @@ test("project worker stays alive and drawing bytes are fetched once on demand", 
   assert.equal(t.terminated, true);
   await assert.rejects(projectCadSource(p, "/cad/d1"));
 });
+test("a node that only groups others gets empty attributes", async () => {
+  const t = new Transport(),
+    opening = new ProjectLoader(() => t).load(new ArrayBuffer(4));
+  t.answer({ id: 1, json: JSON.stringify({ ...projection, nodes: { "/group": { path: "/group", children: { a: "/a" } } } }) });
+  assert.deepEqual((await opening).nodes["/group"].attributes, {});
+});
 test("failed replacement cannot close the accepted project, and closed replies cannot supply another project", async () => {
   const t = new Transport(),
     old = new ProjectLoader(() => t),

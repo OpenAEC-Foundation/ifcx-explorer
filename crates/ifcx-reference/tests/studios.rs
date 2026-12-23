@@ -6,8 +6,7 @@ fn studio_pile_inputs_are_linked_and_synthetic_values_are_explicit() {
     let example = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../examples/reference-school");
     for path in [
-        "schemas/openaec-building.ifcx",
-        "schemas/openaec-reference.ifcx",
+        "schemas/openaec.ifcx",
         "planning/work-packages.ifcx",
         "cost/estimates.ifcx",
         "ground/foundation.ifcx",
@@ -18,24 +17,24 @@ fn studio_pile_inputs_are_linked_and_synthetic_values_are_explicit() {
     }
     let release: serde_json::Value =
         serde_json::from_str(include_str!("../schemas/studios.json")).unwrap();
-    let definitions: Vec<serde_json::Value> = ["openaec-reference", "openaec-building"]
-        .iter()
-        .map(|name| serde_json::from_slice(&p.files[&format!("schemas/{name}.ifcx")]).unwrap())
-        .collect();
+    let bundled: serde_json::Value =
+        serde_json::from_slice(&p.files["schemas/openaec.ifcx"]).unwrap();
+    assert_eq!(bundled["header"]["id"], release["source"]);
+    assert_eq!(p.schema_versions, [release["version"].as_str().unwrap()]);
     for (key, expected) in release["schemas"].as_object().unwrap() {
-        let matches: Vec<_> = definitions
-            .iter()
-            .filter_map(|doc| doc["schemas"].get(key))
-            .collect();
-        assert_eq!(matches, [expected], "Studio schema mismatch for {key}");
-        assert!(p.nodes.values().any(|entry| entry.attributes.contains_key(key))
-            || key == "openaec::cost::costItem", "No school data for {key}");
+        assert_eq!(&bundled["schemas"][key], expected, "Studio schema mismatch for {key}");
+        assert!(p.nodes.values().any(|entry| entry.attributes.contains_key(key)), "No school data for {key}");
     }
     assert!(p.warnings.is_empty(), "{:?}", p.warnings);
- let input=&p.nodes["/ground/pile-plan-integration"].attributes["openaec::foundation::pilePlan"];
+ let input=&p.nodes["/ground/pile-plan-integration"].attributes["openaec::explorer::pilePlanInput"];
  assert_eq!(input["loads"].as_array().unwrap().len(),36);
  assert_eq!(input["excludedExistingPiles"],35);
- for l in input["loads"].as_array().unwrap(){assert_eq!(p.nodes[l["element"].as_str().unwrap()].attributes["openaec::pile"]["status"],"planned");assert!(l["designLoadKn"].as_f64().unwrap()>0.);}
+ for l in input["loads"].as_array().unwrap(){
+  let element=&p.nodes[l["element"].as_str().unwrap()].attributes;let pile=&element["openaec::foundation::pile"];
+  assert_eq!(element["openaec::reference::phase"],"planned");assert_eq!(pile["tipLevel"],l["tipNapM"]);assert_eq!(pile["pileSize"],l["diameterMm"]);
+  let point=&p.nodes[pile["loadPoint"].as_str().unwrap()].attributes["openaec::foundation::loadPoint"];
+  assert_eq!([&point["number"],&point["x"],&point["y"],&point["fed"]],[&l["number"],&l["xMm"],&l["yMm"],&l["designLoadKn"]]);assert!(l["designLoadKn"].as_f64().unwrap()>0.);
+ }
  assert_eq!(input["cpts"].as_array().unwrap().len(),6);
  assert_eq!(input["capacities"].as_array().unwrap().len(),108);
  assert!(input["capacities"].as_array().unwrap().iter().all(|r|r["status"]=="synthetic-integration-test"));

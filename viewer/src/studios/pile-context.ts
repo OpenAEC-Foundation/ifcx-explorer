@@ -1,4 +1,6 @@
-import type { Project } from "../project";
+import { projectIndex, type Project } from "../project";
+import { elementPile } from "../model-elements";
+import { elementBodies, placed } from "../placement";
 export type ExistingPileContext = {
   id: string;
   name: string;
@@ -15,29 +17,37 @@ const cache = new WeakMap<Project, ExistingPileContext[]>();
 export function existingPiles(project: Project): ExistingPileContext[] {
   const cached = cache.get(project);
   if (cached) return cached;
-  const result: ExistingPileContext[] = Object.values(project.nodes)
+  const result: ExistingPileContext[] = [...projectIndex(project).piles]
     .filter(
       (n) =>
         n.attributes["bsi::ifc::class"]?.code === "IfcPile" &&
-        n.attributes["openaec::pile"]?.status === "existing",
+        elementPile(n)?.status === "existing",
     )
     .sort((a, b) => a.path.localeCompare(b.path))
     .map((n, index) => {
-      const points = n.attributes["usd::usdgeom::mesh"]?.points;
+      const bodies = (elementBodies(project).get(n.path) ?? []).map(({ node, matrix }) => ({
+        points: node.attributes["usd::usdgeom::mesh"].points,
+        matrix,
+      }));
       if (
-        !Array.isArray(points) ||
-        !points.length ||
-        points.some(
-          (p: any) =>
-            !Array.isArray(p) ||
-            p.length < 3 ||
-            !p.every((v: any) => typeof v === "number" && Number.isFinite(v)),
+        !bodies.length ||
+        bodies.some(
+          ({ points }) =>
+            !Array.isArray(points) ||
+            !points.length ||
+            points.some(
+              (p: any) =>
+                !Array.isArray(p) ||
+                p.length < 3 ||
+                !p.every((v: any) => typeof v === "number" && Number.isFinite(v)),
+            ),
         )
       )
         throw Error("Bestaande paal heeft geen geldige bronpositie: " + n.path);
+      const points = bodies.flatMap(({ points, matrix }) => points.map((p: number[]) => placed(p, matrix)));
       const centre = (axis: number) =>
-        (Math.min(...points.map((p: number[]) => p[axis])) +
-          Math.max(...points.map((p: number[]) => p[axis]))) *
+        (Math.min(...points.map((p) => p[axis])) +
+          Math.max(...points.map((p) => p[axis]))) *
         500;
       return {
         id: n.path,

@@ -102,7 +102,8 @@ De [offline schemakopie](../../examples/beatrix/openaec.ifcx) is gemaakt met
 onder MPL-2.0. Deze ontwikkelversie bevat de projectiedefinities en de
 IFCCAD-definities voor UUID's. Controleer die bij de eerstvolgende release.
 Bij het overnemen van het IFC-model uit het referentiearchief verandert
-alleen het pad van het `IfcProject` van `/project` naar `/model`.
+het pad van het `IfcProject` van `/project` naar `/model`. De gegevens uit de
+paalstaat gaan naar de laag `piles.ifcx`.
 De bouwdelen behouden hun oorspronkelijke IFCX-paden.
 De bestandsnaam of een tijdelijk CAD-nummer wordt nergens als objectpad gebruikt.
 
@@ -111,8 +112,8 @@ De bestandsnaam of een tijdelijk CAD-nummer wordt nergens als objectpad gebruikt
 - `work.ifcx` groepeert 2.703 bouwdelen op basis van de bestaande werkpakketten.
   Ieder bouwdeel hoort in deze casus bij precies één werkzaamheid.
 - `planning.ifcx` bewaart de oorspronkelijke taakpaden en datums. De vijf
-  voorgangers zijn als einde-beginrelaties geïnterpreteerd. Het oude veld
-  vermeldde geen relatietype. De brondatums zijn leidend.
+  volgorderelaties zijn als einde-begin geïnterpreteerd, omdat de bron geen
+  relatietype vermeldde. De brondatums zijn leidend.
 - `quantities.ifcx` bevat alle 2.746 afgeleide hoeveelheden, inclusief 43
   zonder prijs. De eenheid en afleidingsmethode blijven bij de hoeveelheid.
 - `budget.ifcx` groepeert de posten onder een Calc-begroting. De gedeelde

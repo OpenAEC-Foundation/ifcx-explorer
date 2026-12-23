@@ -1,20 +1,27 @@
-"""Extract the offline Studio definitions from a verified OpenAEC release."""
+"""Store the verified OpenAEC release offline, and the definitions the viewer checks."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 
-VERSION = "2026.52.0"
+VERSION = "2026.52.1"
 SOURCE = f"https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v{VERSION}/openaec.ifcx"
-SHA256 = "53bc7e9073ae921000862eed7301c278ace20c43e7fca383acf816b5f366e857"
-OUTPUT = Path(__file__).resolve().parents[1] / "crates/ifcx-reference/schemas/studios.json"
+SHA256 = "9c1f337eaa3dfaa0621e9ce5f8918d51358d6235f64a1cbfb1934be0889fb6f5"
+SCHEMAS = Path(__file__).resolve().parents[1] / "crates/ifcx-reference/schemas"
+RELEASE = SCHEMAS / "openaec.ifcx"
+OUTPUT = SCHEMAS / "studios.json"
 KEYS = (
     "openaec::planning::activity",
+    "openaec::planning::sequence",
     "openaec::quantity",
-    "openaec::cost::costItem",
     "openaec::cost::estimateItem",
+    "openaec::cpt",
+    "openaec::foundation::loadPoint",
+    "openaec::foundation::pile",
     "openaec::foundation::pilePlan",
     "openaec::opps::planView",
+    "openaec::explorer::cptProfile",
+    "openaec::explorer::pilePlanInput",
 )
 
 
@@ -37,12 +44,12 @@ def main():
         "schemas": {key: doc["schemas"][key] for key in KEYS},
     }
     text = json.dumps(subset, indent=2, ensure_ascii=False) + "\n"
-    if args.check:
-        if OUTPUT.read_text(encoding="utf-8") != text:
-            parser.error(f"{OUTPUT} differs from {SOURCE}")
-    else:
-        OUTPUT.write_bytes(text.encode("utf-8"))
-    print(f"{OUTPUT.name}: {len(KEYS)} definitions from v{VERSION}")
+    for path, content in ((RELEASE, data), (OUTPUT, text.encode("utf-8"))):
+        if not args.check:
+            path.write_bytes(content)
+        elif path.read_bytes() != content:
+            parser.error(f"{path} differs from {SOURCE}")
+    print(f"{RELEASE.name}, {OUTPUT.name}: v{VERSION}, {len(KEYS)} definitions for the viewer")
 
 
 if __name__ == "__main__":

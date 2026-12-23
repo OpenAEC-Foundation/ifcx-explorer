@@ -4,10 +4,10 @@ from decimal import Decimal
 
 def pile_plan(read):
     ground = read("ground/foundation")["data"]
-    plan, = (v["attributes"]["openaec::foundation::pilePlan"] for v in ground
-             if "openaec::foundation::pilePlan" in v["attributes"])
+    plan, = (v["attributes"]["openaec::explorer::pilePlanInput"] for v in ground
+             if "openaec::explorer::pilePlanInput" in v["attributes"])
     planned = {v["path"] for v in read("models/foundation")["data"]
-               if v["attributes"].get("openaec::pile", {}).get("status") == "planned"}
+               if "openaec::foundation::pile" in v["attributes"]}
     loads = plan["loads"]
     if (plan["status"] != "synthetic-integration-test" or len(loads) != 36
             or len(planned) != 36 or planned != {p["element"] for p in loads}):
@@ -45,7 +45,10 @@ def pile_plan(read):
 
 
 def layers(read, uri):
-    tasks = read("planning/work-packages")["data"]
+    planned = read("planning/work-packages")["data"]
+    tasks = [n for n in planned if "openaec::planning::activity" in n["attributes"]]
+    previous = {s["relatedProcess"]: s for n in planned
+                if (s := n["attributes"].get("openaec::planning::sequence"))}
     quantities = read("quantities/elements")["data"]
     items = read("cost/estimates")["data"]
 
@@ -66,20 +69,13 @@ def layers(read, uri):
         name = f"{floors[floor]} · {category}"
         attrs["openaec::label"] = name
         activity = attrs["openaec::planning::activity"]
-        if activity.pop("status") != "example":
+        if attrs["openaec::provenance"]["status"] != "example":
             raise ValueError("Expected illustrative activities")
-        activity.update(name=name, predefinedType="CONSTRUCTION")
-        previous = activity.pop("predecessor", None)
-        if previous:
-            # The archived example only records a predecessor. Model the five
-            # non-overlapping monthly transitions as finish-to-start.
-            if not any(t["path"] == previous and
-                       t["attributes"]["openaec::planning::activity"]["endExclusive"] <= activity["start"]
-                       for t in tasks):
-                raise ValueError(f"Unexpected predecessor {previous}")
+        activity["name"] = name
+        sequence = previous.get(task["path"])
+        if sequence:
             sequences.append(dict(path=task["path"] + "/sequence", attributes={
-                "openaec::planning::sequence": dict(
-                    relatingProcess=previous, relatedProcess=task["path"], sequenceType="FINISH_START")
+                "openaec::planning::sequence": sequence
             }))
         path = task["path"].replace("/planning/", "/work/")
         elements = targets(attrs, "schedules")

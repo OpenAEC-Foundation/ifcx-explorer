@@ -84,7 +84,9 @@ def build():
                     continue
                 # Pile Plan loads do not belong to the IFC model. Keep the
                 # IfcPile, its phase, properties and exact source geometry.
-                a.pop("openaec::pile", None)
+                # The length comes from the same pile schedule.
+                if a.pop("openaec::foundation::pile", None):
+                    a.pop("bsi::ifc::prop::Length", None)
                 project["data"].append(entry)
 
     project["imports"] = [{"uri": uri}]

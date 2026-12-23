@@ -25,7 +25,7 @@ pub(super) fn add(files: &mut Files, elements: &BTreeMap<String,Value>) -> Resul
         data.push(node(&format!("/structural/foundation-b{number}"),&format!("Fundering · balk {number} · bronuitvoer"),json!({"openaec::structuralReport":report,"openaec::provenance":provenance("source-output","/sources/structure","Selected technical source output. Per-member local XY support correspondence, not a site-wide or vertical registration. Member extent differs; no global approval or reanalysis."),"openaec::derivation":super::super::derivation(&inputs,"Source-report correspondence to physical beam and pile geometries; source output is not recalculated.")}),links));
     }
     add_source_output(&mut data, elements)?;
-    write(files,"analysis/foundation.ifcx","urn:openaec:school:analysis",&[SCHEMA,"urn:openaec:reference:schema","urn:openaec:school:sources"],data);
+    write(files,"analysis/foundation.ifcx","urn:openaec:school:analysis",&[SCHEMA,"urn:openaec:school:sources"],data);
     Ok(())
 }
 

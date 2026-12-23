@@ -88,7 +88,7 @@ pub(super) fn enrich(files: &mut Files, elements: &BTreeMap<String, Value>) -> R
                     .is_some()
             {
                 let a = &n["attributes"]["openaec::annotation"];
-                let load = pile_node["attributes"]["openaec::foundation::pilePlan"]["loads"]
+                let load = pile_node["attributes"]["openaec::explorer::pilePlanInput"]["loads"]
                     .as_array()
                     .unwrap()
                     .iter()
@@ -115,6 +115,7 @@ pub(super) fn enrich(files: &mut Files, elements: &BTreeMap<String, Value>) -> R
             .as_array_mut()
             .unwrap()
             .extend(bindings.into_values());
+        d["imports"] = super::drawing_imports();
         let bytes = serde_json::to_vec(&d).unwrap();
         if bytes.len() > 64 * 1024 * 1024 {
             return Err(ProjectError::new(

@@ -96,6 +96,7 @@ pub(super) fn enrich(
         .as_array_mut()
         .unwrap()
         .extend(bindings.into_values());
+    document["imports"] = super::drawing_imports();
     let bytes = serde_json::to_vec(&document).unwrap();
     ifccad::load_ifccad_bytes(&bytes, Default::default())
         .map_err(|e| ProjectError::new("BP21_IFCCAD", e.to_string()))?;

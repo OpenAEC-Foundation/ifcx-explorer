@@ -1,4 +1,5 @@
 import type { Node, Project } from "./project";
+import { studioAttributes } from "./studio-attributes";
 
 type LegacyElement = {
   sourceClass: string;
@@ -34,6 +35,22 @@ export function legacyElement(node: Node | undefined): LegacyElement | undefined
 
 export function elementRole(node: Node | undefined): string | undefined {
   return node?.attributes[referenceElementRole] ?? legacyElement(node)?.role;
+}
+
+export type Pile = { status: string; tipNapM?: number; lengthM?: number; diameterMm?: number };
+/** One reading of every published spelling. An existing pile has no design data, only its class and phase. */
+export function elementPile(node: Node | undefined): Pile | undefined {
+  if (!node) return undefined;
+  const a = node.attributes;
+  const published = a["openaec::pile"];
+  if (published)
+    return { status: published.status, tipNapM: published.tipNapM, lengthM: published.scheduledLengthM, diameterMm: published.diameterMm };
+  const phase = a[referencePhase];
+  const pile = a[studioAttributes.pile];
+  if (pile)
+    return { status: phase ?? "planned", tipNapM: pile.tipLevel, lengthM: a["bsi::ifc::prop::Length"], diameterMm: pile.pileSize };
+  if (a["bsi::ifc::class"]?.code === "IfcPile" && (phase === "planned" || phase === "existing"))
+    return { status: phase };
 }
 
 export function isReferenceElement(node: Node | undefined): boolean {

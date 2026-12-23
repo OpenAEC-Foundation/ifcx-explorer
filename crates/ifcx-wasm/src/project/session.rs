@@ -16,11 +16,14 @@ struct DrawingSource {
 
 // Original-node equivalence proves retained members are unchanged. Completeness
 // also excludes newly composed members that standalone source bytes would omit.
-fn drawing_member(node: &IfcxDataEntry, root: &str) -> bool {
+// Those bytes do state what a node inherits, so only its own attributes count.
+fn drawing_member(node: &IfcxDataEntry, root: &str, inherited: Option<&BTreeSet<String>>) -> bool {
+    let own = |key: &str| !inherited.is_some_and(|names| names.contains(key));
     node.path == root
         || node.path.strip_prefix(root).is_some_and(|tail| tail.starts_with('/'))
-        || (node.attributes.get("openaec::drawingRef").and_then(|v| v.as_str()) == Some(root)
-            && node.attributes.keys().any(|key| key.starts_with("ifccad::")))
+        || (own("openaec::drawingRef")
+            && node.attributes.get("openaec::drawingRef").and_then(|v| v.as_str()) == Some(root)
+            && node.attributes.keys().any(|key| key.starts_with("ifccad::") && own(key)))
 }
 
 /// Owns an immutable validated projection and original bytes in the loader
@@ -42,7 +45,7 @@ impl ProjectSession {
             if doc.header.additional.get("openaecComposition").and_then(|v| v.as_str()) == Some("overlay") {return;}
             let roots: Vec<_> = doc.data.iter()
                 .filter(|n| n.attributes.contains_key("ifccad::drawing"))
-                .map(|n| (n.path.clone(), doc.data.iter().filter(|member| drawing_member(member, &n.path)).count())).collect();
+                .map(|n| (n.path.clone(), doc.data.iter().filter(|member| drawing_member(member, &n.path, None)).count())).collect();
             if roots.is_empty() {return;}
             let rich = doc.data.iter().any(|n| ["ifccad::text", "ifccad::dimension", "ifccad::hatch"]
                 .iter().any(|key| n.attributes.contains_key(*key)));
@@ -54,7 +57,7 @@ impl ProjectSession {
             if project.source_equivalence.get(&file.id) != Some(&true)
                 || project.files[&file.path].len() > 64 * 1024 * 1024 {continue;}
             for (root, original_members) in roots {
-                if project.nodes.values().filter(|node| drawing_member(node, &root)).count() != original_members {
+                if project.nodes.values().filter(|node| drawing_member(node, &root, project.inherited.get(&node.path))).count() != original_members {
                     continue;
                 }
                 if ambiguous.contains(&root) {continue;}

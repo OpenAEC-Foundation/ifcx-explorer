@@ -81,6 +81,12 @@ test("Beatrix links dimensions, projected lines, piles, tasks and costs to one m
       ),
     );
   }
+  // The IFC layer itself carries no Pile Plan data.
+  assert.ok(
+    !layers
+      .find((l) => l.name === "model.ifcx")!
+      .doc.data.some((n) => "openaec::foundation::pile" in dict(n.attributes)),
+  );
   const foundation = pileData(model)!;
   assert.deepEqual(
     [
