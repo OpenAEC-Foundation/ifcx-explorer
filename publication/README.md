@@ -71,9 +71,18 @@ De Calc-licentievermelding is afgehandeld: de actuele upstream LGPL-tekst, bijbe
 
 De workflow kan de volledige gecontroleerde webroot publiceren zodra de build schoon is (`dirty:false`) en de uitgiftecontroles slagen. De bron-download hoort bij diezelfde uitgifte.
 
-## Hosting en automatische deployment
+## Hosting en handmatige publicatie
 
-De hosting is ingericht op <https://ifcx-explorer.open-aec.com/>. Een push naar `main` of een handmatige start van `.github/workflows/deploy.yml` bouwt en test de website en publiceert het gecontroleerde archief. De workflow gebruikt de huidige repositorycontext van `OpenAEC-Foundation/ifcx-explorer`. Domein en webroot zijn expliciet vastgelegd en worden niet uit een oude repositorynaam afgeleid.
+Iedere push naar `main` bouwt en test de website. De gecontroleerde bestanden
+blijven zeven dagen beschikbaar in GitHub Actions. De publieke site op
+<https://ifcx-explorer.open-aec.com/> blijft bij een push ongewijzigd.
+
+Publiceer alleen na een expliciet verzoek. Kies in GitHub Actions **IFCX Explorer
+website → Run workflow**, selecteer `main` en vink **Publish the verified website
+to production from main** aan. De [workflow](../.github/workflows/deploy.yml)
+bouwt en test deze versie opnieuw. Alleen bij succes publiceert de deployjob
+het gecontroleerde archief. Zonder vinkje of op een andere branch slaat de
+workflow die stap over. Deze workflow maakt geen Git-tag of GitHub-release.
 
 DNS verwijst naar `167.235.54.105`; HTTP verwijst permanent door naar HTTPS. Tot de eerste geslaagde deployment geeft de server een tijdelijke HTTP503-melding. De deployjob vervangt die serverconfiguratie automatisch door `deploy/nginx.conf` en activeert de gebouwde website. Bij falende tests wordt niets gepubliceerd. Zodra de applicatiefixes op `main` staan en alle controles slagen, is geen verdere DNS- of serveraanpassing nodig.
 

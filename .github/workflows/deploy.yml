@@ -1,9 +1,15 @@
-name: Deploy IFCX Explorer
+name: IFCX Explorer website
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified website to production from main
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -64,6 +70,7 @@ jobs:
           node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; const r=JSON.parse(fs.readFileSync("release/release-report.json")); assert.equal(r.publicReleaseReady,true); assert.equal(r.dirty,false); assert.equal(r.commit,process.env.GITHUB_SHA);'
 
   deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
     needs: build
     runs-on: ubuntu-latest
     environment:
