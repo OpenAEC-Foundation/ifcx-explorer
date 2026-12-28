@@ -1490,7 +1490,7 @@ footer button {
 }
 .floor [data-path]:hover,
 .floor .active {
-  color: var(--accent) !important;
+  color: var(--theme-accent-tint) !important;
   stroke-width: 3;
 }
 .floor .active text {

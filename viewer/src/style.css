@@ -1,15 +1,15 @@
 :root {
   font-family: Inter, Arial, sans-serif;
-  color: #36363e;
-  background: #fafaf9;
+  color: #1C1917;
+  background: #FAF4EA;
   font-synthesis: none;
-  --bg: #fafaf9;
+  --bg: #FAF4EA;
   --panel: #fff;
-  --muted: #f5f5f4;
-  --line: #e7e5e4;
-  --text: #36363e;
-  --sub: #57534e;
-  --accent: #d97706;
+  --muted: #FAF4EA;
+  --line: #E6D6BE;
+  --text: #1C1917;
+  --sub: #5C534B;
+  --accent: #F08C0A;
   --tint: #fff7ed;
 }
 * {
@@ -107,12 +107,12 @@ header {
   gap: 8px;
 }
 .primary {
-  background: #36363e;
-  color: #fafaf9;
-  border-color: #36363e;
+  background: #1C1917;
+  color: #FAF4EA;
+  border-color: #1C1917;
 }
 .primary:hover {
-  background: #2a2a32;
+  background: #1C1917;
   color: #fff;
 }
 #message {
@@ -168,7 +168,7 @@ aside {
   padding: 13px 8px;
 }
 .object.selected {
-  border-color: #d97706;
+  border-color: #F08C0A;
   background: var(--tint);
 }
 .object small {
@@ -183,7 +183,7 @@ aside {
 }
 .object-icon {
   font-size: 22px;
-  color: var(--accent);
+  color: var(--oa-accent-text);
 }
 .chevron {
   margin-left: auto;
@@ -382,7 +382,7 @@ nav button[aria-selected="true"] {
   background: var(--tint);
 }
 .example {
-  border-color: #d97706;
+  border-color: #F08C0A;
   background: var(--tint);
 }
 dl {
@@ -479,12 +479,12 @@ pre {
   border-radius: 5px;
 }
 .diagram-line {
-  stroke: #a1a1aa;
+  stroke: #8A7B69;
   stroke-width: 35;
   cursor: pointer;
 }
 .diagram-line.active {
-  stroke: #d97706;
+  stroke: #B45309;
   stroke-width: 50;
 }
 .diagram g {
@@ -494,7 +494,7 @@ pre {
   outline: none;
 }
 .diagram g:focus line {
-  stroke: #ea580c;
+  stroke: #92400E;
 }
 .diagram text {
   font-family: Inter, sans-serif;
@@ -594,19 +594,19 @@ footer {
   background: var(--panel);
 }
 [data-theme="dark"] {
-  --bg: #36363e;
-  --panel: #2a2a32;
-  --muted: #36363e;
+  --bg: #1C1917;
+  --panel: #171412;
+  --muted: #1C1917;
   --line: #4a4a53;
-  --text: #fafaf9;
+  --text: #EDE4D8;
   --sub: #d6d3d1;
   --tint: #49351f;
   color: var(--text);
   background: var(--bg);
 }
 [data-theme="dark"] .primary {
-  background: #d97706;
-  color: #fff;
+  background: #F08C0A;
+  color: var(--oa-text-on-accent);
 }
 [data-theme="dark"] #message.error {
   color: #fecaca;

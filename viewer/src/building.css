@@ -452,7 +452,7 @@
   margin: 0 0 10px;
 }
 .studio-panel-toolbar strong {
-  color: var(--accent);
+  color: var(--oa-accent-text);
 }
 .embedded-status {
   flex: 1;
