@@ -160,7 +160,8 @@
     {
       "source": "style-book/brandbook/assets/logo/png/openaec-symbol-transparent-3x.png",
       "path": "openaec-symbol-transparent-3x.png",
-      "sha256": "b8f085cee42f6b831cca5359d471db5ee8c8f5b45c8825a23fed3a343d8a174e"
+      "commit": "598d7ba824420caab08f9ea60cba51766195e48b",
+      "sha256": "2290aeed416a81321add0ce7bf92bfd9a3e909f148b18fdcac7e5175e91a642a"
     }
   ]
 }
