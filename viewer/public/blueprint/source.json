@@ -5,7 +5,7 @@
     {
       "source": "web/openaec-tokens.css",
       "path": "openaec-tokens.css",
-      "sha256": "dde368310cb354a119594aaae212ef4b94854998d472da0b0cec1524bb8fd085"
+      "sha256": "773eb1996c075bb4568f6bc2de9609cd9c21ca7c3627098d6b24e4b7a0e244dd"
     },
     {
       "source": "web/openaec-fonts.css",
@@ -15,7 +15,7 @@
     {
       "source": "web/openaec-components.css",
       "path": "openaec-components.css",
-      "sha256": "5e874850efc59600bfb78a419b6af523ef00fbd2422a90895c574122ace30040"
+      "sha256": "6ae0e7fdaf0b044211f2860ac772b28e6a78685a584236807659fd3ce9c0a694"
     },
     {
       "source": "LICENSE",
